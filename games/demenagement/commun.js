@@ -37,14 +37,17 @@ const coeur = '<svg viewBox="0 0 24 24"><path d="M12 21C-2 12 3 3 8 3.4c2.6.2 4 
 
 /* scène */
 let scene = null, couche = null, passage = 0; // passage : temps qu'un décor attend avant de commencer, quand il arrive en glissant
-let S = { s: 1, W: 384, H: 700, x: 0 }, enCours = null;
+let S = { s: 1, W: 384, H: 700, x: 0, y: 0, T: 0 }, enCours = null;
+/* la barre d'état du téléphone (heure, batterie) : la scène commence dessous, comme les boutons du haut (header, style.css). S.y = sa hauteur en
+   pixels, S.T = la même en points de la scène. Un décor posé en haut de la scène doit donc monter jusqu'à -S.T pour toucher le bord de l'écran */
+const hautE = () => parseFloat(getComputedStyle($("#hautm")).height) || 0;
+const mesure = (H0 = 0) => { const w = innerWidth, h = innerHeight, y = hautE(), s = Math.min(w / 384, (h - y) / (H0 || 664)); return { s, W: w / s, H: H0 || (h - y) / s, x: (w - 384 * s) / 2, y, T: y / s }; };
 const taille = () => {
-  const w = innerWidth, h = innerHeight, s = Math.min(w / 384, h / 664);
-  S = { s, W: w / s, H: h / s, x: (w - 384 * s) / 2 };
+  const w = innerWidth; S = mesure(); const s = S.s;
   CAL.hote.style.setProperty("--vw", w / 100 + "px");
-  scene.style.cssText = `width:384px;height:${S.H}px;transform:translate(${S.x}px,0) scale(${s})`;
+  scene.style.cssText = `width:384px;height:${S.H}px;transform:translate(${S.x}px,${S.y}px) scale(${s})`;
 };
-const pt = (e) => [(e.clientX - S.x) / S.s, e.clientY / S.s];
+const pt = (e) => [(e.clientX - S.x) / S.s, (e.clientY - S.y) / S.s];
 /* sur ordinateur (pas un téléphone ni une tablette) : on joue à la souris, et sur un écran large on voit autour de la scène (les pièces voisines, toute la ville) */
 const PC = !Appareil.tactile(), estSouris = (e) => e.pointerType === "mouse";
 /* chaque dessin posé reçoit ses propres identifiants : une copie cachée ailleurs (l'accueil) ne casse pas ses dégradés ni ses découpes */
@@ -57,7 +60,7 @@ const el = (html, cls = "", st = "") => {
 const met = (html, cls, st) => scene.appendChild(el(html, cls, st));
 
 /* pose un objet par le milieu du bas ; glisse, dans le temps, sans jamais créer de calque */
-const PLEIN = (h = S.H + 120) => `left:${-(S.W - 384) / 2 - 1}px;top:0;width:${S.W + 2}px;height:${h}px;`; // un voile sur tout l'écran, pas plus
+const PLEIN = (h = S.H + 120) => `left:${-(S.W - 384) / 2 - 1}px;top:${-S.T}px;width:${S.W + 2}px;height:${h + S.T}px;`; // un voile sur tout l'écran, pas plus
 const vif = (o) => { const t = performance.now(); if (t - (o.tv || 0) < 70) { o.vif || (o.el.classList.add("vif"), (o.vif = 1)); clearTimeout(o.fv); o.fv = setTimeout(() => { o.el.classList.remove("vif"); o.vif = 0; }, 500); } o.tv = t; }; // il suit le doigt : son calque à lui, le temps du geste
 const pose = (o, x, y, k = 1, r = 0) => {
   vif(o); o.x = x; o.y = y; o.k = k; o.r = r;
@@ -144,7 +147,7 @@ const recolte = (jeu, n, neuf) => { const b = CAL.gagne(jeu, n, neuf); return b 
 /* un panneau qui monte du bas : la liste des voisins, les endroits où aller, ma façade */
 const AMPOULE = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 3a6.500 6.500 0 0 0-3.800 11.800c.6.500.8 1 .8 1.700h6c0-.7.200-1.200.8-1.700A6.500 6.500 0 0 0 12 3z" fill="#ffe08a" stroke="#0b2f4a" stroke-width="2" stroke-linejoin="round"/><path d="M9.500 20h5" stroke="#0b2f4a" stroke-width="2.200" stroke-linecap="round"/></svg>';
 const CROIX = '<svg viewBox="0 0 18 18" width="18" height="18"><path d="M3 3l12 12M15 3 3 15" fill="none" stroke="#4a2210" stroke-width="3" stroke-linecap="round"/></svg>';
-const feuille = (h, cls = "") => { const f = met(`<div class="fe ${cls}">${h}</div>`, "voilef", ""); f.style.cssText = `left:${-(S.W - 384) / 2}px;width:${S.W}px;height:${S.H}px`; requestAnimationFrame(() => f.classList.add("vu")); f.addEventListener("pointerdown", (ev) => ev.stopPropagation()); return f; };
+const feuille = (h, cls = "") => { const f = met(`<div class="fe ${cls}">${h}</div>`, "voilef", ""); f.style.cssText = `left:${-(S.W - 384) / 2}px;top:${-S.T}px;width:${S.W}px;height:${S.H + S.T}px`; requestAnimationFrame(() => f.classList.add("vu")); f.addEventListener("pointerdown", (ev) => ev.stopPropagation()); return f; };
 const range = (f) => { f.classList.remove("vu"); f.style.pointerEvents = "none"; setTimeout(() => f.remove(), 420); };
 
 let partie = 0; // une animation d'une ancienne partie ne doit rien changer à la nouvelle
@@ -249,16 +252,18 @@ const retiens1 = (p) => (FIL ? FIL.note(p) : (dernier = p)), reprise = () => (FI
 /* PC : pendant qu'on tire le bord de la fenêtre, la scène change seulement d'échelle, rien ne bouge ni ne recommence. Une fois la fenêtre
    posée, on la refait une seule fois à sa vraie taille, si elle a vraiment changé de forme et que rien n'est en main ni en train de passer */
 const suitFenetre = () => {
-  const w = innerWidth, h = innerHeight, H = S.H, s = Math.min(w / 384, h / H); S = { s, W: w / s, H, x: (w - 384 * s) / 2 };
-  CAL.hote.style.setProperty("--vw", w / 100 + "px"); scene.style.transform = `translate(${S.x}px,0) scale(${s})`; clearTimeout(tFen); tFen = setTimeout(refait, 260);
+  S = mesure(S.H);
+  CAL.hote.style.setProperty("--vw", innerWidth / 100 + "px"); scene.style.transform = `translate(${S.x}px,${S.y}px) scale(${S.s})`; clearTimeout(tFen); tFen = setTimeout(refait, 260);
 };
 const refait = () => {
-  if (!enCours || !couche || couche.fixe) return; const w = innerWidth, h = innerHeight, s = Math.min(w / 384, h / 664), f = couche.forme; if (Math.abs(f[0] - w / s) < 3 && Math.abs(f[1] - h / s) < 3) return;
+  if (!enCours || !couche || couche.fixe) return; const n = mesure(), f = couche.forme; if (Math.abs(f[0] - n.W) < 3 && Math.abs(f[1] - n.H) < 3) return;
   if (vic.classList.contains("vu") || RAC.querySelector(".voilef.vu,.voile.vu")) return; // un panneau est ouvert, ou une fin se joue (couche.fixe) : l'écran suivant aura la bonne taille
   if (PAS || tenu !== null) return void (tFen = setTimeout(refait, 260));
   repris = dernier; const o = JEUX[enCours].garde1 && JEUX[enCours].garde1(); try { ouvre(enCours); } finally { dernier = repris; repris = null; } JEUX[enCours].remet1 && o !== undefined && JEUX[enCours].remet1(o);
 };
 addEventListener("resize", () => { if (!enCours || !couche) return; if (PC) return suitFenetre(); if (innerWidth !== lw) { lw = innerWidth; ouvre(enCours); } else taille(); });
+/* la barre d'état paraît ou disparaît pendant qu'on joue : même chose, la scène se refait à sa nouvelle place */
+window.ResizeObserver && new ResizeObserver(() => { if (enCours && couche && couche.isConnected && Math.abs(hautE() - S.y) > 1) suitFenetre(); }).observe($("#hautm"));
 
 /* ---------- la souris ----------
    Seul le bouton gauche joue ; le navigateur n'emporte jamais une image ; un bouton relâché sans qu'on l'ait su (hors de la fenêtre, un autre

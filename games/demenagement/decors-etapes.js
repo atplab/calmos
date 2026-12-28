@@ -19,7 +19,7 @@ const PEINT = (() => {
   /* ---------- le port : la ville au loin, posée sur la ligne y, et le quai en dessous ---------- */
   const port = (ville, y, yq = y) => {
     const z = Math.max(1, (S.W + 40) / 1100), zq = Math.max(z, (S.H + 4 - yq) / 400), im = (n, h, z) => `<img alt="" draggable="false" src="${IU(n)}" style="position:absolute;max-width:none;left:0;top:0;width:${1100 * z}px;height:${h}px">`, st = (t, z) => `left:${192 - 550 * z}px;top:${t}px;width:${1100 * z}px;height:0`;
-    met(im("port-fond-" + ville, 720 * z, z) + `<div class="abs" style="left:0;top:-400px;width:100%;height:402px;background:${["#cfeee6", "#d2ede5", "#c2eae0", "#b9a6e6"][ville]}"></div>`, "abs rien", st(y - 462 * z, z));
+    met(im("port-fond-" + ville, 720 * z, z) + `<div class="abs" style="left:0;top:-600px;width:100%;height:602px;background:${["#cfeee6", "#d2ede5", "#c2eae0", "#b9a6e6"][ville]}"></div>`, "abs rien", st(y - 462 * z, z));
     met(im("port-quai-" + ville, 400 * zq, zq) + `<div class="abs" style="left:0;top:${400 * zq - 2}px;width:100%;height:500px;background:${["#cdb888", "#d9b196", "#dddcca", "#d7ccdd"][ville]}"></div>`, "abs rien", st(yq, zq));
   };
 

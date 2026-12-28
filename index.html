@@ -120414,7 +120414,7 @@ function netUI() {
   ));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2188 · gs1441";
+const APPV = "v2189 · gs1442";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -345041,6 +345041,7 @@ h2,#nom{font-family:Fraunces,Georgia,serif;font-weight:700;line-height:1.08}
 header{z-index:5}
 .etapes{display:flex;gap:6px;justify-content:center;padding:4px 0 3px}
 .etapes i{width:9px;height:9px;border-radius:50%;background:#cfe3e9}.etapes i.fait{background:#7ccad8}.etapes i.ici{background:var(--corail);scale:1.25}
+#hautm{position:absolute;left:0;top:0;width:0;height:var(--haut);visibility:hidden}
 header{position:absolute;left:0;right:0;top:var(--haut);max-width:480px;margin:auto;padding:10px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center;pointer-events:none}
 header>*{pointer-events:auto;background:#fff;box-shadow:0 4px 0 #a9d3dd;border-radius:24px;min-height:44px}
 header button{width:56px;display:grid;place-items:center}
@@ -345196,7 +345197,7 @@ header button{width:56px;display:grid;place-items:center}
 .hub[data-hub=cite] .titre,.hub[data-hub=zeni] .titre{display:none}
 .selv{left:58px;width:268px;height:60px;display:grid;grid-template-columns:48px 1fr 48px;align-items:center;background:#fff;border-radius:24px;box-shadow:0 4px 0 #a9d3dd;text-align:center}.selv button{height:60px;display:grid;place-items:center;border-radius:24px}.selv .pasla{opacity:.3}
 .selv b{display:block;font:600 19px/1.2 Fraunces,Georgia,serif;white-space:nowrap}.selv small{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;line-height:1.2;color:#3a6a7c;white-space:nowrap}.selv i{width:84px;height:8px;border-radius:5px;background:#dbe8ee;overflow:hidden}.selv u{display:block;height:100%;border-radius:5px;background:#7cc3c6}
-.selv.court{height:48px;left:78px;width:228px;grid-template-columns:40px 1fr 40px}.selv.court button{height:48px}.etroit[data-hub=cite] #retour b{display:none}.etroit[data-hub=cite] #retour{padding:0 11px}.etroit .selv.court{left:62px}.selv.court b{font-size:17px}.selv.court i{width:58px;height:7px}
+.selv.court{height:48px}.selv.court button{height:48px}.etroit[data-hub=cite] #retour b{display:none}.etroit[data-hub=cite] #retour{padding:0 11px}.selv.court b{font-size:var(--nv)}.selv.court i{width:58px;height:7px}
 .suitev .corail{width:100%;height:78px;padding:0 12px 0 9px;border-radius:26px;display:grid;grid-template-columns:60px 1fr 26px;gap:9px;align-items:center;text-align:left}.suitev b{display:block;font-weight:800;font-size:20px;line-height:1.15}.suitev small{display:block;text-wrap:balance;line-height:1.15;font-size:14px;line-height:1.25}
 .rond{width:60px;height:60px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden}.rond img{width:50px;height:46px;object-fit:contain}.arrive .suitev,.arrive .selv,.part .suitev,.part .selv{opacity:0}.suitev,.selv{transition:opacity .3s}
 /* Rejouer */
@@ -345205,7 +345206,7 @@ header button{width:56px;display:grid;place-items:center}
 .rim{position:relative;flex:1;min-height:0;border-radius:20px;overflow:hidden;margin-bottom:8px;pointer-events:none;background:#cfeaea}.rim img,.rbat,.rcoq{position:absolute;max-width:none}.rcoq svg{width:100%;height:100%;display:block}.rbat{left:50%;top:78%;width:0;height:0;transform:scale(.52) translateX(-96px)}
 .rej b{font-weight:800;font-size:16px;line-height:1.15}.rej small{font-size:14px;color:#3a6a7c}
 /* chez Zeni, avec la barre dessous */
-.onglet h2,.onglet .zj-x,.onglet .zj-ville{display:none!important}.chez.onglet .annz{top:62px;left:14px}
+.onglet h2,.onglet .zj-x,.onglet .zj-ville{display:none!important}.chez.onglet .annz{top:calc(var(--ht) + 62px);left:14px}
 .compteb{left:0;top:0;font-weight:800;font-size:17px;color:#0b2f4a;background:#fff;border-radius:12px;padding:0 6px;line-height:22px}.compteb:empty{display:none}
 
 /* les cartons mélangés : ce que dit chaque habitant, et la place visée */
@@ -345243,10 +345244,10 @@ header button{width:56px;display:grid;place-items:center}
 .monde .cadrez>.corps>img{border-radius:2px;box-shadow:3px 4px 6px rgba(20,24,30,.4)}
 .monde .pied{background:radial-gradient(closest-side,rgba(24,14,14,.5),rgba(24,14,14,.22) 60%,transparent)}
 .monde .parole span{color:var(--encre);font-weight:800;max-width:190px}
-.zj-scene h2{position:absolute;left:16px;top:max(14px,var(--haut));margin:0;font-size:24px;line-height:1.2;text-shadow:0 2px 6px rgba(4,32,54,.75),0 0 2px rgba(4,32,54,.6);pointer-events:none}
-.chez .zj-x{position:absolute;right:12px;top:max(10px,var(--haut));width:44px;height:44px;border-radius:50%;border:1.6px solid #4a2210;background:linear-gradient(#ffe8c9,#f5be92);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.85),0 3px 0 #c97a2a,0 6px 10px rgba(40,16,6,.25);display:grid;place-items:center}
+.zj-scene h2{position:absolute;left:16px;top:calc(var(--ht) + 14px);margin:0;font-size:24px;line-height:1.2;text-shadow:0 2px 6px rgba(4,32,54,.75),0 0 2px rgba(4,32,54,.6);pointer-events:none}
+.chez .zj-x{position:absolute;right:12px;top:calc(var(--ht) + 10px);width:44px;height:44px;border-radius:50%;border:1.6px solid #4a2210;background:linear-gradient(#ffe8c9,#f5be92);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.85),0 3px 0 #c97a2a,0 6px 10px rgba(40,16,6,.25);display:grid;place-items:center}
 .zj-x svg{width:18px;height:18px;fill:none;stroke:#4a2210;stroke-width:3;stroke-linecap:round}
-.chez .annz{position:absolute;left:12px;top:56px;width:44px;height:44px;border-radius:50%;background:rgba(11,44,69,.86);display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .3s}.chez .annz.vu{opacity:1;pointer-events:auto}
+.chez .annz{position:absolute;left:12px;top:calc(var(--ht) + 56px);width:44px;height:44px;border-radius:50%;background:rgba(11,44,69,.86);display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .3s}.chez .annz.vu{opacity:1;pointer-events:auto}
 .haloz{background:radial-gradient(circle,rgba(255,226,150,.62),rgba(255,215,130,.22) 42%,transparent 68%)}.nuitz .haloz{background:radial-gradient(circle,rgba(255,190,96,.6),rgba(255,160,80,.2) 44%,transparent 68%);scale:1.15;mix-blend-mode:screen}
 .zj-ong,.zj-b{flex:none;position:relative;z-index:2;display:flex;gap:5px;padding:5px;background:var(--zj-f);border-radius:18px;box-shadow:0 3px 10px rgba(4,32,54,.5);width:calc(var(--lg) - 24px)}
 .zj-ong{margin-top:-14px}
@@ -345333,10 +345334,11 @@ header button{width:56px;display:grid;place-items:center}
 .suitz{flex:none;margin-top:6px;display:flex;gap:6px;width:calc(100% + 28px);overflow-x:auto;touch-action:pan-x;scrollbar-width:none;padding:3px 16px}.fe .suitz button{flex:0 0 38px;height:34px;min-height:0;margin:0;padding:0;border-radius:12px;background:#fff;box-shadow:0 2px 0 #cfe6ea;font-size:17px;font-weight:800;display:grid;place-items:center;color:var(--encre)}.fe .suitz button:has(img){flex-basis:41px}.suitz img{width:34px;height:27px;object-fit:contain}.fe .suitz [aria-pressed=true]{outline:3px solid #f58d86;outline-offset:-1px}
 .nomc{margin:8px 0 6px;min-height:34px;display:flex;align-items:center;gap:12px;font-size:16px;color:var(--encre)}.fe .lien{background:#fff;border-radius:14px;padding:4px 12px;min-height:34px;font-size:14px;font-weight:800;color:#2a5c6d;box-shadow:0 2px 0 #b5d6dc;margin:0}
 .pers,.finz .galet{display:inline-flex;align-items:center;gap:7px}.basz .pers{padding:8px 16px 8px 12px}
-.chez .zj-ville{position:absolute;right:64px;top:max(12px,var(--haut));min-height:42px;padding:0 15px;border-radius:21px;background:rgba(11,44,69,.86);color:#fff;font-weight:800;font-size:15px}
+.chez .zj-ville{position:absolute;right:64px;top:calc(var(--ht) + 12px);min-height:42px;padding:0 15px;border-radius:21px;background:rgba(11,44,69,.86);color:#fff;font-weight:800;font-size:15px}
 /* « Ailleurs » : les endroits et les jeux, chacun avec son image */
 .ailz .avz{display:grid;place-items:center}.ailz .avz img{max-width:100%;max-height:58px;object-fit:contain}.ailz .miz{width:46px;height:56px}
 </style><div id="jeu" hidden>
+  <i id="hautm"></i>
   <header>
     <button id="retour" aria-label="Retour"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M20 12H5m6-6-6 6 6 6" fill="none" stroke="#0b2f4a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="titre"><b id="nom"></b><small id="niv"></small></div>
@@ -345718,14 +345720,17 @@ const coeur = '<svg viewBox="0 0 24 24"><path d="M12 21C-2 12 3 3 8 3.4c2.6.2 4 
 
 /* scène */
 let scene = null, couche = null, passage = 0; // passage : temps qu'un décor attend avant de commencer, quand il arrive en glissant
-let S = { s: 1, W: 384, H: 700, x: 0 }, enCours = null;
+let S = { s: 1, W: 384, H: 700, x: 0, y: 0, T: 0 }, enCours = null;
+/* la barre d'état du téléphone (heure, batterie) : la scène commence dessous, comme les boutons du haut (header, style.css). S.y = sa hauteur en
+   pixels, S.T = la même en points de la scène. Un décor posé en haut de la scène doit donc monter jusqu'à -S.T pour toucher le bord de l'écran */
+const hautE = () => parseFloat(getComputedStyle($("#hautm")).height) || 0;
+const mesure = (H0 = 0) => { const w = innerWidth, h = innerHeight, y = hautE(), s = Math.min(w / 384, (h - y) / (H0 || 664)); return { s, W: w / s, H: H0 || (h - y) / s, x: (w - 384 * s) / 2, y, T: y / s }; };
 const taille = () => {
-  const w = innerWidth, h = innerHeight, s = Math.min(w / 384, h / 664);
-  S = { s, W: w / s, H: h / s, x: (w - 384 * s) / 2 };
+  const w = innerWidth; S = mesure(); const s = S.s;
   CAL.hote.style.setProperty("--vw", w / 100 + "px");
-  scene.style.cssText = `width:384px;height:${S.H}px;transform:translate(${S.x}px,0) scale(${s})`;
+  scene.style.cssText = `width:384px;height:${S.H}px;transform:translate(${S.x}px,${S.y}px) scale(${s})`;
 };
-const pt = (e) => [(e.clientX - S.x) / S.s, e.clientY / S.s];
+const pt = (e) => [(e.clientX - S.x) / S.s, (e.clientY - S.y) / S.s];
 /* sur ordinateur (pas un téléphone ni une tablette) : on joue à la souris, et sur un écran large on voit autour de la scène (les pièces voisines, toute la ville) */
 const PC = !Appareil.tactile(), estSouris = (e) => e.pointerType === "mouse";
 /* chaque dessin posé reçoit ses propres identifiants : une copie cachée ailleurs (l'accueil) ne casse pas ses dégradés ni ses découpes */
@@ -345738,7 +345743,7 @@ const el = (html, cls = "", st = "") => {
 const met = (html, cls, st) => scene.appendChild(el(html, cls, st));
 
 /* pose un objet par le milieu du bas ; glisse, dans le temps, sans jamais créer de calque */
-const PLEIN = (h = S.H + 120) => `left:${-(S.W - 384) / 2 - 1}px;top:0;width:${S.W + 2}px;height:${h}px;`; // un voile sur tout l'écran, pas plus
+const PLEIN = (h = S.H + 120) => `left:${-(S.W - 384) / 2 - 1}px;top:${-S.T}px;width:${S.W + 2}px;height:${h + S.T}px;`; // un voile sur tout l'écran, pas plus
 const vif = (o) => { const t = performance.now(); if (t - (o.tv || 0) < 70) { o.vif || (o.el.classList.add("vif"), (o.vif = 1)); clearTimeout(o.fv); o.fv = setTimeout(() => { o.el.classList.remove("vif"); o.vif = 0; }, 500); } o.tv = t; }; // il suit le doigt : son calque à lui, le temps du geste
 const pose = (o, x, y, k = 1, r = 0) => {
   vif(o); o.x = x; o.y = y; o.k = k; o.r = r;
@@ -345825,7 +345830,7 @@ const recolte = (jeu, n, neuf) => { const b = CAL.gagne(jeu, n, neuf); return b 
 /* un panneau qui monte du bas : la liste des voisins, les endroits où aller, ma façade */
 const AMPOULE = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 3a6.500 6.500 0 0 0-3.800 11.800c.6.500.8 1 .8 1.700h6c0-.7.200-1.200.8-1.700A6.500 6.500 0 0 0 12 3z" fill="#ffe08a" stroke="#0b2f4a" stroke-width="2" stroke-linejoin="round"/><path d="M9.500 20h5" stroke="#0b2f4a" stroke-width="2.200" stroke-linecap="round"/></svg>';
 const CROIX = '<svg viewBox="0 0 18 18" width="18" height="18"><path d="M3 3l12 12M15 3 3 15" fill="none" stroke="#4a2210" stroke-width="3" stroke-linecap="round"/></svg>';
-const feuille = (h, cls = "") => { const f = met(`<div class="fe ${cls}">${h}</div>`, "voilef", ""); f.style.cssText = `left:${-(S.W - 384) / 2}px;width:${S.W}px;height:${S.H}px`; requestAnimationFrame(() => f.classList.add("vu")); f.addEventListener("pointerdown", (ev) => ev.stopPropagation()); return f; };
+const feuille = (h, cls = "") => { const f = met(`<div class="fe ${cls}">${h}</div>`, "voilef", ""); f.style.cssText = `left:${-(S.W - 384) / 2}px;top:${-S.T}px;width:${S.W}px;height:${S.H + S.T}px`; requestAnimationFrame(() => f.classList.add("vu")); f.addEventListener("pointerdown", (ev) => ev.stopPropagation()); return f; };
 const range = (f) => { f.classList.remove("vu"); f.style.pointerEvents = "none"; setTimeout(() => f.remove(), 420); };
 
 let partie = 0; // une animation d'une ancienne partie ne doit rien changer à la nouvelle
@@ -345930,16 +345935,18 @@ const retiens1 = (p) => (FIL ? FIL.note(p) : (dernier = p)), reprise = () => (FI
 /* PC : pendant qu'on tire le bord de la fenêtre, la scène change seulement d'échelle, rien ne bouge ni ne recommence. Une fois la fenêtre
    posée, on la refait une seule fois à sa vraie taille, si elle a vraiment changé de forme et que rien n'est en main ni en train de passer */
 const suitFenetre = () => {
-  const w = innerWidth, h = innerHeight, H = S.H, s = Math.min(w / 384, h / H); S = { s, W: w / s, H, x: (w - 384 * s) / 2 };
-  CAL.hote.style.setProperty("--vw", w / 100 + "px"); scene.style.transform = `translate(${S.x}px,0) scale(${s})`; clearTimeout(tFen); tFen = setTimeout(refait, 260);
+  S = mesure(S.H);
+  CAL.hote.style.setProperty("--vw", innerWidth / 100 + "px"); scene.style.transform = `translate(${S.x}px,${S.y}px) scale(${S.s})`; clearTimeout(tFen); tFen = setTimeout(refait, 260);
 };
 const refait = () => {
-  if (!enCours || !couche || couche.fixe) return; const w = innerWidth, h = innerHeight, s = Math.min(w / 384, h / 664), f = couche.forme; if (Math.abs(f[0] - w / s) < 3 && Math.abs(f[1] - h / s) < 3) return;
+  if (!enCours || !couche || couche.fixe) return; const n = mesure(), f = couche.forme; if (Math.abs(f[0] - n.W) < 3 && Math.abs(f[1] - n.H) < 3) return;
   if (vic.classList.contains("vu") || RAC.querySelector(".voilef.vu,.voile.vu")) return; // un panneau est ouvert, ou une fin se joue (couche.fixe) : l'écran suivant aura la bonne taille
   if (PAS || tenu !== null) return void (tFen = setTimeout(refait, 260));
   repris = dernier; const o = JEUX[enCours].garde1 && JEUX[enCours].garde1(); try { ouvre(enCours); } finally { dernier = repris; repris = null; } JEUX[enCours].remet1 && o !== undefined && JEUX[enCours].remet1(o);
 };
 addEventListener("resize", () => { if (!enCours || !couche) return; if (PC) return suitFenetre(); if (innerWidth !== lw) { lw = innerWidth; ouvre(enCours); } else taille(); });
+/* la barre d'état paraît ou disparaît pendant qu'on joue : même chose, la scène se refait à sa nouvelle place */
+window.ResizeObserver && new ResizeObserver(() => { if (enCours && couche && couche.isConnected && Math.abs(hautE() - S.y) > 1) suitFenetre(); }).observe($("#hautm"));
 
 /* ---------- la souris ----------
    Seul le bouton gauche joue ; le navigateur n'emporte jamais une image ; un bouton relâché sans qu'on l'ait su (hors de la fenêtre, un autre
@@ -347031,7 +347038,7 @@ const flotte = (x) => {
       const pret = met(`<button class="corail" style="width:100%">${D.place ? "Ouvrir la place" : FIL && FIL.visite ? "Retour en ville" : D.gens && D.gens.length > 1 ? "Bienvenue chez vous !" : "Bienvenue chez toi !"}</button>`, "calque", `left:52px;width:280px;position:absolute;top:${S.H - 78}px;z-index:75`);
 
       /* les envies : l'habitant dit une phrase, à toi de deviner */
-      const pil = met(`<img class="av" alt="" src="${IU(`${D.h.i}`)}"><span class="mot"></span><span class="coeurs">${D.E.map((_, i) => `<i data-e="${i}">${coeur}</i>`).join("")}</span>`, "pilule envie", "left:14px;right:14px;top:62px;z-index:74"); pil.dataset.pil = 1;
+      const pil = met(`<img class="av" alt="" src="${IU(`${D.h.i}`)}"><span class="mot"></span><span class="coeurs">${D.E.map((_, i) => `<i data-e="${i}">${coeur}</i>`).join("")}</span>`, "pilule envie", `left:14px;right:14px;top:${Math.max(62, 62 / S.s)}px;z-index:74`); pil.dataset.pil = 1;
       let vu = 0, etaient = D.E.map(() => false);
       const affiche = () => { const tout = etaient.every(Boolean), g = !tout && D.gens && D.gens[D.E[vu][2] || 0], av = $(".av", pil); $(".mot", pil).textContent = tout ? D.place ? D.mot : D.gens && D.gens.length > 1 ? "On se sent chez nous !" : "Je me sens chez moi !" : entre2(D.E[vu][1]); const im = IU(g ? g.i : D.h.i); if (av.getAttribute("src") !== im) av.src = im; av.style.scale = g && g.petit ? 0.66 : 1; [...pil.querySelectorAll("i")].forEach((e, i) => { e.className = (etaient[i] ? "ok" : "") + (i === vu && !etaient.every(Boolean) ? " ici" : ""); }); };
       const compte = (muet) => {
@@ -347338,7 +347345,7 @@ const flotte = (x) => {
     const yv = S.H * 0.52, V = met("", "abs", `width:384px;height:${S.H}px;z-index:80`);
     if (neuve !== null && !passage) V.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900 });
     $("#refaire").style.visibility = "hidden"; $("#nom").textContent = "Le village"; $("#niv").textContent = `${mem.faites.length} maison${mem.faites.length > 1 ? "s" : ""}`;
-    V.innerHTML = `<svg class="abs" width="2400" height="${S.H}" style="left:-1000px"><defs><linearGradient id="vn" x2="0" y2="1"><stop stop-color="#1b4a7c"/><stop offset=".6" stop-color="#2d7298"/><stop offset="1" stop-color="#2a6486"/></linearGradient></defs><rect width="2400" height="${S.H}" fill="url(#vn)"/><path d="M0 ${yv - 130}Q500 ${yv - 230} 1050 ${yv - 140}T1500 ${yv - 170}T2400 ${yv - 120}V${S.H}H0Z" fill="#23597e"/><path d="M0 ${yv - 20}Q700 ${yv - 90} 1120 ${yv - 30}T2400 ${yv - 40}V${S.H}H0Z" fill="#8d8a86"/><path d="M0 ${yv + 110}Q900 ${yv + 60} 1260 ${yv + 100}T2400 ${yv + 90}V${S.H}H0Z" fill="#a39a88"/><path d="M0 ${yv + 220}Q900 ${yv + 180} 1300 ${yv + 220}T2400 ${yv + 200}V${S.H}H0Z" fill="#b3a78f"/></svg>`;
+    V.innerHTML = `<svg class="abs" width="2400" height="${S.H}" style="left:-1000px;overflow:visible"><defs><linearGradient id="vn" x2="0" y2="1"><stop stop-color="#1b4a7c"/><stop offset=".6" stop-color="#2d7298"/><stop offset="1" stop-color="#2a6486"/></linearGradient></defs><rect y="${-S.T}" width="2400" height="${S.H + S.T}" fill="url(#vn)"/><path d="M0 ${yv - 130}Q500 ${yv - 230} 1050 ${yv - 140}T1500 ${yv - 170}T2400 ${yv - 120}V${S.H}H0Z" fill="#23597e"/><path d="M0 ${yv - 20}Q700 ${yv - 90} 1120 ${yv - 30}T2400 ${yv - 40}V${S.H}H0Z" fill="#8d8a86"/><path d="M0 ${yv + 110}Q900 ${yv + 60} 1260 ${yv + 100}T2400 ${yv + 90}V${S.H}H0Z" fill="#a39a88"/><path d="M0 ${yv + 220}Q900 ${yv + 180} 1300 ${yv + 220}T2400 ${yv + 200}V${S.H}H0Z" fill="#b3a78f"/></svg>`;
     for (const [n, x, y, w] of [["algues", 26, yv + 30, 58], ["corail", 356, yv + 40, 54], ["immeuble", 480, yv + 20, 150], ["epave", -150, yv + 60, 220]]) V.append(el(img(n), "abs", `width:${w}px;left:${x - w / 2}px;top:${y - w / T[n]}px;filter:brightness(.8) saturate(.9)`));
     const PL = [[108, yv + 70, 0.92], [286, yv + 100, 0.96], [182, Math.min(yv + 250, S.H - 96), 1.05]];
     const GENS = [];
@@ -347567,19 +347574,19 @@ const cadeau = (petit) => `<svg viewBox="0 0 92 84"><g class="couv">${vol("M4 22
   const habitant = (h, w, z = 40) => { const l = h === "hippo" ? w * 0.52 : w, q = { el: met(`<div class="flot">${img(h)}${FIL && FIL.D.h.i === h ? suite(FIL.D, w) : ""}</div>`, "pose rien", `width:${l}px;height:${l / T[h]}px;z-index:${z}`), w: l, h: l / T[h] }; q.el.dataset.hote = 1; return q; };
   const signes = (g, x, y, n = 4) => { for (let i = 0; i < n; i++) { const e = met(`<svg viewBox="0 0 24 24">${JEUX.signes[g]}</svg>`, "pose rien", `width:30px;height:30px;opacity:0;z-index:70;transform:translate(${x - 15 + (i - (n - 1) / 2) * 26}px,${y - 15}px)`); if (calme) { e.remove(); continue; } e.animate([{ opacity: 0, translate: "0 10px" }, { opacity: 1, offset: 0.25 }, { opacity: 0, translate: "0 -80px" }], { duration: 1500, delay: i * 130 }).finished.then(() => e.remove()).catch(() => {}); } };
   /* aide : ce que fait le bouton « Indice », quand l'étape en a un ; il s'efface avec une réponse vide */
-  const pilule = (t, aide) => { const p = met(`<img class="av" alt="" src="${IU(`${FIL.D.h.i}`)}"><span style="flex:1">${t}</span>${aide ? `<button class="aidez" aria-label="Un indice">${AMPOULE}Indice</button>` : ""}`, "pilule", "left:14px;right:14px;top:62px;z-index:60"); if (aide) $(".aidez", p).onclick = aide; return (x) => ($("span", p).innerHTML = x); };
+  const pilule = (t, aide) => { const p = met(`<img class="av" alt="" src="${IU(`${FIL.D.h.i}`)}"><span style="flex:1">${t}</span>${aide ? `<button class="aidez" aria-label="Un indice">${AMPOULE}Indice</button>` : ""}`, "pilule", `left:14px;right:14px;top:${Math.max(62, 62 / S.s)}px;z-index:60`); if (aide) $(".aidez", p).onclick = aide; return (x) => ($("span", p).innerHTML = x); };
   const eauF = () => eau(["#c9edf0", "#7ccad8", "#3a97b4"], ["#000", "#000"]);
 
   /* ---------- dernier regard : la vieille chambre à retenir, sans chrono ---------- */
   JEUX.regard = {
     nom: "Dernier regard", fond: () => eau(["#e9d3a4", "#dcbf8c", "#a9764f"], ["#000", "#000"]),
     jouer() {
-      const moi = partie, vit = () => partie === moi, D = FIL.D, z = Math.max(1.2, S.H / 700), sol = S.H - 176 * z + 52, lum = D.gauche === D.haut ? 262 : 122, bas = S.H - 62;
-      const L = -(S.W - 384) / 2 - 1; met(`<div class="abs" style="left:0;top:0;width:${S.W + 2}px;height:${S.H + 2}px;overflow:hidden">${PEINT.chambre(D.n, S.W + 2, S.H + 2, z, lum - L)}</div>`, "abs rien", `left:${L}px;top:0;width:${S.W + 2}px;height:${S.H + 2}px`);
+      const moi = partie, vit = () => partie === moi, D = FIL.D, z = Math.max(1.2, (S.H + S.T) / 700), sol = S.H - 176 * z + 52, lum = D.gauche === D.haut ? 262 : 122, bas = S.H - 62;
+      const L = -(S.W - 384) / 2 - 1; met(`<div class="abs" style="left:0;top:0;width:${S.W + 2}px;height:${S.H + S.T + 2}px;overflow:hidden">${PEINT.chambre(D.n, S.W + 2, S.H + S.T + 2, z, lum - L)}</div>`, "abs rien", `left:${L}px;top:${-S.T}px;width:${S.W + 2}px;height:${S.H + S.T + 2}px`);
       const [a, b, c] = D.memoire.map((id) => MEUBLES[id]), xa = D.gauche ? 128 : 256, xb = D.gauche ? 298 : 86, x0 = D.haut ? xa : xb, k = Math.min(1.06, S.H / 700), xc = c.g !== "mur" ? x0 : lum > 192 ? 86 : 298; // accroché au mur : à l'écart du hublot
       const T2 = [[a, Math.max((a.w * k) / 2 + 12, Math.min(372 - (a.w * k) / 2, xa)), sol], [b, Math.max((b.w * k) / 2 + 8, Math.min(376 - (b.w * k) / 2, xb)), sol + 6], [c, xc, c.g === "plafond" ? 128 + c.ht * k : 262 * k]];
       PEINT.boite(PEINT.peint(384, 60, 0, sol - 30, (g) => T2.slice(0, 2).forEach(([m, x]) => PEINT.ovale(g, x, 32, m.w * k * 0.46, 7, 0.45)), 1));
-      if (c.g === "plafond") met("", "abs rien", `left:${xc - 1}px;top:0;width:2px;height:132px;background:#6d5f5d`);
+      if (c.g === "plafond") met("", "abs rien", `left:${xc - 1}px;top:${-S.T}px;width:2px;height:${132 + S.T}px;background:#6d5f5d`);
       met(img(["z-tapis-t_vagues", "z-tapis-t_rond", "z-tapis-t_corail"][D.n % 3]), "abs rien", `left:42px;top:${sol + 22}px;width:300px`).firstChild.style.width = "100%";
       T2.forEach(([m, x, y]) => { const w = m.w * k, h = m.ht * k, e = met(dessin(m.id), "abs rien", `left:${x - w / 2}px;top:${y - h}px;width:${w}px;height:${h}px`); e.dataset.obj = m.id; });
       /* les coins du viseur */
@@ -347880,7 +347887,7 @@ const basse = () => barre.offsetHeight / S.s;
   JEUX.rejouer = {
     nom: "Rejouer", niv: () => "Une étape seule", fond: () => eau(["#dff3f2", "#c4e6ea", "#a5d5de"], ["#000", "#000"]),
     jouer() {
-      const n = JEUX.memoire().niv || {}, c = met(`<div class="rejg">${L.map(([k, t]) => `<button class="rej" data-i="${k}"><b>${t}</b><small>${k === "maison" ? "Pour le plaisir" : `Niveau ${(n[k] || 0) + 1}`}</small></button>`).join("")}</div>`, "rejz", `left:0;top:0;width:384px;height:${S.H - basse()}px;--ht:${70 / S.s}px`);
+      const n = JEUX.memoire().niv || {}, c = met(`<div class="rejg">${L.map(([k, t]) => `<button class="rej" data-i="${k}"><b>${t}</b><small>${k === "maison" ? "Pour le plaisir" : `Niveau ${(n[k] || 0) + 1}`}</small></button>`).join("")}</div>`, "rejz", `left:0;top:${-S.T}px;width:384px;height:${S.H + S.T - basse()}px;--ht:${70 / S.s + S.T}px`);
       c.querySelectorAll(".rej").forEach((b) => b.prepend(vignette[b.dataset.i]())); c.addEventListener("click", (e) => { const b = e.target.closest("[data-i]"); b && !PAS && JEUX.va1(b.dataset.i); });
     },
   };
@@ -347895,7 +347902,8 @@ JEUX.cite = {
   get nom() { return this.ici().nom; }, niv() { const c = this.ici(); return `${Object.keys(JEUX.memoire().ville).filter((v) => v < NV && villeDe(+v) === c).length} sur ${c.n} installés`; }, fond() { return eau(this.ici().ciel, ["#000", "#000"]); },
   jouer() {
     const VI = JEUX.cite.ici(), v0 = VI.v0, NB = VI.n, mem = JEUX.memoire(), moi = partie, vit = () => partie === moi, neuve = mem.neuve ?? null; JEUX.cite.vue = VILLES.indexOf(VI); mem.neuve = null; JEUX.garde();
-        const W = VI.W, H = 860, bb = basse(), yc = S.H - bb - 94, haut = yc - 752, yz = yc - 70, bord = (S.W - 384) / 2, xMin = Math.min(0, 384 + bord - W), xMax = bord > (W - 384) / 2 ? (384 - W) / 2 : -bord;
+        const W = VI.W, H = 860, bb = basse(), yc = S.H - bb - 94, haut = yc - 752, bord = (S.W - 384) / 2, xMin = Math.min(0, 384 + bord - W), xMax = bord > (W - 384) / 2 ? (384 - W) / 2 : -bord;
+    let yz = yc - 78; // où Zeni parle : juste au-dessus du bouton, sans le toucher
     const V = met(`<img alt="" src="${IU(VI.fond)}" draggable="false" style="width:${W}px;height:${H}px"><div class="abs" style="left:0;top:${H - 1}px;width:${W}px;height:130px;overflow:hidden"><img alt="" src="${IU(VI.fond)}" draggable="false" style="position:absolute;left:0;top:0;width:${W}px;height:${H}px;transform:scaleY(-1)"></div>${S.W > W ? [-W + 1, W - 1].map((x) => `<img alt="" src="${IU(VI.fond)}" draggable="false" style="position:absolute;left:${x}px;top:0;max-width:none;width:${W}px;height:${H}px;transform:scaleX(-1)">`).join("") : ""}`, "abs cite", `width:${W}px;height:${H}px;top:${haut}px`), dans = (h, c, st) => V.appendChild(el(h, c, st));
     const O = { x: 0 }, lim = (x) => S.W > W ? (384 - W) / 2 : Math.max(Math.min(xMin, xMax), Math.min(Math.max(-bord, xMin) , x));
     /* hors de l'écran, un habitant ne flotte pas : rien ne tourne pour rien, et il ne garde pas de calque en mémoire */
@@ -347920,8 +347928,10 @@ JEUX.cite = {
     const w = JEUX.voyage.etat(), DS = JEUX.voyage.maison(suivant), pas = JEUX.voyage.noms[JEUX.voyage.etapes(suivant)[w.i || 0]], [t1, t2] = fini && !fait ? ["Décorer la place", VI.nom + " est au complet"] : part ? ["Cap sur " + SV.nom, "Une nouvelle ville t’attend"] : ["Continuer", `Déménagement ${suivant < NV ? suivant - villeDe(suivant).v0 + 1 : suivant + 1}${pas ? " · " + pas.nom : ""}`];
     const bt = met(`<button class="corail"><span class="rond">${img(fini && !fait ? "lampions" : DS.h.i)}</span><span><b>${t1}</b><small>${t2}</small></span><svg viewBox="0 0 24 24" width="30" height="30"><path d="M9 5l7 7-7 7" fill="none" stroke="#4a1512" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`, "abs suitev", `top:${yc}px;left:14px;width:356px;z-index:20`); $(".corail", bt).onclick = suite1;
     /* la ville qu'on regarde, et ses voisines : une flèche pâle dit qu'une ville n'est pas encore ouverte */
-    const kv = VILLES.indexOf(VI), ouverte = (k) => k >= 0 && k < VILLES.length && (k === 0 || suivant >= VILLES[k].v0), nb = Object.keys(mem.ville).filter((v) => v < NV && villeDe(+v) === VI).length, court = S.H < 700, fl = (d) => (kv + d < 0 || kv + d >= VILLES.length ? "<span></span>" : `<button data-d="${d}" class="${ouverte(kv + d) ? "" : "pasla"}" aria-label="${VILLES[kv + d].nom}"><svg viewBox="0 0 24 24" width="24" height="24"><path d="${d < 0 ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"}" fill="none" stroke="#0b2f4a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`);
-    const vil = met(`${fl(-1)}<div><b>${VI.nom}</b><small aria-label="${nb} maisons sur ${NB}"><i><u style="width:${(nb / NB) * 100}%"></u></i>${nb} sur ${NB}</small></div>${fl(1)}`, "abs selv" + (court ? " court" : ""), `top:${(court ? 10 : 66) / S.s}px;z-index:20`); vil.onclick = (e) => { const b = e.target.closest("[data-d]"); if (!b || PAS) return; const k = kv + +b.dataset.d; ouverte(k) ? ville(k) : zeni(`<b>${VILLES[k].nom}</b> s’ouvrira quand ${VI.nom} sera au complet.`, yz, 3400); };
+    const kv = VILLES.indexOf(VI), ouverte = (k) => k >= 0 && k < VILLES.length && (k === 0 || suivant >= VILLES[k].v0), nb = Object.keys(mem.ville).filter((v) => v < NV && villeDe(+v) === VI).length, fl = (d) => (kv + d < 0 || kv + d >= VILLES.length ? "<span></span>" : `<button data-d="${d}" class="${ouverte(kv + d) ? "" : "pasla"}" aria-label="${VILLES[kv + d].nom}"><svg viewBox="0 0 24 24" width="24" height="24"><path d="${d < 0 ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"}" fill="none" stroke="#0b2f4a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`);
+    /* écran court : le nom de la ville se glisse entre les deux boutons du haut, s'il y tient vraiment (de g à d, en pixels) ; sinon il va dessous */
+    const L0 = innerWidth, L1 = Math.min(480, L0), g = (L0 - L1) / 2 + (L0 < 440 ? 64 : 132), d1 = (L0 + L1) / 2 - 122, lv = Math.min(228, (d1 - g) / S.s), court = S.H < 700 && lv >= 160, fv = lv < 200 ? 32 : 40;
+    const vil = met(`${fl(-1)}<div><b>${VI.nom}</b><small aria-label="${nb} maisons sur ${NB}"><i><u style="width:${(nb / NB) * 100}%"></u></i>${nb} sur ${NB}</small></div>${fl(1)}`, "abs selv" + (court ? " court" : ""), `top:${(court ? 10 : 66) / S.s}px;z-index:20${court ? `;left:${((g + d1) / 2 - S.x) / S.s - lv / 2}px;width:${lv}px;grid-template-columns:${fv}px 1fr ${fv}px;--nv:${Math.min(17, (lv - 2 * fv) / 8).toFixed(1)}px` : ""}`); vil.onclick = (e) => { const b = e.target.closest("[data-d]"); if (!b || PAS) return; const k = kv + +b.dataset.d; ouverte(k) ? ville(k) : zeni(`<b>${VILLES[k].nom}</b> s’ouvrira quand ${VI.nom} sera au complet.`, yz, 3400); };
     const gain = mem.gain || ""; mem.gain = "";
     /* la fête, quand une maison vient de s'installer */
     const BF = neuve === null ? [] : Array.from({ length: 16 }, (_, i) => { const w = 18 + ((i * 7) % 26); return dans(`<svg viewBox="0 0 76 76">${bulleSVG(38)}</svg>`, "abs rien", `width:${w}px;height:${w}px;opacity:0;z-index:12`); });
@@ -347946,6 +347956,7 @@ JEUX.cite = {
       const v = +s.maison, D = JEUX.voyage.maison(v); JEUX.zeni.compte("visites", v); mem.vis = { n: VOYAGE + v, o: mem.ville[v] }; FIL = { v, D, E: ["maison"], e: "maison", i: 0, visite: 1, libre: 1, cle: "vis", nom: "Chez eux", note() {}, fini(o) { mem.ville[v] = o; mem.vis = null; FIL = null; mem.ou = v; JEUX.garde(); enchaine("cite", "fondu"); } }; mem.ou = v; JEUX.garde(); ouvre("maison");
     };
     const ou = neuve ?? mem.ou ?? Math.max(v0, Math.min(suivant, v0 + NB)); mem.ou = null; va(192 - LOTS[ou - v0][0]);
+    if (neuve === null && ![2, 3].some((k) => mem.ville[v0 + 4 * Math.floor((ou - v0) / 4) + k])) yz = yc - 178; // rien de bâti devant : Zeni se tient entre les deux rangées, sans cacher les pancartes
     if (neuve !== null) { setTimeout(() => vit() && JEUX.zeni.offre(), passage + 4300); passage || calme ? setTimeout(() => vit() && fete(), passage + 400) : fete(); if (neuve < v0 + NB - 1 && Math.floor((neuve - v0) / 4) !== Math.floor((neuve - v0 + 1) / 4)) setTimeout(() => vit() && !D0 && O.x === lim(192 - LOTS[ou - v0][0]) && va(192 - LOTS[neuve - v0 + 1][0], 2200), passage + 6400); }
     else setTimeout(() => vit() && JEUX.zeni.offre(), passage + 1500);
     if (neuve !== null) return void (JEUX.cite.essai = { O, va, LOTS, GENS });
@@ -348091,7 +348102,7 @@ const PEINT = (() => {
   /* ---------- le port : la ville au loin, posée sur la ligne y, et le quai en dessous ---------- */
   const port = (ville, y, yq = y) => {
     const z = Math.max(1, (S.W + 40) / 1100), zq = Math.max(z, (S.H + 4 - yq) / 400), im = (n, h, z) => `<img alt="" draggable="false" src="${IU(n)}" style="position:absolute;max-width:none;left:0;top:0;width:${1100 * z}px;height:${h}px">`, st = (t, z) => `left:${192 - 550 * z}px;top:${t}px;width:${1100 * z}px;height:0`;
-    met(im("port-fond-" + ville, 720 * z, z) + `<div class="abs" style="left:0;top:-400px;width:100%;height:402px;background:${["#cfeee6", "#d2ede5", "#c2eae0", "#b9a6e6"][ville]}"></div>`, "abs rien", st(y - 462 * z, z));
+    met(im("port-fond-" + ville, 720 * z, z) + `<div class="abs" style="left:0;top:-600px;width:100%;height:602px;background:${["#cfeee6", "#d2ede5", "#c2eae0", "#b9a6e6"][ville]}"></div>`, "abs rien", st(y - 462 * z, z));
     met(im("port-quai-" + ville, 400 * zq, zq) + `<div class="abs" style="left:0;top:${400 * zq - 2}px;width:100%;height:500px;background:${["#cdb888", "#d9b196", "#dddcca", "#d7ccdd"][ville]}"></div>`, "abs rien", st(yq, zq));
   };
 
@@ -348310,7 +348321,7 @@ const PEINT = (() => {
       let yy = quai + 36;
       for (const r of rangs.map((r) => r.map((i) => O[i]))) { const hr = Math.max(...r.map((o) => o.h)) * k, lr = r.reduce((t, o) => t + o.w * k + 8, -8); let x = 192 - lr / 2; yy += hr; for (const o of r) { o.qx = x + (o.w * k) / 2; o.qy = yy; x += o.w * k + 8; pose(o, o.qx, o.qy, k); } yy += 12; }
 
-      const pil = met(`<img class="av" alt="" src="${IU(FIL ? FIL.D.h.i : "pieuvre")}"><span style="flex:1"></span><button class="aidez" data-aide aria-label="Un indice">${AMPOULE}Indice</button>`, "pilule", "left:14px;right:14px;top:62px;z-index:44");
+      const pil = met(`<img class="av" alt="" src="${IU(FIL ? FIL.D.h.i : "pieuvre")}"><span style="flex:1"></span><button class="aidez" data-aide aria-label="Un indice">${AMPOULE}Indice</button>`, "pilule", `left:14px;right:14px;top:${Math.max(62, 62 / S.s)}px;z-index:44`);
       const poses1 = (sauf) => O.filter((o) => o.pos && o !== sauf), compte = () => { const n = O.filter((o) => !o.pos).length; $("span", pil).textContent = FIL && FIL.D.mot && FIL.E[0] === "bateau" && n === O.length ? FIL.D.mot : !n ? "On largue les amarres !" : n === 1 ? "Encore un meuble" : `Encore ${n} meubles`; return !n; };
       const corps = (o, L2, ms) => calme || $(".corps", o.el).animate(L2, { duration: ms, easing: "ease-out" });
       // l'arrivée d'un meuble : il s'écrase un peu, le bateau s'enfonce puis remonte avec toute sa charge
@@ -348415,7 +348426,7 @@ const coquille = (forme, coul, motif) => {
   const OX = 0.74, OY = 0.73, PEAU = { corail: ["#f0805f", "#c85a45"], lagon: ["#4fa6b8", "#357f93"], miel: ["#e0a63f", "#b67f2c"], lilas: ["#a586c4", "#7d5fa0"] }, CO = Object.keys(PEAU), MO = ["pois", "rayures", "etoiles", "uni"], FO = ["ronde", "tour"];
   const BOUCHE = { ravi: "M-2-3q6 8 12 0", triste: "M0 1q4-5 8 0", neutre: "M0-1h8" };
   const crabe = (peau, w) => `<svg style="overflow:visible;position:absolute;left:0;top:0;width:1px;height:1px">${crabeDe(...PEAU[peau], w * 0.0122)}</svg>`, visage = (e, v) => $(".bouche", e).setAttribute("d", BOUCHE[v]);
-  const decor = (n) => { const w = Math.max(1152, S.W + 20, (1152 * S.H) / 856); const [u, p] = MUR("fond-" + n); met(`<img alt="" draggable="false" src="${u}" style="position:absolute;top:0;height:100%;${p}">`, "abs rien", `height:${(w * 1892) / 2534}px;width:${w}px;left:${192 - w / 2}px;top:${S.H - (w * 860) / 1152}px`); };
+  const decor = (n) => { const w = Math.max(1152, S.W + 20, (1152 * (S.H + S.T)) / 856); const [u, p] = MUR("fond-" + n); met(`<img alt="" draggable="false" src="${u}" style="position:absolute;top:0;height:100%;${p}">`, "abs rien", `height:${(w * 1892) / 2534}px;width:${w}px;left:${192 - w / 2}px;top:${S.H - (w * 860) / 1152}px`); };
   const coeurs = (x, y, n = 3, g = "coeur") => { if (calme) return; for (let i = 0; i < n; i++) { const e = met(`<svg viewBox="0 0 24 24">${JEUX.signes[g]}</svg>`, "abs rien", `width:28px;height:28px;left:${x - 14 + (i - (n - 1) / 2) * 24}px;top:${y - 14}px;z-index:80;opacity:0`); e.animate([{ opacity: 0, translate: "0 8px" }, { opacity: 1, offset: 0.25 }, { opacity: 0, translate: "0 -64px" }], { duration: 1200, delay: i * 90 }).finished.then(() => e.remove()).catch(() => {}); } };
   const mele = (r, L) => L.map((x) => [r(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
   const hop = (e, n = 1) => calme || e.animate([{ translate: "0 0", scale: "1 1" }, { translate: "0 -16px", scale: ".96 1.05" }, { translate: "0 0", scale: "1.06 .92" }, { translate: "0 0", scale: "1 1" }], { duration: 460, iterations: n });
@@ -348779,12 +348790,12 @@ const FACADES = (() => {
       const moi = partie, vit = () => partie === moi, SIG = JEUX.signes, dep = veut || (hote ? { visite: hote, retour: hote.retour } : { vue: "d" }), vis = !!dep.visite; veut = null; hote = null; const retour = dep.retour, zl = CAL.look(); FIL = null; if (vis) hote = Object.assign(dep.visite, { retour }); const z = etat();
       const E = { vue: "d", on: dep.on || "m" }, W = S.W, X0 = (W - 384) / 2, large = Math.min(W, 620);
       /* ---------- l'écran ---------- */
-      JEUX.zeni.visite = vis; const tab = !!JEUX.onglet("zeni"), HT = S.H - (tab ? basse() : 0), PB = vis ? 14 : 256, Hd = HT - PB + 14, Hh = Math.max(196, Math.min(300, HT * 0.3)), kd = vis ? S.H / 680 : Math.min(1, Hd / 478), kh = Math.min(1.100, Hh / 262), yT = 500 - Hd / kd;
+      JEUX.zeni.visite = vis; const tab = !!JEUX.onglet("zeni"), HT = S.H + S.T - (tab ? basse() : 0), /* l'écran entier, barre d'état comprise : les hauteurs d'ici partent du bord, S.T au-dessus de la scène */ PB = vis ? 14 : 256, Hd = HT - PB + 14, Hh = Math.max(196, Math.min(300, HT * 0.3)), kd = vis ? HT / 680 : Math.min(1, (Hd - S.T) / 478), kh = Math.min(1.100, Hh / 262), yT = 500 - Hd / kd;
       const C = met(`<div class="zj-scene"><div class="vuez"><div class="monde"></div></div><h2>Chez ${vis ? z.nom : "Zeni"}</h2><button class="zj-ville" data-z="ville">Ma ville</button><button class="corail cou" data-z="cou">Dire coucou</button><button class="zj-x" data-z="x" aria-label="Fermer"><svg viewBox="0 0 18 18"><path d="M3 3l12 12M15 3 3 15"/></svg></button><button class="annz" data-z="ann" aria-label="Annuler"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M9 6L4 11l5 5M4.500 11H14q5.500 0 5.500 4.700T14 20.300H10" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
-        <div class="zj-ong" role="tablist">${[["h", "Habiller"], ["q", "Quêtes"], ["d", "Décorer"]].map(([v, n]) => `<button role="tab" data-z="vue" data-v="${v}" aria-selected="${v === "d"}">${n}<i></i></button>`).join("")}</div><div class="zj-t" role="tablist"></div><div class="tiroir"><div class="rangee"></div><p class="rng">Ranger ici</p></div><div class="vuez tenu"><div class="monde"></div></div>`, "chez abs" + (tab ? " onglet" : ""), `left:${-X0}px;width:${W}px;height:${HT}px;--lg:${large}px`);
+        <div class="zj-ong" role="tablist">${[["h", "Habiller"], ["q", "Quêtes"], ["d", "Décorer"]].map(([v, n]) => `<button role="tab" data-z="vue" data-v="${v}" aria-selected="${v === "d"}">${n}<i></i></button>`).join("")}</div><div class="zj-t" role="tablist"></div><div class="tiroir"><div class="rangee"></div><p class="rng">Ranger ici</p></div><div class="vuez tenu"><div class="monde"></div></div>`, "chez abs" + (tab ? " onglet" : ""), `left:${-X0}px;top:${-S.T}px;width:${W}px;height:${HT}px;--lg:${large}px;--ht:${S.T}px`);
       const q$ = (s) => $(s, C), sc = q$(".zj-scene"), vue = q$(".zj-scene .vuez"), monde = q$(".zj-scene .monde"), tenu = q$(".tenu"), main = q$(".tenu .monde"), dans = (h, c, st) => monde.appendChild(el(h, c, st));
       const cam = { k: 1, tx: 0, ty: 0 }, cadre = (ms = 600) => { const d = E.vue === "d", k = d ? kd : kh, Hs = d ? Hd : Hh; cam.k = k; cam.tx = W / 2 - 576 * k; cam.ty = d ? Hd - (500 + H0) * k : Hh - (460 + H0) * k; const t = ms && !calme ? `${ms}ms cubic-bezier(.35,.1,.2,1)` : "0s"; vue.style.webkitMaskImage = vue.style.maskImage = W > 1152 * k ? "linear-gradient(90deg,transparent,#000 130px,#000 calc(100% - 130px),transparent)" : ""; for (const v of [vue, tenu]) (v.style.transition = `transform ${t}`), (v.style.transform = `translate(${cam.tx}px,${cam.ty}px) scale(${k})`); sc.style.transition = `height ${t}`; sc.style.height = Hs + "px"; };
-      const piece = ([x, y]) => [(x + X0 - cam.tx) / cam.k - 384, (y - cam.ty) / cam.k - H0];
+      const piece = ([x, y]) => [(x + X0 - cam.tx) / cam.k - 384, (y + S.T - cam.ty) / cam.k - H0];
       /* ---------- la pièce peinte : chaque couche se change seule ---------- */
       const mur = dans("", "abs rien", `left:-384px;top:${-H0}px;width:1152px;height:524px;z-index:0`), dehors = dans("", "abs rien rondz", `left:${FZ.x - 63}px;top:${FZ.y - 63}px;width:126px;height:126px;z-index:2`), sol = dans("", "abs rien", `left:-384px;top:${SOLZ}px;width:1152px;height:176px;z-index:3`);
       dans(img("z-hublot"), "abs rien", `left:${FZ.x - 88}px;top:${FZ.y - 88}px;width:176px;z-index:3`); dans(img("z-corniche"), "abs rien", `left:-384px;top:${Math.max(-H0, yT - 1)}px;width:1152px;z-index:9`);
@@ -348806,7 +348817,7 @@ const FACADES = (() => {
       const suit = (o) => { o.el.style.zIndex = zi(o); if (o.fil) { const y0 = Math.max(-H0, yT) + 18; o.fil.style.cssText += `;left:${o.x - 1}px;top:${y0}px;height:${Math.max(0, o.y - o.h - y0 + 6)}px;z-index:299`; } if (o.halo) { const [fx, fy] = FEU[o.i] || [50, 50]; o.halo.style.translate = `${o.x + o.w * (fx / 100 - 0.5)}px ${o.y - o.h * (1 - fy / 100)}px`; }; };
       const vaA = (o, x, y, ms = 380) => { const n = ms ? glisse(o, x, y, 1, ms) : (pose(o, x, y), Promise.resolve()); suit(o); return n; };
       const entre = (o) => { if (o.el.parentNode !== monde) monde.append(o.el); if (o.fil && !o.fil.parentNode) monde.append(o.fil); o.mis = true; o.el.classList.add("pose1"); if (o.vie === "lum") o.halo.classList.add("vu"), o.el.classList.remove("eteint"); }, sort = (o) => { o.mis = false; o.sur = null; o.el.classList.remove("pose1"); o.halo && o.halo.classList.remove("vu"); o.fil && o.fil.remove(); };
-      const borne = (v, a, b) => Math.max(Math.min(a, b), Math.min(b, v)), bx = (o, x) => borne(x, o.w * 0.44, 384 - o.w * 0.44), HM = Math.max(-H0, yT) + 28;
+      const borne = (v, a, b) => Math.max(Math.min(a, b), Math.min(b, v)), bx = (o, x) => borne(x, o.w * 0.44, 384 - o.w * 0.44), HM = Math.max(-H0, yT + S.T / kd) + 28;
       /* où l'objet se pose si on le lâche ici */
       const lieu = (o, x, y) => {
         if (o.g === "tapis") return { x: borne(x, 130, 254), y: borne(y, 480, 510) };
@@ -348855,7 +348866,7 @@ const FACADES = (() => {
       const gigue = (n = 3) => calme || corpsZ.animate([{ rotate: "0deg", translate: "0 0" }, { rotate: "-9deg", translate: "-5px -6px" }, { rotate: "9deg", translate: "5px 0" }, { rotate: "0deg", translate: "0 0" }], { duration: 760, iterations: n, easing: "ease-in-out" }), bond = (n = 2) => calme || corpsZ.animate([{ translate: "0 0", scale: "1 1" }, { translate: "0 -18px", scale: ".96 1.050" }, { translate: "0 0", scale: "1.050 .93" }, { translate: "0 0", scale: "1 1" }], { duration: 430, iterations: n });
       const signes = Array.from({ length: 10 }, () => dans('<svg viewBox="0 0 24 24"></svg>', "pose rien", "width:28px;height:28px;opacity:0;z-index:895")); let ns = 0;
       const signe = (g, x, y, n = 3) => { for (let i = 0; i < n; i++) { const e = signes[ns++ % 10], dx = (i - (n - 1) / 2) * 28 + Math.random() * 10; e.firstChild.innerHTML = SIG[g]; e.style.transform = `translate(${x - 14 + dx}px,${y - 14}px)`; calme || e.animate([{ opacity: 0, translate: "0 10px", scale: 0.5 }, { opacity: 1, translate: `${dx * 0.2}px -16px`, scale: 1, offset: 0.25 }, { opacity: 0, translate: `${dx * 0.5}px -76px`, scale: 1.100 }], { duration: 1700, delay: i * 160, easing: "ease-out" }); } };
-      const bulle = dans("<span></span>", "parole rien", "z-index:896"), dire = (t, ms = 2300) => { bulle.firstChild.textContent = t.replace(/ ([!?;:])/g, "\u00a0$1"); bulle.classList.add("vu"); clearTimeout(bulle.t); bulle.t = setTimeout(() => bulle.classList.remove("vu"), ms); const f = () => { if (!vit() || !bulle.classList.contains("vu")) return; bulle.style.transform = `translate(${borne(Zi.x, 100, 284)}px,${Math.max(HM + 78, Zi.y - 124)}px)`; requestAnimationFrame(f); }; f(); };
+      const bulle = dans("<span></span>", "parole rien", "z-index:896"), dire = (t, ms = 2300) => { bulle.firstChild.textContent = t.replace(/ ([!?;:])/g, "\u00a0$1"); bulle.classList.add("vu"); clearTimeout(bulle.t); bulle.t = setTimeout(() => bulle.classList.remove("vu"), ms); const f = () => { if (!vit() || !bulle.classList.contains("vu")) return; bulle.style.transform = `translate(${borne(Zi.x, 100, 284)}px,${Math.max(HM + (tab ? 94 : 78), Zi.y - 124)}px)`; requestAnimationFrame(f); }; f(); };
       const anim = (o, L, ms, plus) => calme || $(".corps", o.el).animate(L, { duration: ms, easing: "ease-in-out", ...plus }), rot = (o, L, ms, plus) => anim(o, L.map((a) => ({ rotate: a + "deg" })), ms, plus);
       let disque = false;
       /* chaque objet a sa façon de répondre */
@@ -348920,7 +348931,7 @@ const FACADES = (() => {
       const rng = q$(".tiroir");
       C.addEventListener("pointerdown", (e) => {
         if (P0 || E.vue !== "d") return; const c = e.target.closest(".ct"), [x, y] = pt(e); if (c) { P0 = { id: e.pointerId, x, y, carte: c, t: c.dataset.t, v: c.dataset.v, o: null, glis: 0, sl: q$(".rangee").scrollLeft, souris: e.pointerType === "mouse" }; return; }
-        if (e.target.closest("button") || y > Hd - 14) return; const [px, py] = piece([x, y]), L = mis().filter((o) => { const a = o.w / 2 + 10, h = o.g === "tapis" ? 0 : 10; return Math.abs(px - o.x) < a && py < o.y + 8 && py > o.y - o.h - h; }).sort((a, b) => zi(b) - zi(a)); let o = null, d = 1e9;
+        if (e.target.closest("button") || y + S.T > Hd - 14) return; const [px, py] = piece([x, y]), L = mis().filter((o) => { const a = o.w / 2 + 10, h = o.g === "tapis" ? 0 : 10; return Math.abs(px - o.x) < a && py < o.y + 8 && py > o.y - o.h - h; }).sort((a, b) => zi(b) - zi(a)); let o = null, d = 1e9;
         for (const q of L) { const k = Math.max(0, Math.abs(px - q.x) - q.w * 0.42) * 6 - zi(q) * 0.4 + (q.g === "tapis" ? 400 : 0); if (k < d) (d = k), (o = q); }
         const surZ = Math.abs(px - Zi.x) < 32 && py < Zi.y + 6 && py > Zi.y - 90 && (!o || zi(o) < +Zi.el.style.zIndex); P0 = { id: e.pointerId, x, y, prend: o, surZ, hub: Math.hypot(px - FZ.x, py - FZ.y) < FZ.r + 12 }; C.setPointerCapture(e.pointerId);
       });
@@ -348928,7 +348939,7 @@ const FACADES = (() => {
       C.addEventListener("pointermove", (e) => {
         if (!P0 || e.pointerId !== P0.id) return; const [x, y] = pt(e), dx = x - P0.x, dy = y - P0.y;
         if (!P0.o) { if (Math.hypot(dx, dy) < 9 && !P0.glis) return; if (P0.carte) { if (P0.glis || (P0.souris && Math.abs(dx) > Math.abs(dy))) { P0.glis = 1; q$(".rangee").scrollLeft = P0.sl - dx; return; } if (P0.t !== "m" || P0.carte.classList.contains("non") || dy > -6) return; if (plein()) return void (P0 = null); souleve(O[P0.v], x, y, e); } else if (P0.prend && !vis) souleve(P0.prend, x, y, e); else return; }
-        const o = P0.o, [px, py] = piece([x, y]), k = Math.min(1, 0.6 + (performance.now() - P0.t0) / 400), b = y > Hd - 4; o.an && o.an.cancel(); pose(o, px + P0.dx, py + P0.dy, b ? 0.62 : k); P0.avec.forEach(([q, a, c]) => pose(q, o.x + a * (b ? 0.62 : 1), o.y + c * (b ? 0.62 : 1), b ? 0.62 : 1)); P0.bal.suit(x); if (b !== P0.b) (P0.b = b), rng.classList.toggle("vise", b);
+        const o = P0.o, [px, py] = piece([x, y]), k = Math.min(1, 0.6 + (performance.now() - P0.t0) / 400), b = y + S.T > Hd - 4; o.an && o.an.cancel(); pose(o, px + P0.dx, py + P0.dy, b ? 0.62 : k); P0.avec.forEach(([q, a, c]) => pose(q, o.x + a * (b ? 0.62 : 1), o.y + c * (b ? 0.62 : 1), b ? 0.62 : 1)); P0.bal.suit(x); if (b !== P0.b) (P0.b = b), rng.classList.toggle("vise", b);
       });
       const lache = (e) => {
         if (!P0 || e.pointerId !== P0.id) return; const P = P0, o = P.o; P0 = null; rng.classList.remove("ouvre", "vise");
