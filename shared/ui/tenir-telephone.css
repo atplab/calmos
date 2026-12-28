@@ -50,3 +50,7 @@
     margin-inline: auto;
   }
 }
+/* Fenêtres centrées avec un long contenu (v2192) : entre l'heure et la barre du téléphone, jamais dessous ; le contenu défile dedans */
+body :is(.pt-legc, .aqnc, .fam-card, .apmc, .gorc, .chdb, .ccbox) {
+  max-height: min(88vh, calc(100dvh - 20px - 2 * max(env(safe-area-inset-top, 0px), var(--nb1, 0px))));
+}

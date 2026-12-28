@@ -120423,7 +120423,7 @@ function netUI() {
   ));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2191 · gs1444";
+const APPV = "v2192 · gs1445";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -221055,6 +221055,10 @@ window.HAUTJ = (cv) => {
     margin-inline: auto;
   }
 }
+/* Fenêtres centrées avec un long contenu (v2192) : entre l'heure et la barre du téléphone, jamais dessous ; le contenu défile dedans */
+body :is(.pt-legc, .aqnc, .fam-card, .apmc, .gorc, .chdb, .ccbox) {
+  max-height: min(88vh, calc(100dvh - 20px - 2 * max(env(safe-area-inset-top, 0px), var(--nb1, 0px))));
+}
 </style><script>/* Téléphone et tablette (v2189) : quand un jeu dépasse le bas de l'écran (petit écran, affichage agrandi dans les réglages du téléphone),
    il est réduit juste assez pour finir au-dessus de la barre de navigation. Un jeu ne défile pas : la dernière rangée était hors de portée.
    - jeux faits de cases et de boutons : zoom CSS du cadre (#app > .play, jamais la barre du haut), posé sur le cadre lui-même :
@@ -272237,6 +272241,16 @@ window.AQDECOTXT = {
 /* écrans bas (tablette en paysage) : la fiche défile. Classe posée par fiche() et non @media : le clavier ne compte pas */
 .aqad.petit .aqadd {
   font-size: 14px;
+  margin-top: 4px;
+}
+.aqad.petit .aqadg {
+  padding-top: 8px;
+}
+.aqad.petit .aqadp {
+  padding: 6px 22px calc(8px + var(--nb, 0px));
+}
+.aqad.petit .aqadt {
+  margin-top: 2px;
 }
 /* v1753 : nom latin à droite du nom */
 .aqadt {
@@ -272645,9 +272659,10 @@ body:has(.aqsh.open) #aqnm .aqadtk * {
       /* marge de la barre du téléphone : elle disparaît avec le clavier, la fiche garde la sienne */
       P.style.paddingBottom = perdu ? pb + "px" : "";
       perdu || (pb = parseFloat(getComputedStyle(P).paddingBottom) || 20);
-      const n = Math.round(Math.min(H * 0.46, 400) - 30);
-      n !== st && (P.style.top = (st = n) + "px");
       const bt = P.clientTop, tete = l.offsetTop + l.offsetHeight, hF = F.offsetHeight, hG = G.offsetHeight;
+      /* petit écran (v2192) : la fiche monte juste assez pour montrer « Adopter » au-dessus de la barre du téléphone */
+      const n = Math.max(150, Math.min(Math.round(Math.min(H * 0.46, 400) - 30), H - (bt + tete + M.offsetHeight + hF + hG + pb)));
+      n !== st && (P.style.top = (st = n) + "px");
       let p = 0, f = 0, g = 0, cache = obs;
       if (obs) {
         /* hauteur repliée : poignée, nom, lieu, boutons */
@@ -287125,17 +287140,28 @@ body:has(.cte, .ctk) #gtoast { z-index: 9150; }
   width: 100%;
   max-width: 420px;
   margin: 0 auto;
+  /* la barre du téléphone est comptée ici, hors de la hauteur de l'ardoise : la dernière ligne sortait du cadre (v2192) */
+  box-sizing: border-box;
+  padding-bottom: var(--nb1, 0px);
 }
 .ctk-ard {
   height: 100%;
   max-height: 230px;
   box-sizing: border-box;
-  padding: 12px 18px calc(12px + env(safe-area-inset-bottom, 0px));
+  padding: 12px 18px;
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
-@container (max-height: 196px) {
+@container (max-height: 229px) {
+  .ctk-ard { padding: 8px 18px 6px; gap: 6px; }
+  .ctk-ardo { padding: 3px 14px; border-width: 5px; }
+  .ctk-ardo b { margin-bottom: 1px; font-size: 16px; }
+  .ctk-ardn { font-size: 13px; }
+  .ctk-ardp { font-size: 14px; }
+  .ctk-ardo li { padding: 0; }
+}
+@container (max-height: 188px) {
   .ctk-ard { display: none; }
 }
 .ctk-ardo {
