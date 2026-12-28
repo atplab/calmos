@@ -1,6 +1,9 @@
 // Matchalot (id « matchalot ») : la porte d'entrée, seule partie du jeu dans index.html. Le jeu lui-même (dossier matchalot/, fait par
 // scripts/build-matchalot.js à partir de games/matchalot/) n'est chargé qu'à la première ouverture ; chaque monde seulement quand on y va.
-// Il remplace Aqua-match (id « match3 ») : dès que Matchalot est ouvert (GAV, shared/ui/deblocages.js), Aqua-match se cache, ses données restent.
+// Un jeu de plus, à côté d'Aqua-match (id « match3 »), qui ne change pas : deux cartes, deux sauvegardes, rien n'est copié de l'un à l'autre.
+/* LE DIFFICILE : fermé à la sortie (Naka, 28 déc. : « normal d'abord »), la lanterne dit « bientôt ». Mettre true pour l'ouvrir à ceux qui ont fini les 120 niveaux :
+   c'est le seul réglage à changer (d'abord les plateaux difficiles de l'épave, de la grotte et des abysses). */
+const MLDUR = !1;
 const mlMu = { on: !1 }; // vrai pendant un niveau : la musique de fond de l'app se tait (preferences.js)
 let mlCharge = null;
 /* niveaux finis : { n : en normal, d : en difficile } */

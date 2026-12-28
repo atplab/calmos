@@ -20,7 +20,7 @@
     ESSAIS = 3,
     GAIN = { g: 30, p: 10, eg: 20 };
   /* jeux à niveaux lancés par start() dont le niveau est le même pour tous (sans Sudoku, Fusion, Cuisine, Quiz) */
-  const JEUX = [ // match3 (Aqua-match) : refusé plus bas dès que Matchalot l'a remplacé
+  const JEUX = [ // match3 (Aqua-match) : refusé plus bas s'il est retiré (GCACHE, shared/ui/deblocages.js)
     "mots",
     "croises",
     "phrase",

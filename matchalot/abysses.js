@@ -155,7 +155,7 @@ MCL.mondes.abysses = function (self) {
    Signes et champs : GESTES.md. Coups et parties de départ : reglages.js (écrit par les outils). lieu : le rang du décor dans lieux.js. */
 (function (r, v) { if (typeof module === 'object' && module.exports) module.exports = v; else r.AquaMonde = v; })(typeof self !== 'undefined' ? self : this, {
   cle: 'abysses', titre: 'les abysses', de: 'des abysses', premier: 98, ancien: 56, flotte: 'lampe', fond: 0, partition: 'monde-6-abysses.js',
-  fin: { titre: 'La perle géante est trouvée !', mot: ['Sa lumière montre un passage :', 'il mène à la grande mangrove.'] },
+  fin: { titre: 'La perle géante est trouvée !', mot: ['Sa lumière montre un passage.', 'La suite arrive bientôt !'] },
   musiques: {
     lanternes: ['piano', 'kalimba', 'vibra', 'perc', 'contrebasse', 'clarinette', 'marimba', 'pizz', 'violons', 'violoncelles', 'guitare', 'flute', 'cor'],
     meduses: ['piano', 'harpe', 'vibra', 'contrebasse', 'perc', 'violoncelles', 'kalimba', 'flute', 'marimba', 'pizz', 'clarinette', 'violons', 'cor'],

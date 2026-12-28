@@ -58826,7 +58826,7 @@ const GAV = {
   neige: [2026, 11, 1],
   ricochets: [2026, 11, 3],
   /* Matchalot : pas de date encore (caché aux joueurs, visible en mode illimité). À remplacer par le samedi choisi, 10 h de l'Est,
-     donc 15 h UTC l'hiver : "2027-01-09T15:00:00Z". Ce jour-là, Aqua-match (match3) se cache tout seul, ses données restent. */
+     donc 15 h UTC l'hiver : "2027-01-09T15:00:00Z". Aqua-match (match3) reste à côté, sans changement. */
   matchalot: "2099-01-03T15:00:00Z",
 };
 const gOpenAt = (e) => {
@@ -58858,9 +58858,10 @@ try {
   } catch (e) {}
 })();
 // Jeux cachés le temps de les finir : "canal" (Bouchons au ponton, graphismes et lobby en cours)
+// Pour retirer Aqua-match plus tard, sur la demande de Naka : écrire "match3" ici, rien d'autre (sa carte, ses reprises et ses défis se cachent, sa sauvegarde reste)
 const GCACHE = [];
 function gHid0(e) {
-  return GCACHE.includes(e) || KILL.includes(e) || (Date.now() < gOpenAt(e) && !UNL()) || ("match3" === e && !gHid0("matchalot"));
+  return GCACHE.includes(e) || KILL.includes(e) || (Date.now() < gOpenAt(e) && !UNL());
 }
 function gHid(e) {
   return (
@@ -205147,7 +205148,10 @@ body.calm #gd .gdz > div {
 })();
 </script><script>// Matchalot (id « matchalot ») : la porte d'entrée, seule partie du jeu dans index.html. Le jeu lui-même (dossier matchalot/, fait par
 // scripts/build-matchalot.js à partir de games/matchalot/) n'est chargé qu'à la première ouverture ; chaque monde seulement quand on y va.
-// Il remplace Aqua-match (id « match3 ») : dès que Matchalot est ouvert (GAV, shared/ui/deblocages.js), Aqua-match se cache, ses données restent.
+// Un jeu de plus, à côté d'Aqua-match (id « match3 »), qui ne change pas : deux cartes, deux sauvegardes, rien n'est copié de l'un à l'autre.
+/* LE DIFFICILE : fermé à la sortie (Naka, 28 déc. : « normal d'abord »), la lanterne dit « bientôt ». Mettre true pour l'ouvrir à ceux qui ont fini les 120 niveaux :
+   c'est le seul réglage à changer (d'abord les plateaux difficiles de l'épave, de la grotte et des abysses). */
+const MLDUR = !1;
 const mlMu = { on: !1 }; // vrai pendant un niveau : la musique de fond de l'app se tait (preferences.js)
 let mlCharge = null;
 /* niveaux finis : { n : en normal, d : en difficile } */
@@ -273258,12 +273262,12 @@ body:has(.aqsh.open) #aqnm .aqadtk * {
       return Object.keys(o).filter((k) => +o[k] > 0).length + Object.values(f).reduce((a, b) => a + n0(b), 0);
     },
     wordle: () => n0(st.get("wd:fin", 0)),
-    matchalot: () => mlFaits().n + mlFaits().d, // normal et difficile
+    matchalot: () => mlFaits().n + (MLDUR ? mlFaits().d : 0), // normal, et difficile quand il est ouvert
     quiz: () => arr("qz:ok").length, // questions différentes réussies (bonne réponse), une fois chacune
   };
   /* jeux comptés seulement par SPEC (pas les vieilles clés c:<id>:<n>) */
   const SEUL = { quiz: 1 };
-  const TOT = { hoho: () => UNN, galac: () => 100, matchalot: () => (mlFaits().n >= 120 ? 240 : 120) };
+  const TOT = { hoho: () => UNN, galac: () => 100, matchalot: () => (MLDUR && mlFaits().n >= 120 ? 240 : 120) };
   function total(id, d) {
     let t = 0;
     if ("planetes" === id) return 60;
@@ -278508,7 +278512,7 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
     ESSAIS = 3,
     GAIN = { g: 30, p: 10, eg: 20 };
   /* jeux à niveaux lancés par start() dont le niveau est le même pour tous (sans Sudoku, Fusion, Cuisine, Quiz) */
-  const JEUX = [ // match3 (Aqua-match) : refusé plus bas dès que Matchalot l'a remplacé
+  const JEUX = [ // match3 (Aqua-match) : refusé plus bas s'il est retiré (GCACHE, shared/ui/deblocages.js)
     "mots",
     "croises",
     "phrase",

@@ -7,7 +7,7 @@ const GAV = {
   neige: [2026, 11, 1],
   ricochets: [2026, 11, 3],
   /* Matchalot : pas de date encore (caché aux joueurs, visible en mode illimité). À remplacer par le samedi choisi, 10 h de l'Est,
-     donc 15 h UTC l'hiver : "2027-01-09T15:00:00Z". Ce jour-là, Aqua-match (match3) se cache tout seul, ses données restent. */
+     donc 15 h UTC l'hiver : "2027-01-09T15:00:00Z". Aqua-match (match3) reste à côté, sans changement. */
   matchalot: "2099-01-03T15:00:00Z",
 };
 const gOpenAt = (e) => {
@@ -39,9 +39,10 @@ try {
   } catch (e) {}
 })();
 // Jeux cachés le temps de les finir : "canal" (Bouchons au ponton, graphismes et lobby en cours)
+// Pour retirer Aqua-match plus tard, sur la demande de Naka : écrire "match3" ici, rien d'autre (sa carte, ses reprises et ses défis se cachent, sa sauvegarde reste)
 const GCACHE = [];
 function gHid0(e) {
-  return GCACHE.includes(e) || KILL.includes(e) || (Date.now() < gOpenAt(e) && !UNL()) || ("match3" === e && !gHid0("matchalot"));
+  return GCACHE.includes(e) || KILL.includes(e) || (Date.now() < gOpenAt(e) && !UNL());
 }
 function gHid(e) {
   return (

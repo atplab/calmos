@@ -3,8 +3,9 @@
 class Mer {
   constructor(e) { this.e = e; const L = [...DONNEES.plongees.map(p => [p.nom, p.mondes.map(m => ({ k: m.k, nom: m.nom, n: m.niveaux.length }))])]; const nb = e.p2 ? 2 : 1; let a = 0; this.M = []; this.P = []; L.slice(0, nb).forEach(([nom, M], p) => { const de = a + 1; M.forEach((m, i) => { this.M.push({ ...m, p, j: this.M.length, tete: !i && p ? nom : '', de: a + 1, a: a + m.n }); a += m.n; }); this.P.push({ nom, de, a }); }); this.total = a; }
   /* une plongée s'ouvre en difficile quand elle est toute réussie en normal */
-  durOuvert(m) { return APP.tout() || this.e.faits >= this.P[m.p].a; }
-  get unDur() { return APP.tout() || this.e.faits >= this.P[0].a; }
+  durOuvert(m) { return APP.difficile && (APP.tout() || this.e.faits >= this.P[m.p].a); }
+  get unDur() { return APP.difficile && (APP.tout() || this.e.faits >= this.P[0].a); }
+  get motDur() { return APP.difficile ? 'Finis la première plongée pour ouvrir le difficile.' : 'Le difficile arrive bientôt.'; }
   prochain(nuit) { const e = this.e; if (!nuit) return e.faits < this.total ? e.faits + 1 : 0; const n = e.dur + 1, m = this.M.find(q => n >= q.de && n <= q.a); return m && this.durOuvert(m) ? n : 0; }
   ouvert(m, nuit) { return nuit ? this.durOuvert(m) : this.e.faits >= m.de - 1; }
   faits(m, nuit) { return borne((nuit ? this.e.dur : this.e.faits) - m.de + 1, 0, m.n); }
@@ -29,7 +30,7 @@ VERSIONS.d1 = class extends Vue {
   butNiveau(n, ouv = this.ouv) { const m = this.mer.monde(n), P = this.plan(ouv), haut = this.large ? 90 : 124, y = P[m.j].y, Y = y + this.pose(m.j, n - m.de)[1]; const a = y - haut - (m.j ? this.hc : 0), b = Y - this.H * .56; return borne(Math.max(a, b), 0, Math.max(0, P.fin - this.H)); }
   ouvre1(j) { const m = this.mer.M[j]; if (!this.mer.ouvert(m, this.nuit)) return this.dit(this.nuit ? `Finis d’abord : ${this.mer.P[m.p].nom}, en normal.` : `Finis d’abord : ${this.mer.M[j - 1].nom}.`); const a = this.ouv.slice(), b = a.map((_, i) => +(i === j)), s = this.sy, n = this.mer.prochain(this.nuit), z = this.butNiveau(n >= m.de && n <= m.a ? n : m.de, b); this.vy = 0; this.anime(420, u => { const k = doux(u); this.ouv = a.map((x, i) => lerp(x, b[i], k)); this.pl = this.plan(); this.sy = lerp(s, z, k); }, () => this.preparer()); }
   ferme1() { const a = this.ouv.slice(), s = this.sy, j = a.findIndex(o => o > .5), b = a.map(() => 0), P = this.plan(b), z = borne(P[j].y - this.H * .42, 0, Math.max(0, P.fin - this.H)); this.vy = 0; this.anime(380, u => { const k = doux(u); this.ouv = a.map(x => x * (1 - k)); this.pl = this.plan(); this.sy = lerp(s, z, k); }, () => this.preparer()); }
-  regler(nuit) { if (nuit === this.nuit) return; if (nuit && !this.mer.unDur) return this.dit('Finis la première plongée pour l’ouvrir.'); if (this.anim.length) return; this.anime(260, u => { this.rideau = u; }, () => { this.nuit = nuit; this.libere(); this.pl = null; this.place(); this.anime(360, u => { this.rideau = 1 - u; }); }); }
+  regler(nuit) { if (nuit === this.nuit) return; if (nuit && !this.mer.unDur) return this.dit(this.mer.motDur); if (this.anim.length) return; this.anime(260, u => { this.rideau = u; }, () => { this.nuit = nuit; this.libere(); this.pl = null; this.place(); this.anime(360, u => { this.rideau = 1 - u; }); }); }
   changer(q) { if (q === this.mode) return; this.mode = q; const a = this.mont, b = q === 'expedition' ? 1 : 0; this.anime(760, u => { this.mont = lerp(a, b, doux(u)); }); }
   toucher(n) { const E = this.e; if (this.nuit) return this.jouer(n, 2); if (n > E.faits + 1) return this.dit(`Réussis d’abord le niveau ${E.faits + 1}.`); this.jouer(n); }
   /* le cachalot du bord : on le tient, il descend ou remonte vite */

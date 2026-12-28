@@ -10,7 +10,7 @@
   const DOSSIER = 'matchalot/', charge1 = {}; let R = null, W = null, ecran = '', boucle = 0, attend = null;
 
   // ---------- la progression
-  const niv = () => st.get('ml:niv', {}) || {}, fait = clef => +niv()[clef] || 0, tout = () => UNL(), dur = () => tout() || TOUS.every(c => fait(c) > 0);
+  const niv = () => st.get('ml:niv', {}) || {}, fait = clef => +niv()[clef] || 0, tout = () => UNL(), dur = () => MLDUR && (tout() || TOUS.every(c => fait(c) > 0));
   // le prochain à faire : d'abord tout en normal, puis tout en difficile
   const prochain = () => { for (const d of dur() ? [1, 2] : [1]) { const c = TOUS.find(c => fait(c) < d); if (c) return [c, d]; } return null; };
   const mondeDe = clef => INDEX.findIndex(M => M.clefs.includes(clef)), numero = clef => rang(clef) + 1;
@@ -112,7 +112,7 @@
   const LECONS = new RegExp('^tj:((' + INDEX.map(M => M.k).join('|') + '):.+)');
   /* « Revoir les leçons » : celles déjà vues reviennent, dans tous les mondes */
   function revoir() { for (const k of Object.keys(localStorage)) { const m = LECONS.exec(k); if (m) { TJ.revoir(m[1]); st.set('tja:' + m[1], ''); } } for (const s of ['per', 'duo']) st.set('ml:su:' + s, 0); return TJ.coupe() ? 'Les tutoriels sont éteints dans Réglages.' : 'C’est prêt : ouvre un niveau.'; }
-  function brancher() { Object.assign(MCL.lobby.APP, { jouer: (n, d) => ouvrir(TOUS[n - 1], { diff: d }), sortir: partir, tout, revoir }); }
+  function brancher() { Object.assign(MCL.lobby.APP, { jouer: (n, d) => ouvrir(TOUS[n - 1], { diff: d }), sortir: partir, tout, revoir, difficile: MLDUR }); }
 
   // ---------- d'un écran à l'autre
   const attente = t => { const a = $id('mlattente'); if (a) { a.hidden = !t; a.textContent = t || ''; } };
@@ -124,7 +124,7 @@
   function ouvrir(clef, opt) {
     const m = mondeDe(clef); if (m < 0 || !R) return; opt = opt || {}; attend = clef; if (ecran !== 'jeu') attente('Un instant…');
     monde(m).then(() => { const N = Object.values(W.NIV).find(N => N.clef === clef); return poissons(N.lieu).catch(() => { }).then(() => {
-      if (attend !== clef || !R || !W || W.m !== m) return; attente(''); const J = W.J; mesurer(true); J.partie = null; let o = { diff: opt.diff || 1 }; const q = cours();
+      if (attend !== clef || !R || !W || W.m !== m) return; attente(''); const J = W.J; mesurer(true); J.partie = null; let o = { diff: MLDUR ? opt.diff || 1 : 1 }; const q = cours();
       if (q && q.clef === clef && (q.diff || 1) === o.diff) { if (q.neuf) o.essais = q.essais; else if (q.defis === 5 && q.id === N.id && q.sous === N.sous && !!q.temps === !!N.etapes[0].grilles.v.temps) o = q; }
       if (fait(clef) && TJ.vu(W.lecons.cle(N.n)) === 0) W.lecons.vue(N.n); if (o !== q && !o.essais && o.diff === 1 && W.lecons.active(N.n)) o.graine = N.graines[innerWidth > innerHeight ? 'h' : 'v'];
       J.lancer(N, o); J.decorSale = true; montrer('jeu'); sons.reveille(); sons.volume(volume()); if (!lecteur()) musique.jouer(N.musique); if (typeof rjAdd === 'function') rjAdd(ID);
@@ -148,7 +148,7 @@
 
   function ouvrirApp(o) {
     if (R) return; R = document.createElement('section'); R.id = 'mla'; R.innerHTML = HTML; if (!$id('mlcss')) { const s = document.createElement('style'); s.id = 'mlcss'; s.textContent = MCL.CSS; document.head.append(s); } document.body.append(R); taille = mesure = ''; ecran = '';
-    const q = cours(), p = q && TOUS.includes(q.clef) ? [q.clef, q.diff || 1] : prochain(); R.bk = window.__calmosBack; window.__calmosBack = retour;
+    const q = cours(), p = q && TOUS.includes(q.clef) && (MLDUR || q.diff !== 2) ? [q.clef, q.diff || 1] : prochain(); R.bk = window.__calmosBack; window.__calmosBack = retour;
     document.addEventListener('visibilitychange', surVisible); addEventListener('resize', surTaille); for (const n of ['pointerdown', 'pointerup', 'keydown']) addEventListener(n, surToucher, true);
     // le chemin : un doigt, la molette, les flèches, et des boutons pour qui n'a pas de doigt
     { const C = $id('mlchemin'); let d = null; const fin = e => { if (e.pointerId !== d) return false; d = null; return !!V; };
@@ -156,7 +156,7 @@
       C.addEventListener('pointermove', e => { if (V && e.pointerId === d) V.glisse(e.clientX, e.clientY, e.timeStamp / 1000); }); C.addEventListener('pointerup', e => { if (fin(e)) V.lache(); });
       for (const n of ['pointercancel', 'lostpointercapture']) C.addEventListener(n, e => { if (fin(e)) V.doigt = V.sur = null; });
       C.addEventListener('wheel', e => { if (V) { e.preventDefault(); V.molette((e.deltaY || e.deltaX) / V.k); } }, { passive: false }); C.addEventListener('contextmenu', e => e.preventDefault());
-      const FAIS = { retour: () => retour(), jouer: () => { const n = V.mer.prochain(V.nuit); if (V.recit) V.fini(true); else V.jouer(n || 1, V.nuit ? 2 : 1); }, guide: () => (V.gd ? V.fermeGuide() : V.ouvreGuide()), reglages: () => V.reglages(), dur: () => (V.mer.unDur ? V.regler(!V.nuit) : V.dit('Finis la première plongée pour ouvrir le difficile.')) };
+      const FAIS = { retour: () => retour(), jouer: () => { const n = V.mer.prochain(V.nuit); if (V.recit) V.fini(true); else V.jouer(n || 1, V.nuit ? 2 : 1); }, guide: () => (V.gd ? V.fermeGuide() : V.ouvreGuide()), reglages: () => V.reglages(), dur: () => (V.mer.unDur ? V.regler(!V.nuit) : V.dit(V.mer.motDur)) };
       for (const b of R.querySelectorAll('[data-ml]')) b.onclick = () => { if (V || b.dataset.ml === 'retour') FAIS[b.dataset.ml](); }; }
     // un seul doigt à la fois, sur toute la surface
     const P = $id('mlplateau'); let doigt = null; const J = () => W && W.J;

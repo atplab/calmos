@@ -185,7 +185,7 @@ VERSIONS.e1 = class extends VERSIONS.c1 {
     const { H, large, nuit } = this, ok = this.mer.unDur, x = large ? 60 : 46, y = H - (large ? 84 : 88), on = this.appuye('Difficulté'); this.couche(g, 'lienG', large, -8, y - 40, x + 16, 48, G => { G.translate(8, 40 - y); const P = []; for (let i = 0; i <= 14; i++) { const u = i / 14, v = 1 - u; P.push([v * v * -10 + 2 * u * v * (x + 3) + u * u * x, v * v * (y - 30) + 2 * u * v * (y - 31) + u * u * (y - 1)]); } corde(G, P, true); });
     if (nuit) { const im = this.garde('lueur', 140, 140, (G, w, h) => { const q = G.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); q.addColorStop(0, 'rgba(255,226,140,.75)'); q.addColorStop(.45, 'rgba(255,214,120,.24)'); q.addColorStop(1, 'rgba(255,210,110,0)'); G.fillStyle = q; G.fillRect(0, 0, w, h); }, .5); g.drawImage(im, x - 70, y - 42, 140, 140); }
     g.save(); g.translate(x, y - 4); g.rotate(.04 * Math.sin(t * 1.15 + 1)); const z = on ? .95 : 1; g.scale(z, z); this.couche(g, 'lampe', `${+nuit}${+ok}`, -46, -8, 92, 92, G => { G.translate(46, 8); this.lampe(G); }); g.restore();
-    this.zone(x - 44, y - 12, 88, 96, () => (ok ? this.regler(!nuit) : this.dit('Finis la première plongée pour ouvrir le difficile.')), 'Difficulté');
+    this.zone(x - 44, y - 12, 88, 96, () => (ok ? this.regler(!nuit) : this.dit(this.mer.motDur)), 'Difficulté');
   }
   lampe(g) {
     const { nuit } = this, ok = this.mer.unDur, N = nuit ? '#1a1f5e' : '#0d4257'; g.lineJoin = g.lineCap = 'round';
