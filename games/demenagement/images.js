@@ -18,6 +18,7 @@ window.DGIM = (() => {
     SITE = "https://atplab.github.io/calmos-updates/f/",
     VIDE = "data:,dg-",
     U = {}, // app : adresse locale de chaque image reçue
+    NU = {}, // app : l'inverse, adresse locale → nom (une adresse « blob: » ne dit plus de quelle image il s'agit)
     H = {}, // images reçues, gardées (le fichier, pas ses pixels) pour revenir aussitôt
     V = {}, // en route : nom → promesse
     R = new Set(); // racines à compléter
@@ -86,6 +87,7 @@ window.DGIM = (() => {
     const b = URL.createObjectURL(await r.blob());
     son(n) ? (H[n] = 1) : await image(n, b, 1);
     U[n] = b;
+    NU[b] = n;
     R.forEach((x) => (x.isConnected ? complete(x) : R.delete(x)));
   }
   /* une image, une seule fois ; un raté passager : un deuxième essai */
@@ -173,6 +175,6 @@ window.DGIM = (() => {
       .catch(() => (F.length = 0)) // plus de réseau : la suite reprendra au prochain écran
       .then(() => (suite = null));
   }
-  const nom = (u) => (NOM.exec(u) || [])[1];
+  const nom = (u) => NU[u] || (NOM.exec(u) || [])[1];
   return { SITE, app, avoir, nom, url, mur, grand, scene, suis, reste, tient: (v) => (pause = v), la: (n) => !!H[n] };
 })();

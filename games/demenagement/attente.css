@@ -38,6 +38,7 @@
   display: block;
   width: 100%;
   height: auto;
+  overflow: visible; /* ce que Zeni porte dépasse de son dessin : une tasse, un ami */
 }
 @keyframes dgflot {
   50% {

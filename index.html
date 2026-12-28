@@ -47215,6 +47215,7 @@ Object.assign(LANGUES.en.mots, {
   "Zeni déballe les cartons…": "Zeni is unpacking the boxes…",
   "Le jeu n’a pas pu s’ouvrir. Réessaie dans un moment.": "The game couldn’t open. Try again in a moment.",
   "Il faut du réseau la première fois, pour recevoir les images du jeu.": "You need a connection the first time, to get the game’s pictures.", "Ensuite, il marche aussi sans réseau.": "After that, it works offline too.",
+  "Les images du jeu n’arrivent pas.": "The game’s pictures aren’t coming through.", "Réessaie dans un moment.": "Try again in a moment.",
   "Une ville sous l’eau": "A town under the sea",
   "Aide les poissons à déménager : charge le bateau, range leurs pièces et regarde la ville se remplir, maison après maison.": "Help the fish move in: load the boat, set up their rooms and watch the town fill up, house after house.",
   "Une maison de plus s’allume dans la ville.": "One more house lights up in town.",
@@ -289623,6 +289624,7 @@ body.calm:has(#app .rg2) {
   display: block;
   width: 100%;
   height: auto;
+  overflow: visible; /* ce que Zeni porte dépasse de son dessin : une tasse, un ami */
 }
 @keyframes dgflot {
   50% {
@@ -348047,7 +348049,7 @@ const batis = (id) => {
 const VOILE = 0.004, delai = (ms) => new Promise((r) => setTimeout(r, ms)), image2 = () => Promise.race([new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))), delai(120)]);
 let PAS = null; // le passage en cours
 /* reçues d'abord, toutes : sans réseau, l'écran le dit et on réessaie ; rien d'incomplet ne se montre */
-const sure = async (f, encore) => { for (;;) { try { return await f(); } catch {} if (!encore()) return; await CAL.panne(); if (!encore()) return; } };
+const sure = async (f, encore) => { for (;;) { try { return await f(); } catch (e) { console.warn("Port-Calmos", e); } if (!encore()) return; await CAL.panne(); if (!encore()) return; } };
 const recues = async (c, encore, plus) => { await sure(() => CAL.scene(c, CAL.suit), encore); await Promise.all([...plus, ...[...c.querySelectorAll("une-facade,une-porte")].map((e) => e.prete)]); };
 const prete = async (c) => {
   const L = new Set(); c.querySelectorAll("image").forEach((e) => L.add(e.getAttribute("href"))); c.querySelectorAll('[style*="url("]').forEach((e) => { const m = /url\(["']?([^"')]+)/.exec(e.style.background || e.style.backgroundImage || ""); m && L.add(m[1]); });
@@ -349474,7 +349476,7 @@ const flotte = (x) => {
         clos = true; bri && bri.hud(); annul.classList.remove("vu"); photo(false); mini && mini.classList.remove("vu"); pil.style.opacity = plan.style.opacity = 0; FL.forEach((b) => b.classList.remove("vu"));
         const nuit = el("", "calque", `position:absolute;${PLEIN()}background:rgba(13,42,88,.72)`), voile = dans(M.nuit(0.34), "calque abs", "z-index:15"), porte = dans(M.fermee() + `<div class="abs" style="width:0;height:0">${M.nuit(0.28)}</div>`, "calque abs", "z-index:90");
         scene.insertBefore(nuit, vue); vue.style.zIndex = 3; cam.loin = true; cadre(LX, LY, HK, 1500);
-        occupe++; const l = m.de("lit")[0], couche = (q, o, dx, y0) => { const la = o.sur === "plafond"; (q === Q ? nage : (...a) => nageA(q, ...a))(o.x + dx, la ? o.y - o.h - y0 + q.h : o.y + y0, 1850).then(() => vit() && penche(q, la)); }; couche(Q, l, 4, -34); { const PL = m.de("petitlit"), L2 = m.de("lit"); AUTRES.forEach((q, i) => { const petit = q.w < 60 && PL.length, b = petit ? PL[i % PL.length] : L2[1] || l; couche(q, b, petit ? 0 : L2[1] ? 0 : 40, -30); }); }
+        occupe++; const l = m.de("lit")[0], auLit = (q, o, dx, y0) => { const la = o.sur === "plafond"; (q === Q ? nage : (...a) => nageA(q, ...a))(o.x + dx, la ? o.y - o.h - y0 + q.h : o.y + y0, 1850).then(() => vit() && penche(q, la)); }; auLit(Q, l, 4, -34); { const PL = m.de("petitlit"), L2 = m.de("lit"); AUTRES.forEach((q, i) => { const petit = q.w < 60 && PL.length, b = petit ? PL[i % PL.length] : L2[1] || l; auLit(q, b, petit ? 0 : L2[1] ? 0 : 40, -30); }); }
         await attends(1550); if (!vit()) return; nuit.classList.add("vu"); voile.classList.add("vu"); tous.forEach((o) => allume(o));
         await attends(1500); if (!vit()) return; porte.classList.add("vu"); if (/[te]/.test(M.murs)) [...vue.children].forEach((e) => e !== porte && e.animate([{ opacity: getComputedStyle(e).opacity }, { opacity: 0 }], { duration: calme ? 1 : 700, fill: "forwards" })); await attends(1500); if (!vit()) return;
         const nn = ici().n; if (FIL && FIL.v < NV) { mem.ville[FIL.v] = plie(); garde(); return FIL.fini(); } mem.faites = mem.faites.filter((f) => f.n !== nn).concat({ n: nn, o: plie() }).slice(-3); ici().o = null; garde(); if (FIL) return FIL.fini(); mem.village = 1; garde(); village(nn);
@@ -351425,6 +351427,7 @@ window.DGIM = (() => {
     SITE = "https://atplab.github.io/calmos-updates/f/",
     VIDE = "data:,dg-",
     U = {}, // app : adresse locale de chaque image reçue
+    NU = {}, // app : l'inverse, adresse locale → nom (une adresse « blob: » ne dit plus de quelle image il s'agit)
     H = {}, // images reçues, gardées (le fichier, pas ses pixels) pour revenir aussitôt
     V = {}, // en route : nom → promesse
     R = new Set(); // racines à compléter
@@ -351493,6 +351496,7 @@ window.DGIM = (() => {
     const b = URL.createObjectURL(await r.blob());
     son(n) ? (H[n] = 1) : await image(n, b, 1);
     U[n] = b;
+    NU[b] = n;
     R.forEach((x) => (x.isConnected ? complete(x) : R.delete(x)));
   }
   /* une image, une seule fois ; un raté passager : un deuxième essai */
@@ -351580,7 +351584,7 @@ window.DGIM = (() => {
       .catch(() => (F.length = 0)) // plus de réseau : la suite reprendra au prochain écran
       .then(() => (suite = null));
   }
-  const nom = (u) => (NOM.exec(u) || [])[1];
+  const nom = (u) => NU[u] || (NOM.exec(u) || [])[1];
   return { SITE, app, avoir, nom, url, mur, grand, scene, suis, reste, tient: (v) => (pause = v), la: (n) => !!H[n] };
 })();
 </script><script id="dmgp">/* Le jeu de déménagement et le reste de Calmos (refait, déc. 2026 ; jeu : DMGO, dans index.src.html).
@@ -351667,7 +351671,7 @@ window.DMG = (() => {
         const va = () => {
           removeEventListener("online", va);
           encore = enPanne = null;
-          W && attente(0);
+          W && (O && O.vu ? range() : attente(0)); // en pleine partie, l'écran d'attente s'en va ; à l'ouverture, il reste jusqu'à la première scène
           ok();
         };
         encore = va;
@@ -351889,8 +351893,10 @@ window.DMG = (() => {
     const q = (s) => W.querySelector(s);
     if (void 0 === non && W.classList.contains("non")) return;
     W.classList.toggle("non", !!non);
-    q("p").textContent = T(non ? "Il faut du réseau la première fois, pour recevoir les images du jeu." : "Zeni déballe les cartons…");
-    q("small").textContent = non ? T("Ensuite, il marche aussi sans réseau.") : "";
+    /* on ne parle de réseau que s'il manque vraiment ; sinon, c'est l'envoi des images qui n'a pas marché */
+    const hors = !1 === navigator.onLine;
+    q("p").textContent = T(!non ? "Zeni déballe les cartons…" : hors ? "Il faut du réseau la première fois, pour recevoir les images du jeu." : "Les images du jeu n’arrivent pas.");
+    q("small").textContent = !non ? "" : T(hors ? "Ensuite, il marche aussi sans réseau." : "Réessaie dans un moment.");
     CAL.suit(...AV);
   }
   function range() {

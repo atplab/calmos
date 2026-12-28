@@ -4,6 +4,7 @@ Object.assign(LANGUES.en.mots, {
   "Zeni déballe les cartons…": "Zeni is unpacking the boxes…",
   "Le jeu n’a pas pu s’ouvrir. Réessaie dans un moment.": "The game couldn’t open. Try again in a moment.",
   "Il faut du réseau la première fois, pour recevoir les images du jeu.": "You need a connection the first time, to get the game’s pictures.", "Ensuite, il marche aussi sans réseau.": "After that, it works offline too.",
+  "Les images du jeu n’arrivent pas.": "The game’s pictures aren’t coming through.", "Réessaie dans un moment.": "Try again in a moment.",
   "Une ville sous l’eau": "A town under the sea",
   "Aide les poissons à déménager : charge le bateau, range leurs pièces et regarde la ville se remplir, maison après maison.": "Help the fish move in: load the boat, set up their rooms and watch the town fill up, house after house.",
   "Une maison de plus s’allume dans la ville.": "One more house lights up in town.",
