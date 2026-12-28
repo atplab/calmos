@@ -63,10 +63,12 @@
 
   // ---------- le lecteur de la page
   function creer(o) {
-    o = o || {}; let ctx = null, sortie = null, vol = null, coupe = !!o.coupe; const memo = new Map(), dernier = {}; let voix = 0;
+    o = o || {}; let ctx = null, sortie = null, vol = null, fx = null, force = o.force == null ? 1 : o.force, essai = force, coupe = !!o.coupe; const memo = new Map(), dernier = {}; let voix = 0;
     const L = {
-      reveille() { try { if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; ctx = new C({ latencyHint: 'interactive' }); const c = ctx.createDynamicsCompressor(); c.threshold.value = -14; c.ratio.value = 5; c.attack.value = .004; c.release.value = .18; sortie = ctx.createGain(); sortie.gain.value = .75; sortie.connect(c); vol = ctx.createGain(); vol.gain.value = o.volume ? o.volume() : 1; c.connect(vol); vol.connect(ctx.destination); } if (ctx.state !== 'running') ctx.resume(); } catch (e) { /* pas de son ici : le jeu continue */ } },
+      reveille() { try { if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; ctx = new C({ latencyHint: 'interactive' }); const c = ctx.createDynamicsCompressor(); c.threshold.value = -14; c.ratio.value = 5; c.attack.value = .004; c.release.value = .18; sortie = ctx.createGain(); sortie.gain.value = .75; sortie.connect(c); vol = ctx.createGain(); vol.gain.value = o.volume ? o.volume() : 1; fx = ctx.createGain(); fx.gain.value = Math.pow(force, 1.5); c.connect(fx); fx.connect(vol); vol.connect(ctx.destination); } if (ctx.state !== 'running') ctx.resume(); } catch (e) { /* pas de son ici : le jeu continue */ } },
       sortie: () => vol, volume(v) { if (vol) vol.gain.setTargetAtTime(v, ctx.currentTime, .1); }, // dans l'app : le volume des réglages, pour les sons et la musique
+      /* la force des sons, sans la musique : de 0 à 1 (le curseur de Paramètres). 0 se tait sans oublier l'ancienne ; garder() : on a lâché le curseur */
+      force(v) { if (v == null) return force; if (v > 0) essai = v; if (fx) fx.gain.setTargetAtTime(Math.pow(v, 1.5), ctx.currentTime, .03); }, garder() { force = essai; if (o.garde) o.garde(force); },
       dort() { if (ctx && ctx.state === 'running') ctx.suspend(); },
       joue(nom, x) {
         if (coupe || !ctx || ctx.state !== 'running' || voix > 14) return; const t = ctx.currentTime; if (t - (dernier[nom] || -1) < .045) return; dernier[nom] = t; const v = VAR[nom] ? VAR[nom](x || 0) : 0, cle = nom + v;
@@ -79,7 +81,7 @@
         const E = o.echelle && !coupe && ctx && ctx.state === 'running' && o.echelle(); if (!E || !E.length) return L.joue('note', n); const t = ctx.currentTime; if (t - (dernier.note || -1) < .045) return; dernier.note = t;
         let b = memo.get('bois0'); if (!b) { const e = synthe('bois', 0); b = ctx.createBuffer(1, e.length, TX); b.copyToChannel(e, 0); memo.set('bois0', b); }
         let i0 = E.findIndex(x => x >= 71); if (i0 < 0) i0 = 0; [1, .8, .57].forEach((v, j) => { const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.playbackRate.value = 440 * 2 ** ((E[Math.min(i0 + n - 1 + j, E.length - 1)] - 69) / 12) / 523.25; g.gain.value = v; s.connect(g); g.connect(sortie); voix++; s.onended = () => { voix--; g.disconnect(); }; s.start(t + j * .055); });
-      }, muet: () => coupe, couper(v) { coupe = v == null ? !coupe : !!v; if (o.change) o.change(coupe); if (!coupe) { L.reveille(); setTimeout(() => L.joue('touche'), 60); } },
+      }, muet: () => coupe, couper(v, silence) { coupe = v == null ? !coupe : !!v; if (o.change) o.change(coupe); if (!coupe) { L.reveille(); if (!silence) { L.force(force); setTimeout(() => L.joue('touche'), 60); } } },
       // on prépare les sons pendant les moments creux, pour qu'aucun ne retarde une image
       prepare() { const noms = Object.keys(S), file = []; for (const n of noms) if (VAR[n]) { const vu = new Set(); for (let i = 1; i < 19; i++) { const v = VAR[n](i); if (!vu.has(v)) { vu.add(v); file.push([n, v]); } } } else file.push([n, 0]); const suite = () => { if (!ctx) { setTimeout(suite, 700); return; } const q = file.shift(); if (!q) return; if (!memo.has(q[0] + q[1])) { const e = synthe(q[0], q[1]), b = ctx.createBuffer(1, e.length, TX); b.copyToChannel(e, 0); memo.set(q[0] + q[1], b); } (window.requestIdleCallback || (f => setTimeout(f, 40)))(suite); }; suite(); },
     };

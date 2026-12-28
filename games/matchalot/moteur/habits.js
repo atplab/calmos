@@ -21,6 +21,13 @@
     x.save(); O.galet(x, X, Y + e, W, H); x.clip(); O.galet(x, X + 2, Y + e + 2.4, W - 4, H + 6); x.lineWidth = 2; x.strokeStyle = C.reflet; x.stroke(); x.restore(); D.texte(x, t, X + W / 2, Y + e + H / 2 + 6.4, f, coul, 'center', W - 22); x.restore();
   };
   const CORAIL = { haut: ['#ffb4a4', [.5, '#ff8f84'], [1, '#ee666d']], bord: '#a83e52', reflet: 'rgba(255,240,232,.7)' }, grand = z => D.police(700, z.demi ? 17 : 20, 'F'), petit = z => D.police(800, z.demi ? 15 : 17, 'N');
+  /* un curseur de volume : son nom et ce qu'il vaut au-dessus, une rigole creuse qui se remplit de corail, et un galet de nacre à pousser du pouce */
+  const curseur = (x, z, v, tenu, choisi) => {
+    const h = 15, X = z.x + 2, W = z.w - 4, Y = z.cy - h / 2, xb = z.x0 + z.l * v, r = z.r * (tenu ? 1.1 : 1), ty = z.haut + Math.min(22, z.h * .38 + 2); x.save(); D.texte(x, z.t, z.x + 8, ty, D.police(700, 19, 'F'), '#fff', 'left'); D.texte(x, v > 0 ? Math.round(v * 100) + ' %' : z.curseur.zero, z.x + z.w - 8, ty, D.police(800, 16.5, 'N'), '#fff', 'right');
+    rr(x, X, Y, W, h, h / 2); x.fillStyle = deg(x, 0, Y, 0, Y + h, ['#062f45', '#0d4c66']); x.fill(); if (v > 0) { x.save(); x.clip(); rr(x, X, Y, v >= 1 ? W : xb - X, h, h / 2); x.fillStyle = deg(x, 0, Y, 0, Y + h, ['#ffb4a4', [.5, '#ff8f84'], [1, '#ee666d']]); x.fill(); x.restore(); } rr(x, X, Y, W, h, h / 2); x.lineWidth = 2; x.strokeStyle = '#a9dfe6'; x.stroke();
+    if (choisi) { x.beginPath(); x.arc(xb, z.cy, r + 6, 0, 7); x.lineWidth = 3; x.strokeStyle = '#ffe9a0'; x.stroke(); }
+    x.beginPath(); x.arc(xb, z.cy + 3.5, r + .8, 0, 7); x.fillStyle = '#7faabe'; x.fill(); x.beginPath(); x.arc(xb, z.cy, r, 0, 7); x.fillStyle = deg(x, 0, z.cy - r, 0, z.cy + r, ['#ffffff', [.55, '#eaf4f8'], [1, '#d3e5ee']]); x.fill(); x.lineWidth = 1.4; x.strokeStyle = '#7faabe'; x.stroke(); x.beginPath(); x.arc(xb, z.cy, r * .36, 0, 7); x.fillStyle = v > 0 ? '#ff8f84' : '#9db7c4'; x.fill(); x.restore();
+  };
   const boutons = (C, coul) => (x, z, appui) => (z.plein ? galet(x, z, appui, CORAIL, z.t, grand(z), '#4a0f1c') : galet(x, z, appui, C, z.t, petit(z), coul));
   const barre = (vide, plein, bord) => (x, X, Y, W, p, fini) => { x.save(); rr(x, X, Y, W, 7, 3.5); x.fillStyle = vide; x.fill(); if (p > 0 || fini) { x.save(); x.clip(); rr(x, X, Y, Math.max(7, W * (fini ? 1 : p)), 7, 3.5); x.fillStyle = plein; x.fill(); x.restore(); } rr(x, X, Y, W, 7, 3.5); x.lineWidth = 1.2; x.strokeStyle = bord; x.stroke(); x.restore(); };
 
@@ -33,7 +40,7 @@
   // ====================================================================== LA MARÉE : le cadre du plateau, l'eau qui monte
   const maree = { nom: 'Marée', sombre: true, creux: 30, tete: 58, etoilesDehors: true, enBas: true, duree: 620, coulTitre: '#fff', coulTexte: '#fff', coulBulles: '#fff', titre: 38,
     hud: { num: '#fff', mot: '#fff', coche: '#a6f0ea' }, barre: barre('#4d93a5', '#c9f7f4', '#0a3a4a'), bandeau: { bord: '#6b4a24', haut: '#2a8197', bas: '#1a657b', encre: '#fff' },
-    bouton: boutons({ haut: ['#ffffff', [.55, '#eaf4f8'], [1, '#d3e5ee']], bord: '#7faabe', reflet: '#fff' }, '#0b2f4a') };
+    curseur, bouton: boutons({ haut: ['#ffffff', [.55, '#eaf4f8'], [1, '#d3e5ee']], bord: '#7faabe', reflet: '#fff' }, '#0b2f4a') };
   // ---------- le but et les coups (les bonbonnes et leurs plaques : ecartes/compteurs/, trois-bonbonnes/ et sept-styles/)
   const mele = (a, b, u) => 'rgb(' + [0, 1, 2].map(i => Math.round(a[i] + (b[i] - a[i]) * u)).join() + ')', DEBUT = -112, TOUR = 224, angle = t => (DEBUT + TOUR * t) * Math.PI / 180 - Math.PI / 2;
   /* le cadran : une piste ronde, ce qui reste en couleur (pêche au début, eau ensuite), une aiguille arrondie, et le nombre */

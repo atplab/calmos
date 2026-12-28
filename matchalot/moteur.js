@@ -68,10 +68,12 @@ MCL.commun = (function (self) {
 
   // ---------- le lecteur de la page
   function creer(o) {
-    o = o || {}; let ctx = null, sortie = null, vol = null, coupe = !!o.coupe; const memo = new Map(), dernier = {}; let voix = 0;
+    o = o || {}; let ctx = null, sortie = null, vol = null, fx = null, force = o.force == null ? 1 : o.force, essai = force, coupe = !!o.coupe; const memo = new Map(), dernier = {}; let voix = 0;
     const L = {
-      reveille() { try { if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; ctx = new C({ latencyHint: 'interactive' }); const c = ctx.createDynamicsCompressor(); c.threshold.value = -14; c.ratio.value = 5; c.attack.value = .004; c.release.value = .18; sortie = ctx.createGain(); sortie.gain.value = .75; sortie.connect(c); vol = ctx.createGain(); vol.gain.value = o.volume ? o.volume() : 1; c.connect(vol); vol.connect(ctx.destination); } if (ctx.state !== 'running') ctx.resume(); } catch (e) { /* pas de son ici : le jeu continue */ } },
+      reveille() { try { if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; ctx = new C({ latencyHint: 'interactive' }); const c = ctx.createDynamicsCompressor(); c.threshold.value = -14; c.ratio.value = 5; c.attack.value = .004; c.release.value = .18; sortie = ctx.createGain(); sortie.gain.value = .75; sortie.connect(c); vol = ctx.createGain(); vol.gain.value = o.volume ? o.volume() : 1; fx = ctx.createGain(); fx.gain.value = Math.pow(force, 1.5); c.connect(fx); fx.connect(vol); vol.connect(ctx.destination); } if (ctx.state !== 'running') ctx.resume(); } catch (e) { /* pas de son ici : le jeu continue */ } },
       sortie: () => vol, volume(v) { if (vol) vol.gain.setTargetAtTime(v, ctx.currentTime, .1); }, // dans l'app : le volume des réglages, pour les sons et la musique
+      /* la force des sons, sans la musique : de 0 à 1 (le curseur de Paramètres). 0 se tait sans oublier l'ancienne ; garder() : on a lâché le curseur */
+      force(v) { if (v == null) return force; if (v > 0) essai = v; if (fx) fx.gain.setTargetAtTime(Math.pow(v, 1.5), ctx.currentTime, .03); }, garder() { force = essai; if (o.garde) o.garde(force); },
       dort() { if (ctx && ctx.state === 'running') ctx.suspend(); },
       joue(nom, x) {
         if (coupe || !ctx || ctx.state !== 'running' || voix > 14) return; const t = ctx.currentTime; if (t - (dernier[nom] || -1) < .045) return; dernier[nom] = t; const v = VAR[nom] ? VAR[nom](x || 0) : 0, cle = nom + v;
@@ -84,7 +86,7 @@ MCL.commun = (function (self) {
         const E = o.echelle && !coupe && ctx && ctx.state === 'running' && o.echelle(); if (!E || !E.length) return L.joue('note', n); const t = ctx.currentTime; if (t - (dernier.note || -1) < .045) return; dernier.note = t;
         let b = memo.get('bois0'); if (!b) { const e = synthe('bois', 0); b = ctx.createBuffer(1, e.length, TX); b.copyToChannel(e, 0); memo.set('bois0', b); }
         let i0 = E.findIndex(x => x >= 71); if (i0 < 0) i0 = 0; [1, .8, .57].forEach((v, j) => { const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.playbackRate.value = 440 * 2 ** ((E[Math.min(i0 + n - 1 + j, E.length - 1)] - 69) / 12) / 523.25; g.gain.value = v; s.connect(g); g.connect(sortie); voix++; s.onended = () => { voix--; g.disconnect(); }; s.start(t + j * .055); });
-      }, muet: () => coupe, couper(v) { coupe = v == null ? !coupe : !!v; if (o.change) o.change(coupe); if (!coupe) { L.reveille(); setTimeout(() => L.joue('touche'), 60); } },
+      }, muet: () => coupe, couper(v, silence) { coupe = v == null ? !coupe : !!v; if (o.change) o.change(coupe); if (!coupe) { L.reveille(); if (!silence) { L.force(force); setTimeout(() => L.joue('touche'), 60); } } },
       // on prépare les sons pendant les moments creux, pour qu'aucun ne retarde une image
       prepare() { const noms = Object.keys(S), file = []; for (const n of noms) if (VAR[n]) { const vu = new Set(); for (let i = 1; i < 19; i++) { const v = VAR[n](i); if (!vu.has(v)) { vu.add(v); file.push([n, v]); } } } else file.push([n, 0]); const suite = () => { if (!ctx) { setTimeout(suite, 700); return; } const q = file.shift(); if (!q) return; if (!memo.has(q[0] + q[1])) { const e = synthe(q[0], q[1]), b = ctx.createBuffer(1, e.length, TX); b.copyToChannel(e, 0); memo.set(q[0] + q[1], b); } (window.requestIdleCallback || (f => setTimeout(f, 40)))(suite); }; suite(); },
     };
@@ -1371,6 +1373,13 @@ const AquaMonde = self.AquaMonde;
     x.save(); O.galet(x, X, Y + e, W, H); x.clip(); O.galet(x, X + 2, Y + e + 2.4, W - 4, H + 6); x.lineWidth = 2; x.strokeStyle = C.reflet; x.stroke(); x.restore(); D.texte(x, t, X + W / 2, Y + e + H / 2 + 6.4, f, coul, 'center', W - 22); x.restore();
   };
   const CORAIL = { haut: ['#ffb4a4', [.5, '#ff8f84'], [1, '#ee666d']], bord: '#a83e52', reflet: 'rgba(255,240,232,.7)' }, grand = z => D.police(700, z.demi ? 17 : 20, 'F'), petit = z => D.police(800, z.demi ? 15 : 17, 'N');
+  /* un curseur de volume : son nom et ce qu'il vaut au-dessus, une rigole creuse qui se remplit de corail, et un galet de nacre à pousser du pouce */
+  const curseur = (x, z, v, tenu, choisi) => {
+    const h = 15, X = z.x + 2, W = z.w - 4, Y = z.cy - h / 2, xb = z.x0 + z.l * v, r = z.r * (tenu ? 1.1 : 1), ty = z.haut + Math.min(22, z.h * .38 + 2); x.save(); D.texte(x, z.t, z.x + 8, ty, D.police(700, 19, 'F'), '#fff', 'left'); D.texte(x, v > 0 ? Math.round(v * 100) + ' %' : z.curseur.zero, z.x + z.w - 8, ty, D.police(800, 16.5, 'N'), '#fff', 'right');
+    rr(x, X, Y, W, h, h / 2); x.fillStyle = deg(x, 0, Y, 0, Y + h, ['#062f45', '#0d4c66']); x.fill(); if (v > 0) { x.save(); x.clip(); rr(x, X, Y, v >= 1 ? W : xb - X, h, h / 2); x.fillStyle = deg(x, 0, Y, 0, Y + h, ['#ffb4a4', [.5, '#ff8f84'], [1, '#ee666d']]); x.fill(); x.restore(); } rr(x, X, Y, W, h, h / 2); x.lineWidth = 2; x.strokeStyle = '#a9dfe6'; x.stroke();
+    if (choisi) { x.beginPath(); x.arc(xb, z.cy, r + 6, 0, 7); x.lineWidth = 3; x.strokeStyle = '#ffe9a0'; x.stroke(); }
+    x.beginPath(); x.arc(xb, z.cy + 3.5, r + .8, 0, 7); x.fillStyle = '#7faabe'; x.fill(); x.beginPath(); x.arc(xb, z.cy, r, 0, 7); x.fillStyle = deg(x, 0, z.cy - r, 0, z.cy + r, ['#ffffff', [.55, '#eaf4f8'], [1, '#d3e5ee']]); x.fill(); x.lineWidth = 1.4; x.strokeStyle = '#7faabe'; x.stroke(); x.beginPath(); x.arc(xb, z.cy, r * .36, 0, 7); x.fillStyle = v > 0 ? '#ff8f84' : '#9db7c4'; x.fill(); x.restore();
+  };
   const boutons = (C, coul) => (x, z, appui) => (z.plein ? galet(x, z, appui, CORAIL, z.t, grand(z), '#4a0f1c') : galet(x, z, appui, C, z.t, petit(z), coul));
   const barre = (vide, plein, bord) => (x, X, Y, W, p, fini) => { x.save(); rr(x, X, Y, W, 7, 3.5); x.fillStyle = vide; x.fill(); if (p > 0 || fini) { x.save(); x.clip(); rr(x, X, Y, Math.max(7, W * (fini ? 1 : p)), 7, 3.5); x.fillStyle = plein; x.fill(); x.restore(); } rr(x, X, Y, W, 7, 3.5); x.lineWidth = 1.2; x.strokeStyle = bord; x.stroke(); x.restore(); };
 
@@ -1383,7 +1392,7 @@ const AquaMonde = self.AquaMonde;
   // ====================================================================== LA MARÉE : le cadre du plateau, l'eau qui monte
   const maree = { nom: 'Marée', sombre: true, creux: 30, tete: 58, etoilesDehors: true, enBas: true, duree: 620, coulTitre: '#fff', coulTexte: '#fff', coulBulles: '#fff', titre: 38,
     hud: { num: '#fff', mot: '#fff', coche: '#a6f0ea' }, barre: barre('#4d93a5', '#c9f7f4', '#0a3a4a'), bandeau: { bord: '#6b4a24', haut: '#2a8197', bas: '#1a657b', encre: '#fff' },
-    bouton: boutons({ haut: ['#ffffff', [.55, '#eaf4f8'], [1, '#d3e5ee']], bord: '#7faabe', reflet: '#fff' }, '#0b2f4a') };
+    curseur, bouton: boutons({ haut: ['#ffffff', [.55, '#eaf4f8'], [1, '#d3e5ee']], bord: '#7faabe', reflet: '#fff' }, '#0b2f4a') };
   // ---------- le but et les coups (les bonbonnes et leurs plaques : ecartes/compteurs/, trois-bonbonnes/ et sept-styles/)
   const mele = (a, b, u) => 'rgb(' + [0, 1, 2].map(i => Math.round(a[i] + (b[i] - a[i]) * u)).join() + ')', DEBUT = -112, TOUR = 224, angle = t => (DEBUT + TOUR * t) * Math.PI / 180 - Math.PI / 2;
   /* le cadran : une piste ronde, ce qui reste en couleur (pêche au début, eau ensuite), une aiguille arrondie, et le nombre */
@@ -2347,12 +2356,13 @@ const AquaMonde = self.AquaMonde;
     // ---------- gestes. Coordonnées en pixels CSS.
     _case(x, y) { const X = Math.floor((x - this.bx) / this.c), Y = Math.floor((y - this.by) / this.c); return this.partie.a(X, Y); }
     appui(x, y) {
-      if (!this.actif) return; this._ideeFin(); for (const z of this._zones()) if (x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h) { this.zoneAppui = z; this.hudSale = true; return; }
+      if (!this.actif) return; this._ideeFin(); for (const z of this._zones()) if (x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h) { this.zoneAppui = z; this.hudSale = true; if (z.curseur) { this.choix = -1; const X = z.x0 + z.l * z.curseur.lit(); z.dec = Math.abs(x - X) < z.r + 10 ? x - X : 0; this._tirer(z, x - z.dec); } return; }
       if (this.fin || this.pause) return; if (this.bouquetOn) { if (this.bouquetVa) this._passer(); else this.vit = 4; return; }
       const i = this._case(x, y); if (i < 0) { this.sel = -1; return; } const o = this.partie.p[i]; this.prise = { i, x, y, t: this.t, id: o && o.id, vif: !this.bloque, p: 0 };
       if (!this.bloque && o && !this.partie.echangeable(i)) { const v = this.V.get(o.id); if (v && o.t !== 'g') this.anime(0, 220, u => { v.rot = Math.sin(u * 14) * .07 * (1 - u); }); }
     }
     glisse(x, y) {
+      { const z = this.zoneAppui; if (z && z.curseur) return this._tirer(z, x - z.dec); }
       const q = this.prise; if (!q) return; const dx = x - q.x, dy = y - q.y, ax = Math.abs(dx), ay = Math.abs(dy), c = this.c;
       if (!q.dir) { if (Math.max(ax, ay) < 5) return; q.dir = ax > ay ? [Math.sign(dx), 0] : [0, Math.sign(dy)]; }
       else if (Math.max(ax, ay) > 5) { const n = ax > ay * 1.15 ? [Math.sign(dx), 0] : ay > ax * 1.15 ? [0, Math.sign(dy)] : q.dir; if (n[0] !== q.dir[0] || n[1] !== q.dir[1]) { this._lache(q); q.dir = n; } }
@@ -2364,7 +2374,7 @@ const AquaMonde = self.AquaMonde;
     }
     _lache(q) { const P = this.partie, A = q.id && this.V.get(q.id), oj = q.j >= 0 && P.p[q.j], B = oj && this.V.get(oj.id); for (const v of [A, B]) if (v && (v.dx || v.dy)) { const x0 = v.dx, y0 = v.dy; this.anime(0, 130, u => { v.dx = x0 * (1 - u); v.dy = y0 * (1 - u); }, E.out, () => { v.haut = false; }); } }
     lache(x, y) {
-      const z = this.zoneAppui; if (z) { this.zoneAppui = null; this.hudSale = true; if (x >= z.x - 8 && x <= z.x + z.w + 8 && y >= z.y - 8 && y <= z.y + z.h + 8) { this.sons.joue('touche'); z.act(); } return; }
+      const z = this.zoneAppui; if (z && z.curseur) { this._finir(); this.zoneAppui = null; return; } if (z) { this.zoneAppui = null; this.hudSale = true; if (x >= z.x - 8 && x <= z.x + z.w + 8 && y >= z.y - 8 && y <= z.y + z.h + 8) { this.sons.joue('touche'); z.act(); } return; }
       const q = this.prise; this.prise = null; if (!q || !q.vif || this.bloque || this.fin || this.pause) return; const P = this.partie;
       if (q.dir) { const vite = q.p / Math.max(30, this.t - q.t) > .0014; if (q.j >= 0 && P.echangeable(q.i) && P.echangeable(q.j) && (q.p > .27 || (vite && q.p > .08))) this.coup(q.i, q.j); else this._lache(q); return; }
       this._toucher(q.i);
@@ -2374,10 +2384,12 @@ const AquaMonde = self.AquaMonde;
       if (this.sel === i) { this.sel = -1; if (P.p[i] && P.p[i].t === 's') this.coup(i, i); return; }
       this.sel = P.echangeable(i) ? i : -1; if (this.sel >= 0) { this.sons.joue('touche'); const v = this.V.get(P.p[i].id); if (v) this._tasse(v, .5); }
     }
-    annule() { this._ideeFin(); if (this.prise) this._lache(this.prise); this.prise = null; this.zoneAppui = null; }
+    annule() { this._ideeFin(); if (this.prise) this._lache(this.prise); this.prise = null; this._finir(); this.zoneAppui = null; }
+    /* Paramètres au clavier : haut et bas pour choisir, gauche et droite pour régler, Espace pour revenir */
+    _auClavier(a) { const Z = this._zones(), n = Z.length; if (a === 'haut' || a === 'bas') { this.choix = this.choix < 0 ? 0 : (this.choix + (a === 'bas' ? 1 : n - 1)) % n; return; } if (a === 'ok') { Z[n - 1].act(); return; } const z = Z[Math.max(0, this.choix)]; this.choix = Math.max(0, this.choix); if (z.curseur && (a === 'gauche' || a === 'droite')) { const v = borne(Math.round(z.curseur.lit() * 10 + (a === 'droite' ? 1 : -1)) / 10, 0, 1); z.curseur.met(v); z.curseur.fin(v); } }
     /* clavier : flèches pour le curseur, Espace pour prendre, puis une flèche pour échanger */
     action(a) {
-      if (!this.actif) return; this._ideeFin(); if (a === 'pause') { if (!this.fin) this.pause = !this.pause; return; } if (this.fin || this.pause) { if (a === 'ok') { const z = this._zones()[0]; if (z) z.act(); } return; } if (this.bouquetOn) { if (a === 'ok') { if (this.bouquetVa) this._passer(); else this.vit = 4; } return; }
+      if (!this.actif) return; this._ideeFin(); if (a === 'pause') { if (this.pause && this.params) { this._finir(); this.zoneAppui = null; this.params = false; } else if (!this.fin) this.pause = !this.pause; return; } if (this.pause && this.params) return this._auClavier(a); if (this.fin || this.pause) { if (a === 'ok') { const z = this._zones()[0]; if (z) z.act(); } return; } if (this.bouquetOn) { if (a === 'ok') { if (this.bouquetVa) this._passer(); else this.vit = 4; } return; }
       const P = this.partie, D4 = { gauche: [-1, 0], droite: [1, 0], haut: [0, -1], bas: [0, 1] }[a];
       if (this.curseur < 0) { this.curseur = P.on.indexOf(true); return; }
       if (a === 'ok') { this._toucher(this.curseur); return; } if (!D4) return;
@@ -2567,7 +2579,7 @@ const AquaMonde = self.AquaMonde;
       g.globalAlpha = this.hudA; if (this.hudA > 0) for (const b of this.blocs) g.drawImage(b.c, b.x, b.y, b.w, b.h);
       g.globalAlpha = 1; if (this.hudA > .5) for (const b of this.boutons) if (b.tw) { const e = this.zoneAppui === b ? 2 : 0; pastille.call(this, g, b, e); } else D.boutonRond(g, b.cx, b.cy + (this.zoneAppui === b ? 2 : 0), b.r, b.quoi, this.exp ? 'bois' : 'eau');
       for (const v of this.vols) { g.save(); g.translate(v.x, v.y); g.rotate(v.r); if (v.k === 'lueur') { const R = c * v.s * .3, q = g.createRadialGradient(0, 0, 0, 0, 0, R); q.addColorStop(0, '#fffdf0'); q.addColorStop(.35, 'rgba(255,232,150,.95)'); q.addColorStop(1, 'rgba(255,214,110,0)'); g.fillStyle = q; g.fillRect(-R, -R, 2 * R, 2 * R); } else if (v.k === 'gain') { if (v.s > 1) O.bulle(g, 0, 0, v.s); } else this.atlas(g, v.k, 0, 0, c * v.s * .96); g.restore(); }
-      this._combos(g); this._banniere(g); if (this.pause) { if (this.pauseT == null) this.pauseT = this.t; this._panneau(g, 'pause', this.pauseT); } else { this.pauseT = null; if (this.fin) this._panneau(g, this.fin.t, this.fin.t0); }
+      this._combos(g); this._banniere(g); if (this.pause) { if (this.pauseT == null) this.pauseT = this.t; this._panneau(g, this.params ? 'params' : 'pause', this.pauseT); } else { this.pauseT = null; this.params = false; if (this.fin) this._panneau(g, this.fin.t, this.fin.t0); }
       if (this.reg.ips) { const s = this.ips; D.rr(g, 6, this.H - 30, 190, 24, 8); g.fillStyle = 'rgba(4,30,44,.75)'; g.fill(); D.texte(g, `${s.v} images/s · pire ${s.p || 0} ms`, 14, this.H - 13, D.police(700, 13, 'N'), '#fff'); }
     }
     /* le sable d'un seul tenant et, dessous, l'objet à prendre. Le sable posé sur lui en garde la forme, bombée : on voit quelles cases comptent. Redessinés seulement quand une case s'en va */
@@ -2722,25 +2734,31 @@ _fondEncre(g, V) { const p = this.partie, c = this.c, L = V.filter(v => v.o.o ==
       const n = borne((this.t - b.tn) / 240, 0, 1), f = borne((1 - u) * 5, 0, 1); g.globalAlpha = al * f; this._chiffre(g, '×' + b.n, X0 + L / 2 + sens * L * .27, Y0 + Hb * .5, S * (this.reg.calme ? 1 : 1.18 - .18 * E.dos(n)), '#ffe27a', '#0b4c60'); g.restore();
     }
     // ---------- panneaux : pause, réussi, plus de coups. Leur dessin est dans habits.js, leur contenu et leurs places ici.
+    /* Paramètres : la force de la musique et celle des sons, de 0 (coupé) à 1. Ce qu'on règle s'entend pendant qu'on glisse ; noté quand on lâche */
+    _curseurs() { return [this.musique && ['Musique', 'Coupée', this.musique], ['Sons', 'Coupés', this.sons]].filter(Boolean).map(([t, zero, L]) => ({ t, zero, lit: () => (this.tire && this.tire.t === t ? this.tire.v : (L.muette || L.muet)() ? 0 : L.force()), met: v => { L.force(v); if (v > 0 && (L.muette || L.muet)()) L.couper(false, true); }, fin: v => { if (v > 0) L.garder(); else if (!(L.muette || L.muet)()) L.couper(true); if (t === 'Sons') this.sons.joue('touche'); } })); }
+    _tirer(z, x) { const v = borne((x - z.x0) / z.l, 0, 1), n = v < .03 ? 0 : v > .97 ? 1 : Math.round(v * 100) / 100; if (this.tire && this.tire.v === n && this.tire.t === z.t) return; this.tire = { t: z.t, v: n }; z.curseur.met(n); }
+    _finir() { const z = this.zoneAppui, q = this.tire; this.tire = null; if (z && z.curseur && q) z.curseur.fin(q.v); }
     _plan(quoi) {
+      const par = quoi === 'params'; if (par) quoi = 'pause';
       const N = this.niv, p = this.partie, W = this.W, H = this.H, X = this.habit, w = Math.min(380, W - 24), menu = () => { this.actif = false; this.pause = false; this.sortir(); }, rej = e => this.lancer(N, { essais: e || 0, diff: this.diff }), fin = this.fin;
-      let L; if (quoi === 'pause') L = { titre: 'Pause', lignes: [], bt: [['Reprendre', () => { this.pause = false; }, 1], ['Recommencer', () => rej(0)], [...(this.musique ? [[this.musique.muette() ? 'Remettre la musique' : 'Couper la musique', () => this.musique.couper()]] : []), [this.sons.muet && this.sons.muet() ? 'Remettre les sons' : 'Couper les sons', () => { this.sons.couper && this.sons.couper(); }]], ['Le chemin', menu]] };
+      let L; if (par) L = { titre: 'Paramètres', lignes: [], rangs: 4, curseurs: this._curseurs(), bt: [['Retour', () => { this.params = false; }]] }; else if (quoi === 'pause') L = { titre: 'Pause', lignes: [], bt: [['Reprendre', () => { this.pause = false; }, 1], ['Recommencer', () => rej(0)], ['Paramètres', () => { this.params = true; this.choix = -1; }], ['Le chemin', menu]] };
       else if (quoi === 'perdu') { const r = p.buts.filter(b => b.reste > 0).map(b => `${p.choses(b)} ${this._mot(b, p.choses(b))}`), t = r.length > 1 ? r.slice(0, -1).join(', ') + ' et ' + r[r.length - 1] : r[0]; const b0 = p.buts[0]; L = { titre: 'Plus de coups', lignes: [b0.k === 'bouteille' ? (b0.reste > 1 ? 'Les bouteilles ne sont pas encore au sable.' : b0.n > 1 ? 'Une bouteille n’est pas encore au sable.' : 'La bouteille n’est pas encore au sable.') : b0.t === 'objet' ? b0.k === 'raie' ? `Encore ${t} autour de la raie.`.replace(' à dégager', '') : `Encore ${t} sur ${{ gouvernail: 'le gouvernail', longuevue: 'la longue-vue', conque: 'la conque' }[b0.k] || 'l’' + b0.k}.`.replace(' à dégager', '') : `Il restait ${t}.`, 'Tu recommences avec 1 coup de plus,', 'et ta réussite compte pareil.'], bt: [['Recommencer · +1 coup', () => rej(this.essais + 1), 1], ['Le chemin', menu]] }; }
       else { const et = fin.et, l = [], reste = this.reste; if (this.max && this.diff > 1) l.push('Réussi en ' + DIFF[this.diff - 1].toLowerCase() + '.'); if (this.max) l.push(reste ? `Il restait ${reste} coup${reste > 1 ? 's' : ''} sur ${this.max}.` : 'Fini sur le dernier coup.'); else { l.push(`${this.totalCoups()} coups en tout.`); if (N.etapes.length > 1) l.push(N.etapes.map((e, i) => `${e.nom} ${this.parEtape[i]}`).join(' · ')); } const sv = this.suivant && this.suivant(N, this.diff); if (sv && sv.mot) l.push(...sv.mot); L = { titre: sv && sv.titre || (this.max ? 'Niveau réussi !' : 'Expédition réussie !'), et, lignes: l, bulles: fin.bulles, bt: sv && sv.va ? [[sv.nom, sv.va, 1], ['Rejouer', () => rej(0)], ['Le chemin', menu]] : [['Le chemin', menu, 1], ['Rejouer', () => rej(0)]] }; }
       const serre = H < 480, tt = serre ? 56 : 76, bas = X.enBas ? 14 + this.sur.b : 0, ht = Math.min(X.tete, Math.max(serre ? 34 : 44, H * .11));
-      const cr = Math.min(X.creux || 0, serre && quoi === 'pause' ? 10 : 30), h0 = tt + cr + (X.pied || 0) + (L.et && !X.etoilesDehors ? 66 : 0) + L.lignes.length * 24 + (L.bulles ? 38 : 0) + (L.lignes.length ? 10 : 0) + 8, pb = borne((H - 12 - bas - ht - h0) / L.bt.length, 42, 60), h = h0 + L.bt.length * pb; const x = (W - w) / 2, y = X.enBas ? Math.max(ht, H - h - bas) : Math.max(8 + ht * (H < 700 ? 1 : .5), (H - h) / 2 + ht * .4 * (X.tete ? 1 : 0));
+      const cr = Math.min(X.creux || 0, serre && quoi === 'pause' ? 10 : 30), h0 = tt + cr + (X.pied || 0) + (L.et && !X.etoilesDehors ? 66 : 0) + L.lignes.length * 24 + (L.bulles ? 38 : 0) + (L.lignes.length ? 10 : 0) + 8, pb = borne((H - 12 - bas - ht - h0) / (L.rangs || L.bt.length), 42, 60), h = h0 + (L.rangs || L.bt.length) * pb; const x = (W - w) / 2, y = X.enBas ? Math.max(ht, H - h - bas) : Math.max(8 + ht * (H < 700 ? 1 : .5), (H - h) / 2 + ht * .4 * (X.tete ? 1 : 0));
       L.w = w; L.h = h; L.x = x; L.y = y; L.tt = tt; L.creux = cr; L.zones = []; let yb = y + h0 - 8 - (X.pied || 0); const met = (b, k, n) => { const l = (w - 44 - (n - 1) * 10) / n; L.zones.push({ x: x + 22 + k * (l + 10), y: yb, w: l, h: pb - 13, act: b[1], t: b[0], plein: b[2], demi: n > 1 }); };
+      if (L.curseurs) { const n = L.curseurs.length, hc = pb * 3 / n; for (const c of L.curseurs) { const r = Math.min(17, hc * .24), bout = r + 5; L.zones.push({ x: x + 22, y: yb + hc * .34, w: w - 44, h: hc * .66, t: c.t, curseur: c, haut: yb, cy: yb + hc * .66, r, x0: x + 22 + bout, l: w - 44 - bout * 2 }); yb += hc; } }
       for (const b of L.bt) { if (Array.isArray(b[0])) b.forEach((q, k) => met(q, k, b.length)); else met(b, 0, 1); yb += pb; }
       return L;
     }
-    _zones() { if (this.pause) return this._plan('pause').zones; if (this.fin) return this.t - this.fin.t0 > 250 ? this._plan(this.fin.t).zones : []; return this.boutons; }
+    _zones() { if (this.pause) return this._plan(this.params ? 'params' : 'pause').zones; if (this.fin) return this.t - this.fin.t0 > 250 ? this._plan(this.fin.t).zones : []; return this.boutons; }
     _panneau(g, quoi, t0) {
-      const X = this.habit, L = this._plan(quoi), u = borne((this.t - t0) / X.duree, 0, 1), c1 = X.coulTexte, cx = L.x + L.w / 2; g.save(); X.fond(this, g, L, u, quoi); let y = L.y + L.creux + (L.tt < 70 ? 38 : 46); D.texte(g, L.titre, cx, y, D.police(700, L.tt < 70 ? 27 : X.titre, 'F'), X.coulTitre, 'center', L.w - 48); y += 14;
+      const X = this.habit, L = this._plan(quoi), u = borne((this.t - t0) / X.duree, 0, 1), c1 = X.coulTexte, cx = L.x + L.w / 2; g.save(); X.fond(this, g, L, u, quoi === 'params' ? 'pause' : quoi); let y = L.y + L.creux + (L.tt < 70 ? 38 : 46); D.texte(g, L.titre, cx, y, D.police(700, L.tt < 70 ? 27 : X.titre, 'F'), X.coulTitre, 'center', L.w - 48); y += 14;
       if (L.et && this.max && X.placeSigne) { const v = this.reg.calme ? 1 : borne((this.t - t0 - 300) / 420, 0, 1), s = E.dos(v), [a, b, R, rot] = X.placeSigne(this); if (s > 0) { g.save(); g.translate(a, b); g.rotate(rot); this.atlas(g, this.diff > 1 ? 'seclos' : 'sfanion', 0, 0, R * 2 * s); g.restore(); } } // un seul signe : le fanion en normal, la tortue qui éclot en difficile
       else if (L.et) { const ne = this.max ? 2 : 3; for (let i = 0; i < ne; i++) { const v = this.reg.calme ? 1 : borne((this.t - t0 - 300 - i * 230) / 340, 0, 1), s = i < L.et ? E.dos(v) : 1, [a, b, R, rot] = X.placeEtoile ? X.placeEtoile(this, L, i, ne) : [cx + (i - (ne - 1) / 2) * 66, y + 32 - (ne === 3 && i === 1 ? 6 : 0), 24, 0]; g.save(); g.translate(a, b); g.rotate(rot); X.etoile(g, 0, 0, R, false); if (i < L.et && s > 0) X.etoile(g, 0, 0, (R + 2) * s, true); g.restore(); } if (!X.etoilesDehors) y += 66; }
       y += 8 - (76 - L.tt); for (const l of L.lignes) { y += L.tt < 70 ? 21 : 22; D.texte(g, l, cx, y, D.police(700, 16.5, 'N'), c1, 'center', L.w - 36); }
       if (L.bulles) { y += 34; const t = `+${L.bulles} bulle${L.bulles > 1 ? 's' : ''}${this.max && this.reste > L.bulles ? ', le maximum' : ''}`; g.font = D.police(700, 23, 'F'); const lt = g.measureText(t).width, x0 = cx - (lt + 32) / 2; O.bulle(g, x0 + 12, y - 8, 12); D.texte(g, t, x0 + 32, y, D.police(700, 23, 'F'), X.coulBulles); }
-      for (const z of L.zones) X.bouton(g, z, this.zoneAppui && this.zoneAppui.t === z.t);
+      for (const z of L.zones) if (z.curseur) X.curseur(g, z, z.curseur.lit(), !!this.tire && this.tire.t === z.t, this.choix >= 0 && L.zones[this.choix] === z); else X.bouton(g, z, this.zoneAppui && this.zoneAppui.t === z.t || L.curseurs && L.zones[this.choix] === z);
       g.restore();
     }
 
@@ -2804,18 +2822,20 @@ _fondEncre(g, V) { const p = this.partie, c = this.c, L = V.filter(v => v.o.o ==
 (function (racine, f) { if (typeof module === 'object' && module.exports) module.exports = f; else racine.AquaMusique = f(racine.AQM, racine.AQM_TABLE); })(typeof self !== 'undefined' ? self : this, function (A, TABLE) {
   const SONS = (typeof self !== 'undefined' ? self : globalThis).AquaMonde.musiques; // { nom de la musique : ses instruments }, dans monde.js
   function creer(o) { // o.chemin : où sont les fichiers ; o.sortie() : où brancher la musique (l'app y règle le volume) ; o.ctx() : le contexte audio des sons du jeu ; o.muette ; o.change
-    A.charger(TABLE); let L = null, id = null, muette = !!o.muette, veut = false, demande = 0; const sons = {}, attente = {};
+    A.charger(TABLE); let L = null, V = null, force = o.force == null ? 1 : o.force, essai = force, id = null, muette = !!o.muette, veut = false, demande = 0; const sons = {}, attente = {};
     const son = (ctx, f) => (sons[f] ? Promise.resolve() : attente[f] || (attente[f] = fetch((o.chemin || 'sons/') + f + '.ogg').then(r => { if (!r.ok) throw Error(f); return r.arrayBuffer(); }).then(b => new Promise((ok, ko) => { const p = ctx.decodeAudioData(b, ok, ko); if (p && p.catch) p.catch(() => { }); })).then(b => { sons[f] = b; }).finally(() => { delete attente[f]; })));
     function lancer() {
       const ctx = o.ctx(); if (!ctx || !veut || muette || !id) return; const k = id, n = ++demande;
-      if (!L) { const c = ctx.createDynamicsCompressor(), g = ctx.createGain(); c.threshold.value = -3; c.knee.value = 2; c.ratio.value = 8; c.attack.value = .003; c.release.value = .15; g.gain.value = .75; g.connect(c); c.connect(o.sortie && o.sortie() || ctx.destination); L = A.creer(ctx, g, sons); L.profondeur(0, .01); }
+      if (!L) { const c = ctx.createDynamicsCompressor(), g = ctx.createGain(); c.threshold.value = -3; c.knee.value = 2; c.ratio.value = 8; c.attack.value = .003; c.release.value = .15; g.gain.value = .75; V = ctx.createGain(); V.gain.value = Math.pow(force, 1.5); g.connect(c); c.connect(V); V.connect(o.sortie && o.sortie() || ctx.destination); L = A.creer(ctx, g, sons); L.profondeur(0, .01); }
       if (L.etat.on && L.etat.id === k) return; if (L.etat.on) L.arreter();
       Promise.all(SONS[k].map(f => son(ctx, f))).then(() => { if (n === demande && veut && !muette && id === k) L.jouer(k); }, () => { /* pas de musique : le jeu continue ; on réessaie au prochain niveau */ });
     }
     const taire = () => { demande++; if (L && L.etat.on) L.arreter(); };
     return {
       jouer(k) { veut = true; id = k; lancer(); }, arreter() { veut = false; taire(); }, reveil() { if (veut && !(L && L.etat.on && L.etat.id === id)) lancer(); },
-      muette: () => muette, couper(v) { muette = v == null ? !muette : !!v; if (muette) taire(); else lancer(); if (o.change) o.change(muette); },
+      muette: () => muette, /* la force de la musique, de 0 à 1 (le curseur de Paramètres), toujours en glissant : aucun tic. 0 se tait sans oublier l'ancienne */
+      force(v) { if (v == null) return force; if (v > 0) essai = v; if (V) V.gain.setTargetAtTime(Math.pow(v, 1.5), V.context.currentTime, .05); }, garder() { force = essai; if (o.garde) o.garde(force); },
+      couper(v, silence) { muette = v == null ? !muette : !!v; if (muette) taire(); else { if (!silence) this.force(force); lancer(); } if (o.change) o.change(muette); },
       echelle: () => (L && L.etat.on ? L.echelle() : null), etat: () => ({ id, on: !!(L && L.etat.on), L }),
     };
   }
@@ -2924,9 +2944,11 @@ MCL.CSS = "/* Matchalot dans l'app : le chemin et le plateau. Chargé avec le je
   // ---------- réglages : ceux de l'app. Couper la musique ou les sons dans la pause change le réglage de l'app.
   const calme = () => document.body.classList.contains('calm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const reg = { get calme() { return calme(); }, ips: false, rythme: 'normale' };
+  // Paramètres (dans la pause) : la force de la musique et des sons de Matchalot, de 0 à 1, une part du Volume de l'app (Réglages). À 0, c'est l'interrupteur de l'app qui se coupe : un seul réglage, jamais deux qui se contredisent.
+  const force = k => { const v = +(st.get('ml:vol', null) || {})[k]; return v > 0 && v <= 1 ? v : 1; }, garde = k => v => st.set('ml:vol', Object.assign({}, st.get('ml:vol', null) || {}, { [k]: v }));
   const lecteur = () => !!(PLK && !PLPA), volume = () => (prefs().vol ?? 60) / 100;
   let musique = null;
-  const sons = MCL.commun.AquaSons.creer({ coupe: !prefs().sfx, volume, echelle: () => musique && musique.echelle(), change: c => { prefs().sfx = !c; savePrefs(); apply(); } });
+  const sons = MCL.commun.AquaSons.creer({ coupe: !prefs().sfx, force: force('sons'), garde: garde('sons'), volume, echelle: () => musique && musique.echelle(), change: c => { prefs().sfx = !c; savePrefs(); apply(); } });
 
   // ---------- images
   const poissonsVus = {}, charge = src => new Promise((ok, non) => { const im = new Image(); im.onload = () => (im.decode ? im.decode().catch(() => { }) : Promise.resolve()).then(() => ok(im)); im.onerror = () => non(new Error(src.slice(0, 60))); im.src = src; });
@@ -2940,7 +2962,7 @@ MCL.CSS = "/* Matchalot dans l'app : le chemin et le plateau. Chargé avec le je
     if (W && W.m === m) return Promise.resolve(W); const k = INDEX[m].k;
     return Promise.all([script(k + '.js'), charge(DOSSIER + 'img/' + k + '.webp')]).then(([, pieces]) => {
       const X = {}; MCL.avant(X); MCL.mondes[k](X); const local = { get: (c, d) => st.get(c.startsWith('su:') ? 'ml:' + c : c, d), set: (c, v) => st.set(c.startsWith('su:') ? 'ml:' + c : c, v) }; MCL.apres(X, local);
-      if (W) quitterMonde(); const images = { pieces }, NIV = X.AquaNiveaux.NIVEAUX; musique = X.AquaMusique.creer({ ctx: () => sons.ctx(), sortie: () => sons.sortie(), chemin: 'musiques/matchalot/', muette: !prefs().music, change: v => { prefs().music = !v; savePrefs(); apply(); } });
+      if (W) quitterMonde(); const images = { pieces }, NIV = X.AquaNiveaux.NIVEAUX; musique = X.AquaMusique.creer({ ctx: () => sons.ctx(), sortie: () => sons.sortie(), chemin: 'musiques/matchalot/', muette: !prefs().music, force: force('musique'), garde: garde('musique'), change: v => { prefs().music = !v; savePrefs(); apply(); } });
       W = { m, k, X, images, NIV, ORDRE: X.AquaNiveaux.ORDRE, musique, D: X.AquaDessin, ATLAS: X.AquaAtlas, Lieux: X.Lieux, M: X.AquaMonde };
       const J = W.J = new X.AquaJeu.Jeu({
         toiles: { jeu: $id('mlplateau'), decor: $id('mldecor'), vie: $id('mlvie') }, creer: toile, images, sons, musique, sortir: () => montrer('menu'), suivant: suivantDe, reglages: {},
@@ -3069,6 +3091,7 @@ MCL.CSS = "/* Matchalot dans l'app : le chemin et le plateau. Chargé avec le je
     const GESTES = { bougerGauche: 'gauche', bougerDroite: 'droite', monter: 'haut', descendre: 'bas', sauter: 'ok', valider: 'ok' };
     R.stop = Input.sur(Object.keys(GESTES), (a, i) => { if (ecran === 'menu' && V && (a === 'monter' || a === 'descendre')) return V.molette(a === 'monter' ? -90 : 90); if (ecran !== 'jeu' || !W) return; if (i && i.evt && i.evt.preventDefault) i.evt.preventDefault(); W.J.action(GESTES[a]); }, { sources: ['clavier'] });
     // ▶ de « Derniers jeux » : tout de suite dans le niveau ; le chemin attendra le retour
+    if (sons.muet() === !!prefs().sfx) sons.couper(!prefs().sfx, true); // coupés ou remis dans les Réglages de l'app entre-temps
     sons.prepare(); if (o && o.jouer) { const s = p || [TOUS[0], 1]; $id('mllobby').hidden = true; polices().then(() => { if (R && !ecran) ouvrir(s[0], { diff: s[1] }); }); } else { ecran = 'menu'; mlMu.on = false; arriver(!!q && q.diff === 2); }
   }
   function fermer() {

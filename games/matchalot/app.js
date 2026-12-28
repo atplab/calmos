@@ -21,9 +21,11 @@
   // ---------- réglages : ceux de l'app. Couper la musique ou les sons dans la pause change le réglage de l'app.
   const calme = () => document.body.classList.contains('calm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const reg = { get calme() { return calme(); }, ips: false, rythme: 'normale' };
+  // Paramètres (dans la pause) : la force de la musique et des sons de Matchalot, de 0 à 1, une part du Volume de l'app (Réglages). À 0, c'est l'interrupteur de l'app qui se coupe : un seul réglage, jamais deux qui se contredisent.
+  const force = k => { const v = +(st.get('ml:vol', null) || {})[k]; return v > 0 && v <= 1 ? v : 1; }, garde = k => v => st.set('ml:vol', Object.assign({}, st.get('ml:vol', null) || {}, { [k]: v }));
   const lecteur = () => !!(PLK && !PLPA), volume = () => (prefs().vol ?? 60) / 100;
   let musique = null;
-  const sons = MCL.commun.AquaSons.creer({ coupe: !prefs().sfx, volume, echelle: () => musique && musique.echelle(), change: c => { prefs().sfx = !c; savePrefs(); apply(); } });
+  const sons = MCL.commun.AquaSons.creer({ coupe: !prefs().sfx, force: force('sons'), garde: garde('sons'), volume, echelle: () => musique && musique.echelle(), change: c => { prefs().sfx = !c; savePrefs(); apply(); } });
 
   // ---------- images
   const poissonsVus = {}, charge = src => new Promise((ok, non) => { const im = new Image(); im.onload = () => (im.decode ? im.decode().catch(() => { }) : Promise.resolve()).then(() => ok(im)); im.onerror = () => non(new Error(src.slice(0, 60))); im.src = src; });
@@ -37,7 +39,7 @@
     if (W && W.m === m) return Promise.resolve(W); const k = INDEX[m].k;
     return Promise.all([script(k + '.js'), charge(DOSSIER + 'img/' + k + '.webp')]).then(([, pieces]) => {
       const X = {}; MCL.avant(X); MCL.mondes[k](X); const local = { get: (c, d) => st.get(c.startsWith('su:') ? 'ml:' + c : c, d), set: (c, v) => st.set(c.startsWith('su:') ? 'ml:' + c : c, v) }; MCL.apres(X, local);
-      if (W) quitterMonde(); const images = { pieces }, NIV = X.AquaNiveaux.NIVEAUX; musique = X.AquaMusique.creer({ ctx: () => sons.ctx(), sortie: () => sons.sortie(), chemin: 'musiques/matchalot/', muette: !prefs().music, change: v => { prefs().music = !v; savePrefs(); apply(); } });
+      if (W) quitterMonde(); const images = { pieces }, NIV = X.AquaNiveaux.NIVEAUX; musique = X.AquaMusique.creer({ ctx: () => sons.ctx(), sortie: () => sons.sortie(), chemin: 'musiques/matchalot/', muette: !prefs().music, force: force('musique'), garde: garde('musique'), change: v => { prefs().music = !v; savePrefs(); apply(); } });
       W = { m, k, X, images, NIV, ORDRE: X.AquaNiveaux.ORDRE, musique, D: X.AquaDessin, ATLAS: X.AquaAtlas, Lieux: X.Lieux, M: X.AquaMonde };
       const J = W.J = new X.AquaJeu.Jeu({
         toiles: { jeu: $id('mlplateau'), decor: $id('mldecor'), vie: $id('mlvie') }, creer: toile, images, sons, musique, sortir: () => montrer('menu'), suivant: suivantDe, reglages: {},
@@ -166,6 +168,7 @@
     const GESTES = { bougerGauche: 'gauche', bougerDroite: 'droite', monter: 'haut', descendre: 'bas', sauter: 'ok', valider: 'ok' };
     R.stop = Input.sur(Object.keys(GESTES), (a, i) => { if (ecran === 'menu' && V && (a === 'monter' || a === 'descendre')) return V.molette(a === 'monter' ? -90 : 90); if (ecran !== 'jeu' || !W) return; if (i && i.evt && i.evt.preventDefault) i.evt.preventDefault(); W.J.action(GESTES[a]); }, { sources: ['clavier'] });
     // ▶ de « Derniers jeux » : tout de suite dans le niveau ; le chemin attendra le retour
+    if (sons.muet() === !!prefs().sfx) sons.couper(!prefs().sfx, true); // coupés ou remis dans les Réglages de l'app entre-temps
     sons.prepare(); if (o && o.jouer) { const s = p || [TOUS[0], 1]; $id('mllobby').hidden = true; polices().then(() => { if (R && !ecran) ouvrir(s[0], { diff: s[1] }); }); } else { ecran = 'menu'; mlMu.on = false; arriver(!!q && q.diff === 2); }
   }
   function fermer() {
