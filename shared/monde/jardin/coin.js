@@ -42,31 +42,85 @@
   }
   let PLAN = null;
 
-  /* ---------- sable et pierres ---------- */
+  /* ---------- le sol (v2190, sa demande : « plus sol que les roches ») ---------- */
+  /* Un carré de terre posé dans le sable de la coquille (coquille.js, interieur), en billons comme un potager : un par rang, éclairé en haut,
+     plus sombre au creux, et un petit trou bordé de terre remuée à chaque place. Deux étages par rang : la terre (z 1), puis le devant des
+     trous (z 60), qui cache le pied des plantes. Il va d'un bord à l'autre de la coquille, même dans la plongée, qui montre
+     plus large que l'écran (m : marge dessinée de chaque côté). */
   const mel = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), rgb = (c, a) => `rgb(${c.map((v) => Math.round(Math.max(0, Math.min(255, v)))).join(" ")}${a == null ? "" : " / " + a})`;
-  /* dr : combien le sable continue à droite de l'écran (l'image de la plongée montre plus large) */
-  function terrain(dr = 0) {
-    const { W, Y, k, ec } = PLAN, s = sable(), lum = (s[0] * 0.3 + s[1] * 0.59 + s[2] * 0.11) / 210;
-    const G0 = 16 * k, L = W.w + G0 + 60 + dr, cl = lum > 0.55 ? 0.24 : 0.1;
-    const pierre = [[163, 179, 180], [131, 152, 160], [198, 210, 207]].map((c) => mel(c.map((v) => v * Math.min(1.05, 0.3 + lum * 0.75)), s, 0.3)), ombre = mel(s, [10, 24, 44], 0.55);
+  /* courbe fermée et souple qui passe entre les points */
+  const souple = (L) => {
+    const m = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], d = m(L[L.length - 1], L[0]);
+    return `M${F(d[0])} ${F(d[1])}` + L.map((p, i) => ((i = m(p, L[(i + 1) % L.length])), `Q${F(p[0])} ${F(p[1])} ${F(i[0])} ${F(i[1])}`)).join("") + "Z";
+  };
+  /* c, m, f : la terre, claire en haut du billon, moyenne, foncée au creux ; o : ombres et trous ; g : grains clairs ; s : sable au bord */
+  const TERRE = {
+    j: { c: [184, 143, 108], m: [152, 112, 82], f: [116, 82, 62], o: [62, 40, 32], g: [216, 184, 148], s: [150, 122, 82] },
+    n: { c: [82, 84, 134], m: [60, 60, 106], f: [40, 40, 78], o: [18, 18, 44], g: [128, 136, 190], s: [16, 28, 60] },
+  };
+  const terre = () => TERRE[nuit() ? "n" : "j"];
+  function terrain(m = 0) {
+    const { W, P, Y, k, ec } = PLAN, C = terre(), n = nuit(), n_ = Y.length, xa = -COQ.geo(PLAN).ex - 30, xb = W.w - xa, vu = (x) => x > -m - 40 * k && x < W.w + m + 40 * k;
     let h = "";
     Y.forEach((y, i) => {
-      const x0 = G0 + (17 + (Y.length - 1 - i) * 8) * k, t = y - 0.42 * ec - 4, r = D.rng(31 + i * 7), rv = D.rng(97 + i * 5);
-      const vag = (yy, x1, x2) => {
-        let d = `M${F(x1)} ${F(yy)}`;
-        for (let x = x1; x < x2; x += 86) d += `q21 ${F(-2 - rv() * 4)} 43 0t43 0`;
-        return d;
+      const r = D.rng(31 + i * 7), R = P.filter((p) => p.i === i), sc = R[0].sc, ht = Math.min(27 * k, ec * 0.46), bas = y + (i === n_ - 1 ? Math.max(ec * 1.9, 100 * k) : ec * 0.8);
+/* les grains d'une même couleur font un seul tracé (S), sinon la page porterait mille éléments de plus */
+      const trace = () => {
+        const S = {};
+        return [(x, yy, t, c, o) => {
+          const a = F(r() * 60 - 30), e = `${F(t)} ${F(t * 0.62)} ${a} 1 0 `, q = (Math.PI * a) / 180, dx = t * Math.cos(q), dy = t * Math.sin(q);
+          vu(x) && (S[(o = `fill="${rgb(c)}" opacity="${o}"`)] = (S[o] || "") + `M${F(x - dx)} ${F(yy - dy)}a${e}${F(2 * dx)} ${F(2 * dy)}a${e}${F(-2 * dx)} ${F(-2 * dy)}Z`);
+        }, () => Object.keys(S).map((o) => `<path d="${S[o]}" ${o}/>`).join("")];
       };
-      h += `<svg class="cjt" style="z-index:${i * 100 + 1};left:${-G0}px;width:${F(L)}px" viewBox="0 0 ${F(L)} ${W.h}"><defs>${`<linearGradient id="cjs${i}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${F(t)}" y2="${F(y + ec * 1.5)}"><stop offset="0" stop-color="${rgb(mel(s, [255, 255, 255], cl))}"/><stop offset=".4" stop-color="${rgb(mel(s, [255, 255, 255], cl * 0.3))}"/><stop offset="1" stop-color="${rgb(s)}" stop-opacity="${i === Y.length - 1 ? 0 : 0.9}"/></linearGradient>`}</defs>` +
-        `<path d="M${F(x0 - 14 * k)} ${F(y + ec)}C${F(x0 - 14 * k)} ${F(y + 4)} ${F(x0 - 8 * k)} ${F(t + 10)} ${F(x0 + 34 * k)} ${F(t + 3)}Q${F((L - dr) * 0.36)} ${F(t - 7)} ${F((L - dr) * 0.6)} ${F(t + 1)}T${F(L - dr)} ${F(t - 3)}H${F(L)}V${F(y + ec * 1.5)}H${F(x0 - 14 * k)}Z" fill="url(#cjs${i})"/>` +
-        `<path d="${vag(t + ec * 0.24, x0 + 40, L)}${vag(y + ec * 0.42, x0 + 14, L)}" stroke="${rgb(mel(s, [255, 255, 255], 0.55))}" stroke-width="1.5" fill="none" opacity=".45"/></svg>`;
-      let p = "";
-      for (let x = x0 + 2, j = 0; x < L + 10; j++) {
-        const w = (7.5 + r() * 5) * k, u = Math.min(1, (x - x0 + 10) / (60 * k)), yy = y + 5 * k + (1 - u) * 24 * k + (r() - 0.5) * 3.5;
-        p += `<ellipse cx="${F(x)}" cy="${F(yy + 3.4 * k)}" rx="${F(w + 1)}" ry="${F(w * 0.6)}" fill="${rgb(ombre)}" opacity=".3"/><ellipse cx="${F(x)}" cy="${F(yy)}" rx="${F(w)}" ry="${F(w * 0.66)}" fill="${rgb(pierre[r() < 0.62 ? 0 : 1])}"/><path d="M${F(x - w * 0.55)} ${F(yy - w * 0.22)}q${F(w * 0.5)} ${F(-w * 0.34)} ${F(w)} 0" stroke="${rgb(pierre[2])}" stroke-width="${F(1.8 * k)}" stroke-linecap="round" fill="none" opacity=".85"/>`;
-        x += w * (1.62 + r() * 0.22);
+      const [grain, grains] = trace(), [devant, devants] = trace();
+      /* le haut du billon ondule doucement */
+      const ph = r() * 6, crete = (x) => y - ht + (Math.min(9, Math.pow((2 * x) / W.w - 1, 2) * 5) + Math.sin(x / (47 * k) + ph) * 1.6 + Math.sin(x / (17 * k) + ph * 2) * 1.1) * k;
+      const X = [];
+      for (let x = xa; x < xb; x += (7 + r() * 7) * k) X.push([x, crete(x) + (r() - 0.5) * 3.4 * k]);
+      X.push([xb, crete(xb)]);
+      const ligne = (dy) => X.map(([x, v], j) => (j ? `Q${F(X[j - 1][0])} ${F(X[j - 1][1] + dy)} ${F((X[j - 1][0] + x) / 2)} ${F((X[j - 1][1] + v) / 2 + dy)}` : `M${F(x)} ${F(v + dy)}`)).join("") + `L${F(xb)} ${F(X[X.length - 1][1] + dy)}`;
+      const plein = (dy, b) => ligne(dy) + `V${F(b)}H${F(xa)}Z`;
+      /* ombre du billon sur ce qui est derrière lui, puis la terre et son arête éclairée */
+      let g = `<path d="${plein(-3 * k, y)}" fill="${rgb(i ? C.o : C.s)}" opacity="${i ? 0.2 : n ? 0.4 : 0.22}"/><path d="${plein(0, bas)}" fill="url(#cjs${i})"/><path d="${ligne(1.4 * k)}" stroke="${rgb(C.g)}" stroke-width="${F(2.2 * k)}" fill="none" opacity="${n ? 0.45 : 0.75}"/>`;
+      /* une motte : ombre dessous, dessus éclairé */
+      const motte = (x, yy, t, cl) => {
+        const L = Array.from({ length: 8 }, (_, j) => ((j = (j / 8) * Math.PI * 2), [x + Math.cos(j) * t * (0.86 + r() * 0.34), yy + Math.sin(j) * t * 0.6 * (0.84 + r() * 0.36)])), d = souple(L);
+        return !vu(x) ? "" : `<path d="${d}" fill="${rgb(C.o)}" opacity=".32" transform="translate(${F(t * 0.12)} ${F(t * 0.3)})"/><path d="${d}" fill="${rgb(cl)}"/><path d="M${F(x - t * 0.62)} ${F(yy - t * 0.16)}q${F(t * 0.5)} ${F(-t * 0.42)} ${F(t * 1.12)} ${F(-t * 0.06)}" stroke="${rgb(C.g)}" stroke-width="${F(Math.max(0.9 * k, t * 0.2))}" stroke-linecap="round" fill="none" opacity="${n ? 0.4 : 0.6}"/>`;
+      };
+      /* la couleur du billon à cette hauteur (u : 0 en haut, 1 au creux) */
+      const ton = (u) => (u < 0.42 ? mel(C.c, C.m, u / 0.42) : mel(C.m, C.f, Math.min(1, (u - 0.42) / 0.44)));
+      const loin = (x, d) => R.every((p) => Math.abs(p.x - x) > d * p.sc);
+      /* mottes sur l'arête, puis dans la terre, loin des trous ; grains partout */
+      for (let x = xa; x < xb; x += (16 + r() * 46) * k) g += motte(x, crete(x) + 1.5 * k, (2.6 + r() * 3.4) * k, mel(C.c, C.g, 0.12));
+      for (let j = 0, N = Math.round(((xb - xa) / k) * 0.075); j < N; j++) {
+        const x = xa + r() * (xb - xa), u = 0.16 + r() * 0.66;
+        loin(x, u > 0.7 ? 0 : 36) && (g += motte(x, crete(x) + u * (bas - y + ht) * (i === n_ - 1 ? 0.5 : 1), (2 + r() * 4.2) * k, mel(ton(u), C.c, 0.3)));
       }
-      h += `<svg class="cjt" style="z-index:${i * 100 + 60};left:${-G0}px;width:${F(L)}px" viewBox="0 0 ${F(L)} ${W.h}">${p}</svg>`;
+      for (let j = 0, N = Math.round(((xb - xa) / k) * 0.34); j < N; j++) {
+        const x = xa + r() * (xb - xa), u = r();
+        grain(x, crete(x) + 5 * k + u * ec * 0.78, (0.6 + r() * r() * 1.7) * k, j % 3 ? C.o : C.g, j % 3 ? 0.26 : 0.5);
+      }
+      /* la terre se mêle au sable, au fond */
+      if (!i) for (let j = 0; j < ((xb - xa) / k) * 0.06; j++) {
+        const x = xa + r() * (xb - xa);
+        grain(x, crete(x) - (1 + r() * r() * 9) * k, (0.8 + r() * 1.5) * k, C.m, 0.7);
+      }
+      let v = "";
+      R.forEach((p) => {
+        const x = p.x, z = p.sc, b = (25 + r() * 2.5) * z, q = (r() - 0.5) * 4 * z;
+        /* terre remuée autour du trou, puis le trou */
+        g += `<path d="M${F(x - b)} ${F(y + 2 * z)}C${F(x - b * 0.92)} ${F(y - 6 * z)} ${F(x - b * 0.45 + q)} ${F(y - 10 * z)} ${F(x + q)} ${F(y - 9.4 * z)}S${F(x + b * 0.95)} ${F(y - 5 * z)} ${F(x + b)} ${F(y + 2 * z)}C${F(x + b * 0.86)} ${F(y + 10.5 * z)} ${F(x - b * 0.8)} ${F(y + 11 * z)} ${F(x - b)} ${F(y + 2 * z)}Z" fill="url(#cjb${i})"/>` +
+          `<ellipse cx="${F(x)}" cy="${F(y - 1.6 * z)}" rx="${F(b * 0.56)}" ry="${F(5 * z)}" fill="${rgb(C.o)}" opacity="${n ? 0.8 : 0.66}"/><path d="M${F(x - b * 0.56)} ${F(y - 1.4 * z)}a${F(b * 0.56)} ${F(5 * z)} 0 0 0 ${F(b * 1.12)} 0a${F(b * 0.58)} ${F(3.4 * z)} 0 0 1 ${F(-b * 1.12)} 0Z" fill="${rgb(C.m)}" opacity=".8"/>`;
+        /* devant : un bourrelet de terre, sur le pied de la plante */
+        v += `<path d="M${F(x - b * 0.7)} ${F(y + 3.2 * z)}C${F(x - b * 0.5)} ${F(y - 0.4 * z)} ${F(x - b * 0.24)} ${F(y + 2.6 * z)} ${F(x)} ${F(y + 1.6 * z)}S${F(x + b * 0.5)} ${F(y - 0.2 * z)} ${F(x + b * 0.7)} ${F(y + 3.2 * z)}C${F(x + b * 0.5)} ${F(y + 9 * z)} ${F(x - b * 0.5)} ${F(y + 9 * z)} ${F(x - b * 0.7)} ${F(y + 3.2 * z)}Z" fill="${rgb(mel(C.c, C.m, 0.3))}"/>`;
+        for (let j = 0; j < 11; j++) {
+          const a = r() * 2 - 1, e = [x + a * b * 0.95, y + (3 + r() * 5.5) * z * (1 - 0.35 * Math.abs(a)), (0.9 + r() * 1.8) * z, j % 3 ? C.g : C.o, j % 3 ? 0.6 : 0.3];
+          (Math.abs(a) < 0.6 ? devant : grain)(...e);
+        }
+      });
+      const etage = (z, d) => `<svg class="cjt" style="z-index:${i * 100 + z};left:${F(-m)}px;width:${F(W.w + 2 * m)}px" viewBox="${F(-m)} 0 ${F(W.w + 2 * m)} ${W.h}">${d}</svg>`;
+      const deg = (id, y1, y2, L) => `<linearGradient id="${id}${i}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${F(y1)}" y2="${F(y2)}">${L.map(([u, c, o]) => `<stop offset="${u}" stop-color="${rgb(c)}"${o == null ? "" : ` stop-opacity="${o}"`}/>`).join("")}</linearGradient>`;
+      h += etage(1, `<defs>${deg("cjs", y - ht, bas, i === n_ - 1 ? [[0, C.c], [0.26, C.m], [0.42, mel(C.m, C.f, 0.35), 1], [1, C.m, 0]] : [[0, C.c], [0.42, C.m], [0.86, C.f], [1, C.f]])}${deg("cjb", y - 10 * sc, y + 10 * sc, [[0, mel(C.c, C.g, 0.4)], [0.55, C.c], [1, mel(C.c, C.m, 0.7)]])}</defs>${g}${grains()}`) + etage(60, v + devants());
     });
     return h;
   }
@@ -206,15 +260,15 @@
     COQ.interieur(g, PLAN, n);
     c.prepend(cv);
     cv.insertAdjacentHTML("afterend", `<button class="cjtu" data-a="jdaq" aria-label="${T("Ressortir dans l’aquarium")}" style="left:${F(O.x - O.rx)}px;top:${F(O.y - O.ry)}px;width:${F(O.rx * 2)}px;height:${F(O.ry * 2)}px"></button>`);
-    /* les mêmes étages de sable et de pierres, en images, pour la toile de la plongée */
+    /* les mêmes étages de sol, en images, pour la toile de la plongée */
     const b = document.createElement("div");
-    b.innerHTML = terrain(Math.ceil(w * 0.75));
+    b.innerHTML = terrain(COQ.geo(PLAN).ex + 14);
     TI = [...b.children].map((e) => {
       const i = new Image(), l = parseFloat(e.style.width);
       i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(e).replace("<svg ", `<svg width="${l}" height="${h}" `));
-      /* bande utile de l'étage : sable, ou pierres (terrain) */
+      /* bande utile de l'étage (terrain) */
       const y = PLAN.Y[Math.floor(+e.style.zIndex / 100)];
-      return [+e.style.zIndex, i, parseFloat(e.style.left), 0, l, h, { y0: y - 0.42 * PLAN.ec - 24, y1: y + Math.max(PLAN.ec * 1.5, 50 * PLAN.k) + 4 }];
+      return [+e.style.zIndex, i, parseFloat(e.style.left), 0, l, h, { y0: y - 0.46 * PLAN.ec - 24, y1: y + Math.max(PLAN.ec * 1.9, 100 * PLAN.k) + 4 }];
     });
   }
   /* le jardin en une image : ce que la plongée fait grandir dans l'ouverture. Faite d'avance, au calme (prevoir), et refaite seulement si une
@@ -610,7 +664,7 @@
       }),
     0,
   );
-  window.COINJ = { peindre, geste, B1, rendre, maj, barre, carte, la: () => la, ouvrir, aller, GESTE, plan: () => PLAN, nuit, calme, sable };
+  window.COINJ = { peindre, geste, B1, rendre, maj, barre, carte, la: () => la, ouvrir, aller, GESTE, plan: () => PLAN, nuit, calme, sable, terre: () => terre().m };
   window.jardinScreen = ouvrir;
   /* choisir l'aquarium déjà ouvert dans la pancarte ramène aussi du jardin à l'aquarium */
   setTimeout(() => {

@@ -178,9 +178,11 @@ window.COQ = (() => {
     const ys = PL.Y[0] - 0.62 * PL.ec, by = h + ey + 40, dune = (o) => {
       g.beginPath();
       g.moveTo(x0 - 20, by);
-      g.lineTo(x0 - 20, ys + 0.16 * h * (1 + ex / w) + o);
-      g.bezierCurveTo(w * 0.06 - ex * 0.5, ys + 0.03 * h + o, w * 0.24, ys + o, w * 0.5, ys + o);
-      g.bezierCurveTo(w * 0.76, ys + o, w * 0.94 + ex * 0.5, ys + 0.03 * h + o, w + ex + 20, ys + 0.16 * h * (1 + ex / w) + o);
+      /* d'un bord à l'autre de la coquille, un peu plus bas aux deux bouts */
+      const bo = ys + 0.024 * h * (1 + (3 * ex) / w) + o;
+      g.lineTo(x0 - 20, bo);
+      g.bezierCurveTo(w * 0.1 - ex * 0.5, ys + 0.008 * h + o, w * 0.28, ys - 4 + o, w * 0.5, ys - 4 + o);
+      g.bezierCurveTo(w * 0.72, ys - 4 + o, w * 0.9 + ex * 0.5, ys + 0.008 * h + o, w + ex + 20, bo);
       g.lineTo(w + ex + 20, by);
       g.closePath();
     };

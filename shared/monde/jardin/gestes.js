@@ -1,6 +1,6 @@
 /* Les gestes du jardin (v2092, « Les 5 », sa demande du 23 déc. 2026) : facultatifs, un seul proposé à la fois, rien ne meurt.
    1. planter pour vrai : loupe.js (appelé par JD.planter) ;
-   2. désherber : une algue pousse entre deux places, on tire doucement dessus jusqu'à ce que la racine lâche ;
+   2. désherber : une algue pousse entre deux places, on la touche et elle s'arrache (v2190) ;
    3. tailler : une plante en fleur a des feuilles fanées, on les coupe (loupe.js) ; une bulle par feuille, et rien d'autre (son idée du 26 déc. : ni bouture ni compost, v2168) ;
    4. composter (v2140, son idée du 25 déc.) : les algues arrachées vont dans le gros coquillage de la barre. Sur une plante en fleur, chaque
       compost change un peu sa couleur, jusqu'à sa couleur rare qu'elle garde pour toujours (JD.nbCo, JD.cible, JD.palette). Sur une plante
@@ -164,7 +164,6 @@
     const p = R.sort((u, v) => u.o - v.o)[0], w = 60 * p.sc, h = 94 * p.sc;
     c.insertAdjacentHTML("beforeend", `<div class="cjm${neuf && !COINJ.calme() ? " ne" : ""}" data-id="${id}" data-w="${PL.W.w},${PL.W.h}" data-ex="${p.ex.join()}" data-a="cjm" role="button" tabindex="0" aria-label="${T("Une algue à arracher")}" style="left:${F(p.x - w / 2)}px;top:${F(p.y - 80 * p.sc)}px;width:${F(w)}px;height:${F(h)}px;z-index:${p.i * 100 + 56}">${svg(ALGUE, "0 0 60 94")}<i class="fis"></i></div>`);
   };
-  const DT = 66; /* longueur à tirer avant que la racine lâche */
   document.addEventListener(
     "pointerdown",
     (e) => {
@@ -172,8 +171,8 @@
       const el = e.target.closest(".cjm");
       if (!el) return bas(e);
       if (mode) return;
-      const c = $1("#tank > .cj").getBoundingClientRect();
-      A = { el, id: e.pointerId, x0: e.clientX, y0: e.clientY, z: c.width / COINJ.plan().W.w || 1, sc: el.offsetWidth / 60, g: 0, pas: 0 };
+      if (G.tient) return; /* elle est déjà en train de sortir */
+      A = { el, id: e.pointerId };
       G.tient = 1;
       el.classList.add("tenue");
       el.classList.remove("ne");
@@ -188,30 +187,9 @@
       if (C && e.pointerId === C.id) return bouge(e);
       /* le doigt part avant que ça coule : c'est un glissement de la vue */
       if (Hd && e.pointerId === Hd.id && !Hd.a && Math.hypot(e.clientX - Hd.x0, e.clientY - Hd.y0) > 14) clearTimeout(Hd.tm);
-      if (!A || e.pointerId !== A.id) return;
-      const dx = (e.clientX - A.x0) / A.z, dy = (e.clientY - A.y0) / A.z, v = A.el.querySelector(".bri");
-      A.dx = dx;
-      A.dy = dy;
-      if (A.lib) return void (A.el.style.transform = `translate(${F(dx)}px,${F(dy)}px)`);
-      const u = Math.max(0, -dy) / (DT * A.sc), g = Math.min(1, u);
-      A.g = g;
-      v.style.transform = `skewX(${F(Math.max(-26, Math.min(26, (-dx / A.sc) * 0.36)))}deg) scale(${(1 - 0.16 * g).toFixed(3)},${(1 + 0.5 * g).toFixed(3)})`;
-      A.el.style.setProperty("--g", g.toFixed(2));
-      const p = Math.floor(g * 4);
-      if (p > A.pas) (A.pas = p), son(130 + p * 24, 0.035), pulse(6 + p * 2);
-      if (g >= 1) lache();
     },
     !0,
   );
-  function lache() {
-    A.lib = 1;
-    A.el.classList.add("lib");
-    A.el.querySelector(".bri").style.transform = "";
-    A.el.style.transform = `translate(${F(A.dx)}px,${F(A.dy)}px)`;
-    son(392, 0.07);
-    setTimeout(() => son(587, 0.09), 60);
-    pulse([14, 18, 26]);
-  }
   const leve = (e) => {
     if (C && e.pointerId === C.id) return pose(e);
     if (Hd && e.pointerId === Hd.id) {
@@ -223,21 +201,35 @@
       return;
     }
     if (!A || e.pointerId !== A.id) return;
-    const a = A;
+    const { el } = A;
     A = null;
-    G.tient = 0;
-    tire = performance.now();
-    a.el.classList.remove("tenue");
-    if (a.lib) return arrachee(a.el);
-    const v = a.el.querySelector(".bri"), de = v.style.transform;
-    v.style.transform = "";
-    a.el.style.setProperty("--g", 0);
-    COINJ.calme() || v.animate([{ transform: de || "none" }, { transform: "scale(1.08,.9)" }, { transform: "scale(.97,1.05)" }, { transform: "none" }], { duration: 420, easing: "ease-out" });
-    if (Math.hypot(a.dx || 0, a.dy || 0) < 8) consigne();
+    el.classList.remove("tenue");
+    e.type === "pointerup" ? tirer(el) : (G.tient = 0);
   };
   document.addEventListener("pointerup", leve, !0);
   document.addEventListener("pointercancel", leve, !0);
-  const consigne = () => msg(T("Tire doucement l’algue vers le haut."));
+  const consigne = () => msg(T("Touche l’algue pour l’enlever."));
+  /* un toucher suffit (v2190, sa demande) : les brins s'étirent, la racine lâche et saute hors de la terre. L'algue reste en place le temps
+     du saut : c'est elle qui reçoit le clic de ce toucher, pas la plante derrière */
+  function tirer(el) {
+    const c = COINJ.calme(), v = el.querySelector(".bri");
+    tire = performance.now();
+    G.tient = 1;
+    el.classList.remove("ne");
+    c || v.animate([{ transform: "scale(1.07,.88)" }, { transform: "scale(.88,1.3)" }], { duration: 130, easing: "ease-out", fill: "forwards" });
+    son(170, 0.035);
+    pulse(8);
+    setTimeout(() => {
+      if (!el.isConnected) return void (G.tient = 0);
+      v.getAnimations().forEach((q) => q.id || q.animationName || q.cancel());
+      el.classList.add("lib");
+      c || el.animate([{ transform: "translateY(-6px) scale(.95,1.1)" }, { transform: "translateY(-30px)" }], { duration: 150, easing: "cubic-bezier(.2,.7,.4,1)", fill: "forwards" });
+      son(392, 0.07);
+      setTimeout(() => son(587, 0.09), 60);
+      pulse([14, 18, 26]);
+      setTimeout(() => ((G.tient = 0), el.isConnected && arrachee(el)), c ? 30 : 150);
+    }, c ? 40 : 130);
+  }
   function arrachee(el) {
     const r = el.getBoundingClientRect(), s = J.lire(), t = Date.now(), a = attend(s, t);
     el.remove();
@@ -254,12 +246,6 @@
     vole(svg(ALGUE, "0 0 60 94"), r.left, r.top, r.width, r.height, apres);
   }
   const apres = () => setTimeout(() => COINJ.la() && COINJ.maj(), 350);
-  /* au clavier : l'algue s'arrache toute seule */
-  function clavier(el) {
-    el.classList.add("lib");
-    arrachee(el);
-  }
-
   /* ---------- tailler ---------- */
   function tailler(k) {
     const a = attend(J.lire(), Date.now());
@@ -686,6 +672,7 @@
     return null;
   };
   G.toucher = (k) => {
+    if (performance.now() - tire < 500) return !0; /* un double toucher sur l'algue ne va pas à la plante derrière */
     if (mode) return mode.m === "co" ? donner(k) : mode.m === "pe" ? perler(k) : cueillir(k), !0;
     const s = J.lire(), x = J.G(s).p.find((y) => y.k === k);
     if (x && G.fanee(x) && !J.nbRec(x)) return tailler(k), !0;
@@ -732,9 +719,9 @@
           if (m && !COINJ.calme()) m.animate([{ transform: "none" }, { transform: "translateY(-9px) scale(1.12)" }, { transform: "none" }, { transform: "translateY(-5px) scale(1.06)" }, { transform: "none" }], { duration: 900, easing: "ease-in-out" });
         },
         cjm() {
-          if (performance.now() - tire < 600) return;
+          if (performance.now() - tire < 700) return; /* le clic du même toucher */
           const m = $1("#tank > .cj .cjm");
-          m && clavier(m);
+          m && tirer(m);
         },
         jdtai: tailler,
         jdco() {

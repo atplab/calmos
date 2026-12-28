@@ -30,9 +30,9 @@ window.CJL = (() => {
   };
   const anim = (e, k, o) => (COINJ.calme() ? null : e.animate(k, o));
 
-  /* ---------- décor de la bulle : l'eau et le sable de l'aquarium ouvert ---------- */
+  /* ---------- décor de la bulle : l'eau et la terre du jardin ---------- */
   function decor(haut) {
-    const n = COINJ.nuit(), s = COINJ.sable() || (n ? [46, 79, 115] : [226, 222, 196]), cl = mel(s, [255, 255, 255], n ? 0.12 : 0.3), om = mel(s, [30, 40, 60], n ? 0.35 : 0.22);
+    const n = COINJ.nuit(), s = COINJ.terre() || (n ? [46, 79, 115] : [226, 222, 196]), cl = mel(s, [255, 255, 255], n ? 0.12 : 0.3), om = mel(s, [30, 40, 60], n ? 0.35 : 0.22);
     L.s = s;
     L.om = om;
     L.cl = cl;
@@ -183,7 +183,7 @@ window.CJL = (() => {
     let mes = "";
     for (let i = 0; i < 24; i++) {
       const a = 18 + r() * 284, b = 152 + r() * 150, w = 12 + r() * 20;
-      mes += `<path d="M${F(a)} ${F(b)}q${F(w * 0.5)} ${F(-3 - r() * 6)} ${F(w)} ${F((r() - 0.5) * 8)}" stroke="${rgb(i % 2 ? mel(COINJ.sable() || [226, 222, 196], [30, 40, 60], 0.25) : mel(COINJ.sable() || [226, 222, 196], [255, 255, 255], 0.45))}" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".75"/>`;
+      mes += `<path d="M${F(a)} ${F(b)}q${F(w * 0.5)} ${F(-3 - r() * 6)} ${F(w)} ${F((r() - 0.5) * 8)}" stroke="${rgb(i % 2 ? mel(COINJ.terre() || [226, 222, 196], [30, 40, 60], 0.25) : mel(COINJ.terre() || [226, 222, 196], [255, 255, 255], 0.45))}" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".75"/>`;
     }
     s.innerHTML = decor(130) + `<g class="mes">${mes}</g><g class="sil"></g><g class="cai"></g><g class="tr"></g><g class="gr"></g>`;
     const sil = s.querySelector(".sil"), cai = s.querySelector(".cai"), tr = s.querySelector(".tr"), me = s.querySelector(".mes"), gr = s.querySelector(".gr");
@@ -198,7 +198,7 @@ window.CJL = (() => {
     /* 1. ratisser */
     const ratisser = () => {
       let fait = 0, tr5 = null, dir = 0;
-      dire(T("Ratisse le sable"), T("Passe le râteau de gauche à droite."), 0);
+      dire(T("Ratisse la terre"), T("Passe le râteau de gauche à droite."), 0);
       outil(RATEAU);
       aide("M70 236C130 214 190 214 250 236", 1500);
       const sillon = () => {
@@ -319,7 +319,7 @@ window.CJL = (() => {
     const recouvrir = (g) => {
       if (!L) return;
       let c = 0, pas = 0;
-      dire(T("Recouvre-la de sable"), T("Pousse le petit tas vers le trou."), 3);
+      dire(T("Recouvre-la de terre"), T("Pousse le petit tas vers le trou."), 3);
       aide(`M${C.x + 84} ${C.y + 12}L${C.x - 10} ${C.y}`, 1100);
       const couv = elt("", tr.parentNode);
       gestes({

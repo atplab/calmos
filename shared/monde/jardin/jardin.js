@@ -378,7 +378,7 @@
     mode = +i;
     fermer();
     COINJ.rendre();
-    msg((neuf ? "✦ " + nomP(x) + " est à toi ! " : "") + "Touche une place dans le sable.");
+    msg((neuf ? "✦ " + nomP(x) + " est à toi ! " : "") + "Touche une place dans la terre.");
   }
   function annuler(muet) {
     if (mode === null) return;

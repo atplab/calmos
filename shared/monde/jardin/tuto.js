@@ -19,7 +19,7 @@
     ],
   });
   const mot = (id, ecran, t, halo) => TJ.ajouter(id, { bref: 1, ecran: () => libre() && ecran(), garde, etapes: [{ t, halo }] });
-  mot("jardin-algue", () => TJ.vu("jardin") >= 3 && !!q(".cj .cjm"), "Une algue ! <b>Tire doucement</b> vers le haut pour l’enlever.", ".cj .cjm");
+  mot("jardin-algue", () => TJ.vu("jardin") >= 3 && !!q(".cj .cjm"), "Une algue ! <b>Touche-la</b> pour l’enlever.", ".cj .cjm");
   mot("jardin-plantes", () => TJ.vu("jardin") >= 3 && !!q(".cj .cjp"), "Chaque plante a son geste et son bruit. <b>Touche-la</b> !", ".cj .cjp");
   mot("jardin-visite", () => TJ.vu("jardin") >= 3 && !!q(".cj .cjp.exi"), "Elle est exigeante : <b>touche-la chaque jour</b>, elle fera plus de bulles.", ".cj .cjp.exi");
   /* compost : la couleur d'abord (v2140), et la pousse pour un jardin où rien n'est encore en fleur */

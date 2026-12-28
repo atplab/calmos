@@ -204,7 +204,7 @@ body[data-tx="n"] .aqso.cjso.cjht {
 }
 .cjtr {
   border-radius: 50%;
-  background: radial-gradient(closest-side, #6b573699, #8d795355 62%, #0000);
+  background: radial-gradient(closest-side, #3e2820aa, #5c403255 62%, #0000);
 }
 .cj[data-n="1"] .cjtr {
   background: radial-gradient(closest-side, #071a34cc, #14305a77 62%, #0000);

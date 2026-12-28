@@ -2,7 +2,7 @@
 /* ---------- l'algue ---------- */
 .cjm {
   position: absolute;
-  cursor: grab;
+  cursor: pointer;
   touch-action: none;
   -webkit-tap-highlight-color: transparent;
 }
@@ -29,28 +29,28 @@
 .cjm.lib .rac {
   opacity: 1;
 }
-/* petit tas de sable qui se fend quand on tire */
+/* la terre, creusée au pied */
 .cjm .fis {
   position: absolute;
   left: 50%;
   top: 84%;
-  width: calc(46% + 34% * var(--g, 0));
-  height: calc(9% + 5% * var(--g, 0));
+  width: 46%;
+  height: 9%;
   translate: -50% -50%;
   border-radius: 50%;
-  background: radial-gradient(ellipse, #5a4a2a88 0 calc(20% + 34% * var(--g, 0)), #0000 calc(48% + 34% * var(--g, 0)));
+  background: radial-gradient(ellipse, #3e282088 0 20%, #0000 48%);
 }
 .cjm.lib .fis {
   display: none;
 }
-.cjm.tenue {
-  z-index: 950 !important;
-  cursor: grabbing;
+.cjm.tenue .bri {
+  transform: scale(1.07, 0.88);
 }
 .cjm.lib {
+  z-index: 950 !important;
   filter: drop-shadow(0 10px 6px #04203a44);
 }
-.aqfs.aujardin .cjm:not(.tenue) .bri {
+.aqfs.aujardin .cjm:not(.tenue, .lib) .bri {
   animation: cjbal 3.6s ease-in-out infinite alternate;
 }
 .cjm.ne {

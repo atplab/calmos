@@ -6,8 +6,8 @@ Object.assign(LANGUES.en.mots, {
   "Prochaines bulles dans {t}": "Next bubbles in {t}", "des bulles à récolter": "bubbles to collect", "en fleur": "in bloom",
   "{nom} fleurit dans {t}.": "{nom} blooms in {t}.", "{nom} est déjà en fleur.": "{nom} is already in bloom.",
   "Bien plantée : 2 h d’avance ! {nom} fleurit dans {t}.": "Well planted: 2 h ahead! {nom} blooms in {t}.",
-  "✦ {nom} est à toi ! Touche une place dans le sable.": "✦ {nom} is yours! Tap a spot in the sand.",
-  "Touche une place dans le sable.": "Tap a spot in the sand.",
+  "✦ {nom} est à toi ! Touche une place dans la terre.": "✦ {nom} is yours! Tap a spot in the soil.",
+  "Touche une place dans la terre.": "Tap a spot in the soil.",
   "✦ {nom} t’attend dans ton inventaire.": "✦ {nom} is waiting in your inventory.",
   "{nom} est dans ton inventaire. Replante-la quand tu veux.": "{nom} is in your inventory. Plant it again whenever you like.",
   "Tes 15 places sont prises : range une plante d’abord.": "All 15 spots are taken: put a plant away first.",
@@ -17,14 +17,14 @@ Object.assign(LANGUES.en.mots, {
   "Il te manque {n} bulles pour {nom}.": "You need {n} more bubbles for {nom}.", "Il te manque quelques bulles.": "You need a few more bubbles.",
   "{nom} se débloque au palier {n}.": "{nom} unlocks at tier {n}.",
   /* --- planter pour vrai --- */
-  "Ratisse le sable": "Rake the sand", "Passe le râteau de gauche à droite.": "Pull the rake from side to side.",
+  "Ratisse la terre": "Rake the soil", "Passe le râteau de gauche à droite.": "Pull the rake from side to side.",
   "Creuse un trou": "Dig a hole", "Trois coups de pelle au milieu.": "Three scoops in the middle.",
   "Pose la graine": "Place the seed", "Glisse-la dans le trou.": "Slide it into the hole.",
-  "Recouvre-la de sable": "Cover it with sand", "Pousse le petit tas vers le trou.": "Push the little pile toward the hole.",
+  "Recouvre-la de terre": "Cover it with soil", "Pousse le petit tas vers le trou.": "Push the little pile toward the hole.",
   "Bien plantée !": "Well planted!", "Elle a 2 h d’avance.": "It’s 2 h ahead.",
   /* --- désherber, tailler, composter --- */
   "Désherber": "Weed", "une algue a poussé": "some seaweed grew", "Une algue à arracher": "Seaweed to pull out",
-  "Tire doucement l’algue vers le haut.": "Gently pull the seaweed up.", "Bien arrachée : +1 compost.": "Nicely pulled: +1 compost.",
+  "Touche l’algue pour l’enlever.": "Tap the seaweed to remove it.", "Bien arrachée : +1 compost.": "Nicely pulled: +1 compost.",
   "Tailler": "Trim", "des feuilles fanées": "faded leaves", "Coupe les feuilles fanées": "Cut the faded leaves",
   "Touche-les une à une.": "Tap them one by one.", "Encore {n}, touche-les une à une.": "{n} more, tap them one by one.", "Encore une.": "One more.",
   "Toute belle !": "Looking great!", "Une bulle par feuille coupée !": "One bubble for each cut leaf!",
@@ -63,10 +63,6 @@ Object.assign(LANGUES.en.mots, {
   "Clique sur une plante pour voir où elle en est. Pour la <b>déplacer</b>, attrape-la avec la souris.": "Click a plant to see how it’s doing. To <b>move</b> it, grab it with the mouse.",
   "Une plante fleurie fait des <b>bulles</b> toutes les 4 h, 2 récoltes au plus. Rien ne fane : reviens quand tu veux 🌿":
     "A plant in bloom makes <b>bubbles</b> every 4 h, 2 harvests at most. Nothing dies: come back whenever you like 🌿",
-  "Une <b>algue</b> a poussé dans ton jardin. Pose le doigt dessus et tire doucement vers le haut, jusqu’à ce que sa racine lâche. Rien ne presse, elle ne fait pas de mal.":
-    "Some <b>seaweed</b> grew in your garden. Put your finger on it and gently pull up until its root lets go. No rush, it does no harm.",
-  "Une <b>algue</b> a poussé dans ton jardin. Attrape-la avec la souris et tire doucement vers le haut, jusqu’à ce que sa racine lâche. Rien ne presse, elle ne fait pas de mal.":
-    "Some <b>seaweed</b> grew in your garden. Grab it with the mouse and gently pull up until its root lets go. No rush, it does no harm.",
   "Les algues et les feuilles coupées deviennent du <b>compost</b> dans ce coquillage. Glisse-le sur une plante : elle pousse 2 h plus vite.":
     "Seaweed and cut leaves turn into <b>compost</b> in this shell. Slide it onto a plant: it grows 2 h faster.",
   "Et voici le <b>Jardin</b>, juste à droite de l’aquarium : tu y fais pousser des plantes qui te donnent des bulles.":
@@ -122,6 +118,7 @@ Object.assign(LANGUES.en.mots, {
   "Jardin : les plantes prennent leur temps. L’herbe lilas fleurit en 3 jours, l’algue rubis en 1 jour. Celles que tu as déjà plantées gardent leur vitesse.": "Garden: plants take their time. Lilac grass blooms in 3 days, ruby seaweed in 1 day. The ones you already planted keep their speed.",
   "Aquarium : la vue suit ton doigt au lieu de filer. Plus facile de se promener dans les grands aquariums.": "Aquarium: the view follows your finger instead of racing ahead. It's easier to stroll through the big aquariums.",
   "Aquarium : on ne passe plus au jardin sans le vouloir. Une fois au bord droit, glisse encore un bon coup pour y aller.": "Aquarium: no more going to the garden by accident. Once at the right edge, swipe firmly again to get there.",
+  "Jardin : un vrai sol de terre où planter, et un simple toucher suffit pour enlever une algue.": "Garden: real soil to plant in, and a single tap is enough to remove seaweed.",
   "Jardin : dans la boutique et l’inventaire, la barre du bas ne cache plus les dernières plantes.": "Garden: in the shop and the inventory, the bottom bar no longer hides the last plants.",
   /* compost en couleurs et visiteurs (v2140) */
   "Couleur rare : {a} composts sur {n}": "Rare colour: {a} of {n} compost",

@@ -116,7 +116,7 @@ window.CJV = (() => {
     const { x, y, u, z } = V.L;
     for (let i = 0; i < n; i++) {
       const a = (Math.random() - 0.5) * 2;
-      pop("cjmi", `z-index:${z + 4};left:${F(x - 3 + a * 8)}px;top:${F(y - 2)}px;--c:${nuit() ? "#5b7299" : i % 2 ? "#e6dcb8" : "#c9b98c"}`, [{ transform: "scale(.5)", opacity: 1 }, { transform: `translate(${F(a * 22 * u)}px,${F((-12 - Math.random() * 16) * u)}px) scale(1.1)`, opacity: 0.95, offset: 0.45 }, { transform: `translate(${F(a * 34 * u)}px,3px) scale(.7)`, opacity: 0 }], { duration: 560 + Math.random() * 240, delay: i * 30, fill: "backwards" });
+      pop("cjmi", `z-index:${z + 4};left:${F(x - 3 + a * 8)}px;top:${F(y - 2)}px;--c:${nuit() ? "#7478ac" : i % 2 ? "#d8b894" : "#8a644a"}`, [{ transform: "scale(.5)", opacity: 1 }, { transform: `translate(${F(a * 22 * u)}px,${F((-12 - Math.random() * 16) * u)}px) scale(1.1)`, opacity: 0.95, offset: 0.45 }, { transform: `translate(${F(a * 34 * u)}px,3px) scale(.7)`, opacity: 0 }], { duration: 560 + Math.random() * 240, delay: i * 30, fill: "backwards" });
     }
   }
   const BUL = [[27, 44, 17], [10, 34, 13], [40, 29, 14], [22, 20, 15], [36, 8, 11]];

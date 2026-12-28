@@ -426,7 +426,7 @@ Object.assign(LANGUES.en.mots, {
   "Fleurie, une plante fait des <b>bulles</b>. Rien ne fane !": "In bloom, a plant makes <b>bubbles</b>. Nothing ever wilts!",
   "Garde le doigt sur une plante pour <b>la déplacer</b>.": "Hold your finger on a plant to <b>move it</b>.",
   "Attrape une plante avec la souris pour <b>la déplacer</b>.": "Grab a plant with the mouse to <b>move it</b>.",
-  "Une algue ! <b>Tire doucement</b> vers le haut pour l’enlever.": "Seaweed! <b>Gently pull</b> it up to remove it.",
+  "Une algue ! <b>Touche-la</b> pour l’enlever.": "Seaweed! <b>Tap it</b> to remove it.",
   "Chaque plante a son geste et son bruit. <b>Touche-la</b> !": "Each plant has its own move and sound. <b>Tap it</b>!",
   "Elle est exigeante : <b>touche-la chaque jour</b>, elle fera plus de bulles.": "It’s demanding: <b>tap it every day</b> and it makes more bubbles.",
   "Du compost ! Glisse-le sur une plante : elle pousse <b>plus vite</b>.": "Compost! Drag it onto a plant: it grows <b>faster</b>.",
