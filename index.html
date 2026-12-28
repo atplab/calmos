@@ -39744,8 +39744,8 @@ Object.assign(LANGUES.en.mots, {
   "Nouveau jeu : Air hockey": "New game: Air hockey", "La table de air hockey est ouverte dans tes jeux.": "The air hockey table is open in your games.",
   "Nouveau jeu : Boule de neige": "New game: Snowball", "La bataille de boules de neige est ouverte dans tes jeux.": "The snowball fight is open in your games.",
   "Fais ricocher des pierres sur l’eau : le jeu est ouvert dans tes jeux.": "Skip stones on the water: the game is open in your games.", "Les bateaux du canal t’attendent dans tes jeux.": "The canal boats are waiting in your games.",
-  "Nouveau jeu : Port-Calmos": "New game: Port-Calmos", "Ouvert tout de suite, parce que tu es là le jour même !": "Open right away, because you’re here on the day!",
-  "Tu as raté le jour même : Port-Calmos s’ouvrira à l’étape 80 de l’histoire.": "You missed the day: Port-Calmos will open at story step 80.", "Décoration de Noël": "Christmas decoration",
+  "Nouveau jeu : Port-Calmos": "New game: Port-Calmos", "Des poissons déménagent et comptent sur toi : le jeu est ouvert dans tes jeux.": "Some fish are moving and counting on you: the game is open in your games.",
+  "Décoration de Noël": "Christmas decoration",
   "Un poisson spécial rejoint ton aquarium !": "A special fish joins your aquarium!", "Feux d’artifice !": "Fireworks!", "Lumière d’artifice": "Firework light", "Y jouer": "Play it",
   "Calendrier de l’avent": "Advent calendar", "Un cadeau chaque jour du 1": "A gift every day from the 1st", "/ 31 ouverts.": "/ 31 opened.", "Cartes de Noël": "Christmas cards",
   "Il te faut 450 🫧 pour les cartes de Noël.": "You need 450 🫧 for the Christmas cards.", "Une nuit, une étoile filante a traversé le ciel…": "One night, a shooting star crossed the sky…",
@@ -47176,7 +47176,7 @@ Object.assign(LANGUES.en.mots, {
   "La baie": "The bay", "Le lac en automne": "The lake in autumn", "Poisson encadré": "Framed fish", "Abécédaire": "Alphabet print", "Poisson en mosaïque": "Mosaic fish", "Étoiles de mer": "Starfish", "Petites vagues": "Little waves", "Algues en fleurs": "Flowering seaweed", "Rameaux de varech": "Kelp sprigs", "Petits fruits": "Berries", "Taches de couleur": "Splashes of color",
   "Planches miel": "Honey planks", "Planches du ponton": "Dock planks", "Damier": "Checkerboard", "Galets": "Pebbles", "Carreaux menthe": "Mint tiles", "Planches acajou": "Mahogany planks", "La nuit": "Night", "La ville": "The town",
   "Maison jarre": "Jar house", "Maison lanterne": "Lantern house", "Maison casque": "Helmet house", "Maison barque": "Rowboat house", "Maison château": "Castle house", "Maison huître": "Oyster house", "Maison sous-marin": "Submarine house",
-  "Port-Calmos est tout nouveau : tu aides les poissons à s’installer dans quatre villes, Anse-aux-Bulles, Corail-sur-Mer, Val-Atlante et Belle-Étoile.": "Port-Calmos is brand new: you help the fish settle into four towns, Anse-aux-Bulles, Corail-sur-Mer, Val-Atlante, and Belle-Étoile.",
+  "Port-Calmos est tout nouveau : tu aides les poissons à s’installer dans quatre villes, Anse-aux-Bulles, Corail-sur-Mer, Val-Atlante et Belle-Étoile. Il est ouvert à tous, dès le début.": "Port-Calmos is brand new: you help the fish settle into four towns, Anse-aux-Bulles, Corail-sur-Mer, Val-Atlante, and Belle-Étoile. It’s open to everyone, right from the start.",
   "Chez Zeni : décore sa maison. Tes décors de l’aquarium y sont déjà, et des quêtes de tous les jeux donnent des meubles, des murs et des sols.": "Zeni’s Place: decorate its home. Your aquarium decorations are already there, and quests from every game give furniture, walls and floors.",
   "Ta ville : une maison à tes couleurs, avec les habitants que tu as aidés comme voisins.": "Your town: a house in your colors, with the residents you helped as neighbors.",
 });
@@ -55439,7 +55439,7 @@ const GUNL = [
   "ricochets",
 ];
 const GSTEP = {
-  demenage: 80,
+  demenage: 0,
   cuisine: 50,
   flow: 0,
   tetris: 0,
@@ -115018,17 +115018,11 @@ function advDo(d) {
     ((ti = "Nouveau jeu : Bouchons au ponton"),
       (tx = "Les bateaux du canal t’attendent dans tes jeux."),
       (go = '<button class="btn alt" data-a="advGo" data-v="canal">Y jouer</button>'));
-  else if ("dem" === dt) {
-    if (advOk(d)) {
-      const e = st.get("g:unl", []);
-      (e.includes("demenage") || (e.push("demenage"), st.set("g:unl", e)),
-        (ti = "Nouveau jeu : Port-Calmos"),
-        (tx = "Ouvert tout de suite, parce que tu es là le jour même !"),
-        (go = '<button class="btn alt" data-a="advGo" data-v="demenage">Y jouer</button>'));
-    } else
-      ((ti = "Port-Calmos"),
-        (tx = "Tu as raté le jour même : Port-Calmos s’ouvrira à l’étape 80 de l’histoire."));
-  } else if ("deco" === dt) {
+  else if ("dem" === dt)
+    ((ti = "Nouveau jeu : Port-Calmos"),
+      (tx = "Des poissons déménagent et comptent sur toi : le jeu est ouvert dans tes jeux."),
+      (go = '<button class="btn alt" data-a="advGo" data-v="demenage">Y jouer</button>'));
+  else if ("deco" === dt) {
     const e = aqRead();
     (void 0 === e.d.xcouronne && ((e.d.xcouronne = 1), aqSave(e)),
       (ti = "Décoration de Noël"),
@@ -120420,7 +120414,7 @@ function netUI() {
   ));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2186 · gs1439";
+const APPV = "v2187 · gs1440";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -197040,7 +197034,7 @@ body.calm #snow {
     ["2026-12-28", "n", "🌊", "Le voyage de Zeni est de retour, tout refait : dix chapitres, cent petits jeux et des bulles à gagner en chemin.", "Histoire"],
     ["2026-12-28", "n", "🪸", "Déco de la semaine : les niveaux de l’histoire la font avancer aussi, la première fois que tu les réussis.", "Social"],
     ["2026-12-28", "n", "🏞️", "Escale arrive, à la place de Méditation : 13 vrais lieux qui bougent doucement, à regarder autant que tu veux. Respire avec eux, même les yeux fermés, ou endors-toi au son de la pluie et des vagues.", "Jeux"],
-    ["2026-12-28", "n", "🏘️", "Port-Calmos est tout nouveau : tu aides les poissons à s’installer dans quatre villes, Anse-aux-Bulles, Corail-sur-Mer, Val-Atlante et Belle-Étoile.", "Port-Calmos"],
+    ["2026-12-28", "n", "🏘️", "Port-Calmos est tout nouveau : tu aides les poissons à s’installer dans quatre villes, Anse-aux-Bulles, Corail-sur-Mer, Val-Atlante et Belle-Étoile. Il est ouvert à tous, dès le début.", "Port-Calmos"],
     ["2026-12-28", "n", "🛋️", "Chez Zeni : décore sa maison. Tes décors de l’aquarium y sont déjà, et des quêtes de tous les jeux donnent des meubles, des murs et des sols.", "Zeni"],
     ["2026-12-28", "n", "🏡", "Ta ville : une maison à tes couleurs, avec les habitants que tu as aidés comme voisins.", "Port-Calmos"],
     ["2026-12-26", "f", "⛄", "Boule de neige : le jeu et sa pause ne saccadent plus.", "Boule de neige"],

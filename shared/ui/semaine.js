@@ -7,7 +7,7 @@
     ["2026-12-28", "n", "🌊", "Le voyage de Zeni est de retour, tout refait : dix chapitres, cent petits jeux et des bulles à gagner en chemin.", "Histoire"],
     ["2026-12-28", "n", "🪸", "Déco de la semaine : les niveaux de l’histoire la font avancer aussi, la première fois que tu les réussis.", "Social"],
     ["2026-12-28", "n", "🏞️", "Escale arrive, à la place de Méditation : 13 vrais lieux qui bougent doucement, à regarder autant que tu veux. Respire avec eux, même les yeux fermés, ou endors-toi au son de la pluie et des vagues.", "Jeux"],
-    ["2026-12-28", "n", "🏘️", "Port-Calmos est tout nouveau : tu aides les poissons à s’installer dans quatre villes, Anse-aux-Bulles, Corail-sur-Mer, Val-Atlante et Belle-Étoile.", "Port-Calmos"],
+    ["2026-12-28", "n", "🏘️", "Port-Calmos est tout nouveau : tu aides les poissons à s’installer dans quatre villes, Anse-aux-Bulles, Corail-sur-Mer, Val-Atlante et Belle-Étoile. Il est ouvert à tous, dès le début.", "Port-Calmos"],
     ["2026-12-28", "n", "🛋️", "Chez Zeni : décore sa maison. Tes décors de l’aquarium y sont déjà, et des quêtes de tous les jeux donnent des meubles, des murs et des sols.", "Zeni"],
     ["2026-12-28", "n", "🏡", "Ta ville : une maison à tes couleurs, avec les habitants que tu as aidés comme voisins.", "Port-Calmos"],
     ["2026-12-26", "f", "⛄", "Boule de neige : le jeu et sa pause ne saccadent plus.", "Boule de neige"],

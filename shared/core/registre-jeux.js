@@ -433,7 +433,7 @@ const GUNL = [
   "ricochets",
 ];
 const GSTEP = {
-  demenage: 80,
+  demenage: 0,
   cuisine: 50,
   flow: 0,
   tetris: 0,

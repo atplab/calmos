@@ -143,17 +143,11 @@ function advDo(d) {
     ((ti = "Nouveau jeu : Bouchons au ponton"),
       (tx = "Les bateaux du canal t’attendent dans tes jeux."),
       (go = '<button class="btn alt" data-a="advGo" data-v="canal">Y jouer</button>'));
-  else if ("dem" === dt) {
-    if (advOk(d)) {
-      const e = st.get("g:unl", []);
-      (e.includes("demenage") || (e.push("demenage"), st.set("g:unl", e)),
-        (ti = "Nouveau jeu : Port-Calmos"),
-        (tx = "Ouvert tout de suite, parce que tu es là le jour même !"),
-        (go = '<button class="btn alt" data-a="advGo" data-v="demenage">Y jouer</button>'));
-    } else
-      ((ti = "Port-Calmos"),
-        (tx = "Tu as raté le jour même : Port-Calmos s’ouvrira à l’étape 80 de l’histoire."));
-  } else if ("deco" === dt) {
+  else if ("dem" === dt)
+    ((ti = "Nouveau jeu : Port-Calmos"),
+      (tx = "Des poissons déménagent et comptent sur toi : le jeu est ouvert dans tes jeux."),
+      (go = '<button class="btn alt" data-a="advGo" data-v="demenage">Y jouer</button>'));
+  else if ("deco" === dt) {
     const e = aqRead();
     (void 0 === e.d.xcouronne && ((e.d.xcouronne = 1), aqSave(e)),
       (ti = "Décoration de Noël"),
