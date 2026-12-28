@@ -1,0 +1,120 @@
+/* Fiches peintes de la page Jeux, dans le style de Port-Calmos : un lieu par jeu, son sujet posé à droite, l'ombre à gauche pour le nom.
+   --i = l'image, --n = la couleur de son ombre (page-jeux.js). Les catégories sont des piles de cartes. Rien ne bouge ici. */
+body:not(#zz):not(#zy):not(#zx) #app .tile.fj:not(.pt-demenage) {
+  background: var(--i) 100% 78% / cover no-repeat, var(--n) !important;
+}
+/* tuile plus large (seule sur sa rangée, tablette debout) : --l, l'image large, dont le décor continue vers la gauche */
+@media (max-width: 699px) {
+  body:not(#zz):not(#zy):not(#zx) #app .tw.seul > .tile.fj:not(.pt-demenage),
+  body:not(#zz):not(#zy):not(#zx) #app .ouv .tw:last-child:nth-child(odd) > .tile.fj:not(.pt-demenage) {
+    background: var(--l) 100% 78% / cover no-repeat, var(--n) !important;
+  }
+}
+@media (min-width: 700px) and (max-width: 899px) {
+  body:not(#zz):not(#zy):not(#zx) #app .grid:not(.gcat) .tile.fj:not(.pt-demenage) {
+    background: var(--l) 100% 78% / auto 108% no-repeat, var(--n) !important;
+  }
+}
+@media (min-width: 700px) {
+  body:not(#zz):not(#zy):not(#zx) #app .tw.seul4 > .tile.fj:not(.pt-demenage) {
+    background: linear-gradient(90deg, var(--n) calc(100% - 380px), transparent calc(100% - 200px)), var(--l) 100% 78% / auto 108% no-repeat, var(--n) !important;
+  }
+}
+/* tuiles étroites : « Nouveau » plus petit, pour ne pas toucher le nombre de jeux */
+@media (max-width: 379px), (min-width: 700px) and (max-width: 899px) {
+  body:not(#zz):not(#zy):not(#zx) #app .gcat > .tw > .gnwb {
+    left: -6px;
+    top: -18px;
+    scale: 0.85;
+  }
+  body:not(#zz):not(#zy):not(#zx) #app .gcat > .tw > .tile.fj > b {
+    max-width: 64%;
+    font-size: 14.5px;
+  }
+}
+body:not(#zz):not(#zy):not(#zx) #app .tile.fj > b {
+  max-width: 56%;
+  font-size: 15.5px;
+  position: relative;
+  z-index: 1;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6), 0 0 9px rgba(0, 0, 0, 0.35);
+}
+body:not(#zz):not(#zy):not(#zx) #app .tile.fj.lg > b {
+  font-size: 14px;
+}
+body:not(#zz):not(#zy):not(#zx) #app .tile.pt-demenage > b {
+  max-width: 62%;
+}
+body:not(#zz):not(#zy):not(#zx) #app .tw.seul > .tile.fj > b,
+body:not(#zz):not(#zy):not(#zx) #app .ouv .tw:last-child:nth-child(odd) > .tile.fj > b {
+  max-width: 62%;
+}
+/* la pile */
+body:not(#zz):not(#zy):not(#zx) #app .gcat {
+  row-gap: 26px;
+  padding-top: 12px;
+  margin-bottom: 26px;
+}
+body:not(#zz):not(#zy):not(#zx) #app .gcat .ouv .grid {
+  row-gap: 14px;
+}
+body:not(#zz):not(#zy):not(#zx) #app .fjp > i {
+  position: absolute;
+  z-index: -1;
+  height: 60px;
+  border: 1.6px solid var(--f);
+  border-radius: 20px 24px 0 0;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.35);
+}
+body:not(#zz):not(#zy):not(#zx) #app .fjp > i:nth-child(1) {
+  top: -12px;
+  left: 23px;
+  right: 23px;
+  background: var(--c2);
+}
+body:not(#zz):not(#zy):not(#zx) #app .fjp > i:nth-child(2) {
+  top: -6px;
+  left: 12px;
+  right: 12px;
+  background: var(--c1);
+}
+/* l'échancrure : on voit la carte de derrière, avec son nombre de jeux */
+body:not(#zz):not(#zy):not(#zx) #app .fjp > em {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: 30px;
+  width: 88px;
+  height: 27px;
+  pointer-events: none;
+}
+body:not(#zz):not(#zy):not(#zx) #app .fjp svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 88px;
+  height: 27px;
+}
+body:not(#zz):not(#zy):not(#zx) #app .fjp b {
+  position: absolute;
+  inset: 0;
+  font: 700 13.5px/23px Fraunces, Georgia, serif;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--f);
+  text-shadow: none;
+}
+/* « Nouveau » laisse la place à l'échancrure */
+body:not(#zz):not(#zy):not(#zx) #app .gcat > .tw > .gnwb {
+  right: auto;
+  left: 10px;
+}
+@media (max-width: 345px) {
+  body:not(#zz):not(#zy):not(#zx) #app .tile.fj > b {
+    max-width: 60%;
+    font-size: 15px;
+  }
+  body:not(#zz):not(#zy):not(#zx) #app .fjp > em {
+    right: 18px;
+  }
+}

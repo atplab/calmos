@@ -48,6 +48,24 @@ const PJ = (() => {
     const n = titre || nom(id);
     return `<button class="fl${on ? " on" : ""}" data-a="fav" data-v="${id}" aria-pressed="${on}" aria-label="${on ? "Retirer " + n + " des favoris" : "Ajouter " + n + " aux favoris"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ET}" fill="none" stroke="${on ? "#4a2210" : "#160e2c"}" stroke-opacity="${on ? 1 : 0.38}" stroke-width="${on ? 3.4 : 4.6}" stroke-linejoin="round"/><path d="${ET}" fill="${on ? "#ffd16a" : "#160e2c"}" fill-opacity="${on ? 1 : 0.12}" stroke="${on ? "#ffd16a" : "#fff"}" stroke-width="${on ? 0.6 : 2}" stroke-linejoin="round"/></svg></button>`;
   };
+  /* fiches peintes (images dans fiches-jeux-images.js, style dans fiches-jeux.css) : la règle de chaque image est écrite une seule fois.
+     Catégorie = pile de cartes, son nombre de jeux dans l'échancrure (demandé le 28 déc. 2026) ; jeu = une seule carte, avec son étoile */
+  const fiche = (id, c) => (c && "canal" === id ? "catbateaux" : "sallejeux" === id ? "billard" : id),
+    PEINTE = (id) => "demenage" === id || !!(window.FJI && FJI[id]);
+  if (window.FJI) {
+    const e = document.createElement("style");
+    e.id = "fjs";
+    e.textContent = Object.keys(FJI)
+      .map((k) => `.fj-${k}{--n:${FJI[k][0]};--i:url("${FJI[k][1]}");--l:url("${FJI[k][2]}")}`)
+      .join("");
+    document.head.append(e);
+  }
+  const ENCOCHE =
+    '<svg viewBox="0 0 88 27"><path d="M0 1.2Q9 1.2 9 9V15Q9 25 19 25H69Q79 25 79 15V9Q79 1.2 88 1.2V-3H0Z" fill="var(--c1)"/><path d="M0 .8Q9 .8 9 9V15Q9 25 19 25H69Q79 25 79 15V9Q79 .8 88 .8" fill="none" stroke="var(--f)" stroke-width="1.6"/><path d="M10.5 16Q11 26.500 19 26.500H69Q77.500 26.500 78.500 17" fill="none" stroke="#fff" stroke-width="1.2" opacity=".28"/></svg>';
+  const pileDe = (id, g) => {
+    const n = jeux(id).length;
+    return `<span class="fjp" style="--c1:${mel(g.a, "#ffffff", 0.86)};--c2:${mel(g.a, g.b, 0.6)};--f:${mel(g.b, "#160c1c", 0.6)}" aria-hidden="true"><i></i><i></i><em>${ENCOCHE}<b>${n} ${n > 1 ? "jeux" : "jeu"}</b></em></span>`;
+  };
   /* une tuile : o.cat = catégorie (montre ses jeux en petit, s'ouvre sur place), sinon un jeu. o.seul = seule sur sa rangée
      de 2 (téléphone : classe seul) ou de 4 (tablette : seul4), elle prend toute la largeur. F = favoris, N = nouveautés */
   const tuile = (id, F, N, o = {}) => {
@@ -59,8 +77,9 @@ const PJ = (() => {
       nw = !o.cat && !lk && N.includes(id),
       ici = o.cat && id === PJ.ouv,
       a = o.cat ? "pjCat" : bientot ? "pjT" : v ? "gLk" : nw ? (GRENEW.includes(id) ? "gRenew" : "gNew") : "pjO",
+      fj = PEINTE(fiche(id, o.cat)),
       s = lk ? CADENAS + " " + (v ? "Étape " + GSTEP[id] : "Bientôt") : "scrabble" === id ? scrTile() : "hoho" === id ? unTile() : "";
-    return `<div class="tw${o.cat ? " mt" : ""}${o.i % 2 ? " pair" : ""}${o.seul || ""}"><button class="glass tile pt-${id}${lk ? " lk" : ""}${nw ? " nw" : ""}${ici ? " ici" : ""}${!lk && sxOn() && xmPend(id) ? " xmo" : ""}${n.split(/ |-/).some((m) => m.length > 9) ? " lg" : ""}" style="--a:${g.a};--b:${g.b};--f:${mel(g.b, "#160c1c", 0.72)};--g:${mel(g.a, g.b, 0.86)};--h:${mel(g.a, g.b, 0.3)}" data-a="${a}" data-v="${id}"${o.cat ? ` aria-expanded="${ici}" aria-label="${n}"` : ""}>${o.cat ? `<span class="mini" aria-hidden="true">${jeux(id).map(dessin).join("")}</span>` : gMotif(id)}<em class="tha" aria-hidden="true">${dessin(o.cat && "canal" === id ? "bateaux" : id)}</em><b>${n}</b><small>${s}</small>${nw ? '<em class="gnwb">Nouveau</em>' : ""}</button>${o.cat && N.includes(id) ? '<em class="gnwb">Nouveau</em>' : ""}${o.cat || lk || nw ? "" : etoile(id, F.includes(id))}</div>`;
+    return `<div class="tw${o.cat ? " mt" : ""}${o.i % 2 ? " pair" : ""}${o.seul || ""}">${fj && o.cat ? pileDe(id, g) : ""}<button class="glass tile pt-${id}${fj ? " fj fj-" + fiche(id, o.cat) : ""}${lk ? " lk" : ""}${nw ? " nw" : ""}${ici ? " ici" : ""}${!lk && sxOn() && xmPend(id) ? " xmo" : ""}${n.split(/ |-/).some((m) => m.length > 9) ? " lg" : ""}" style="--a:${g.a};--b:${g.b};--f:${mel(g.b, "#160c1c", 0.72)};--g:${mel(g.a, g.b, 0.86)};--h:${mel(g.a, g.b, 0.3)}" data-a="${a}" data-v="${id}"${o.cat ? ` aria-expanded="${ici}" aria-label="${n}, ${jeux(id).length} jeux"` : ""}>${fj ? "" : (o.cat ? `<span class="mini" aria-hidden="true">${jeux(id).map(dessin).join("")}</span>` : gMotif(id)) + `<em class="tha" aria-hidden="true">${dessin(o.cat && "canal" === id ? "bateaux" : id)}</em>`}<b>${n}</b><small>${s}</small>${nw ? '<em class="gnwb">Nouveau</em>' : ""}</button>${o.cat && N.includes(id) ? '<em class="gnwb">Nouveau</em>' : ""}${o.cat || lk || nw ? "" : etoile(id, F.includes(id))}</div>`;
   };
   /* jeux d'une catégorie, sans ceux que le joueur a masqués */
   const jeux = (c) => (CATS[c].L() || []).filter((x) => "navale" === x || !gHid(x));
@@ -353,6 +372,7 @@ const PJ = (() => {
   const scene = (id, p) => {
     const g = jeu(id);
     return (
+      (window.FJI && FJI[id] && `<svg class="rj-sc" viewBox="0 0 96 112" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="${FJI[id][1]}" width="96" height="112" preserveAspectRatio="xMaxYMid slice"/></svg>`) ||
       gScene(id, p) ||
       `<svg class="rj-sc" viewBox="0 0 96 112" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="96" height="112" fill="${mel(g.a, g.b, 0.35)}"/><path d="M0 74q24-14 48 0t48 0v38H0z" fill="${g.b}"/>${gHero(id)}</svg>`
     );
