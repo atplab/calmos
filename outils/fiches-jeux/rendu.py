@@ -12,6 +12,9 @@ with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--allow-file-access-from-files'])
     pg=b.new_page(viewport={'width':1000,'height':700},device_scale_factor=2)
     pg.goto('file://'+RACINE+'/index.html');pg.wait_for_timeout(3000)
+    import re
+    src=open(RACINE+'/shared/ui/emojis-svg.js',encoding='utf8').read()
+    pg.evaluate('o=>{window.FJEMO=o}',{e:re.search('"'+e+'": \'(.*?)\',?\n',src)[1] for e in '🐚🐡🦀🐬🐙'}) # animaux des cartes Carcaché
     pg.add_script_tag(path=ICI+'/scenes.js')
     ks=sys.argv[1:] or pg.evaluate("Object.keys(FICHES).filter(k=>k[0]!='_')")
     al=pg.evaluate("Object.keys(FICHES).filter(k=>k[0]!='_')")
