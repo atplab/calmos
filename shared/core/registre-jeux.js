@@ -442,5 +442,5 @@ const GSTEP = {
   tournade: 0,
   solitaire: 0,
   phrase: 0,
-  bulles: 40,
+  bulles: 0,
 };

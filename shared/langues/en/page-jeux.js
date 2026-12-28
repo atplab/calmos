@@ -15,6 +15,7 @@ Object.assign(LANGUES.en.mots, {
   "{nom} n’est plus dans tes favoris.": "{nom} is no longer in your favorites.",
   "Touche la catégorie": "Tap the", ": ses jeux s’ouvrent juste dessous.": "category: its games open right below.",
   "Puis touche le": "Then tap",
+  "Protéger Zeni est ouvert à tous, dès le début : choisis-le dans la catégorie Arcade.": "Protect Zeni is open to everyone from the start: pick it in the Arcade category.",
   "{n} jeux": "{n} games", "{nom}, {n} jeux": "{nom}, {n} games",
   "La page Jeux est repeinte : chaque jeu a son petit décor, et les catégories sont des piles de cartes.": "The Games page is repainted: every game has its own little scene, and categories are piles of cards.",
 });

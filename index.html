@@ -47309,6 +47309,7 @@ Object.assign(LANGUES.en.mots, {
   "{nom} n’est plus dans tes favoris.": "{nom} is no longer in your favorites.",
   "Touche la catégorie": "Tap the", ": ses jeux s’ouvrent juste dessous.": "category: its games open right below.",
   "Puis touche le": "Then tap",
+  "Protéger Zeni est ouvert à tous, dès le début : choisis-le dans la catégorie Arcade.": "Protect Zeni is open to everyone from the start: pick it in the Arcade category.",
   "{n} jeux": "{n} games", "{nom}, {n} jeux": "{nom}, {n} games",
   "La page Jeux est repeinte : chaque jeu a son petit décor, et les catégories sont des piles de cartes.": "The Games page is repainted: every game has its own little scene, and categories are piles of cards.",
 });
@@ -55635,7 +55636,7 @@ const GSTEP = {
   tournade: 0,
   solitaire: 0,
   phrase: 0,
-  bulles: 40,
+  bulles: 0,
 };
 
 const ANA = {
@@ -120682,7 +120683,7 @@ function netUI() {
   ));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2201 · gs1454";
+const APPV = "v2202 · gs1455";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -197320,6 +197321,7 @@ body.calm #snow {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-28", "n", "🫧", "Protéger Zeni est ouvert à tous, dès le début : choisis-le dans la catégorie Arcade.", "Arcade"],
     ["2026-12-28", "n", "🎨", "La page Jeux est repeinte : chaque jeu a son petit décor, et les catégories sont des piles de cartes.", "Jeux"],
     ["2026-12-28", "n", "🐚", "Profil : ta progression dans chaque histoire, avec un livre aux couleurs de chacune. Touche la carte pour les voir toutes.", "Social"],
     ["2026-12-28", "n", "🌊", "Le voyage de Zeni est de retour, tout refait : dix chapitres, cent petits jeux et des bulles à gagner en chemin.", "Histoire"],
