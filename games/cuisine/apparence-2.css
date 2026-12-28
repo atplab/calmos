@@ -573,9 +573,10 @@
 }
 .kzg .kzsc,
 .kzlb .kzsc {
-  flex: none !important;
+  /* petit écran : c'est la salle qui rapetisse, pas le comptoir */
+  flex: 0 1 400px !important;
   height: 400px !important;
-  min-height: 400px !important;
+  min-height: min(400px, max(292px, calc(100dvh - 440px))) !important;
 }
 .zrw,
 .zrg {

@@ -546,7 +546,7 @@ body[data-rcf="brick"]:not(#zz):not(#zy):not(#zx) #app > .glass.play {
   padding: 10px 8px 12px !important;
 }
 body[data-rcf="brick"]:not(#zz):not(#zy):not(#zx) .glass.play > .m {
-  height: 1.4em !important;
+  height: auto !important; /* deux lignes se lisent en entier */
   min-height: 1.4em !important;
   margin: 0 0 6px !important;
   font-size: 13.5px !important;

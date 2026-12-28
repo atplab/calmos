@@ -10,6 +10,7 @@
     ["2026-12-28", "n", "🏘️", "Port-Calmos est tout nouveau : tu aides les poissons à s’installer dans quatre villes, Anse-aux-Bulles, Corail-sur-Mer, Val-Atlante et Belle-Étoile. Il est ouvert à tous, dès le début.", "Port-Calmos"],
     ["2026-12-28", "n", "🛋️", "Chez Zeni : décore sa maison. Tes décors de l’aquarium y sont déjà, et des quêtes de tous les jeux donnent des meubles, des murs et des sols.", "Zeni"],
     ["2026-12-28", "n", "🏡", "Ta ville : une maison à tes couleurs, avec les habitants que tu as aidés comme voisins.", "Port-Calmos"],
+    ["2026-12-28", "f", "📱", "Les jeux tiennent en entier à l’écran, même sur un petit téléphone. Dans Port-Calmos, les consignes et les boutons ne se cachent plus derrière les barres du téléphone.", "Jeux"],
     ["2026-12-26", "f", "⛄", "Boule de neige : le jeu et sa pause ne saccadent plus.", "Boule de neige"],
     ["2026-12-26", "f", "🌊", "La fenêtre Pause monte et descend sans saccades.", "Pause"],
     ["2026-12-26", "c", "🎣", "Pêche : tous tes poissons se vendent, même la première prise d’une espèce.", "Pêche"],

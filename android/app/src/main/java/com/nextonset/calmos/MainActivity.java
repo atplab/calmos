@@ -18,6 +18,12 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(EcranPlugin.class); // v1789 : fréquence de l'écran (Réglages > Images par seconde)
         registerPlugin(LecturePlugin.class); // v2167 : son écran éteint (Dormir, lecteur de musique)
         super.onCreate(savedInstanceState);
+        /* « Taille de la police » du téléphone (v2189) : Android agrandissait tous les textes de la page, jusqu'à les faire sortir des
+           boutons et de l'écran. On suit le réglage jusqu'à 110 %. « Zoom de l'écran », lui, est suivi en entier par la page. */
+        try {
+            android.webkit.WebSettings w = getBridge().getWebView().getSettings();
+            if (w.getTextZoom() > 110) w.setTextZoom(110);
+        } catch (Exception e) {}
     }
 
     private static void empty(File d) {

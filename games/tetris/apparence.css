@@ -404,7 +404,7 @@ html:has(.pg-brick) {
 .pg-brick > .m {
   position: static;
   translate: none;
-  height: 1.5em;
+  height: auto; /* un message de deux lignes se lit en entier : la toile prend la place qui reste (jeu.js) */
   min-height: 1.5em;
   display: flex;
   align-items: center;

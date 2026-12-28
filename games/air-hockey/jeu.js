@@ -310,7 +310,7 @@ function ahSize() {
     m = $("#m"),
     t = document.documentElement.clientWidth || innerWidth || 360,
     y = w ? w.getBoundingClientRect().top + (window.scrollY || 0) : 90,
-    a = Math.max(260, innerHeight - y - (m ? m.offsetHeight + 8 : 28));
+    a = Math.max(260, innerHeight - SAB() - y - (m ? m.offsetHeight + 8 : 28));
   let s = t,
     n = 1.7 * s;
   n > a && ((n = a), (s = n / 1.7));

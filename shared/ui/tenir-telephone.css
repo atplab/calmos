@@ -1,0 +1,52 @@
+/* Réductions posées par tenir-telephone.js (téléphone, tablette) : 1 = taille normale */
+#app .kzk {
+  zoom: var(--ktz, 1);
+}
+#app .ccs {
+  --cw: calc(72px * var(--cck, 1));
+}
+#app .ccops .ccop {
+  --cw: calc(22px * var(--cck, 1));
+}
+#app .ccops.n2 .ccop {
+  --cw: calc(36px * var(--cck, 1));
+}
+#app .ccops.n1 .ccop {
+  --cw: calc(56px * var(--cck, 1));
+}
+/* la phrase qui dit quoi faire garde toujours sa hauteur : ce sont les cartes qui rapetissent */
+#app .ccs > .ccmsg {
+  flex: none;
+}
+/* accueil du restaurant : la salle rapetisse pour montrer le plateau Arcade en entier */
+#app .kzlb .kzsc {
+  min-height: min(400px, max(236px, calc(100dvh - 446px - var(--nb1, 0px)))) !important;
+}
+/* Écran étroit : l'en-tête de Boule de neige tient sur une ligne, l'enseigne de la Salle de jeux ne passe plus derrière les onglets */
+@media (max-width: 400px) {
+  .nbtp {
+    gap: 7px;
+  }
+  .nbtp .nbti {
+    white-space: nowrap;
+  }
+  .nbtp .nbbl i {
+    width: 10px;
+    height: 10px;
+  }
+  .nbtp .nblf svg {
+    width: 20px;
+  }
+}
+@media (max-height: 800px) and (max-width: 600px) {
+  #sjwall .neon {
+    display: none;
+  }
+}
+/* Tablette couchée : le plateau d'Aqua-match suit aussi la hauteur */
+@media (orientation: landscape) and (max-height: 700px) and (pointer: coarse) {
+  #app .m3b {
+    max-width: calc(100dvh - 236px - var(--nb1, 0px));
+    margin-inline: auto;
+  }
+}

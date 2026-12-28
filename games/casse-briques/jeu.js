@@ -534,7 +534,9 @@ function pBrick(e) {
     Z = () => {
       const q = !!document.body.dataset.rcf, // plaquette du Récif : ses marges
         e = Math.min(j.parentElement.clientWidth || 340, 460) - (q ? 24 : 8),
-        t = Math.max(380, innerHeight - (q ? 204 : 160));
+        // place restante entre le haut de la toile et la barre du téléphone (le message du niveau peut prendre une ou deux lignes)
+        h = Appareil.pc() ? 1e4 : innerHeight - SAB() - (j.getBoundingClientRect().top + scrollY) - (q ? 40 : 28),
+        t = Math.max(300, Math.min(innerHeight - (q ? 204 : 160), h));
       ((P = Math.min(e / a, t / s)),
         (z.width = Math.round(a * P * U)),
         (z.height = Math.round(s * P * U)),
@@ -1292,5 +1294,7 @@ function pBrick(e) {
     Z(),
     F(),
     msg((TH[0] ? "Thème : " + TH[0] + ". " : "") + (SG || t.tip || "")),
+    ($("#m").style.minHeight = $("#m").offsetHeight + "px"), // un message plus court ne fait pas bouger le jeu
+    Z(),
     requestAnimationFrame(pe));
 }

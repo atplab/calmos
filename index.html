@@ -1188,7 +1188,7 @@ body::before {
 }
 .wrd {
   /* limité aussi par la hauteur : la grille, le clavier et la barre du haut tiennent sur un petit écran */
-  --z: max(30px, min(54px, calc((min(100vw, 440px) - 96px) / 5), calc((100dvh - 380px) / 6)));
+  --z: max(30px, min(54px, calc((min(100vw, 440px) - 96px) / 5), calc((100dvh - 396px - env(safe-area-inset-top, 0px) - var(--nb1, 0px)) / 6)));
   display: grid;
   gap: 6px;
   justify-content: center;
@@ -13957,7 +13957,7 @@ html:has(.pg-brick) {
 .pg-brick > .m {
   position: static;
   translate: none;
-  height: 1.5em;
+  height: auto; /* un message de deux lignes se lit en entier : la toile prend la place qui reste (jeu.js) */
   min-height: 1.5em;
   display: flex;
   align-items: center;
@@ -32835,9 +32835,10 @@ body.gpon .gpf {
 }
 .kzg .kzsc,
 .kzlb .kzsc {
-  flex: none !important;
+  /* petit écran : c'est la salle qui rapetisse, pas le comptoir */
+  flex: 0 1 400px !important;
   height: 400px !important;
-  min-height: 400px !important;
+  min-height: min(400px, max(292px, calc(100dvh - 440px))) !important;
 }
 .zrw,
 .zrg {
@@ -47177,6 +47178,7 @@ Object.assign(LANGUES.en.mots, {
   "La baie": "The bay", "Le lac en automne": "The lake in autumn", "Poisson encadré": "Framed fish", "Abécédaire": "Alphabet print", "Poisson en mosaïque": "Mosaic fish", "Étoiles de mer": "Starfish", "Petites vagues": "Little waves", "Algues en fleurs": "Flowering seaweed", "Rameaux de varech": "Kelp sprigs", "Petits fruits": "Berries", "Taches de couleur": "Splashes of color",
   "Planches miel": "Honey planks", "Planches du ponton": "Dock planks", "Damier": "Checkerboard", "Galets": "Pebbles", "Carreaux menthe": "Mint tiles", "Planches acajou": "Mahogany planks", "La nuit": "Night", "La ville": "The town",
   "Maison jarre": "Jar house", "Maison lanterne": "Lantern house", "Maison casque": "Helmet house", "Maison barque": "Rowboat house", "Maison château": "Castle house", "Maison huître": "Oyster house", "Maison sous-marin": "Submarine house",
+  "Les jeux tiennent en entier à l’écran, même sur un petit téléphone. Dans Port-Calmos, les consignes et les boutons ne se cachent plus derrière les barres du téléphone.": "Games now fit fully on screen, even on a small phone. In Port-Calmos, hints and buttons no longer hide behind the phone’s bars.",
   "Port-Calmos est tout nouveau : tu aides les poissons à s’installer dans quatre villes, Anse-aux-Bulles, Corail-sur-Mer, Val-Atlante et Belle-Étoile. Il est ouvert à tous, dès le début.": "Port-Calmos is brand new: you help the fish settle into four towns, Anse-aux-Bulles, Corail-sur-Mer, Val-Atlante, and Belle-Étoile. It’s open to everyone, right from the start.",
   "Chez Zeni : décore sa maison. Tes décors de l’aquarium y sont déjà, et des quêtes de tous les jeux donnent des meubles, des murs et des sols.": "Zeni’s Place: decorate its home. Your aquarium decorations are already there, and quests from every game give furniture, walls and floors.",
   "Ta ville : une maison à tes couleurs, avec les habitants que tu as aidés comme voisins.": "Your town: a house in your colors, with the residents you helped as neighbors.",
@@ -87084,7 +87086,7 @@ function ahSize() {
     m = $("#m"),
     t = document.documentElement.clientWidth || innerWidth || 360,
     y = w ? w.getBoundingClientRect().top + (window.scrollY || 0) : 90,
-    a = Math.max(260, innerHeight - y - (m ? m.offsetHeight + 8 : 28));
+    a = Math.max(260, innerHeight - SAB() - y - (m ? m.offsetHeight + 8 : 28));
   let s = t,
     n = 1.7 * s;
   n > a && ((n = a), (s = n / 1.7));
@@ -94342,7 +94344,7 @@ function pTeconta(e) {
               .filter((e) => 4 & t.compareDocumentPosition(e))
               .reduce((e, t) => e + (t.offsetHeight || 0) + 6, 0)
           : 0,
-        i = Math.max(200, innerHeight - a - o - 22 - (document.body.dataset.rcf ? 16 : 0));
+        i = Math.max(200, innerHeight - SAB() - a - o - 22 - (document.body.dataset.rcf ? 16 : 0));
       ((G = Math.max(14, Math.floor(Math.min(e / s, i / n)))),
         (V.width = s * G * F),
         (V.height = n * G * F),
@@ -95667,7 +95669,9 @@ function pBrick(e) {
     Z = () => {
       const q = !!document.body.dataset.rcf, // plaquette du Récif : ses marges
         e = Math.min(j.parentElement.clientWidth || 340, 460) - (q ? 24 : 8),
-        t = Math.max(380, innerHeight - (q ? 204 : 160));
+        // place restante entre le haut de la toile et la barre du téléphone (le message du niveau peut prendre une ou deux lignes)
+        h = Appareil.pc() ? 1e4 : innerHeight - SAB() - (j.getBoundingClientRect().top + scrollY) - (q ? 40 : 28),
+        t = Math.max(300, Math.min(innerHeight - (q ? 204 : 160), h));
       ((P = Math.min(e / a, t / s)),
         (z.width = Math.round(a * P * U)),
         (z.height = Math.round(s * P * U)),
@@ -96425,6 +96429,8 @@ function pBrick(e) {
     Z(),
     F(),
     msg((TH[0] ? "Thème : " + TH[0] + ". " : "") + (SG || t.tip || "")),
+    ($("#m").style.minHeight = $("#m").offsetHeight + "px"), // un message plus court ne fait pas bouger le jeu
+    Z(),
     requestAnimationFrame(pe));
 }
 
@@ -105771,7 +105777,7 @@ function pBlocs(e) {
         const n = v.getBoundingClientRect().width / 8;
         ((f = { i: a, p: s, id: e.pointerId }),
           (x.hidden = !1),
-          (x.innerHTML = M(s, n - 2)),
+          (x.innerHTML = M(s, n / zc() - 2)),
           t.classList.add("dg"));
         try {
           S.setPointerCapture(e.pointerId);
@@ -105780,6 +105786,8 @@ function pBlocs(e) {
       },
       { cible: S },
     ));
+  // petit écran : le cadre du jeu est réduit (shared/ui/tenir-telephone.js), la pièce tenue aussi
+  const zc = () => (GrandEcran.possible ? 1 : v.currentCSSZoom || 1);
   const R = (e) => {
     if (!f || e.pointerId !== f.id) return;
     const [t, a, s, n, o] = ((e, t, a, l) => {
@@ -105791,7 +105799,7 @@ function pBlocs(e) {
         i = t - (Appareil.survole(l) ? h / 2 : h + 1.2 * n);
       return [Math.round((i - s.top) / n), Math.round((o - s.left) / n), n, o, i];
     })(e.clientX, e.clientY, f.p, e);
-    ((x.style.transform = `translate(${n}px,${o}px)`), (f.r = t), (f.c = a), T(f.p, t, a));
+    ((x.style.transform = `translate(${n / zc()}px,${o / zc()}px)`), (f.r = t), (f.c = a), T(f.p, t, a));
   };
   (Input.sur(["glisser", "survoler"], (quoi, { evt: e }) => R(e), { cible: S }),
     Input.sur(
@@ -120415,7 +120423,7 @@ function netUI() {
   ));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2190 · gs1443";
+const APPV = "v2191 · gs1444";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -141084,7 +141092,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     CV = $("#bzc");
     if (!CV) return;
     PKb = window.PCK ? PCK() : 1;
-    H = Math.max(360, Math.round(((innerHeight || 700) - 86 - (window.SAB ? SAB() : 0)) / PKb));
+    H = Math.max(360, Math.round(((innerHeight || 700) - (window.HAUTJ ? HAUTJ(CV) : 86) - (window.SAB ? SAB() : 0)) / PKb));
     W = Math.min(Math.floor((app.clientWidth || innerWidth) / PKb), PKb > 1 ? 520 : 560);
     const d = Math.min(2, devicePixelRatio || 1) * PKb;
     CV.width = W * d;
@@ -142339,7 +142347,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     CV = $("#zgc");
     if (!CV) return;
     PKg = window.PCK ? PCK() : 1;
-    H = Math.max(360, Math.round(((innerHeight || 700) - 86 - (window.SAB ? SAB() : 0)) / PKg));
+    H = Math.max(360, Math.round(((innerHeight || 700) - (window.HAUTJ ? HAUTJ(CV) : 86) - (window.SAB ? SAB() : 0)) / PKg));
     W = Math.min(Math.floor((app.clientWidth || innerWidth) / PKg), PKg > 1 ? 520 : 560);
     ZY = H - 46;
     const d = Math.min(2, devicePixelRatio || 1) * PKg;
@@ -157674,7 +157682,7 @@ body[data-rcf="brick"]:not(#zz):not(#zy):not(#zx) #app > .glass.play {
   padding: 10px 8px 12px !important;
 }
 body[data-rcf="brick"]:not(#zz):not(#zy):not(#zx) .glass.play > .m {
-  height: 1.4em !important;
+  height: auto !important; /* deux lignes se lisent en entier */
   min-height: 1.4em !important;
   margin: 0 0 6px !important;
   font-size: 13.5px !important;
@@ -166584,7 +166592,7 @@ body[data-scsk="x"]:has(.pg-scrabble) :is(#tint, #pat) {
     CV = $("#zcc");
     if (!CV) return;
     PKc = window.PCK ? PCK() : 1;
-    H = Math.max(380, Math.round(((innerHeight || 700) - 86 - (window.SAB ? SAB() : 0)) / PKc));
+    H = Math.max(380, Math.round(((innerHeight || 700) - (window.HAUTJ ? HAUTJ(CV) : 86) - (window.SAB ? SAB() : 0)) / PKc));
     W = Math.min(Math.floor((app.clientWidth || innerWidth) / PKc), PKc > 1 ? 520 : 560);
     const d = Math.min(2, devicePixelRatio || 1) * PKc;
     CV.width = W * d;
@@ -197038,6 +197046,7 @@ body.calm #snow {
     ["2026-12-28", "n", "🏘️", "Port-Calmos est tout nouveau : tu aides les poissons à s’installer dans quatre villes, Anse-aux-Bulles, Corail-sur-Mer, Val-Atlante et Belle-Étoile. Il est ouvert à tous, dès le début.", "Port-Calmos"],
     ["2026-12-28", "n", "🛋️", "Chez Zeni : décore sa maison. Tes décors de l’aquarium y sont déjà, et des quêtes de tous les jeux donnent des meubles, des murs et des sols.", "Zeni"],
     ["2026-12-28", "n", "🏡", "Ta ville : une maison à tes couleurs, avec les habitants que tu as aidés comme voisins.", "Port-Calmos"],
+    ["2026-12-28", "f", "📱", "Les jeux tiennent en entier à l’écran, même sur un petit téléphone. Dans Port-Calmos, les consignes et les boutons ne se cachent plus derrière les barres du téléphone.", "Jeux"],
     ["2026-12-26", "f", "⛄", "Boule de neige : le jeu et sa pause ne saccadent plus.", "Boule de neige"],
     ["2026-12-26", "f", "🌊", "La fenêtre Pause monte et descend sans saccades.", "Pause"],
     ["2026-12-26", "c", "🎣", "Pêche : tous tes poissons se vendent, même la première prise d’une espèce.", "Pêche"],
@@ -220890,10 +220899,16 @@ window.SAB = () => {
   if (!p || !p.isConnected) {
     p = window.SAB.p = document.createElement("div");
     p.style.cssText =
-      "position:fixed;left:0;bottom:0;width:0;visibility:hidden;pointer-events:none;height:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px))";
+      "position:fixed;left:0;bottom:0;width:0;visibility:hidden;pointer-events:none;height:var(--nb,0px)";
     document.body.appendChild(p);
   }
   return p.offsetHeight || 0;
+};
+// Haut d'une toile de jeu d'arcade (barre du haut comprise) + son cadre : 86 px sur ordinateur, mesuré sur téléphone (l'heure prend plus ou moins de place).
+window.HAUTJ = (cv) => {
+  if (Appareil.pc()) return 86;
+  const t = cv ? cv.getBoundingClientRect().top + scrollY : 0;
+  return t > 0 && t < 220 ? Math.max(86, Math.ceil(t + 10)) : 86;
 };
 </script>
 <script>/* Ordinateur : quand un jeu dépasse le bas de la fenêtre (petit portable, fenêtre basse, grande grille), tout l'écran
@@ -220986,6 +221001,148 @@ window.SAB = () => {
     addEventListener("resize", (e) => e.isTrusted && setTimeout(voir, 60));
   };
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", go) : go();
+})();
+</script>
+<style>/* Réductions posées par tenir-telephone.js (téléphone, tablette) : 1 = taille normale */
+#app .kzk {
+  zoom: var(--ktz, 1);
+}
+#app .ccs {
+  --cw: calc(72px * var(--cck, 1));
+}
+#app .ccops .ccop {
+  --cw: calc(22px * var(--cck, 1));
+}
+#app .ccops.n2 .ccop {
+  --cw: calc(36px * var(--cck, 1));
+}
+#app .ccops.n1 .ccop {
+  --cw: calc(56px * var(--cck, 1));
+}
+/* la phrase qui dit quoi faire garde toujours sa hauteur : ce sont les cartes qui rapetissent */
+#app .ccs > .ccmsg {
+  flex: none;
+}
+/* accueil du restaurant : la salle rapetisse pour montrer le plateau Arcade en entier */
+#app .kzlb .kzsc {
+  min-height: min(400px, max(236px, calc(100dvh - 446px - var(--nb1, 0px)))) !important;
+}
+/* Écran étroit : l'en-tête de Boule de neige tient sur une ligne, l'enseigne de la Salle de jeux ne passe plus derrière les onglets */
+@media (max-width: 400px) {
+  .nbtp {
+    gap: 7px;
+  }
+  .nbtp .nbti {
+    white-space: nowrap;
+  }
+  .nbtp .nbbl i {
+    width: 10px;
+    height: 10px;
+  }
+  .nbtp .nblf svg {
+    width: 20px;
+  }
+}
+@media (max-height: 800px) and (max-width: 600px) {
+  #sjwall .neon {
+    display: none;
+  }
+}
+/* Tablette couchée : le plateau d'Aqua-match suit aussi la hauteur */
+@media (orientation: landscape) and (max-height: 700px) and (pointer: coarse) {
+  #app .m3b {
+    max-width: calc(100dvh - 236px - var(--nb1, 0px));
+    margin-inline: auto;
+  }
+}
+</style><script>/* Téléphone et tablette (v2189) : quand un jeu dépasse le bas de l'écran (petit écran, affichage agrandi dans les réglages du téléphone),
+   il est réduit juste assez pour finir au-dessus de la barre de navigation. Un jeu ne défile pas : la dernière rangée était hors de portée.
+   - jeux faits de cases et de boutons : zoom CSS du cadre (#app > .play, jamais la barre du haut), posé sur le cadre lui-même :
+     un nouveau cadre naît toujours à la taille normale, sinon un jeu qui mesure sa place à l'ouverture se tromperait ;
+   - cuisine : zoom du comptoir (.kzk) ; Carcaché : taille des cartes (--cck).
+   Jeux dessinés sur une toile : ils calculent leur hauteur eux-mêmes (basLibre()). Ordinateur : ajuster-jeu.js. */
+/* hauteur que la barre du téléphone laisse à la page */
+window.basLibre = () => innerHeight - (window.NBGARDE ? NBGARDE.nb() : SAB());
+(() => {
+  if (GrandEcran.possible || !("currentCSSZoom" in Element.prototype)) return;
+  const MIN = { tz: 0.6, kz: 0.6, cc: 0.42 },
+    JEUX = "croises,ana,mots,caches,phrase,wordle,memo,maze,chess,draughts,scrabble,sudoku,tournade,flow,nono,g2048,blocs"
+      .split(",")
+      .map((j) => "#app > .play.pg-" + j)
+      .join(),
+    app = document.getElementById("app");
+  let cle = "",
+    f = 1,
+    cadre = null,
+    large = 0,
+    der = null;
+  /* place d'origine d'un élément, sans la levée posée par barre-navigation.js */
+  const bas = (e) => {
+    let b = e.getBoundingClientRect().bottom;
+    for (let x = e; x && x !== app; x = x.parentElement) b += +((x.dataset && x.dataset.nbm === "t" && x.dataset.nbl) || 0);
+    return b;
+  };
+  /* ce qui est à l'écran : [élément réduit, place voulue, place permise] */
+  const mesure = () => {
+    const L = basLibre() - 4,
+      cc = document.querySelector("#app .ccs");
+    if (cc) return ["cc", cc.scrollHeight, cc.clientHeight + 1];
+    const k = document.querySelector("#app .kzg:not(.kzlb) .kzk");
+    if (k) {
+      const g = k.closest(".kzg"),
+        h = k.getBoundingClientRect().top + g.scrollTop,
+        d = k.querySelector(".kzin") || k.lastElementChild;
+      return ["kz", d.getBoundingClientRect().bottom + g.scrollTop - h, L - h];
+    }
+    const p = document.querySelector(JEUX);
+    if (!p) return null;
+    const h = Math.max(p.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(p).marginTop) || 0), 0);
+    let b = bas(p);
+    for (const e of p.querySelectorAll(":scope > .mz-k, :scope > .cha")) b = Math.max(b, bas(e));
+    return ["tz", b + scrollY - h, L - h, p];
+  };
+  const poser = (v, m) => {
+    f = v;
+    const pose = (n, oui) => (oui && v < 1 ? app.style.setProperty(n, v) : app.style.removeProperty(n));
+    pose("--ktz", m === "kz");
+    pose("--cck", m === "cc");
+    if (!cadre) return;
+    const t = m === "tz" && v < 1;
+    cadre.style.zoom = t ? v : "";
+    /* échecs, dames, mémoire : le plateau prend toute la largeur, il faut donc rétrécir le cadre entier et pas seulement ses textes */
+    if (cadre.matches(".pg-chess,.pg-draughts,.pg-memo")) {
+      cadre.style.maxWidth = t ? large + "px" : "";
+      t ? cadre.style.setProperty("margin-inline", "auto", "important") : cadre.style.removeProperty("margin-inline");
+    }
+  };
+  const voir = () => {
+    const k = [typeof cur === "undefined" ? "" : cur, typeof lv === "undefined" ? "" : lv, innerWidth, innerHeight].join();
+    if (k !== cle) {
+      cle = k;
+      f < 1 && poser(1);
+      cadre = null;
+    }
+    for (let i = 0; i < 6; i++) {
+      const m = mesure();
+      if (!m) return f < 1 && poser(1);
+      if (m[3] && m[3] !== cadre) ((cadre = m[3]), (f = 1), (large = cadre.offsetWidth));
+      if (m[1] <= m[2] || f <= MIN[m[0]]) return;
+      poser(+Math.max(MIN[m[0]], Math.min(f - 0.01, f * (m[2] / m[1]))).toFixed(3), m[0]);
+    }
+  };
+  /* un nouvel écran : tout de suite, avant l'image suivante (on ne voit pas le jeu rapetisser) ; un détail qui change : 5 fois par seconde au plus */
+  let tard = 0;
+  const bientot = () => {
+    if (der) return;
+    der = requestAnimationFrame(() => ((der = null), voir()));
+  };
+  new MutationObserver((l) => {
+    if (l.some((m) => m.target === app)) return bientot();
+    tard || (tard = setTimeout(() => ((tard = 0), voir()), 200));
+  }).observe(app, { childList: !0, subtree: !0 });
+  /* avant les jeux qui se redessinent au changement de taille : ils mesurent à la taille normale */
+  addEventListener("resize", () => ((cle = ""), f < 1 && poser(1), bientot()), !0);
+  document.fonts && document.fonts.ready && document.fonts.ready.then(bientot);
 })();
 </script>
 <style>@media (pointer: fine) and (min-width: 900px) {
@@ -345043,7 +345200,7 @@ h2,#nom{font-family:Fraunces,Georgia,serif;font-weight:700;line-height:1.08}
 header{z-index:5}
 .etapes{display:flex;gap:6px;justify-content:center;padding:4px 0 3px}
 .etapes i{width:9px;height:9px;border-radius:50%;background:#cfe3e9}.etapes i.fait{background:#7ccad8}.etapes i.ici{background:var(--corail);scale:1.25}
-#hautm{position:absolute;left:0;top:0;width:0;height:var(--haut);visibility:hidden}
+#hautm,#basm{position:absolute;left:0;top:0;width:0;height:var(--haut);visibility:hidden}#basm{height:var(--bas)}
 header{position:absolute;left:0;right:0;top:var(--haut);max-width:480px;margin:auto;padding:10px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center;pointer-events:none}
 header>*{pointer-events:auto;background:#fff;box-shadow:0 4px 0 #a9d3dd;border-radius:24px;min-height:44px}
 header button{width:56px;display:grid;place-items:center}
@@ -345340,7 +345497,7 @@ header button{width:56px;display:grid;place-items:center}
 /* « Ailleurs » : les endroits et les jeux, chacun avec son image */
 .ailz .avz{display:grid;place-items:center}.ailz .avz img{max-width:100%;max-height:58px;object-fit:contain}.ailz .miz{width:46px;height:56px}
 </style><div id="jeu" hidden>
-  <i id="hautm"></i>
+  <i id="hautm"></i><i id="basm"></i>
   <header>
     <button id="retour" aria-label="Retour"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M20 12H5m6-6-6 6 6 6" fill="none" stroke="#0b2f4a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="titre"><b id="nom"></b><small id="niv"></small></div>
@@ -345722,11 +345879,14 @@ const coeur = '<svg viewBox="0 0 24 24"><path d="M12 21C-2 12 3 3 8 3.4c2.6.2 4 
 
 /* scène */
 let scene = null, couche = null, passage = 0; // passage : temps qu'un décor attend avant de commencer, quand il arrive en glissant
-let S = { s: 1, W: 384, H: 700, x: 0, y: 0, T: 0 }, enCours = null;
+let S = { s: 1, W: 384, H: 700, x: 0, y: 0, T: 0, B: 0 }, enCours = null;
 /* la barre d'état du téléphone (heure, batterie) : la scène commence dessous, comme les boutons du haut (header, style.css). S.y = sa hauteur en
    pixels, S.T = la même en points de la scène. Un décor posé en haut de la scène doit donc monter jusqu'à -S.T pour toucher le bord de l'écran */
 const hautE = () => parseFloat(getComputedStyle($("#hautm")).height) || 0;
-const mesure = (H0 = 0) => { const w = innerWidth, h = innerHeight, y = hautE(), s = Math.min(w / 384, (h - y) / (H0 || 664)); return { s, W: w / s, H: H0 || (h - y) / s, x: (w - 384 * s) / 2, y, T: y / s }; };
+/* la barre de navigation du téléphone (retour, accueil), en bas (v2191) : pendant un jeu, la scène finit au-dessus ; S.B = sa hauteur en points de la
+   scène. Un décor posé en bas descend jusqu'à S.H + S.B. Les écrans à onglets (basse()) et « Chez Zeni » (--bas) la comptent déjà eux-mêmes */
+const basE = () => (enCours === "zeni" || JEUX.onglet(enCours) ? 0 : parseFloat(getComputedStyle($("#basm")).height) || 0);
+const mesure = (H0 = 0) => { const w = innerWidth, b = basE(), h = innerHeight - b, y = hautE(), s = Math.min(w / 384, (h - y) / (H0 || 664)); return { s, W: w / s, H: H0 || (h - y) / s, x: (w - 384 * s) / 2, y, T: y / s, B: b / s }; };
 const taille = () => {
   const w = innerWidth; S = mesure(); const s = S.s;
   CAL.hote.style.setProperty("--vw", w / 100 + "px");
@@ -345745,7 +345905,7 @@ const el = (html, cls = "", st = "") => {
 const met = (html, cls, st) => scene.appendChild(el(html, cls, st));
 
 /* pose un objet par le milieu du bas ; glisse, dans le temps, sans jamais créer de calque */
-const PLEIN = (h = S.H + 120) => `left:${-(S.W - 384) / 2 - 1}px;top:${-S.T}px;width:${S.W + 2}px;height:${h + S.T}px;`; // un voile sur tout l'écran, pas plus
+const PLEIN = (h = S.H + 120) => `left:${-(S.W - 384) / 2 - 1}px;top:${-S.T}px;width:${S.W + 2}px;height:${h + S.T + S.B}px;`; // un voile sur tout l'écran, pas plus
 const vif = (o) => { const t = performance.now(); if (t - (o.tv || 0) < 70) { o.vif || (o.el.classList.add("vif"), (o.vif = 1)); clearTimeout(o.fv); o.fv = setTimeout(() => { o.el.classList.remove("vif"); o.vif = 0; }, 500); } o.tv = t; }; // il suit le doigt : son calque à lui, le temps du geste
 const pose = (o, x, y, k = 1, r = 0) => {
   vif(o); o.x = x; o.y = y; o.k = k; o.r = r;
@@ -345832,7 +345992,7 @@ const recolte = (jeu, n, neuf) => { const b = CAL.gagne(jeu, n, neuf); return b 
 /* un panneau qui monte du bas : la liste des voisins, les endroits où aller, ma façade */
 const AMPOULE = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 3a6.500 6.500 0 0 0-3.800 11.800c.6.500.8 1 .8 1.700h6c0-.7.200-1.200.8-1.700A6.500 6.500 0 0 0 12 3z" fill="#ffe08a" stroke="#0b2f4a" stroke-width="2" stroke-linejoin="round"/><path d="M9.500 20h5" stroke="#0b2f4a" stroke-width="2.200" stroke-linecap="round"/></svg>';
 const CROIX = '<svg viewBox="0 0 18 18" width="18" height="18"><path d="M3 3l12 12M15 3 3 15" fill="none" stroke="#4a2210" stroke-width="3" stroke-linecap="round"/></svg>';
-const feuille = (h, cls = "") => { const f = met(`<div class="fe ${cls}">${h}</div>`, "voilef", ""); f.style.cssText = `left:${-(S.W - 384) / 2}px;top:${-S.T}px;width:${S.W}px;height:${S.H + S.T}px`; requestAnimationFrame(() => f.classList.add("vu")); f.addEventListener("pointerdown", (ev) => ev.stopPropagation()); return f; };
+const feuille = (h, cls = "") => { const f = met(`<div class="fe ${cls}">${h}</div>`, "voilef", ""); f.style.cssText = `left:${-(S.W - 384) / 2}px;top:${-S.T}px;width:${S.W}px;height:${S.H + S.T + S.B}px`; requestAnimationFrame(() => f.classList.add("vu")); f.addEventListener("pointerdown", (ev) => ev.stopPropagation()); return f; };
 const range = (f) => { f.classList.remove("vu"); f.style.pointerEvents = "none"; setTimeout(() => f.remove(), 420); };
 
 let partie = 0; // une animation d'une ancienne partie ne doit rien changer à la nouvelle
@@ -345948,7 +346108,8 @@ const refait = () => {
 };
 addEventListener("resize", () => { if (!enCours || !couche) return; if (PC) return suitFenetre(); if (innerWidth !== lw) { lw = innerWidth; ouvre(enCours); } else taille(); });
 /* la barre d'état paraît ou disparaît pendant qu'on joue : même chose, la scène se refait à sa nouvelle place */
-window.ResizeObserver && new ResizeObserver(() => { if (enCours && couche && couche.isConnected && Math.abs(hautE() - S.y) > 1) suitFenetre(); }).observe($("#hautm"));
+window.VOIRBARRES = window.ResizeObserver && new ResizeObserver(() => { if (enCours && couche && couche.isConnected && (Math.abs(hautE() - S.y) > 1 || Math.abs(basE() - S.B * S.s) > 1)) suitFenetre(); });
+["#hautm", "#basm"].forEach((x) => window.VOIRBARRES && VOIRBARRES.observe($(x)));
 
 /* ---------- la souris ----------
    Seul le bouton gauche joue ; le navigateur n'emporte jamais une image ; un bouton relâché sans qu'on l'ait su (hors de la fenêtre, un autre
@@ -347347,7 +347508,7 @@ const flotte = (x) => {
     const yv = S.H * 0.52, V = met("", "abs", `width:384px;height:${S.H}px;z-index:80`);
     if (neuve !== null && !passage) V.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900 });
     $("#refaire").style.visibility = "hidden"; $("#nom").textContent = "Le village"; $("#niv").textContent = `${mem.faites.length} maison${mem.faites.length > 1 ? "s" : ""}`;
-    V.innerHTML = `<svg class="abs" width="2400" height="${S.H}" style="left:-1000px;overflow:visible"><defs><linearGradient id="vn" x2="0" y2="1"><stop stop-color="#1b4a7c"/><stop offset=".6" stop-color="#2d7298"/><stop offset="1" stop-color="#2a6486"/></linearGradient></defs><rect y="${-S.T}" width="2400" height="${S.H + S.T}" fill="url(#vn)"/><path d="M0 ${yv - 130}Q500 ${yv - 230} 1050 ${yv - 140}T1500 ${yv - 170}T2400 ${yv - 120}V${S.H}H0Z" fill="#23597e"/><path d="M0 ${yv - 20}Q700 ${yv - 90} 1120 ${yv - 30}T2400 ${yv - 40}V${S.H}H0Z" fill="#8d8a86"/><path d="M0 ${yv + 110}Q900 ${yv + 60} 1260 ${yv + 100}T2400 ${yv + 90}V${S.H}H0Z" fill="#a39a88"/><path d="M0 ${yv + 220}Q900 ${yv + 180} 1300 ${yv + 220}T2400 ${yv + 200}V${S.H}H0Z" fill="#b3a78f"/></svg>`;
+    V.innerHTML = `<svg class="abs" width="2400" height="${S.H}" style="left:-1000px;overflow:visible"><defs><linearGradient id="vn" x2="0" y2="1"><stop stop-color="#1b4a7c"/><stop offset=".6" stop-color="#2d7298"/><stop offset="1" stop-color="#2a6486"/></linearGradient></defs><rect y="${-S.T}" width="2400" height="${S.H + S.T + S.B}" fill="url(#vn)"/><path d="M0 ${yv - 130}Q500 ${yv - 230} 1050 ${yv - 140}T1500 ${yv - 170}T2400 ${yv - 120}V${S.H + S.B}H0Z" fill="#23597e"/><path d="M0 ${yv - 20}Q700 ${yv - 90} 1120 ${yv - 30}T2400 ${yv - 40}V${S.H + S.B}H0Z" fill="#8d8a86"/><path d="M0 ${yv + 110}Q900 ${yv + 60} 1260 ${yv + 100}T2400 ${yv + 90}V${S.H + S.B}H0Z" fill="#a39a88"/><path d="M0 ${yv + 220}Q900 ${yv + 180} 1300 ${yv + 220}T2400 ${yv + 200}V${S.H + S.B}H0Z" fill="#b3a78f"/></svg>`;
     for (const [n, x, y, w] of [["algues", 26, yv + 30, 58], ["corail", 356, yv + 40, 54], ["immeuble", 480, yv + 20, 150], ["epave", -150, yv + 60, 220]]) V.append(el(img(n), "abs", `width:${w}px;left:${x - w / 2}px;top:${y - w / T[n]}px;filter:brightness(.8) saturate(.9)`));
     const PL = [[108, yv + 70, 0.92], [286, yv + 100, 0.96], [182, Math.min(yv + 250, S.H - 96), 1.05]];
     const GENS = [];
@@ -347584,7 +347745,7 @@ const cadeau = (petit) => `<svg viewBox="0 0 92 84"><g class="couv">${vol("M4 22
     nom: "Dernier regard", fond: () => eau(["#e9d3a4", "#dcbf8c", "#a9764f"], ["#000", "#000"]),
     jouer() {
       const moi = partie, vit = () => partie === moi, D = FIL.D, z = Math.max(1.2, (S.H + S.T) / 700), sol = S.H - 176 * z + 52, lum = D.gauche === D.haut ? 262 : 122, bas = S.H - 62;
-      const L = -(S.W - 384) / 2 - 1; met(`<div class="abs" style="left:0;top:0;width:${S.W + 2}px;height:${S.H + S.T + 2}px;overflow:hidden">${PEINT.chambre(D.n, S.W + 2, S.H + S.T + 2, z, lum - L)}</div>`, "abs rien", `left:${L}px;top:${-S.T}px;width:${S.W + 2}px;height:${S.H + S.T + 2}px`);
+      const L = -(S.W - 384) / 2 - 1; met(`<div class="abs" style="left:0;top:0;width:${S.W + 2}px;height:${S.H + S.T + S.B + 2}px;overflow:hidden">${PEINT.chambre(D.n, S.W + 2, S.H + S.T + S.B + 2, z, lum - L)}</div>`, "abs rien", `left:${L}px;top:${-S.T}px;width:${S.W + 2}px;height:${S.H + S.T + S.B + 2}px`);
       const [a, b, c] = D.memoire.map((id) => MEUBLES[id]), xa = D.gauche ? 128 : 256, xb = D.gauche ? 298 : 86, x0 = D.haut ? xa : xb, k = Math.min(1.06, S.H / 700), xc = c.g !== "mur" ? x0 : lum > 192 ? 86 : 298; // accroché au mur : à l'écart du hublot
       const T2 = [[a, Math.max((a.w * k) / 2 + 12, Math.min(372 - (a.w * k) / 2, xa)), sol], [b, Math.max((b.w * k) / 2 + 8, Math.min(376 - (b.w * k) / 2, xb)), sol + 6], [c, xc, c.g === "plafond" ? 128 + c.ht * k : 262 * k]];
       PEINT.boite(PEINT.peint(384, 60, 0, sol - 30, (g) => T2.slice(0, 2).forEach(([m, x]) => PEINT.ovale(g, x, 32, m.w * k * 0.46, 7, 0.45)), 1));
