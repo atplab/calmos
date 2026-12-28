@@ -1,9 +1,65 @@
-/* Coin jardin (v2091) : l'écran du jardin, à droite de l'aquarium (coin.js). La barre reprend barre.css. */
-.tank > .cj {
+/* Le jardin, dans la coquille de Zeni (coin.js, coquille.js). La barre reprend barre.css. */
+/* collé à la vitre, par-dessus le bassin et ses poissons ; ni masque ni contain : tuiles mal dessinées sinon */
+.tank > .cj,
+.tank > .cjplg {
   position: absolute;
-  left: 100%;
-  bottom: 0;
-  z-index: 5; /* derrière les poissons 3D (6) ; ni masque ni contain : tuiles mal dessinées sinon */
+  left: 0;
+  top: 0;
+  translate: var(--fx, 0px) var(--fy, 0px);
+  z-index: 4000;
+}
+.tank > .cj:not(.cjla),
+.tank > .cj:not(.cjla) * {
+  visibility: hidden;
+  animation: none !important;
+}
+/* on ressort : la toile, dessous, a pris le relais ; ce qu'elle ne peint pas s'efface par-dessus (coin.js, partir) */
+.tank > .cj.cjpart {
+  z-index: 4002;
+}
+.tank > .cj.cjpart,
+.tank > .cj.cjpart * {
+  pointer-events: none !important;
+}
+.cjpart > :is(.cjt, .cjnc, .cjtu, .cjsl),
+.cjpart > .cjp > .cjpl {
+  visibility: hidden;
+}
+/* la toile du trajet : à la taille de l'écran, jamais agrandie */
+.tank > .cjplg {
+  z-index: 4001;
+  touch-action: none;
+}
+.cjnc {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+.cjtu {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.cjtu:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -8px;
+}
+/* pendant le trajet : la coquille a quitté son bouton, et la barre attend */
+.aqfs.cjvoy > :is(.aqhd, .aqvg, .aqbar) {
+  pointer-events: none !important;
+}
+.aqfs.cjvoy .cjcq {
+  opacity: 0;
+}
+.cjcq {
+  transform-box: fill-box;
+  transform-origin: 50% 70%;
 }
 .cjt {
   position: absolute;
@@ -32,8 +88,8 @@
   outline-offset: 2px;
   border-radius: 16px;
 }
-/* balancement seulement quand on regarde le jardin */
-.aqfs.aujardin .cjp > :is(.cjpl:not(.cjlu), .cjov, .gev) {
+/* balancement seulement quand on regarde le jardin, ou qu'on en sort ; même courbe dans coquille.js (onde) */
+.aqfs:is(.aujardin, .cjvoy) .cjp > :is(.cjpl:not(.cjlu), .cjov, .gev) {
   animation: cjbal var(--d, 5s) ease-in-out infinite alternate;
 }
 @keyframes cjbal {
@@ -44,7 +100,7 @@
     transform: skewX(var(--b, 2.4deg));
   }
 }
-.aqfs.aujardin .cjb {
+.aqfs:is(.aujardin, .cjvoy) .cjb {
   animation: cjperle 2.2s ease-in-out infinite alternate;
 }
 @keyframes cjperle {
@@ -156,6 +212,7 @@
 .aqfs.aujardin .aqh1 {
   position: relative;
   color: transparent !important;
+  text-shadow: none !important; /* sinon l'ombre du nom de l'aquarium dépasse derrière « Jardin » */
 }
 .aqfs.aujardin .aqh1::after {
   content: var(--cjn);
@@ -163,9 +220,13 @@
   left: 0;
   top: 0;
   color: var(--aqt);
+  text-shadow: 0 1px 1px var(--mtom, var(--grom, #0000));
 }
-.aqfs.aujardin .aqstw,
-.aqfs.aujardin .a3l {
+.tank > .a3l {
+  transition: opacity 0.3s;
+}
+.aqfs:is(.aujardin, .cjvoy) .aqstw,
+.aqfs:is(.aujardin, .cjvoy) .a3l {
   opacity: 0;
   pointer-events: none !important;
 }
@@ -188,16 +249,12 @@ body.calm .cjsl i {
   top: calc(env(safe-area-inset-top, 0px) + 80px) !important;
   bottom: auto !important;
 }
-/* la vue d'ensemble montre seulement l'aquarium */
-.tank.aqov > .cj {
-  visibility: hidden;
-}
 /* exigeante bien soignée : petits éclats qui scintillent */
 .cjch path {
   fill: #fff6c8;
   transform-box: fill-box;
 }
-.aqfs.aujardin .cjch {
+.aqfs:is(.aujardin, .cjvoy) .cjch {
   animation: cjeclat 2.6s ease-in-out infinite alternate;
 }
 @keyframes cjeclat {

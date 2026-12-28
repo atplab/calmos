@@ -146,10 +146,10 @@ window.CJL = (() => {
       a.onfinish = () => g.remove();
     }
   };
-  const bulles = (x, y, n = 7) => {
+  const bulles = (x, y, n = 7, gros = 0) => {
     if (COINJ.calme()) return;
     for (let i = 0; i < n; i++) {
-      const r = 3 + Math.random() * 6, g = elt(`<circle cx="${F(x + (Math.random() - 0.5) * 60)}" cy="${F(y)}" r="${F(r)}" fill="#fff" fill-opacity=".35" stroke="#fff" stroke-width="1.4"/>`, L.svg);
+      const r = gros || 3 + Math.random() * 6, g = elt(`<circle cx="${F(gros ? x : x + (Math.random() - 0.5) * 60)}" cy="${F(y)}" r="${F(r)}" fill="#fff" fill-opacity=".35" stroke="#fff" stroke-width="1.4"/>`, L.svg);
       const a = g.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${F((Math.random() - 0.5) * 30)}px,${F(-90 - Math.random() * 80)}px)`, opacity: 0 }], { duration: 900 + Math.random() * 500, delay: i * 50, easing: "ease-out", fill: "backwards" });
       a.onfinish = () => g.remove();
     }
@@ -391,12 +391,13 @@ window.CJL = (() => {
         g.style.transformOrigin = `${F(f.x)}px ${F(f.y)}px`;
         g.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${f.c * 18}px,-10px) rotate(${f.c * 14}deg)`, opacity: 1, offset: 0.25 }, { transform: `translate(${f.c * 34}px,46px) rotate(${f.c * 74}deg)`, opacity: 0 }], { duration: 760, delay: 90, easing: "ease-in", fill: "forwards" }).onfinish = () => g.remove();
       }
+      /* sa bulle s'envole à la place de la feuille */
+      setTimeout(() => L && bulles(f.x, f.y - 6, 1, 11), 160);
       if (reste) quoi();
       else {
         const l = L;
-        dire(T("Toute belle !"), T("Les feuilles partent au compost."), n);
+        dire(T("Toute belle !"), T("Une bulle par feuille coupée !"), n);
         L.el.querySelector(".cjlp").style.visibility = "hidden";
-        bulles(160, 150, 9);
         setTimeout(() => (son(784, 0.12), setTimeout(() => son(988, 0.14), 100)), 260);
         gestes({ curseur: "default" });
         setTimeout(() => L === l && finir(n), 1150);

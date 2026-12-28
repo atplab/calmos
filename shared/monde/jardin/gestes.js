@@ -1,9 +1,12 @@
 /* Les gestes du jardin (v2092, « Les 5 », sa demande du 23 déc. 2026) : facultatifs, un seul proposé à la fois, rien ne meurt.
    1. planter pour vrai : loupe.js (appelé par JD.planter) ;
    2. désherber : une algue pousse entre deux places, on tire doucement dessus jusqu'à ce que la racine lâche ;
-   3. tailler : une plante en fleur a des feuilles fanées, on les coupe (loupe.js) ; 1 fois sur 3 (1 sur 2 pour une coquette), une bouture de couleur rare ;
-   4. composter : algues et feuilles vont dans le gros coquillage de la barre ; 1 compost = 2 h de pousse en moins (ou des bulles
-      2 h plus tôt si la plante est en fleur) ; on le glisse sur une plante, ou on touche le coquillage puis les plantes ;
+   3. tailler : une plante en fleur a des feuilles fanées, on les coupe (loupe.js) ; une bulle par feuille, et rien d'autre (son idée du 26 déc. : ni bouture ni compost, v2168) ;
+   4. composter (v2140, son idée du 25 déc.) : les algues arrachées vont dans le gros coquillage de la barre. Sur une plante en fleur, chaque
+      compost change un peu sa couleur, jusqu'à sa couleur rare qu'elle garde pour toujours (JD.nbCo, JD.cible, JD.palette). Sur une plante
+      qui pousse, il fait gagner 6 h (2 h aux plantes d'avant la v2137, qui poussent 3 fois plus vite). On touche le coquillage puis une
+      plante, doigt gardé = il coule ; ou on glisse une poignée depuis le coquillage. Une perle de l'hippocampe (visiteurs.js, pe) choisit une
+      autre couleur rare, même pour une plante déjà rare ;
    5. bouquet : 3 à 5 fleurs, pour l'aquarium ou un ami (bouquet.js) ; une fleur cueillie repousse en 24 h.
    État (clé jd) : ev = { t, n } : une algue ou une feuille fanée toutes les 4 h, 3 en attente au plus, montrées une par une ;
    pk = compost (l'ancien plancton, gardé tel quel) ; x.cu = fleur cueillie à ; bq = bouquet posé ; bqj = jour où il a été proposé. */
@@ -60,6 +63,15 @@
         `<path d="M4.500 25.500c2.800 2.700 4.800.6 7.200 2.800 2.400-2 4.700 1.300 7.300-.4 2.900 2 7.100 2 10 0 2.600 1.700 4.900-1.600 7.300.4 2.400-2.200 4.400-.1 7.200-2.800C43.500 36.500 35 43.500 24 43.500S4.500 36.500 4.500 25.500Z" fill="#fbe6d6"/><path d="M43.500 25.500C43.500 36.500 35 43.500 24 43.500c7-3.500 11-9 12.300-15.200 2.400-2.200 4.400-.1 7.200-2.800Z" fill="#dba58c" opacity=".6"/><path d="M11.700 28.300C13 35 17 40 22 43M19 27.900c.6 6 2.500 11.500 5 15.400M29 27.900c-.6 6-2.500 11.500-5 15.400M36.300 28.300C35 35 31 40 26 43" stroke="#c98a70" stroke-width="1.300" fill="none" stroke-linecap="round" opacity=".8"/><path d="M7.500 30.500c1 4 3 7 6 9.200" stroke="#fff" stroke-width="1.900" fill="none" stroke-linecap="round" opacity=".8"/>`,
     );
   const POIGNEE = svg(`<path d="M8 28c2-9 9-14 17-13 9 1 15 7 15 14 0 8-7 12-16 12S6 37 8 28Z" fill="#4a3a22"/><path d="M12 26c2-5 7-8 12-8" stroke="#7a6236" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M24 17c1-7 7-10 13-8 0 6-6 10-13 8Z" fill="#5fae5c"/><path d="M25 16c3-3 6-5 10-6" stroke="#2f7a3c" stroke-width="1.200" fill="none"/><circle cx="19" cy="33" r="2" fill="#d8b46a"/><circle cx="30" cy="30" r="1.700" fill="#8a7040"/>`);
+  /* perle : nacrée, dorée ou lumineuse ; un dégradé par dessin (un dégradé pris dans un dessin caché ne marche pas) */
+  const TP = { nacre: ["#fff", "#fbe9f8", "#d9c4f0", "#9d86c8", "#ffd9ea"], dore: ["#fffbe6", "#ffe48c", "#eeb52e", "#a36c0c", "#fff3b0"], lumi: ["#f4fffd", "#b4fff2", "#45dfd6", "#0f8f98", "#d8fff8"] };
+  let NP = 0;
+  const PERLE = (c) => {
+    const [a, b, d, e, f] = TP[c], g = "cjpe" + ++NP;
+    return svg(`<defs><radialGradient id="${g}" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="${a}"/><stop offset=".3" stop-color="${b}"/><stop offset=".72" stop-color="${d}"/><stop offset="1" stop-color="${e}"/></radialGradient><radialGradient id="${g}h"><stop offset=".4" stop-color="${d}" stop-opacity=".75"/><stop offset="1" stop-color="${d}" stop-opacity="0"/></radialGradient></defs><circle class="cjhl" cx="24" cy="24" r="22.700" fill="url(#${g}h)"/><circle cx="24" cy="24" r="13" fill="url(#${g})"/><path d="M17.500 32.600A10.700 10.700 0 0 0 33.900 27.900" stroke="${f}" stroke-width="1.700" fill="none" stroke-linecap="round" opacity=".8"/><ellipse cx="19.300" cy="18.500" rx="3.600" ry="2.500" fill="#fff" transform="rotate(-35 19.300 18.500)"/>`);
+  };
+  const RARES = ["nacre", "dore", "lumi"];
+  const perles = (s) => RARES.filter((c) => s.pe && s.pe[c] > 0);
   const ICI = svg(`<g transform="rotate(38 24 24)"><path d="M21.500 24Q17 13 22.500 3l3.500 2Q24 15 24 24Z" fill="#eef4f6" stroke="#8fa8b6" stroke-width="1"/><path d="M26.500 24Q31 13 25.500 3L22 5Q24 15 24 24Z" fill="#cfdde4" stroke="#8fa8b6" stroke-width="1"/><circle cx="16.500" cy="35" r="7" fill="none" stroke="#e0664e" stroke-width="4.200"/><circle cx="31.500" cy="35" r="7" fill="none" stroke="#e0664e" stroke-width="4.200"/><path d="M20.500 29.500 25 22M27.500 29.500 23 22" stroke="#c9523c" stroke-width="3.600" stroke-linecap="round"/><path d="M11.500 33a5.500 5.500 0 0 1 4-4M27 32a5.500 5.500 0 0 1 4-3" stroke="#ffb49e" stroke-width="1.600" fill="none" stroke-linecap="round"/><circle cx="24" cy="24" r="1.700" fill="#f2d27a"/></g>`);
   const ICALG = svg(ALGUE, "2 2 56 94").replace("<svg", '<svg class="cjia"');
 
@@ -92,15 +104,15 @@
 
   /* ---------- barre : le coquillage ---------- */
   const bouton = () => $1('.cjbar [data-a="jdco"]');
-  let mode = null; /* null | { m: "co" } | { m: "bq", L: [places] } */
+  let mode = null; /* null | { m: "co" } | { m: "pe", c: couleur de la perle } | { m: "bq", L: [places] } */
   function coquille(s) {
     const b = bouton(), n = pk(s);
     if (!b) return;
-    const k = n + "|" + (mode && mode.m === "co" ? 1 : 0);
+    const pe = perles(s), k = n + "|" + (mode && mode.m === "co" ? 1 : 0) + "|" + pe.join();
     if (b.dataset.k === k) return;
     b.dataset.k = k;
     b.classList.toggle("on", !!mode && mode.m === "co");
-    b.querySelector(".aqob").innerHTML = COQUILLE(n > 0) + (n ? `<em class="cjn">${n}</em>` : "");
+    b.querySelector(".aqob").innerHTML = COQUILLE(n > 0) + (pe.length ? `<i class="cjpq">${PERLE(pe[0])}</i>` : "") + (n ? `<em class="cjn">${n}</em>` : "");
     b.setAttribute("aria-label", T("Compost : {n}", { n }));
   }
   /* un bout d'algue ou de feuille vole jusqu'au coquillage */
@@ -174,6 +186,8 @@
     "pointermove",
     (e) => {
       if (C && e.pointerId === C.id) return bouge(e);
+      /* le doigt part avant que ça coule : c'est un glissement de la vue */
+      if (Hd && e.pointerId === Hd.id && !Hd.a && Math.hypot(e.clientX - Hd.x0, e.clientY - Hd.y0) > 14) clearTimeout(Hd.tm);
       if (!A || e.pointerId !== A.id) return;
       const dx = (e.clientX - A.x0) / A.z, dy = (e.clientY - A.y0) / A.z, v = A.el.querySelector(".bri");
       A.dx = dx;
@@ -200,6 +214,14 @@
   }
   const leve = (e) => {
     if (C && e.pointerId === C.id) return pose(e);
+    if (Hd && e.pointerId === Hd.id) {
+      const h = Hd;
+      Hd = null;
+      clearTimeout(h.tm);
+      h.fini = 1;
+      h.a && ((G.tient = 0), e.type === "pointerup" && avale(), occupe || carteCo(h.pl));
+      return;
+    }
     if (!A || e.pointerId !== A.id) return;
     const a = A;
     A = null;
@@ -239,7 +261,6 @@
   }
 
   /* ---------- tailler ---------- */
-  const RARES = ["nacre", "dore", "lumi"];
   function tailler(k) {
     const a = attend(J.lire(), Date.now());
     if (!a || a.g !== "fa" || a.x.k !== +k) return;
@@ -248,24 +269,31 @@
       if (!n) return;
       const s = J.lire(), t = Date.now(), b = attend(s, t);
       if (!b || b.g !== "fa") return;
-      const id = s.ev.t, x = b.x;
-      s.pk = Math.min(MAXC, pk(s) + n);
       s.xp += 3;
-      let bt = null;
-      J.soigner(s, x, t);
-      if (hash("bt" + x.e, id) < (J.ES[x.e].ca === 1 ? 1 / 2 : 1 / 3)) {
-        bt = { e: x.e, a: 0, c: RARES[Math.floor(hash("bc" + x.e, id) * 3)], sd: 1000 + Math.floor(hash("bs", id) * 9000) };
-        s.r.push(bt);
-      }
+      J.soigner(s, b.x, t);
       suivant(s, t);
       J.ecrire(s);
+      J.un() || ((fl += n), st.set("fl", fl));
       oublie();
       const p = $1(`#tank > .cj .cjp[data-k="${k}"]`), r = p && p.getBoundingClientRect();
       COINJ.maj();
-      msg(T("Taillée : +{n} compost.", { n }));
-      for (let i = 0; r && i < n; i++) setTimeout(() => vole(svg(CJL.FEUILLE, "-2 -72 104 82"), r.left + r.width / 2 - 20 + i * 14, r.bottom - 40, 40, 32, i === n - 1 ? apres : null), i * 130);
-      bt && setTimeout(() => bouture(s.r.length - 1, bt), COINJ.calme() ? 200 : 1300);
+      msg("+" + n + " 🫧");
+      r && monter(n, r);
+      setTimeout(() => typeof chip === "function" && chip(), COINJ.calme() ? 0 : 1100);
+      apres();
     });
+  }
+  /* une bulle par feuille coupée : elles partent de la plante et montent jusqu'au compteur, comme à la récolte */
+  function monter(n, r) {
+    const h = $1(".aqfs .aqhd .chip"), c = h && h.getBoundingClientRect();
+    if (!c || COINJ.calme()) return;
+    for (let i = 0; i < n; i++) {
+      const o = document.createElement("i"), x = r.left + r.width * (0.5 + (i - (n - 1) / 2) * 0.3), y = r.top + r.height * 0.55;
+      o.className = "cjv";
+      document.body.appendChild(o);
+      o.animate([{ transform: `translate(${x}px,${y}px) scale(.5)`, opacity: 0 }, { transform: `translate(${x + (i % 2 ? 16 : -16)}px,${y - 74}px) scale(1.15)`, opacity: 1, offset: 0.42 }, { transform: `translate(${c.left + 18}px,${c.top + c.height / 2}px) scale(.7)`, opacity: 0.6 }], { duration: 1000 + i * 130, easing: "ease-in-out", fill: "both" }).onfinish = () => o.remove();
+      setTimeout(() => son(620 + i * 110, 0.12), 120 + i * 80);
+    }
   }
   const CARTE = (art, t, s, b) => {
     const o = $1("#cjso");
@@ -275,65 +303,221 @@
     o.hidden = !1;
     return o;
   };
-  function bouture(i, x) {
-    if (!COINJ.la() || mode || J.mode() !== null) return;
-    const o = CARTE(J.mini(x.e, 2, x.c), T("Une bouture !"), T(J.nomP(x)) + T(", dans ton inventaire"), `<button data-a="cjbo" data-v="${i}">${T("Planter")}</button>`);
-    if (!o) return;
-    cadre(o.querySelector("svg"));
-    o.classList.add("bou");
-    son(880, 0.12);
-    setTimeout(() => son(1174, 0.16), 120);
-    pulse([10, 24, 14]);
-  }
   const cadre = (v) => {
     const b = v && v.getBBox();
     b && b.width && v.setAttribute("viewBox", [b.x, b.y, b.width, b.height].map(F).join(" "));
   };
 
   /* ---------- composter ---------- */
-  let C = null; /* poignée de compost tenue */
-  const utile = (x, t) => (J.etape(x, t) < 4 ? !0 : J.nbRec(x, t) === 0);
+  let C = null, /* poignée de compost tenue */
+    Hd = null, /* doigt gardé sur une plante */
+    occupe = 0; /* une couleur rare arrive : on la laisse faire */
+  const fleur = (x, t) => J.etape(x, t) >= 4, utile = (x, t) => !fleur(x, t) || !J.rare(x);
+  /* le Kelp doré est déjà doré : la perle dorée ne lui va pas */
+  const prend = (x, t, c) => fleur(x, t) && J.cible(x) !== c && x.c !== c && !(x.e === "kelp" && c === "dore");
+  const PAST = { nacre: "#c79be6", dore: "#eeb32a", lumi: "#22c9c4" };
   function cibles(c, s, t) {
     c = c || $1("#tank > .cj");
     if (!c) return;
-    const co = (mode && mode.m === "co") || (C && C.go), bq = mode && mode.m === "bq";
-    c.classList.toggle("choix", !!(co || bq));
+    const co = (mode && mode.m === "co") || (C && C.go), pe = mode && mode.m === "pe" ? mode.c : null, bq = mode && mode.m === "bq", P = J.G(s).p, B = {};
+    c.classList.toggle("choix", !!(co || pe || bq));
+    c.classList.toggle("coul", !!(co || pe));
+    pe && c.style.setProperty("--pe", J.VAR[pe].pal[1]);
+    c.classList.toggle("perle", !!pe);
     c.querySelectorAll(".cjp").forEach((e) => {
-      const x = J.G(s).p.find((y) => y.k === +e.dataset.k);
-      e.classList.toggle("cible", !!x && !!(co ? utile(x, t) : bq && (fleurie(x, t) || mode.L.includes(x.k))));
+      const x = P.find((y) => y.k === +e.dataset.k), v = !!x && !!(co ? utile(x, t) : pe ? prend(x, t, pe) : bq && (fleurie(x, t) || mode.L.includes(x.k)));
+      e.classList.toggle("cible", v);
       e.classList.toggle("pris", !!bq && !!x && mode.L.includes(x.k));
+      if (v && !bq && fleur(x, t)) B[x.k] = x;
     });
+    /* pastille au pied : les composts qu'il reste à verser, et l'anneau qui se remplit de la couleur qui arrive */
+    c.querySelectorAll(".cjnb").forEach((e) => B[e.dataset.k] || e.remove());
+    const PM = Math.max(...COINJ.plan().P.map((p) => p.i));
+    for (const k in B) {
+      const x = B[k], N = J.nbCo(x.e), p = COINJ.plan().P[k];
+      let e = c.querySelector(`.cjnb[data-k="${k}"]`);
+      if (!e) c.insertAdjacentHTML("beforeend", `<em class="cjnb" data-k="${k}" aria-hidden="true"><b></b></em>`), (e = c.lastElementChild);
+      /* rang de devant : un peu plus haut, la barre est juste dessous */
+      e.style.cssText = `left:${F(p.x)}px;top:${F(p.y + (p.i === PM ? -1 : 5))}px;--p:${pe ? 100 : F((100 * (x.n || 0)) / N)}%;--c:${PAST[pe || J.cible(x)]}`;
+      e.firstChild.textContent = pe && J.rare(x) ? N : N - (x.n || 0);
+    }
   }
-  function donner(k) {
+  /* petits éléments d'un instant, posés dans le jardin */
+  const pop = (cls, css, k, o) => {
+    const c = $1("#tank > .cj"), i = document.createElement("i");
+    i.className = cls;
+    i.style.cssText = css;
+    c.appendChild(i);
+    i.animate(k, o).onfinish = () => i.remove();
+    return i;
+  };
+  function miettes(k, n) {
+    if (COINJ.calme()) return;
+    const P = COINJ.plan().P[k];
+    for (let i = 0; i < n; i++) {
+      const dx = (Math.random() - 0.5) * 46 * P.sc, h = (54 + Math.random() * 26) * P.sc * 1.2;
+      pop("cjmi", `left:${F(P.x + dx - 3)}px;top:${F(P.y - 2 + Math.random() * 7)}px;--c:${["#4a3a22", "#6b5230", "#5fae5c", "#8a7040", "#7a6236", "#d8b46a"][i % 6]}`, [{ transform: `translate(${F(-dx * 0.6)}px,${F(-h)}px) rotate(0)`, opacity: 0 }, { opacity: 1, offset: 0.2 }, { transform: `translate(0,0) rotate(${200 + i * 40}deg)`, opacity: 1, offset: 0.7 }, { transform: "translate(0,1px) scale(.7) rotate(260deg)", opacity: 0 }], { duration: 620 + Math.random() * 260, delay: i * 28, easing: "cubic-bezier(.4,.1,.7,1)", fill: "backwards" });
+    }
+  }
+  const secoue = (k, f = 1, ms = 460) => COINJ.calme() || document.querySelectorAll(`#tank > .cj .cjp[data-k="${k}"] .cjpl`).forEach((v) => v.animate([{ scale: "1 1" }, { scale: `${1 + 0.07 * f} ${1 - 0.05 * f}` }, { scale: `${1 - 0.03 * f} ${1 + 0.06 * f}` }, { scale: "1 1" }], { duration: ms, easing: "ease-out" }));
+  const GAM = [262, 294, 330, 392, 440, 523, 587, 659, 784, 880];
+  /* un compost de plus ; vite = il coule, le doigt est resté dessus */
+  function donner(k, vite) {
     const s = J.lire(), t = Date.now(), x = J.G(s).p.find((y) => y.k === +k), un = J.un();
-    if (!x || !utile(x, t)) return !1;
-    if (!pk(s) && !un) return finMode(), msg(T("Plus de compost : arrache une algue ou taille une plante.")), !1;
-    const e0 = J.etape(x, t);
+    if (!x || occupe || !utile(x, t)) return !1;
+    if (!pk(s) && !un) return finMode(), msg(T("Plus de compost : il en vient avec chaque algue arrachée.")), !1;
     un || (s.pk = pk(s) - 1);
-    x.d = (x.d || 0) + 2 * H;
-    x.b && (x.b -= 2 * H);
     s.xp += 1;
+    const pousse = !fleur(x, t), N = J.nbCo(x.e);
+    if (pousse) x.d = (x.d || 0) + Math.min((x.l ? 6 : 2) * H, Math.max(0, J.floraison(x) - t));
+    else x.n = (x.n || 0) + 1;
+    const fini = !pousse && x.n >= N;
+    /* la couleur rare est là pour toujours, même si on part avant la fin du spectacle */
+    if (fini) (x.c = J.cible(x)), delete x.n, delete x.v;
     J.soigner(s, x, t);
     J.ecrire(s);
-    const e1 = J.etape(x, t);
-    COINJ.maj();
-    cibles(null, s, t);
-    const v = $1(`#tank > .cj .cjp[data-k="${k}"] > svg > g`);
-    if (v && !COINJ.calme()) {
-      const g = v.style.transform;
-      v.animate([{ transform: g }, { transform: g + " scale(1.12,.92)" }, { transform: g + " scale(.96,1.1)" }, { transform: g }], { duration: 460, easing: "ease-out" });
+    miettes(k, vite ? 3 : 7);
+    pulse(8);
+    if (fini) return arrive(+k), !1;
+    if (pousse) {
+      const e1 = J.etape(x, t);
+      COINJ.maj();
+      cibles(null, s, t);
+      secoue(k, vite ? 0.5 : 1);
       paillettes(k);
+      son(494, 0.06);
+      vite || setTimeout(() => son(659, 0.08), 80);
+      carteCo(+k, vite);
+      if (e1 >= 4) return msg(T("{nom} est en fleur !", { nom: T(J.nomP(x)) })), !1;
+    } else {
+      COINJ.peindre(k, vite ? 260 : 620);
+      secoue(k, vite ? 0.5 : 1);
+      const f = GAM[Math.min(9, Math.floor((x.n / N) * 10))];
+      son(f, 0.1);
+      vite || setTimeout(() => son(f * 1.5, 0.12), 70);
+      carteCo(+k, vite);
     }
-    son(494, 0.06);
-    setTimeout(() => son(659, 0.08), 80);
-    pulse(12);
-    msg(e0 < 4 ? (e1 >= 4 ? T("{nom} est en fleur !", { nom: T(J.nomP(x)) }) : T("2 h plus vite ! Elle fleurit dans {t}.", { t: J.duree(J.floraison(x) - t) })) : T("Ses bulles arrivent 2 h plus tôt."));
-    if (!pk(s) && !un) mode && mode.m === "co" && setTimeout(finMode, 500);
     return !0;
+  }
+  const attends = (ms) => new Promise((r) => setTimeout(r, COINJ.calme() ? Math.min(ms, 120) : ms));
+  const ETOILE = "M7 0C7.8 5 9 6.200 14 7 9 7.800 7.800 9 7 14 6.200 9 5 7.800 0 7 5 6.200 6.200 5 7 0Z";
+  /* le dernier compost : la plante se ramasse, la couleur monte, puis elle fait son geste */
+  async function arrive(k) {
+    occupe = 1;
+    arret();
+    try {
+      let s = J.lire(), x = J.G(s).p.find((y) => y.k === k);
+      const P = COINJ.plan().P[k], ht = JPV.H(x.e) * 1.05 * P.sc, p = J.VAR[x.c].pal;
+      coquille(s);
+      cibles(null, s, Date.now());
+      COINJ.barre();
+      carteCo(null);
+      COINJ.calme() || document.querySelectorAll(`#tank > .cj .cjp[data-k="${k}"] .cjpl`).forEach((v) => v.animate([{ scale: "1 1" }, { scale: "1.07 .9" }], { duration: 420, easing: "ease-in-out", fill: "forwards" }));
+      son(196, 0.3);
+      await attends(420);
+      if (!COINJ.la() || !$1("#tank > .cj")) return;
+      const R = Math.max(74, ht * 0.85);
+      if (!COINJ.calme()) pop("cjha", `--c:${p[1]};left:${F(P.x - R)}px;top:${F(P.y - ht * 0.5 - R)}px;width:${F(2 * R)}px;height:${F(2 * R)}px;z-index:${P.i * 100 + 19}`, [{ opacity: 0, transform: "scale(.4)" }, { opacity: 0.85, transform: "scale(1)", offset: 0.4 }, { opacity: 0, transform: "scale(1.2)" }], { duration: 2300, easing: "ease-out" });
+      COINJ.peindre(k, 1300);
+      secoue(k, 1.3, 900);
+      [523, 659, 784, 1046, 1318].forEach((f, i) => setTimeout(() => son(f, 0.3), i * 130));
+      pulse([12, 40, 18, 40, 30]);
+      if (!COINJ.calme())
+        for (let i = 0; i < 14; i++) {
+          const a = (i / 14 - 0.5) * 2, z = 0.5 + Math.random() * 0.75;
+          pop("cjet", `left:${F(P.x + a * 40 * P.sc - 7)}px;top:${F(P.y - ht * (0.15 + Math.random() * 0.65) - 7)}px`, [{ transform: "scale(0)", opacity: 0 }, { transform: `translate(${F(a * 10)}px,-12px) scale(${z}) rotate(40deg)`, opacity: 1, offset: 0.35 }, { transform: `translate(${F(a * 22)}px,${F(-34 - Math.random() * 26)}px) scale(0) rotate(120deg)`, opacity: 0 }], { duration: 1300 + Math.random() * 700, delay: 220 + ((i * 5) % 14) * 55, fill: "backwards", easing: "ease-out" }).innerHTML = svg(`<path d="${ETOILE}" fill="${i % 3 ? p[0] : "#fff"}" stroke="${p[2]}" stroke-width=".5" stroke-opacity=".5"/>`, "0 0 14 14");
+        }
+      msg(T(J.MASC.has(x.e) ? "{nom} ! Il garde cette couleur pour toujours." : "{nom} ! Elle garde cette couleur pour toujours.", { nom: T(J.nomP(x)) }));
+      await attends(1500);
+      if (!COINJ.la() || !$1("#tank > .cj")) return;
+      s = J.lire();
+      COINJ.geste(k);
+      if (mode && mode.m === "co" && (!J.G(s).p.some((y) => utile(y, Date.now())) || (!pk(s) && !J.un() && !perles(s).length))) finMode(1);
+    } finally {
+      occupe = 0;
+      COINJ.la() && cibles(null, J.lire(), Date.now());
+    }
+  }
+  /* carte du haut : ce qui se passe, sans cacher les plantes de devant */
+  function carteCo(k, vite) {
+    const a = $1(".aqfs");
+    let o = $1("#cjht");
+    if (!mode || mode.m === "bq" || !a) return o && o.remove();
+    if (!o) a.insertAdjacentHTML("beforeend", `<div class="aqso cjso cjht" id="cjht" role="status"></div>`), (o = $1("#cjht"));
+    const s = J.lire(), t = Date.now(), x = k != null && J.G(s).p.find((y) => y.k === k), n = pk(s);
+    const li = (art, b, p, plus = "", i = "") => (o.innerHTML = `<ul><li><span class="cjga">${art}</span><div><b>${b}</b><small>${p}</small>${i}</div>${plus}</li></ul>`);
+    if (x) {
+      const N = J.nbCo(x.e), m = J.MASC.has(x.e) ? "m" : "f", c = J.cible(x), r = N - (x.n || 0), b = x.c ? J.VAR[x.c].pal : JPL.E[x.e].pal;
+      const f = fleur(x, t), u = f ? (x.n || 0) / N : J.frac(x, t), g = f ? `;--g:linear-gradient(90deg,${[0, 0.25, 0.5, 0.75, 1].map((q) => JCO.gamme(b, J.VAR[c].pal, q)[1]).join()})` : "";
+      const dit = !f ? T("Fleurit dans {t}", { t: J.duree(J.floraison(x) - t) }) : T(r > 1 ? BUT[c][m] : BUT1[c][m], { n: r });
+      /* pendant que ça coule, seuls le compte et la jauge changent ; le dessin suit quand le doigt se lève */
+      if (vite && o.dataset.k === "" + k) return (o.querySelector("small").textContent = dit), void o.querySelector(".cjjg").style.setProperty("--p", u.toFixed(3));
+      li(J.mini(x.e, Math.max(1, J.etape(x, t)), J.palette(x)), T(J.nomP(x)), dit, "", `<i class="cjjg" style="--p:${u.toFixed(3)}${g}"></i>`);
+      o.dataset.k = k;
+      return cadre(o.querySelector("svg"));
+    }
+    o.dataset.k = "";
+    if (mode.m === "pe") li(PERLE(mode.c), T(NOMP[mode.c]), T("Touche la plante qui prendra cette couleur."), `<button class="sec" data-a="cjfin">${T("Plus tard")}</button>`);
+    else li(COQUILLE(n > 0), T(n > 1 ? "{n} composts" : "{n} compost", { n }), T(typeof Appareil !== "undefined" && Appareil.souris() ? "Clique sur une plante. Garde le bouton enfoncé pour en verser plusieurs." : "Touche une plante. Garde le doigt dessus pour en verser plusieurs."), perles(s).map((c) => `<button class="cjpb" data-a="cjper" data-v="${c}" aria-label="${T(NOMP[c])}">${PERLE(c)}${s.pe[c] > 1 ? `<em class="cjn">${s.pe[c]}</em>` : ""}</button>`).join(""));
+  }
+  const NOMP = { nacre: "Perle nacrée", dore: "Perle dorée", lumi: "Perle lumineuse" };
+  const BUT = { nacre: { f: "Encore {n} composts et elle sera nacrée", m: "Encore {n} composts et il sera nacré" }, dore: { f: "Encore {n} composts et elle sera dorée", m: "Encore {n} composts et il sera doré" }, lumi: { f: "Encore {n} composts et elle sera lumineuse", m: "Encore {n} composts et il sera lumineux" } };
+  const BUT1 = { nacre: { f: "Encore 1 compost et elle sera nacrée", m: "Encore 1 compost et il sera nacré" }, dore: { f: "Encore 1 compost et elle sera dorée", m: "Encore 1 compost et il sera doré" }, lumi: { f: "Encore 1 compost et elle sera lumineuse", m: "Encore 1 compost et il sera lumineux" } };
+  const DEVIENT = { nacre: { f: "{nom} deviendra nacrée.", m: "{nom} deviendra nacré." }, dore: { f: "{nom} deviendra dorée.", m: "{nom} deviendra doré." }, lumi: { f: "{nom} deviendra lumineuse.", m: "{nom} deviendra lumineux." } };
+  /* perle posée sur une plante : elle choisit sa couleur rare. de = d'où elle part (repère du jardin) */
+  let depart = null;
+  function choisirPerle(c, de) {
+    const s = J.lire();
+    COINJ.carte();
+    if (!J.G(s).p.some((x) => prend(x, Date.now(), c))) return carteCo(null), msg(T("Ta perle t’attend avec le compost, pour une plante en fleur."));
+    mode = { m: "pe", c };
+    depart = de || null;
+    msg("");
+    coquille(s);
+    cibles(null, s, Date.now());
+    COINJ.barre();
+    carteCo(null);
+  }
+  async function perler(k) {
+    let s = J.lire(), x = J.G(s).p.find((y) => y.k === k);
+    const c = mode.c, t = Date.now();
+    if (occupe || !x || !prend(x, t, c) || !(s.pe && s.pe[c] > 0)) return;
+    /* une plante déjà rare repart de sa couleur d'aujourd'hui ; les composts déjà versés restent versés */
+    J.rare(x) && delete x.n;
+    x.v = c;
+    s.pe[c]--;
+    s.xp++;
+    J.ecrire(s);
+    occupe = 1;
+    try {
+      const P = COINJ.plan().P[k], b = bouton().getBoundingClientRect(), R = $1("#tank > .cj").getBoundingClientRect(), z = R.width / COINJ.plan().W.w || 1, de = depart || { x: (b.left - R.left + b.width / 2) / z, y: (b.top - R.top) / z };
+      depart = null;
+      carteCo(null);
+      son(587, 0.2);
+      if (!COINJ.calme()) {
+        const e = pop("cjpv", "", [{ transform: `translate(${F(de.x - 17)}px,${F(de.y - 17)}px)` }, { transform: `translate(${F((de.x + P.x) / 2 - 17)}px,${F(Math.min(de.y, P.y) - 100)}px) scale(1.15)`, offset: 0.5 }, { transform: `translate(${F(P.x - 17)}px,${F(P.y - 24)}px) scale(.6)`, opacity: 1, offset: 0.94 }, { transform: `translate(${F(P.x - 17)}px,${F(P.y - 18)}px) scale(.2)`, opacity: 0 }], { duration: 900, easing: "ease-in-out", fill: "both" });
+        e.innerHTML = PERLE(c);
+        await attends(900);
+      }
+      if (!COINJ.la() || !$1("#tank > .cj")) return;
+      secoue(k, 1.1, 700);
+      paillettes(k);
+      [440, 659, 880].forEach((f, i) => setTimeout(() => son(f, 0.2), i * 100));
+      pulse(14);
+      msg(T(DEVIENT[c][J.MASC.has(x.e) ? "m" : "f"], { nom: T(J.ES[x.e].n) }));
+      mode = { m: "co" };
+    } finally {
+      occupe = 0;
+    }
+    s = J.lire();
+    coquille(s);
+    COINJ.maj();
+    cibles(null, s, Date.now());
+    carteCo(k);
   }
   function paillettes(k) {
     const P = COINJ.plan().P[k], c = $1("#tank > .cj");
-    if (!P || !c) return;
+    if (!P || !c || COINJ.calme()) return;
     for (let i = 0; i < 7; i++) {
       const b = document.createElement("i");
       b.className = "cjpa";
@@ -354,19 +538,46 @@
   };
   function finMode(muet) {
     if (!mode) return;
-    const bq = mode.m === "bq";
+    const bq = mode.m === "bq", pe = mode.m === "pe";
     mode = null;
+    depart = null;
+    arret();
+    carteCo(null);
     bq && fermeCarte();
     const s = J.lire();
     coquille(s);
     cibles(null, s, Date.now());
     COINJ.barre();
-    muet || msg("");
+    muet || msg(pe ? T("Ta perle t’attend avec le compost.") : "");
+  }
+  /* le compost coule de plus en plus vite, tant que le doigt reste */
+  function coule(o, k, ms = 210) {
+    o.pl = k;
+    clearTimeout(o.tm);
+    o.fini = 0;
+    o.tm = setTimeout(function f() {
+      o.a = 1;
+      G.tient = 1;
+      if (o.fini || !donner(k, 1)) return;
+      ms = Math.max(110, ms * 0.94);
+      o.tm = setTimeout(f, ms);
+    }, 380);
+  }
+  function arret() {
+    [Hd, C].forEach((o) => o && (clearTimeout(o.tm), (o.fini = 1)));
+  }
+  /* le clic qui suit un doigt gardé ou un glissé ne compte pas */
+  function avale() {
+    const f = (v) => (v.stopPropagation(), v.preventDefault());
+    addEventListener("click", f, { capture: !0, once: !0 });
+    setTimeout(() => removeEventListener("click", f, !0), 350);
   }
   /* depuis le coquillage : glisser une poignée de compost sur une plante */
   function bas(e) {
+    const p = mode && mode.m === "co" && !Hd && e.target.closest("#tank > .cj .cjp.cible");
+    if (p) return (Hd = { id: e.pointerId, x0: e.clientX, y0: e.clientY }), coule(Hd, +p.dataset.k);
     const b = e.target.closest('.cjbar [data-a="jdco"]');
-    if (!b || C || (mode && mode.m === "bq") || J.mode() !== null || (!pk(J.lire()) && !J.un())) return;
+    if (!b || C || (mode && mode.m !== "co") || J.mode() !== null || (!pk(J.lire()) && !J.un())) return;
     C = { id: e.pointerId, x0: e.clientX, y0: e.clientY, go: 0, k: -1 };
   }
   function bouge(e) {
@@ -378,7 +589,7 @@
       C.el.innerHTML = POIGNEE;
       document.body.appendChild(C.el);
       COINJ.carte();
-      cibles(null, J.lire(), Date.now());
+      mode || ouvrirCo();
       son(220, 0.05);
       pulse(10);
     }
@@ -391,19 +602,24 @@
     });
     if (k !== C.k) {
       C.k = k;
+      C.a = 0;
+      clearTimeout(C.tm);
+      k >= 0 && coule(C, k);
       c.querySelectorAll(".cjp").forEach((q) => q.classList.toggle("vise", +q.dataset.k === k));
     }
   }
   function pose(e) {
     const c = C;
     C = null;
+    clearTimeout(c.tm);
+    c.fini = 1;
     if (!c.go) return;
-    const sw = (ev) => (ev.stopPropagation(), ev.preventDefault());
-    addEventListener("click", sw, { capture: !0, once: !0 });
-    setTimeout(() => removeEventListener("click", sw, !0), 350);
+    G.tient = 0;
+    avale();
     c.el.remove();
     document.querySelectorAll("#tank > .cj .cjp.vise").forEach((q) => q.classList.remove("vise"));
-    e.type === "pointerup" && c.k >= 0 && donner(c.k);
+    e.type === "pointerup" && c.k >= 0 && !c.a && donner(c.k);
+    c.a && !occupe && carteCo(c.pl);
     cibles(null, J.lire(), Date.now());
   }
 
@@ -459,18 +675,18 @@
 
   /* ---------- le grand bouton ---------- */
   G.actif = () =>
-    !mode ? null : mode.m === "co" ? { ic: COQUILLE(!0), t1: T("Terminer"), t2: T("touche une plante"), a: "cjfin" } : { ic: BQJ.svg([{ e: "rubis" }, { e: "laitue" }, { e: "anemone" }]), t1: T("Annuler"), t2: T("le bouquet"), a: "cjfin" };
+    !mode ? null : mode.m === "pe" ? { ic: PERLE(mode.c), q: mode.c, t1: T("Terminer"), t2: T("touche une plante"), a: "cjfin" } : mode.m === "co" ? { ic: COQUILLE(!0), t1: T("Terminer"), t2: T("touche une plante"), a: "cjfin" } : { ic: BQJ.svg([{ e: "rubis" }, { e: "laitue" }, { e: "anemone" }]), t1: T("Annuler"), t2: T("le bouquet"), a: "cjfin" };
   G.propose = (s, t) => {
     const a = attend(s, t);
     if (a && a.g === "al") return { ic: ICALG, t1: T("Désherber"), t2: T("une algue a poussé"), a: "jdher" };
     if (a) return { ic: ICI, t1: T("Tailler"), t2: T("des feuilles fanées"), a: "jdtai", v: a.x.k };
     const f = fleurs(s, t).length;
     if (f >= 3 && s.bqj !== jour()) return { ic: BQJ.svg([{ e: "rubis" }, { e: "laitue" }, { e: "anemone" }]), t1: T("Bouquet"), t2: T("{n} fleurs ouvertes", { n: f }), a: "jdbq" };
-    if (pk(s) && J.G(s).p.some((x) => J.etape(x, t) < 4)) return { ic: COQUILLE(!0), t1: T("Composter"), t2: T("{n} en réserve", { n: pk(s) }), a: "jdco" };
+    if (pk(s) && J.G(s).p.some((x) => utile(x, t))) return { ic: COQUILLE(!0), t1: T("Composter"), t2: T("{n} en réserve", { n: pk(s) }), a: "jdco" };
     return null;
   };
   G.toucher = (k) => {
-    if (mode) return mode.m === "co" ? donner(k) : cueillir(k), !0;
+    if (mode) return mode.m === "co" ? donner(k) : mode.m === "pe" ? perler(k) : cueillir(k), !0;
     const s = J.lire(), x = J.G(s).p.find((y) => y.k === k);
     if (x && G.fanee(x) && !J.nbRec(x)) return tailler(k), !0;
     return !1;
@@ -494,9 +710,22 @@
     }
     finMode();
   };
+  function ouvrirCo() {
+    const s = J.lire();
+    COINJ.carte();
+    mode = { m: "co" };
+    msg("");
+    coquille(s);
+    cibles(null, s, Date.now());
+    COINJ.barre();
+    carteCo(null);
+  }
+  /* pour visiteurs.js */
+  window.CJC = { mode: () => mode, occupe: () => occupe, finMode, choisirPerle, PERLE, CARTE, svg, pop, son, pulse, attends, RARES };
   setTimeout(
     () =>
       Object.assign(act, {
+        cjper: (c) => occupe || choisirPerle(c),
         jdher() {
           const m = $1("#tank > .cj .cjm");
           consigne();
@@ -510,16 +739,12 @@
         jdtai: tailler,
         jdco() {
           const s = J.lire();
+          if (occupe) return;
           if (mode && mode.m === "co") return finMode();
-          if (mode || J.mode() !== null) return;
-          if (!pk(s) && !J.un()) return msg(T("Le coquillage est vide : les algues arrachées et les feuilles coupées y deviennent du compost."));
-          if (!J.G(s).p.some((x) => utile(x, Date.now()))) return msg(T("Toutes tes plantes ont déjà ce qu’il leur faut."));
-          COINJ.carte();
-          mode = { m: "co" };
-          coquille(s);
-          cibles(null, s, Date.now());
-          COINJ.barre();
-          msg(T("Touche une plante : elle pousse 2 h plus vite."));
+          if ((mode && mode.m === "bq") || J.mode() !== null) return;
+          if (!pk(s) && !J.un() && !perles(s).length) return msg(T("Le coquillage est vide : les algues arrachées y deviennent du compost."));
+          if (!perles(s).length && !J.G(s).p.some((x) => utile(x, Date.now()))) return msg(T(J.G(s).p.length ? "Toutes tes plantes ont déjà leur couleur rare." : "Plante d’abord une graine : le compost sert à tes plantes."));
+          ouvrirCo();
         },
         jdbq() {
           COINJ.carte();
@@ -528,7 +753,7 @@
           COINJ.barre();
           carteBq();
         },
-        cjfin: finBq,
+        cjfin: () => occupe || finBq(),
         cjbo(i) {
           fermeCarte();
           act.jdsd(i);

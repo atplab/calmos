@@ -3,7 +3,8 @@
    - Clé « jd » (synchronisée, type j : le plus grand xp gagne ; xp ne sert plus qu'à ça) :
      { v: 2, xp, n0, j: { lagon: { p: [plantes] } }, r: [inventaire], c: { p, r }, pk }.
      Plante : { e: espèce, k: n° de place (0 à 14), t: plantée à (ms), d: avance en ms, b: dernière récolte (ms), c: couleur rare, sd: graine
-     du dessin (la plante garde sa silhouette quand on la déplace) }. Inventaire : { e, a: âge gardé (ms), c, sd }.
+     du dessin (la plante garde sa silhouette quand on la déplace), n: composts versés pour sa couleur, v: couleur choisie par une perle }.
+     Inventaire : { e, a: âge gardé (ms), c, sd, n, v, su: 1 = graine surprise de la tortue }. pe = perles gardées, vs = visiteur du jour (visiteurs.js).
    - v1 → v2 (une fois) : les plantes du lagon restent à leur place ; celles des jardins kelp, grotte et récif vont dans l'inventaire
      avec leur âge et leur couleur ; n0 = ancien niveau du jardin, les graines déjà ouvertes le restent.
    - Graines ouvertes par le palier de l'aquarium (pa), prix inchangés ; une graine achetée donne de l'XP de palier, comme un décor.
@@ -14,37 +15,37 @@
   const HEURE = 36e5;
   /* ---------- palettes et espèces du lagon ---------- */
   /* les formes, couleurs, hauteurs et fleurs de chaque plante sont dans plantes/ (v2095) */
-  /* ca : caractère (v2094, son idée du 23 déc.) : 0 facile, 1 coquette (taillée 3 fois plus souvent, 1 bouture rare sur 2 tailles au lieu de 3),
+  /* ca : caractère (v2094, son idée du 23 déc.) : 0 facile, 1 coquette (taillée 3 fois plus souvent, une bulle par feuille),
      2 exigeante (les algues poussent surtout près d'elle ; touchée ou soignée dans les 24 h, ses bulles valent moitié plus). Sans visite, rien ne se perd.
      cle : 1 = plante de la clé de Zeni (v2096, demandé) : il faut la clé et le palier pa ; déjà eue, elle reste au joueur. Elle ne donne pas plus de bulles que les autres.
-     e : id, n : nom, tp : forme, pal, h : heures jusqu'à la floraison, p : prix en bulles, pa : palier de l'aquarium qui l'ouvre, nv et g : ancien niveau et ancien jardin (avant le 23 déc. 2026) */
+     e : id, n : nom, tp : forme, pal, h : heures jusqu'à la floraison (v2137, demandé : environ 3 fois plus lent, l'herbe lilas 3 jours), h0 : durée d'avant, gardée par les plantes déjà en terre (sans x.l), p : prix en bulles, pa : palier de l'aquarium qui l'ouvre, nv et g : ancien niveau et ancien jardin (avant le 23 déc. 2026) */
   const ESP = [
-    { e: "rubis", n: "Algue rubis", tp: "feuilles", h: 6, p: 40, pa: 1, nv: 1, ca: 1, s: "Frondes rouges découpées" },
-    { e: "laitue", n: "Laitue de mer", tp: "ruban", h: 8, p: 50, pa: 1, nv: 1, ca: 0, s: "Grandes feuilles froncées" },
-    { e: "raisin", n: "Raisin de mer", tp: "bulbe", h: 10, p: 70, pa: 1, nv: 1, ca: 0, s: "Grappes de perles vertes" },
-    { e: "champi", n: "Corail champignon", tp: "champi", h: 12, p: 90, pa: 2, nv: 2, ca: 0, s: "Disques bleus côtelés" },
-    { e: "anubias", n: "Anubias", tp: "feuilles", h: 16, p: 110, pa: 3, nv: 2, ca: 0, s: "Larges feuilles vertes" },
-    { e: "anemone", n: "Anémone", tp: "anemone", h: 20, p: 140, pa: 5, nv: 3, ca: 2, s: "Tentacules mauves dodus" },
-    { e: "cabomba", n: "Cabomba", tp: "plume", h: 24, p: 170, pa: 7, nv: 3, ca: 1, s: "Tiges en éventails légers" },
-    { e: "tube", n: "Éponge tube", tp: "tube", h: 28, p: 200, pa: 9, nv: 4, ca: 0, s: "Tuyaux d’orgue orange" },
-    { e: "fougere", n: "Fougère bleue", tp: "feuilles", h: 32, p: 230, pa: 13, nv: 5, ca: 0, s: "Frondes et crosses bleues" },
-    { e: "posidonie", n: "Posidonie", tp: "ruban", h: 36, p: 260, pa: 18, nv: 6, ca: 0, s: "Longues lanières bleues" },
-    { e: "gorgone", n: "Gorgone", tp: "eventail", h: 42, p: 300, pa: 21, nv: 7, ca: 2, s: "Éventail en dentelle" },
-    { e: "kelp", n: "Kelp doré", tp: "ruban", h: 48, p: 350, pa: 24, nv: 8, ca: 1, s: "Chevelures de rubans dorés" },
-    { e: "plumerose", n: "Cabomba rose", tp: "plume", h: 30, p: 210, pa: 15, nv: 5, ca: 1, s: "Plumeaux roses touffus" },
-    { e: "lilas", n: "Herbe lilas", tp: "ruban", h: 22, p: 150, pa: 11, nv: 4, ca: 1, s: "Rubans mauves en vrille" },
+    { e: "rubis", n: "Algue rubis", tp: "feuilles", h: 24, h0: 6, p: 40, pa: 1, nv: 1, ca: 1, s: "Frondes rouges découpées" },
+    { e: "laitue", n: "Laitue de mer", tp: "ruban", h: 24, h0: 8, p: 50, pa: 1, nv: 1, ca: 0, s: "Grandes feuilles froncées" },
+    { e: "raisin", n: "Raisin de mer", tp: "bulbe", h: 36, h0: 10, p: 70, pa: 1, nv: 1, ca: 0, s: "Grappes de perles vertes" },
+    { e: "champi", n: "Corail champignon", tp: "champi", h: 36, h0: 12, p: 90, pa: 2, nv: 2, ca: 0, s: "Disques bleus côtelés" },
+    { e: "anubias", n: "Anubias", tp: "feuilles", h: 48, h0: 16, p: 110, pa: 3, nv: 2, ca: 0, s: "Larges feuilles vertes" },
+    { e: "anemone", n: "Anémone", tp: "anemone", h: 60, h0: 20, p: 140, pa: 5, nv: 3, ca: 2, s: "Tentacules mauves dodus" },
+    { e: "cabomba", n: "Cabomba", tp: "plume", h: 72, h0: 24, p: 170, pa: 7, nv: 3, ca: 1, s: "Tiges en éventails légers" },
+    { e: "tube", n: "Éponge tube", tp: "tube", h: 96, h0: 28, p: 200, pa: 9, nv: 4, ca: 0, s: "Tuyaux d’orgue orange" },
+    { e: "fougere", n: "Fougère bleue", tp: "feuilles", h: 108, h0: 32, p: 230, pa: 13, nv: 5, ca: 0, s: "Frondes et crosses bleues" },
+    { e: "posidonie", n: "Posidonie", tp: "ruban", h: 120, h0: 36, p: 260, pa: 18, nv: 6, ca: 0, s: "Longues lanières bleues" },
+    { e: "gorgone", n: "Gorgone", tp: "eventail", h: 132, h0: 42, p: 300, pa: 21, nv: 7, ca: 2, s: "Éventail en dentelle" },
+    { e: "kelp", n: "Kelp doré", tp: "ruban", h: 156, h0: 48, p: 350, pa: 24, nv: 8, ca: 1, s: "Chevelures de rubans dorés" },
+    { e: "plumerose", n: "Cabomba rose", tp: "plume", h: 96, h0: 30, p: 210, pa: 15, nv: 5, ca: 1, s: "Plumeaux roses touffus" },
+    { e: "lilas", n: "Herbe lilas", tp: "ruban", h: 72, h0: 22, p: 150, pa: 11, nv: 4, ca: 1, s: "Rubans mauves en vrille" },
     /* plantes des anciens jardins kelp, grotte et récif */
-    { e: "kelpgeant", n: "Kelp géant", tp: "ruban", h: 40, p: 320, pa: 27, nv: 5, g: "kelp", ca: 1, s: "Hautes tiges à flotteurs" },
-    { e: "laminaire", n: "Laminaire", tp: "plume", h: 30, p: 240, pa: 30, nv: 6, g: "kelp", ca: 0, s: "Grandes mains brunes" },
-    { e: "champilune", n: "Champignon lune", tp: "champi", h: 26, p: 260, pa: 33, nv: 9, g: "grotte", ca: 0, s: "Clochettes qui brillent" },
-    { e: "anemonelune", n: "Anémone de lune", tp: "anemone", h: 34, p: 300, pa: 37, nv: 10, g: "grotte", ca: 2, s: "Longs fils d’argent" },
-    { e: "arcenciel", n: "Gorgone arc-en-ciel", tp: "eventail", h: 44, p: 380, pa: 41, nv: 13, g: "recif", ca: 2, s: "Gros doigts de toutes les couleurs" },
-    { e: "table", n: "Corail table", tp: "champi", h: 36, p: 340, pa: 45, nv: 14, g: "recif", ca: 2, s: "Larges plateaux orange" },
+    { e: "kelpgeant", n: "Kelp géant", tp: "ruban", h: 132, h0: 40, p: 320, pa: 27, nv: 5, g: "kelp", ca: 1, s: "Hautes tiges à flotteurs" },
+    { e: "laminaire", n: "Laminaire", tp: "plume", h: 96, h0: 30, p: 240, pa: 30, nv: 6, g: "kelp", ca: 0, s: "Grandes mains brunes" },
+    { e: "champilune", n: "Champignon lune", tp: "champi", h: 84, h0: 26, p: 260, pa: 33, nv: 9, g: "grotte", ca: 0, s: "Clochettes qui brillent" },
+    { e: "anemonelune", n: "Anémone de lune", tp: "anemone", h: 108, h0: 34, p: 300, pa: 37, nv: 10, g: "grotte", ca: 2, s: "Longs fils d’argent" },
+    { e: "arcenciel", n: "Gorgone arc-en-ciel", tp: "eventail", h: 144, h0: 44, p: 380, pa: 41, nv: 13, g: "recif", ca: 2, s: "Gros doigts de toutes les couleurs" },
+    { e: "table", n: "Corail table", tp: "champi", h: 120, h0: 36, p: 340, pa: 45, nv: 14, g: "recif", ca: 2, s: "Larges plateaux orange" },
     /* plantes de la clé de Zeni (plantes/cle.js) */
-    { e: "lotus", n: "Lotus perlier", tp: "feuilles", h: 24, p: 160, pa: 10, cle: 1, ca: 0, s: "Fleur nacrée et sa perle" },
-    { e: "bonsai", n: "Bonsaï corail", tp: "feuilles", h: 38, p: 240, pa: 20, cle: 1, ca: 1, s: "Tronc tordu, coussins de mousse" },
-    { e: "lanterne", n: "Fleur lanterne", tp: "feuilles", h: 36, p: 310, pa: 30, cle: 1, ca: 0, s: "Lanternes qui s’allument" },
-    { e: "paon", n: "Queue de paon", tp: "plume", h: 46, p: 360, pa: 40, cle: 1, ca: 1, s: "Longues plumes irisées" },
+    { e: "lotus", n: "Lotus perlier", tp: "feuilles", h: 72, h0: 24, p: 160, pa: 10, cle: 1, ca: 0, s: "Fleur nacrée et sa perle" },
+    { e: "bonsai", n: "Bonsaï corail", tp: "feuilles", h: 120, h0: 38, p: 240, pa: 20, cle: 1, ca: 1, s: "Tronc tordu, coussins de mousse" },
+    { e: "lanterne", n: "Fleur lanterne", tp: "feuilles", h: 120, h0: 36, p: 310, pa: 30, cle: 1, ca: 0, s: "Lanternes qui s’allument" },
+    { e: "paon", n: "Queue de paon", tp: "plume", h: 144, h0: 46, p: 360, pa: 40, cle: 1, ca: 1, s: "Longues plumes irisées" },
   ];
   const ES = Object.fromEntries(ESP.map((x) => [x.e, x]));
   /* couleurs rares (étape 3) : x.c = "nacre" | "dore" | "lumi" */
@@ -53,10 +54,18 @@
     dore: { n: "dorée", m: "doré", pal: ["#fff2b8", "#f2c040", "#a0700c", "#fff8e0"] },
     lumi: { n: "lumineuse", m: "lumineux", pal: ["#d0fff8", "#40e8e0", "#108a90", "#e8fffc"] },
   };
-  const palette = (x) => (x.c && VAR[x.c] ? VAR[x.c].pal : JPL.E[x.e].pal);
+  /* compost (v2140) : la couleur rare de chaque plante, celle qui change le plus son allure. x.c = couleur rare déjà arrivée ; x.v = une perle
+     en a choisi une autre ; x.n = composts déjà versés. Il en faut 1 par tranche de 10 bulles du prix, 10 au moins (sa demande). */
+  const SIENNE = { rubis: "dore", laitue: "nacre", raisin: "lumi", champi: "dore", anubias: "lumi", anemone: "dore", lilas: "lumi", cabomba: "nacre", tube: "lumi", plumerose: "lumi", fougere: "dore", laminaire: "dore", posidonie: "nacre", champilune: "dore", gorgone: "nacre", anemonelune: "dore", kelpgeant: "lumi", table: "nacre", kelp: "nacre", arcenciel: "lumi", lotus: "nacre", bonsai: "dore", lanterne: "lumi", paon: "nacre" };
+  const cible = (x) => x.v || x.c || SIENNE[x.e], rare = (x) => !!x.c && !x.v, nbCo = (e) => Math.max(10, Math.round(ES[e].p / 10));
+  /* la couleur glisse jusqu'aux trois quarts ; le dernier compost fait le reste d'un coup */
+  const palette = (x) => {
+    const b = x.c && VAR[x.c] ? VAR[x.c].pal : JPL.E[x.e].pal;
+    return x.n && !rare(x) ? JCO.gamme(b, VAR[cible(x)].pal, 0.76 * Math.min(1, x.n / nbCo(x.e))) : b;
+  };
   /* « Lotus perlier nacré », « Queue de paon nacrée » */
   const MASC = new Set(["raisin", "champi", "champilune", "table", "kelp", "kelpgeant", "lotus", "bonsai"]);
-  const nomP = (x) => ES[x.e].n + (x.c && VAR[x.c] ? " " + VAR[x.c][MASC.has(x.e) ? "m" : "n"] : "");
+  const nomP = (x) => x.su ? "Graine surprise" : ES[x.e].n + (x.c && VAR[x.c] ? " " + VAR[x.c][MASC.has(x.e) ? "m" : "n"] : "");
   /* anciennes plantes et anciens coraux → espèces du nouveau jardin */
   const MIG = {
     ulve: "laitue", caulerpa: "raisin", halimeda: "champi", zostere: "laitue", dulse: "rubis", sargasse: "kelp",
@@ -133,7 +142,9 @@
   const ouverte = (sp, s) => un() || eue(sp.e, s) || (sp.cle ? aCle() && palier() >= sp.pa : palier() >= sp.pa || (s.n0 || 0) >= Math.max(sp.nv, sp.g ? JI[sp.g].nv : 1));
   /* ---------- pousse ---------- */
   const age = (x, t = Date.now()) => (typeof UNL === "function" && UNL() ? 1e15 : Math.max(0, t - x.t + (x.d || 0)));
-  const frac = (x, t) => age(x, t) / (ES[x.e].h * HEURE);
+  /* x.l : graine plantée depuis la v2137, à la nouvelle vitesse. Sans lui, une plante déjà fleurie redeviendrait jeune. */
+  const pousse = (x) => (x.l ? ES[x.e].h : ES[x.e].h0) * HEURE;
+  const frac = (x, t) => age(x, t) / pousse(x);
   const etape = (x, t) => {
     const f = frac(x, t);
     return f < 0.08 ? 0 : f < 0.3 ? 1 : f < 0.7 ? 2 : f < 1 ? 3 : 4;
@@ -143,17 +154,19 @@
   const reste = (x, t = Date.now()) => {
     const f = frac(x, t), st5 = etape(x, t), cibles = [0.08, 0.3, 0.7, 1];
     if (st5 >= 4) return 0;
-    return (cibles[st5] - f) * ES[x.e].h * HEURE;
+    return (cibles[st5] - f) * pousse(x);
   };
   const duree = (ms) => {
     const m = Math.max(1, Math.round(ms / 6e4));
     if (m < 60) return m + " min";
     const h = Math.floor(m / 60), r = m % 60;
-    return h < 24 ? h + " h" + (r ? " " + String(r).padStart(2, "0") : "") : Math.round(h / 24) + " j";
+    if (h < 24) return h + " h" + (r ? " " + String(r).padStart(2, "0") : "");
+    const d = Math.floor(h / 24), q = h % 24;
+    return T("{n} j", { n: d }) + (q ? " " + q + " h" : "");
   };
   /* récolte : une plante fleurie fait 1 bulle de récolte toutes les 4 h, 2 au plus */
   const IVR = 4 * HEURE, MAXR = 2;
-  const floraison = (x) => x.t - (x.d || 0) + ES[x.e].h * HEURE;
+  const floraison = (x) => x.t - (x.d || 0) + pousse(x);
   const nbRec = (x, t = Date.now()) => {
     if (etape(x, t) < 4) return 0;
     const de = Math.max(floraison(x), x.b || 0);
@@ -260,7 +273,8 @@
     document.addEventListener("pointerup", up, !0);
     document.addEventListener("pointercancel", up, !0);
   })();
-  const mini = (e, et = 3, c) => JPV.mini(e, et, c && VAR[c] ? VAR[c].pal : JPL.E[e].pal);
+  /* c : couleur rare, ou les 4 couleurs elles-mêmes */
+  const mini = (e, et = 3, c) => JPV.mini(e, et, Array.isArray(c) ? c : c && VAR[c] ? VAR[c].pal : JPL.E[e].pal);
   /* v2018 (demandé : cartes « plus style des décorations, poissons ») : comme la boutique de l'aquarium, chaque carte
      a pour fond une petite scène peinte de son jardin (--vg), l'objet en grand, le nom en blanc, le prix en pastille */
   let VGJ = 0;
@@ -318,7 +332,7 @@
     vignettesJ();
     const s = lire();
     const h = s.r.length
-      ? s.r.map((x, i) => `<div class="bqc jdrc jg-${ES[x.e].g || "lagon"}" data-a="jdsd" data-v="${i}" role="button" tabindex="0" aria-label="${nomP(x)}"><div class="bqart">${artP(x.e, x.c)}</div><b class="bqn">${nomP(x)}</b><span class="bqp own">Planter</span></div>`).join("")
+      ? s.r.map((x, i) => `<div class="bqc jdrc jg-${ES[x.e].g || "lagon"}" data-a="jdsd" data-v="${i}" role="button" tabindex="0" aria-label="${nomP(x)}"><div class="bqart">${x.su ? CJV.graine("-58 -140 116 146") : artP(x.e, palette(x))}</div><b class="bqn">${nomP(x)}</b><span class="bqp own">Planter</span></div>`).join("")
       : `<p class="bqvide">Ton inventaire est vide. Touche une plante du jardin pour l’y ranger.</p>`;
     grille("Inventaire", s, h);
   }
@@ -382,10 +396,12 @@
     if (av === void 0 && !x.a && window.CJL && CJL.planter) return CJL.planter(x, k, (h) => planter(k, h));
     av = +av || 0;
     s.r.splice(mode, 1);
-    /* une plante rangée garde son âge */
+    /* une graine pousse à la nouvelle vitesse ; une plante rangée garde son âge et la sienne */
+    x.a || (x.l = 1);
     x.t = Date.now() - (x.a || 0);
     x.b = Date.now();
     x.k = k;
+    delete x.su; // plantée, la graine surprise dit son nom
     av && (x.d = (x.d || 0) + av * HEURE);
     delete x.a;
     G(s).p.push(x);
@@ -456,5 +472,5 @@
     ecrire(s);
     s.mg && delete s.mg;
   }
-  window.JD = { eue, choyee, soigner, visite, cueillie, un, BUL, LOCK, artP, vignettesJ, G, VAR, palette, nomP, age, frac, reste, nbRec, gain, aPrendre, floraison, lire, ecrire, etape, NB, libre, ESP, ES,  ETN, mini, feuille, fermer, duree, prix, ouverte, palier, mode: () => mode, annuler, planter, ranger, deplacer, recolter };
+  window.JD = { aCle, cible, rare, nbCo, MASC, eue, choyee, soigner, visite, cueillie, un, BUL, LOCK, artP, vignettesJ, G, VAR, palette, nomP, age, frac, reste, nbRec, gain, aPrendre, floraison, lire, ecrire, etape, NB, libre, ESP, ES,  ETN, mini, feuille, fermer, duree, prix, ouverte, palier, mode: () => mode, annuler, planter, ranger, deplacer, recolter };
 })();

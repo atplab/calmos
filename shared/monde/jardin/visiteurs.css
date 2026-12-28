@@ -1,0 +1,314 @@
+/* Compost en couleurs et visiteurs du jardin (v2140) : gestes.js, visiteurs.js. */
+/* ---------- compost et perle : lueur dans le sable, pastille au pied ---------- */
+.cj.coul .cjp.cible::before {
+  bottom: 0;
+  width: 124%;
+  height: 30px;
+  border: 0;
+  background: radial-gradient(closest-side, #fffbd6 50%, #fffbd600);
+  box-shadow: none;
+}
+.cj.coul.perle .cjp.cible::before {
+  background: radial-gradient(closest-side, var(--pe) 45%, #0000);
+}
+.cj.coul .cjp.vise::before {
+  background: radial-gradient(closest-side, #d8ffb8 55%, #d8ffb800);
+}
+/* le dessin du coquillage est refait pendant qu'on glisse : le doigt doit tenir le bouton, pas son dessin */
+.cjbar [data-a="jdco"] {
+  touch-action: none;
+}
+.cjbar [data-a="jdco"] * {
+  pointer-events: none;
+}
+.cj.choix.coul .cjp:not(.cible) > svg {
+  opacity: 1;
+}
+.cjnb {
+  position: absolute;
+  z-index: 930;
+  width: 29px;
+  height: 29px;
+  margin: -14.5px;
+  padding: 3.5px;
+  border-radius: 50%;
+  background: conic-gradient(var(--c) var(--p), #c3dbe7 0);
+  box-shadow: 0 2px 5px #04203a59;
+  animation: cjnb 0.28s cubic-bezier(0.3, 1.5, 0.6, 1);
+  pointer-events: none;
+}
+.cjnb b {
+  display: block;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  color: #12385a;
+  font:
+    normal 900 12.5px/22px "Nunito Sans",
+    sans-serif;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+body[data-tx="n"] .cjnb {
+  background: conic-gradient(var(--c) var(--p), #36597f 0);
+}
+body[data-tx="n"] .cjnb b {
+  background: #0b2947;
+  color: #fff;
+}
+@keyframes cjnb {
+  from {
+    transform: scale(0);
+  }
+}
+.cjmi,
+.cjet,
+.cjha,
+.cjpv {
+  position: absolute;
+  pointer-events: none;
+}
+.cjmi {
+  z-index: 925;
+  width: 7px;
+  height: 5px;
+  border-radius: 50% 45% 55% 40%;
+  background: var(--c);
+}
+.cjet {
+  z-index: 925;
+  width: 14px;
+  height: 14px;
+}
+.cjha {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--c), #0000);
+  opacity: 0;
+}
+.cjpv {
+  left: 0;
+  top: 0;
+  z-index: 950;
+  width: 34px;
+  height: 34px;
+}
+/* carte du haut : en bas, elle cacherait les plantes de devant */
+.aqso.cjso.cjht {
+  --aqc: #dcebf3;
+  --aql: #c3dbe7;
+  left: 0;
+  right: 0;
+  top: calc(env(safe-area-inset-top, 0px) + 74px);
+  bottom: auto;
+  z-index: 30;
+  width: min(460px, calc(100% - 20px));
+  margin: 0 auto;
+  color: var(--aqt);
+  font-family: "Nunito Sans", sans-serif;
+}
+body[data-tx="n"] .aqso.cjso.cjht {
+  --aqc: #061b32;
+  --aql: #8fc4ea40;
+}
+.aqfs.aujardin:has(> #cjht) #m-aq {
+  top: calc(env(safe-area-inset-top, 0px) + 156px) !important;
+}
+.aqso.cjso.cjht small {
+  color: inherit;
+}
+.aqso.cjso.cjht button {
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+.aqso.cjso.cjht li .cjjg {
+  max-width: none;
+  height: 9px;
+  margin: 6px 0 2px;
+  background: var(--aqc);
+  overflow: hidden;
+}
+.cjjg::before {
+  content: "";
+  display: block;
+  height: 100%;
+  border-radius: 9px;
+  background: var(--g, #35b9b6);
+  clip-path: inset(0 calc(100% - var(--p) * 100%) 0 0 round 9px);
+  transition: clip-path 0.25s;
+}
+.aqso.cjso.cjht li button.cjpb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  padding: 0;
+  background: var(--aqc);
+  box-shadow: none;
+}
+.aqso.cjso.cjht li button.cjpb svg {
+  width: 38px;
+  height: 38px;
+}
+/* une perle attend dans le coquillage */
+.cjpq {
+  position: absolute;
+  left: -8px;
+  top: -7px;
+  width: 25px;
+  height: 25px;
+}
+.cjbar .aqdk .aqob .cjpq svg {
+  width: 25px;
+  height: 25px;
+}
+/* ---------- visiteurs ---------- */
+.cjvi {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+.cjvi svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.cj[data-n="1"] .cjvi > svg {
+  filter: brightness(0.87) saturate(0.95);
+}
+.cj[data-n="1"] .cjvi.cad > svg {
+  filter: none;
+}
+.cjvt {
+  position: absolute;
+  inset: -12px;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.cj:is(.choix, .pose) .cjvt {
+  pointer-events: none;
+}
+.cjvt:focus-visible {
+  outline: 3px solid #fff;
+  border-radius: 14px;
+}
+.cjvb {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, #fff 0 14%, #d9f7ffcc 34%, #86d3eacc 80%);
+  box-shadow:
+    inset 0 0 0 1.2px #e8fbff,
+    0 0 0 0.6px #2c8fa666;
+}
+.cjtr {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #6b573699, #8d795355 62%, #0000);
+}
+.cj[data-n="1"] .cjtr {
+  background: radial-gradient(closest-side, #071a34cc, #14305a77 62%, #0000);
+}
+.cjhl {
+  animation: cjhl 1.8s ease-in-out infinite alternate;
+}
+@keyframes cjhl {
+  from {
+    opacity: 0.55;
+  }
+}
+.vcr :is(.pt, .pi, .pm, .cr, .yx) {
+  transform-box: view-box;
+}
+.vcr .pi {
+  transform-origin: -13px 0;
+  transition: transform 0.35s;
+}
+.vcr .pm {
+  transform-origin: -4px -14px;
+}
+.vcr .cr {
+  animation: vcresp 2.6s ease-in-out infinite alternate;
+}
+@keyframes vcresp {
+  to {
+    transform: translateY(-0.9px);
+  }
+}
+.vcr.marche .pt {
+  animation: vcpas 0.34s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -0.17s);
+}
+@keyframes vcpas {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+.vcr.marche .cr {
+  animation: vctrot 0.17s ease-in-out infinite alternate;
+}
+@keyframes vctrot {
+  to {
+    transform: translateY(-1.6px);
+  }
+}
+.vcr.creuse .pi {
+  animation: vccreuse 0.42s ease-in-out infinite alternate;
+}
+.vcr.creuse .pd {
+  animation-delay: -0.21s;
+}
+@keyframes vccreuse {
+  from {
+    transform: rotate(48deg);
+  }
+  to {
+    transform: rotate(96deg) translateY(-3px);
+  }
+}
+.vcr.creuse .yx {
+  transform: translateY(2px);
+}
+.vcr.salue .pd {
+  animation: vcsalue 0.3s ease-in-out 6 alternate;
+}
+@keyframes vcsalue {
+  to {
+    transform: rotate(-20deg);
+  }
+}
+.vcr.salue .pm {
+  animation: vcclac 0.15s ease-in-out 12 alternate;
+}
+@keyframes vcclac {
+  to {
+    transform: rotate(16deg);
+  }
+}
+.vto .zvRip {
+  transform-box: fill-box;
+  animation: vtrame 1.5s ease-in-out infinite alternate !important;
+}
+@keyframes vtrame {
+  from {
+    transform: rotate(-15deg);
+  }
+  to {
+    transform: rotate(17deg);
+  }
+}
+body.calm :is(.cjvi *, .cjhl, .cjnb),
+body.calm .cj.coul .cjp.cible::before {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cjvi *,
+  .cjhl,
+  .cjnb,
+  .cj.coul .cjp.cible::before {
+    animation: none !important;
+  }
+}

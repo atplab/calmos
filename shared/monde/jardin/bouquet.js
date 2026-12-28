@@ -67,7 +67,7 @@ window.BQJ = (() => {
     e.d[ID] = plein ? 0 : 1;
     aqSave(e);
     aquaRefresh();
-    AQVUE.allerJ(0);
+    COINJ.aller(0);
     try {
       [659, 784, 988].forEach((f, i) => setTimeout(() => sfx(f, 0.12), i * 90));
     } catch (x) {}

@@ -243,7 +243,8 @@
       c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
       let s = $("#bqvg");
       s || ((s = document.createElement("style")), (s.id = "bqvg"), document.head.appendChild(s));
-      s.textContent += `.bq .m-${m}{--vg:url(${c.toDataURL("image/jpeg", 0.72)})}`;
+      /* insertRule : réécrire la feuille ferait recalculer le style de toute la page à chaque vignette */
+      s.sheet.insertRule(`.bq .m-${m}{--vg:url(${c.toDataURL("image/jpeg", 0.72)})}`, s.sheet.cssRules.length);
     } catch (x) {}
   };
   const vignettes = (tout) => {
@@ -256,6 +257,8 @@
     VGo = 1;
     const calme = (f) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 3000 }) : setTimeout(f, 200));
     const pas = () => {
+      /* pas pendant que la coquille du jardin s'ouvre ou se ferme : une vignette, c'est un à-coup */
+      if (window.COQ && COQ.actif()) return void setTimeout(pas, 1200);
       if (VG < TH.length) une();
       VG < TH.length ? calme(pas) : (VGo = 0);
     };

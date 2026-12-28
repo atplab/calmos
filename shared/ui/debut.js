@@ -353,7 +353,7 @@
       }
       return va("aqua", "Ton palier est dans <b>Bassin</b>.") || { e: trouve(".aqfs .aqxp"), t: "Ton palier est ici. Touche le <b>coquillage</b>." };
     },
-    jardin: () => (auJardin() ? null : va("aqua", "Ton jardin est dans <b>Bassin</b>.") || { e: trouve('.aqfs [data-a="jdopen"]'), t: "À côté, tu as un jardin. Touche <b>Jardin</b>." }),
+    jardin: () => (auJardin() ? null : va("aqua", "Ton jardin est dans <b>Bassin</b>.") || { e: trouve('.aqfs [data-a="jdopen"]'), t: "Zeni garde ton jardin dans sa coquille. Touche <b>Jardin</b>." }),
     social: () => va("soc", "Dernier arrêt : touche <b>Social</b>."),
   };
   const auJardin = () => !!window.COINJ && COINJ.la() && !!GUIDE.vis(".aqfs");

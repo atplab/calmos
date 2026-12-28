@@ -4,7 +4,7 @@
    visible dans des jeux calmes. Ce module remplace requestAnimationFrame (avant pause.js, qui l'enrobe à son tour) :
    les rappels sont gardés et rendus ensemble, au plus IPS fois par seconde (30, 45, 60, 90 ou 120 ; 60 par défaut).
    Réglage propre à l'appareil (clé calmos-ips, non synchronisée), choisi dans Réglages > Son et affichage.
-   window.CalmosIPS = { get(), set(v), CH, net() = netteté maximale (× pixels CSS) des scènes 3D }.
+   window.CalmosIPS = { get(), set(v), CH, brut(f), net() = netteté maximale (× pixels CSS) des scènes 3D }.
    Événement « calmos-ips » sur window quand le réglage change. Dans l'app Android (nouvel AAB), le plugin natif
    CalmosEcran baisse aussi la fréquence de l'écran à 60 Hz pour 30, 45 et 60 (les animations CSS suivent). */
 (() => {
@@ -75,6 +75,9 @@
   }
   window.CalmosIPS = {
     CH,
+    // brut, brutStop : requestAnimationFrame du navigateur, sans limite, pour un mouvement bref et léger (la plongée dans la coquille)
+    brut: raw,
+    brutStop: rawC,
     get: () => IPS,
     // libre(1) : pendant une partie d'un jeu d'action, toutes les images de l'écran (le réglage reste inchangé)
     libre(on) {

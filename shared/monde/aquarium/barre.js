@@ -4,6 +4,8 @@
    - Puis Boutique, Inventaire, Jardin (une fleur et une bulle quand il y a une récolte).
    AQDOCK est posée par ecran.js avec la page ; aqBarre est appelée chaque seconde par aqStatus et n'écrit que ce qui change.
    Dessins : barre-dessins.js (AQMER). */
+/* le bouton Jardin : la coquille de Zeni, qui porte le jardin (jardin/coquille.js) */
+const aqCoq = (pret) => (window.COQ ? COQ.icone(pret) : AQMER.jardin(pret));
 const AQDOCK = () => {
   const b = (a, i, n, x = "") => `<button class="aqdk" data-a="${a}"><span class="aqob">${i}</span>${x}<b>${T(n)}</b></button>`;
   return (
@@ -14,7 +16,7 @@ const AQDOCK = () => {
     "</div>" +
     b("aqshop", AQMER.boutique, "Boutique") +
     b("aqinv", AQMER.inventaire, "Inventaire") +
-    b("jdopen", `<span id="aqjo">${AQMER.jardin(0)}</span><i class="jdbeta">${T("Bêta")}</i>`, "Jardin", '<i class="aqrcb" id="aqjn" hidden></i>') +
+    b("jdopen", `<span id="aqjo">${aqCoq(0)}</span><i class="jdbeta">${T("Bêta")}</i>`, "Jardin", '<i class="aqrcb" id="aqjn" hidden></i>') +
     "</div>"
   );
 };
@@ -85,7 +87,7 @@ function aqBarre(d) {
     r = AQJN.lire() > 0;
   if (jn && jn.hidden === r) {
     jn.hidden = !r;
-    $("#aqjo").innerHTML = AQMER.jardin(r);
+    $("#aqjo").innerHTML = aqCoq(r);
   }
   fit && aqFitBarre();
   AQSO.maj();

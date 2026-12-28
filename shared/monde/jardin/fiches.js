@@ -38,7 +38,7 @@
   const HORLOGE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="#fff3d6" stroke="#c9775a" stroke-width="1.4"/><path d="M12 7v5l3 2" fill="none" stroke="#c9775a" stroke-width="1.6" stroke-linecap="round"/></svg>';
   const esc2 = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const fleurit = (sp) => (sp.h < 24 ? sp.h + " h" : String(Math.round((sp.h / 24) * 10) / 10).replace(".", ",") + " j");
-  const CARA = [["Facile", "Facile : pousse sans qu’on s’en occupe."], ["Coquette", "Coquette : aime être taillée souvent, et donne plus de boutures de couleur rare."], ["Exigeante", "Exigeante : aime une visite par jour, et donne alors moitié plus de bulles."]];
+  const CARA = [["Facile", "Facile : pousse sans qu’on s’en occupe."], ["Coquette", "Coquette : ses feuilles sont à tailler plus souvent, et chacune donne une bulle."], ["Exigeante", "Exigeante : aime une visite par jour, et donne alors moitié plus de bulles."]];
   /* geste propre à chaque plante quand on la touche (plantes/mouvements.js) */
   const GESTE = {
     rubis: "Timide : quand tu la touches, elle referme ses feuilles.",

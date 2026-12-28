@@ -270,7 +270,7 @@ body:has(.tank.ed) .aqst {
 .aqsh small {
   color: rgba(255, 255, 255, 0.78);
 }
-body:has(.aqsh.open) #nav {
+body:has(:is(.aqsh, .jdsh).open) #nav {
   opacity: 0;
   pointer-events: none;
 }

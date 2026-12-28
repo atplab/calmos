@@ -1,23 +1,26 @@
-/* Coin jardin (v2091, sa piste 2, choisie le 23 déc. 2026) : l'écran du jardin, à droite de l'aquarium.
-   - .cj est posé dans #tank, juste après le bord droit (left: 100 %, un écran de large) : il bouge avec le bassin et la caméra 3D suit,
-     donc c'est la même eau, le même sable (couleur lue à l'écran, AQ3.sableVu) et les mêmes poissons (AQ3.jardin).
-   - vue.js gère le passage de l'un à l'autre et appelle COINJ.vue(part) à chaque mouvement ; le jardin est « là » à partir de la moitié.
+/* Le jardin (v2091, sa piste 2 ; depuis la v2166, dans la coquille que Zeni emporte partout : coquille.js).
+   - .cj est posé dans #tank, collé à la vitre, par-dessus le bassin : fond de nacre et sable peints (canvas.cjnc), et une ouverture par où
+     l'on voit le vrai aquarium, qui continue de vivre derrière. Le même jardin, le même sable, dans tous les aquariums.
+   - aller(1 ou 0) : la plongée et la sortie. .cj reste caché (visible avec .cjla) tant qu'on n'est pas arrivé ; « la » (au jardin) est vrai
+     de l'arrivée jusqu'au moment où l'on repart. En mode calme ou si les images ne sont pas prêtes : un simple fondu.
    - 15 places : 3 étages de 5 sur un écran en hauteur, 2 rangs de 8 et 7 sur un écran large (tablette couchée, ordinateur).
    - Toucher une plante = récolter ses bulles, ou voir sa petite carte (pousse, ranger). La tenir un instant puis glisser = la déplacer
-     (à la souris, glisser suffit). Un geste rapide passe à l'aquarium, même s'il part d'une plante.
+     (à la souris, glisser suffit). Glisser ailleurs ne fait rien : on ressort par l'ouverture ou par le bouton Aquarium.
    - Les bulles perlent au bout des feuilles : ni ciseaux ni pastilles par-dessus les plantes.
    Données et règles : jardin.js. */
 (() => {
-  if (!window.JD || !window.AQVUE) return;
+  if (!window.JD || !window.AQVUE || !window.COQ) return;
   const J = JD, D = JDD, F = D.F;
   const calme = () => document.body.classList.contains("calm") || matchMedia("(prefers-reduced-motion:reduce)").matches;
   const aq = () => $("#app .aqfs"), cj = () => $("#tank > .cj");
-  let la = !1, /* au jardin (plus de la moitié) */
-    bk = null, tic = 0, M = null, sable = null;
+  let la = !1, /* au jardin */
+    bk = null, tic = 0, M = null;
   const nuit = () => {
     const t = $("#tank");
     return !!t && t.dataset.ph === "night";
   };
+
+  const sable = () => COQ.SABLE[nuit() ? "n" : "j"];
 
   /* ---------- places ---------- */
   function plan() {
@@ -29,31 +32,33 @@
     /* rangs, du fond vers le devant ; ordre des places d'avant gardé (0 à 4 au fond, 10 à 14 devant) */
     const rangs = large ? [[0, 1, 2, 3, 4, 5, 6, 7], [10, 11, 12, 13, 14, 8, 9]] : [[0, 1, 2, 3, 4], [5, 6, 7, 8, 9], [10, 11, 12, 13, 14]];
     const ech = large ? [0.86, 0.8] : [0.86, 0.72, 0.78], dec = large ? [0, 0] : [0, -8 * k, 3 * k], Y = [];
+    const eh = a && a.querySelector(".aqhd"), rh = eh && eh.getBoundingClientRect(), ht = rh && rh.height && ra.height ? ((rh.bottom - ra.top) / ra.height) * W.h : 70; /* sous le haut de l'écran */
     rangs.forEach((R, i) => {
       const y = W.h - base - ec * (rangs.length - 1 - i);
       Y.push(y);
       R.forEach((q, c) => (P[q] = { x: W.w / 2 + (c - (n[i] - 1) / 2) * pas + dec[i], y, sc: ech[i] * k, i }));
     });
-    return { W, P, Y, k, ec };
+    return { W, P, Y, k, ec, ht };
   }
   let PLAN = null;
 
   /* ---------- sable et pierres ---------- */
   const mel = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), rgb = (c, a) => `rgb(${c.map((v) => Math.round(Math.max(0, Math.min(255, v)))).join(" ")}${a == null ? "" : " / " + a})`;
-  function terrain() {
-    const { W, Y, k, ec } = PLAN, s = sable || (nuit() ? [46, 79, 115] : [214, 216, 190]), lum = (s[0] * 0.3 + s[1] * 0.59 + s[2] * 0.11) / 210;
-    const G0 = 16 * k, L = W.w + G0 + 60, cl = lum > 0.55 ? 0.24 : 0.1;
+  /* dr : combien le sable continue à droite de l'écran (l'image de la plongée montre plus large) */
+  function terrain(dr = 0) {
+    const { W, Y, k, ec } = PLAN, s = sable(), lum = (s[0] * 0.3 + s[1] * 0.59 + s[2] * 0.11) / 210;
+    const G0 = 16 * k, L = W.w + G0 + 60 + dr, cl = lum > 0.55 ? 0.24 : 0.1;
     const pierre = [[163, 179, 180], [131, 152, 160], [198, 210, 207]].map((c) => mel(c.map((v) => v * Math.min(1.05, 0.3 + lum * 0.75)), s, 0.3)), ombre = mel(s, [10, 24, 44], 0.55);
     let h = "";
     Y.forEach((y, i) => {
-      const x0 = G0 + (17 + (Y.length - 1 - i) * 8) * k, t = y - 0.42 * ec - 4, r = D.rng(31 + i * 7);
+      const x0 = G0 + (17 + (Y.length - 1 - i) * 8) * k, t = y - 0.42 * ec - 4, r = D.rng(31 + i * 7), rv = D.rng(97 + i * 5);
       const vag = (yy, x1, x2) => {
         let d = `M${F(x1)} ${F(yy)}`;
-        for (let x = x1; x < x2; x += 86) d += `q21 ${F(-2 - r() * 4)} 43 0t43 0`;
+        for (let x = x1; x < x2; x += 86) d += `q21 ${F(-2 - rv() * 4)} 43 0t43 0`;
         return d;
       };
       h += `<svg class="cjt" style="z-index:${i * 100 + 1};left:${-G0}px;width:${F(L)}px" viewBox="0 0 ${F(L)} ${W.h}"><defs>${`<linearGradient id="cjs${i}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${F(t)}" y2="${F(y + ec * 1.5)}"><stop offset="0" stop-color="${rgb(mel(s, [255, 255, 255], cl))}"/><stop offset=".4" stop-color="${rgb(mel(s, [255, 255, 255], cl * 0.3))}"/><stop offset="1" stop-color="${rgb(s)}" stop-opacity="${i === Y.length - 1 ? 0 : 0.9}"/></linearGradient>`}</defs>` +
-        `<path d="M${F(x0 - 14 * k)} ${F(y + ec)}C${F(x0 - 14 * k)} ${F(y + 4)} ${F(x0 - 8 * k)} ${F(t + 10)} ${F(x0 + 34 * k)} ${F(t + 3)}Q${F(L * 0.36)} ${F(t - 7)} ${F(L * 0.6)} ${F(t + 1)}T${F(L)} ${F(t - 3)}V${F(y + ec * 1.5)}H${F(x0 - 14 * k)}Z" fill="url(#cjs${i})"/>` +
+        `<path d="M${F(x0 - 14 * k)} ${F(y + ec)}C${F(x0 - 14 * k)} ${F(y + 4)} ${F(x0 - 8 * k)} ${F(t + 10)} ${F(x0 + 34 * k)} ${F(t + 3)}Q${F((L - dr) * 0.36)} ${F(t - 7)} ${F((L - dr) * 0.6)} ${F(t + 1)}T${F(L - dr)} ${F(t - 3)}H${F(L)}V${F(y + ec * 1.5)}H${F(x0 - 14 * k)}Z" fill="url(#cjs${i})"/>` +
         `<path d="${vag(t + ec * 0.24, x0 + 40, L)}${vag(y + ec * 0.42, x0 + 14, L)}" stroke="${rgb(mel(s, [255, 255, 255], 0.55))}" stroke-width="1.5" fill="none" opacity=".45"/></svg>`;
       let p = "";
       for (let x = x0 + 2, j = 0; x < L + 10; j++) {
@@ -71,7 +76,7 @@
   const GESTE = { propose: () => null, actif: () => null, toucher: () => !1, fanee: () => !1, feuille: () => "", scene: () => {}, retour: () => !1, partir: () => {}, merci: () => {} };
   const BULP = '<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><radialGradient id="cjp" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".45" stop-color="#bdf6ff" stop-opacity=".6"/><stop offset="1" stop-color="#4ab8ff" stop-opacity=".35"/></radialGradient></defs></svg>';
   /* ce qui change le dessin : étape, bulles, nuit ; et la taille, qui grandit doucement dans une étape */
-  const cle = (x, t) => [x.e, x.c || "", x.sd, J.etape(x, t), J.nbRec(x, t), nuit() ? 1 : 0, J.cueillie(x, t) ? 1 : 0, GESTE.fanee(x) ? 1 : 0, J.choyee(x, t) ? 1 : 0].join("|");
+  const cle = (x, t) => [x.e, x.c || "", x.v || "", x.n || 0, x.sd, J.etape(x, t), J.nbRec(x, t), nuit() ? 1 : 0, J.cueillie(x, t) ? 1 : 0, GESTE.fanee(x) ? 1 : 0, J.choyee(x, t) ? 1 : 0].join("|");
   const taille = (x, t) => {
     const e = J.etape(x, t), b = [0, 0.08, 0.3, 0.7, 1][e], h = [0.08, 0.3, 0.7, 1, 1][e];
     return e === 0 || e === 4 ? 1 : 0.82 + 0.18 * Math.min(1, (J.frac(x, t) - b) / (h - b));
@@ -113,6 +118,20 @@
     const t = Date.now(), { e, ht, w, s, d } = place(x, t), r = el.getBoundingClientRect();
     JPV.geste(el, { e: x.e, et: e, pal: J.palette(x), seed: x.sd, nu: J.cueillie(x, t), nuit: nuit(), lumi: x.c === "lumi", s: JPV.z(x.e) * s, u: v ? Math.max(0, Math.min(1, 1 - (v - r.top) / r.height)) : 0.7, style: `left:${F(w / 2)}px;top:${F(ht)}px;${d}` }, calme());
   }
+  /* la nouvelle couleur monte du pied jusqu'aux feuilles, par-dessus l'ancienne (compost) ; vite : simple fondu */
+  function peindre(k, ms) {
+    const q = () => cj().querySelector(`.cjp[data-k="${k}"]`), a = cj() && q();
+    if (!a) return;
+    const V = [...a.querySelectorAll("img.cjpl:not(.av)")], bal = (i) => i.getAnimations().find((n) => n.animationName), w = V[0] && bal(V[0]), ct = w && w.currentTime;
+    maj();
+    const b = q();
+    if (!b || b === a || calme() || !ms) return;
+    const N = [...b.querySelectorAll("img.cjpl")];
+    V.reverse().forEach((i) => (i.classList.add("av"), (i.style.visibility = ""), b.insertBefore(i, b.firstChild)));
+    ct != null && [...N, ...V].forEach((i) => !i.classList.contains("cjlu") && bal(i) && (bal(i).currentTime = ct));
+    N.forEach((i) => i.animate(ms < 400 ? [{ opacity: 0 }, { opacity: 1 }] : [{ clipPath: "inset(96% -20% 0 -20%)", opacity: 0.5 }, { opacity: 1, offset: 0.3 }, { clipPath: "inset(-10% -20% 0 -20%)" }], { duration: ms, easing: "ease-out" }));
+    setTimeout(() => V.forEach((i) => i.remove()), ms);
+  }
   const trou = (k) => {
     const P = PLAN.P[k], w = 70 * P.sc;
     return `<button class="cjsl" data-a="cjsl" data-v="${k}" aria-label="${T("Planter ici")}" style="left:${F(P.x - w / 2)}px;top:${F(P.y - 34)}px;width:${F(w)}px;height:52px;z-index:${P.i * 100 + 80}"><i></i></button>`;
@@ -120,6 +139,7 @@
 
   /* ---------- rendu ---------- */
   let av = "";
+  const clePlan = (P) => [P.W.w, P.W.h, P.Y[0] | 0, P.ht | 0, nuit()].join();
   function rendre(neuve) {
     const t = $("#tank"), a = aq();
     if (!t || !a) return;
@@ -128,21 +148,24 @@
       t.querySelector(".aqm-haze").insertAdjacentHTML("beforebegin", `<div class="cj" role="group" aria-label="${T("Jardin")}"></div>`);
       c = cj();
       av = "";
+      COQ.toileDe(t);
     }
     PLAN = plan();
     const s = J.lire(), tt = Date.now(), L = J.G(s).p, m = J.mode() !== null;
     c.style.width = PLAN.W.w + "px";
     c.style.height = PLAN.W.h + "px";
     c.dataset.n = nuit() ? 1 : 0;
-    const kt = [PLAN.W.w, PLAN.W.h, PLAN.Y[0] | 0, sable, nuit()].join();
+    const kt = clePlan(PLAN);
     if (kt !== av) {
       av = kt;
-      c.querySelectorAll(".cjt").forEach((e) => e.remove());
+      c.querySelectorAll(".cjt,.cjnc,.cjtu").forEach((e) => e.remove());
       c.insertAdjacentHTML("afterbegin", (c.querySelector("#cjp") ? "" : BULP) + terrain());
+      nacre(c);
     }
     c.querySelectorAll(".cjp,.cjsl").forEach((e) => e.remove());
     c.insertAdjacentHTML("beforeend", L.map((x) => noeud(x, tt)).join("") + (m ? PLAN.P.map((p, k) => (L.some((x) => x.k === k) ? "" : trou(k))).join("") : ""));
     c.classList.toggle("pose", m);
+    c.classList.toggle("cjla", la && !COQ.actif());
     JPV.monter(c);
     if (neuve != null && !calme()) {
       const e = c.querySelector(`.cjp[data-k="${neuve}"] .cjpl`);
@@ -150,13 +173,14 @@
     }
     GESTE.scene(c, PLAN, s, tt);
     barre();
+    prevoir();
   }
   /* toutes les 20 s : seulement ce qui a changé */
   function maj() {
     const c = cj();
     if (!c || !PLAN || M) return;
     const t = Date.now();
-    if (!!+c.dataset.n !== nuit()) return couleurs();
+    if (!!+c.dataset.n !== nuit()) return rendre();
     J.G(J.lire()).p.forEach((x) => {
       const e = c.querySelector(`.cjp[data-k="${x.k}"]`);
       if (!e) return;
@@ -168,17 +192,72 @@
     JPV.monter(c);
     GESTE.scene(c, PLAN, J.lire(), t);
     barre();
+    prevoir();
   }
-  /* couleur du sable de l'aquarium ouvert, lue dans l'image 3D */
-  function couleurs() {
-    if (typeof AQ3 !== "undefined" && AQ3.ok && AQ3.sableVu)
-      AQ3.sableVu((c) => {
-        const d = !sable || c.some((v, i) => Math.abs(v - sable[i]) > 5);
-        d && (sable = c);
-        (d || !cj() || !!+cj().dataset.n !== nuit()) && rendre();
+  /* fond de nacre, à la taille de l'écran, et l'ouverture : la toucher ramène à l'aquarium */
+  let TI = [];
+  function nacre(c) {
+    const { w, h } = PLAN.W, n = nuit(), O = COQ.ouverture(PLAN), cv = document.createElement("canvas"), z = Math.min(devicePixelRatio || 1, 2.5, Math.sqrt(3.4e6 / (w * h)));
+    cv.className = "cjnc";
+    cv.width = Math.round(w * z);
+    cv.height = Math.round(h * z);
+    const g = cv.getContext("2d");
+    g.scale(z, z);
+    COQ.interieur(g, PLAN, n);
+    c.prepend(cv);
+    cv.insertAdjacentHTML("afterend", `<button class="cjtu" data-a="jdaq" aria-label="${T("Ressortir dans l’aquarium")}" style="left:${F(O.x - O.rx)}px;top:${F(O.y - O.ry)}px;width:${F(O.rx * 2)}px;height:${F(O.ry * 2)}px"></button>`);
+    /* les mêmes étages de sable et de pierres, en images, pour la toile de la plongée */
+    const b = document.createElement("div");
+    b.innerHTML = terrain(Math.ceil(w * 0.75));
+    TI = [...b.children].map((e) => {
+      const i = new Image(), l = parseFloat(e.style.width);
+      i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(e).replace("<svg ", `<svg width="${l}" height="${h}" `));
+      /* bande utile de l'étage : sable, ou pierres (terrain) */
+      const y = PLAN.Y[Math.floor(+e.style.zIndex / 100)];
+      return [+e.style.zIndex, i, parseFloat(e.style.left), 0, l, h, { y0: y - 0.42 * PLAN.ec - 24, y1: y + Math.max(PLAN.ec * 1.5, 50 * PLAN.k) + 4 }];
+    });
+  }
+  /* le jardin en une image : ce que la plongée fait grandir dans l'ouverture. Faite d'avance, au calme (prevoir), et refaite seulement si une
+     plante a changé, pour que la coquille parte dès qu'on touche le bouton */
+  let IT = null, IK = "", pv = 0;
+  const cleIT = (ex, ey) => [av, ex, ey, ...[...cj().querySelectorAll(".cjp")].map((e) => e.dataset.k + ":" + (e.dataset.c || "").split("|").filter((_, i) => i !== 6 && i < 9).join())].join("/");
+  function prevoir(ms = 1500) {
+    clearTimeout(pv);
+    pv = setTimeout(() => (window.requestIdleCallback || setTimeout)(() => {
+      if (!aq() || !cj() || !PLAN || M || COQ.actif() || calme() || document.hidden) return;
+      const g = COQ.geo(PLAN);
+      photo(g.ex, g.ey);
+    }), ms);
+  }
+  const photo = (ex, ey) => {
+    const D = [...TI], k0 = cleIT(ex, ey), I = [...TI.map((t) => t[1]), ...cj().querySelectorAll("img.cjpl")], n = (v) => parseFloat(v) || 0, V = {};
+    /* chaque plante, avec de quoi continuer son balancement (coquille.js, vivant) : b, angle ; d, durée ; f, où elle en est ; lu, lueur */
+    cj().querySelectorAll(".cjp").forEach((e) => {
+      const x = n(e.style.left), y = n(e.style.top), z = +e.style.zIndex;
+      e.querySelectorAll("img.cjpl").forEach((i, k) => {
+        const s = i.style, lu = i.classList.contains("cjlu"), id = e.dataset.k + "." + k;
+        D.push([z + k / 10, i, 0, 0, 0, 0, (V[id] = { id, x: x + n(s.left), y: y + n(s.top), w: n(s.width), h: n(s.height), oy: y + n(s.top) + n(s.transformOrigin.split(" ")[1]), b: lu ? 0 : n(s.getPropertyValue("--b")), d: n(s.getPropertyValue("--d")) * 1e3 || 5e3, lu: lu ? (CLE4.includes(e.dataset.id) ? 4600 : 3400) : 0, f: OU[id] || 0 })]);
       });
-    else sable = null;
-    rendre();
+    });
+    /* mêmes dessins : seulement leur place, leur taille et leur instant à remettre à jour */
+    if (IT && IK === k0) return IT.L.forEach((q) => q.id && Object.assign(q, V[q.id])), IT;
+    IK = I.every((i) => i.complete) ? k0 : "";
+    return (IT = COQ.instantane(PLAN, nuit(), D, ex, ey, IT));
+  };
+  /* OU : où en est le balancement de chaque plante, en ms, par rapport à l'horloge de la page. Lu juste avant de sortir, remis juste après être
+     entré : la toile de la plongée et le vrai jardin bougent ensemble, on ne voit ni arrêt ni saut */
+  const CLE4 = ["lotus", "bonsai", "lanterne", "paon"], OU = {}, horloge = () => document.timeline.currentTime || performance.now();
+  const balance = (i) => i.getAnimations().find((a) => a.animationName === "cjbal" || a.animationName === "jg-respire");
+  function accorder(lire) {
+    const c = cj(), t = horloge();
+    c && !calme() && c.querySelectorAll(".cjp").forEach((e) => {
+      const I = [...e.querySelectorAll("img.cjpl")];
+      I.forEach((i, k) => {
+        const a = balance(i), id = e.dataset.k + "." + k;
+        if (a) lire ? a.currentTime != null && (OU[id] = a.currentTime - t) : (a.currentTime = Math.max(0, t + (OU[id] || 0)));
+      });
+      if (!lire) [...e.querySelectorAll(":scope > .cjov")].forEach((o) => ((o = balance(o)) && (o.currentTime = Math.max(0, t + (OU[e.dataset.k + ".0"] || 0)))));
+    });
   }
 
   /* ---------- barre du bas du jardin ---------- */
@@ -204,7 +283,7 @@
     let e = "attente", ic = AQMER.jardin(0), t1, t2, p = 0, k;
     if (m) (e = "sale"), (t1 = T("Annuler")), (t2 = T("la plantation"));
     else if (n) (e = "pret"), (ic = B1), (t1 = T("Récolter")), (t2 = `+${n}\u00a0<i class="aqpb" aria-hidden="true"></i>`);
-    else if (g) (e = "sale"), ({ ic, t1, t2 } = g);
+    else if (g) (e = g.e || "sale"), ({ ic, t1, t2 } = g);
     else if (!P.length) (t1 = T("Ton jardin")), (t2 = T("est à planter"));
     else {
       /* la prochaine chose qui arrive : une fleur, ou des bulles */
@@ -216,7 +295,7 @@
     act1 && (e = act1.e || "sale");
     z.dataset.e = e;
     z.style.setProperty("--p", Math.max(0, Math.min(1, p)).toFixed(3));
-    k = [e, t1, t2].join();
+    k = [e, t1, t2, (g && g.q) || ""].join();
     if (z.dataset.k !== k) {
       z.dataset.k = k;
       $("#cjbo").innerHTML = ic;
@@ -234,7 +313,7 @@
     o.hidden = !x;
     if (!x) return;
     const e = J.etape(x, t), etat = e >= 4 ? T("Prochaines bulles dans {t}", { t: J.duree(Math.max(6e4, 4 * 36e5 - (t - Math.max(J.floraison(x), x.b || 0)))) }) : T("Fleurit dans {t}", { t: J.duree(J.floraison(x) - t) });
-    o.innerHTML = `<ul><li><span>${J.mini(x.e, Math.max(1, e), x.c)}</span><div><b>${T(J.nomP(x))}</b><small>${etat}</small>${e < 4 ? `<i style="--p:${J.frac(x, t).toFixed(3)}"></i>` : ""}</div><button class="sec" data-a="jdfc" data-v="${x.e}">${T("Fiche")}</button><button data-a="jdrg" data-v="${k}">${T("Ranger")}</button></li></ul>`;
+    o.innerHTML = `<ul><li><span>${J.mini(x.e, Math.max(1, e), J.palette(x))}</span><div><b>${T(J.nomP(x))}</b><small>${etat}</small>${x.n && !J.rare(x) ? `<small>${T("Couleur rare : {a} composts sur {n}", { a: x.n, n: J.nbCo(x.e) })}</small>` : ""}${e < 4 ? `<i style="--p:${J.frac(x, t).toFixed(3)}"></i>` : ""}</div><button class="sec" data-a="jdfc" data-v="${x.e}">${T("Fiche")}</button><button data-a="jdrg" data-v="${k}">${T("Ranger")}</button></li></ul>`;
     /* dessin cadré sur la plante, petite ou grande */
     const v = o.querySelector("svg"), b = v && v.getBBox();
     b && b.width && v.setAttribute("viewBox", [b.x, b.y, b.width, b.height].map(F).join(" "));
@@ -272,7 +351,6 @@
   /* ---------- déplacer une plante du doigt ---------- */
   const TENIR = 230;
   const sur = (e) => la && e.target.closest(".cjp");
-  const surGeste = (e) => la && !!e.target.closest(".cjp,.cjm");
   const lever = () => {
     if (!M || M.go) return;
     M.go = 1;
@@ -353,28 +431,30 @@
 
   /* ---------- arriver, repartir ---------- */
   const retour = () => {
+    if (COQ.actif()) return demi(!1), !0; /* pendant la plongée : demi-tour */
     if ($("#jdsh:not([hidden])")) return J.fermer(), !0;
     if ($("#aqnm")) return aqNameClose(), !0;
     if (carteK !== null) return carte(), !0;
     if (J.mode() !== null) return J.annuler(), !0;
     if (GESTE.retour()) return !0;
-    if (la) return AQVUE.allerJ(0), !0;
+    if (la) return aller(0), !0;
     return bk ? bk() : !1;
   };
+  const prendreRetour = () => window.__calmosBack !== retour && ((bk = window.__calmosBack), (window.__calmosBack = retour)),
+    rendreRetour = () => window.__calmosBack === retour && (window.__calmosBack = bk);
   function changer(v) {
     la = v;
     const a = aq();
     a && a.classList.toggle("aujardin", v);
-    typeof AQ3 !== "undefined" && AQ3.jardin && AQ3.jardin(v);
     clearInterval(tic);
     if (v) {
-      if (window.__calmosBack !== retour) (bk = window.__calmosBack), (window.__calmosBack = retour);
+      prendreRetour();
       typeof AQSO !== "undefined" && AQSO.ouverte() && AQSO.fermer();
       msg("");
       maj();
       tic = setInterval(() => (cj() ? maj() : clearInterval(tic)), 2e4);
     } else {
-      window.__calmosBack === retour && (window.__calmosBack = bk);
+      COQ.actif() || rendreRetour();
       GESTE.partir();
       carte();
       J.annuler(1);
@@ -382,29 +462,102 @@
       msg("");
     }
   }
-  function vue(k) {
-    if (!aq()) return;
-    if (k > 0 && !cj()) rendre();
-    const v = k > 0.5;
-    v !== la && changer(v);
+  /* ---------- plonger dans la coquille (1), en ressortir (0) ---------- */
+  /* la barre et le titre changent tout de suite, avant que la coquille bouge ; « la » et le reste, à l'arrivée */
+  const vers = (v) => aq() && aq().classList.toggle("aujardin", v);
+  let part = null; /* au départ : ce que la toile ne peint pas (bulles à récolter, algue, visiteur) s'efface au lieu de disparaître d'un coup */
+  const montre = (c, o) => c && (part && part.cancel(), (part = null), c.classList.remove("cjpart"), c.classList.toggle("cjla", o));
+  const partir = (c) => (c.classList.add("cjpart"), (part = c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 190, easing: "ease-out", fill: "forwards" })));
+  function direct(v) {
+    if (v && !cj()) rendre();
+    changer(v);
+    montre(cj(), v);
   }
-  /* pose le jardin à côté du bassin chaque fois que l'aquarium est dessiné */
+  function fondu(v) {
+    const c = cj();
+    direct(!0);
+    changer(v);
+    c.animate([{ opacity: v ? 0 : 1 }, { opacity: v ? 1 : 0 }], { duration: 260, easing: "ease-in-out" }).onfinish = () => montre(cj(), la);
+  }
+  /* milieu du bouton Jardin, d'où sort la coquille */
+  function bouton() {
+    const a = aq(), e = a.querySelector('.aqdock:not(.cjbar) [data-a="jdopen"] .aqob'), r = e && e.getBoundingClientRect(), A = a.getBoundingClientRect(), z = A.width / PLAN.W.w || 1;
+    return r && r.width ? { x: (r.left - A.left + r.width / 2) / z, y: (r.top - A.top + r.height / 2) / z } : { x: PLAN.W.w * 0.86, y: PLAN.W.h - 110 };
+  }
+  let file = 0, tf = 0; /* la coquille se prépare ; heure du dernier fondu */
+  /* trajet interrompu : écran redessiné ou quitté */
+  const couper = () => (COQ.couper(), part && montre(cj(), la), aq() && aq().classList.remove("cjvoy"));
+  const demi = (v) => (vers(v), COQ.sens(v ? 1 : -1));
+  function aller(v, vite) {
+    const a = aq();
+    v = !!v;
+    if (!a || !$("#tank") || (v && typeof aqEd !== "undefined" && aqEd)) return;
+    if (COQ.actif()) return vite ? (couper(), rendreRetour(), direct(v)) : void demi(v);
+    if (la === v || file) return;
+    /* déjà posé, au bon endroit : on ne remet à jour que ce qui a changé, et la coquille part plus vite */
+    if (!cj() || !PLAN || (v && clePlan(plan()) !== av)) rendre();
+    else if (v) maj();
+    if (vite || document.hidden) return direct(v);
+    /* les deux boutons sont au même endroit : un double toucher ne doit pas faire l'aller-retour */
+    if (calme()) return performance.now() - tf < 500 ? void 0 : ((tf = performance.now()), fondu(v));
+    const n = nuit(), bt = bouton(); /* mesuré avant de toucher aux classes */
+    file = 1;
+    a.classList.add("cjvoy");
+    /* presque toujours déjà prêt (poser) ; sinon on attend un tout petit peu, et au pire un fondu */
+    Promise.race([COQ.preparer(n), new Promise((r) => setTimeout(r, 700))]).then(() => {
+      file = 0;
+      if (aq() !== a || la === v) return void a.classList.remove("cjvoy");
+      if (!COQ.pret()) return a.classList.remove("cjvoy"), fondu(v);
+      const c = cj();
+      /* tout ce qui refait la page se passe avant le mouvement, ou après */
+      v || accorder(1);
+      v ? vers(!0) : changer(!1);
+      prendreRetour();
+      try {
+        v ? (sfx(392, 0.09), setTimeout(() => sfx(587, 0.1), 180), setTimeout(() => sfx(784, 0.14), 520)) : (sfx(784, 0.09), setTimeout(() => sfx(523, 0.12), 300));
+      } catch (e) {}
+      COQ.jouer({
+        dans: $("#tank"), W: PLAN.W.w, H: PLAN.W.h, PL: PLAN, n, photo, bt, sens: v ? 1 : -1, p: v ? 0 : 1,
+        /* caché avant le premier mouvement, à l'aller comme au retour ; montré seulement une fois arrivé (la v2167 l'oubliait au retour) */
+        part: () => (v ? montre(c, !1) : partir(c)),
+        fin(b) {
+          montre(c, !!b);
+          b ? la || changer(!0) : vers(!1);
+          b && accorder(0);
+          a.classList.remove("cjvoy");
+          if (b) return;
+          rendreRetour();
+          const i = a.querySelector(".cjcq");
+          i && i.animate([{ transform: "scale(.4) rotate(-14deg)" }, { transform: "scale(1.22) rotate(7deg)", offset: 0.45 }, { transform: "scale(.94) rotate(-3deg)", offset: 0.72 }, { transform: "none" }], { duration: 460, easing: "ease-out" });
+          sfx(1046, 0.08);
+        },
+      });
+    });
+  }
+  /* pose le jardin, caché, chaque fois que l'aquarium est dessiné */
   function poser(vite) {
     const a = aq();
     if (!a || !$("#tank")) return;
+    /* écran redessiné pendant la plongée : on est déjà arrivé */
+    if (COQ.actif()) {
+      const v = COQ.sens() > 0;
+      couper();
+      v !== la && changer(v);
+      la || rendreRetour();
+    }
     a.style.setProperty("--cjn", `"${T("Jardin")}"`);
     a.querySelector(".cjbar") || a.querySelector(".aqbar").insertAdjacentHTML("afterend", barreHTML());
     a.classList.toggle("aujardin", la);
     if (vite || la) rendre();
     else setTimeout(() => cj() || rendre(), 250);
-    setTimeout(couleurs, 1500);
+    setTimeout(() => aq() && COQ.preparer(nuit()), 900);
   }
   const _as = aquaScreen;
   aquaScreen = function () {
     /* l'onglet Bassin ouvre toujours sur l'aquarium */
-    const e = AQVUE.etat(), m = (AQVUE.taille()[0] - 1) / 2;
-    e.ox > m && (e.ox = m);
+    couper();
     la && changer(!1);
+    rendreRetour();
     const r = _as.apply(this, arguments);
     poser();
     return r;
@@ -421,14 +574,14 @@
   document.addEventListener("visibilitychange", () => document.hidden || (la && maj()));
 
   function ouvrir() {
-    if (!aq()) aquaScreen(), poser(1), AQVUE.allerJ(1, 0);
-    else rendre(), AQVUE.allerJ(1);
+    if (!aq()) aquaScreen(), poser(1), aller(1, 1);
+    else aller(1);
   }
   setTimeout(
     () =>
       Object.assign(act, {
         jdopen: ouvrir,
-        jdaq: () => AQVUE.allerJ(0),
+        jdaq: () => aller(0),
         cjp(k) {
           if (J.mode() !== null || GESTE.toucher(+k)) return;
           /* une exigeante aime qu'on la touche : moitié plus de bulles pendant 24 h, dès cette récolte */
@@ -457,14 +610,14 @@
       }),
     0,
   );
-  window.COINJ = { vue, sur: surGeste, tient: () => !!(M && M.go) || !!GESTE.tient, rendre, maj, barre, carte, la: () => la, ouvrir, aquarium: () => AQVUE.allerJ(0, 0), GESTE, plan: () => PLAN, nuit, calme, sable: () => sable };
+  window.COINJ = { peindre, geste, B1, rendre, maj, barre, carte, la: () => la, ouvrir, aller, GESTE, plan: () => PLAN, nuit, calme, sable };
   window.jardinScreen = ouvrir;
   /* choisir l'aquarium déjà ouvert dans la pancarte ramène aussi du jardin à l'aquarium */
   setTimeout(() => {
     const f = act.aqmd;
     act.aqmd = function (v) {
       const r = f.apply(this, arguments);
-      la && v === AQMD() && AQVUE.allerJ(0);
+      la && v === AQMD() && aller(0);
       return r;
     };
   }, 0);

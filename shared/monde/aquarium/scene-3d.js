@@ -1199,9 +1199,7 @@ const AQ3 = (() => {
       }
       return zbY;
     };
-    /* coin jardin (v2091) : quand on y est, les nageurs vont nager devant les plantes (JX = [centre, demi-largeur]) */
-    const auJ = (f) => JX && !DUFOND.has(f.cid);
-    const rx = (f, k = 1) => (auJ(f) ? [JX[0] - JX[1] * k, JX[0] + JX[1] * k] : [-B.x * k, B.x * k]);
+    const rx = (f, k = 1) => [-B.x * k, B.x * k];
     function pickT(f) {
       const lim = Math.random() < 0.1 ? 0 : zoneBas();
       let y0 = B.y0;
@@ -1363,7 +1361,7 @@ const AQ3 = (() => {
         const s0 = f.sieste !== undefined ? f.sieste : f.cid === "tortue" ? 0.5 : 0, ss = VIE.nuit ? Math.max(s0, 0.65) : s0;
         const dc = nageur(f) && Math.random() < (VIE.nuit ? 0.45 : 0.5) ? decoCible(f) : null;
         if (dc) f.tgt.copy(dc.p), (f.deco = dc.k), (f.rest = VIE.nuit && dc.k !== "cache");
-        else if (ss && Math.random() < ss) (f.rest = !0), f.tgt.set(T.MathUtils.clamp(f.pos.x, ...rx(f)), B.y0 - (auJ(f) ? -0.5 : 0.35), rnd(-1.5, 0.5));
+        else if (ss && Math.random() < ss) (f.rest = !0), f.tgt.set(T.MathUtils.clamp(f.pos.x, ...rx(f)), B.y0 - 0.35, rnd(-1.5, 0.5));
         else f.tgt.set(rnd(...rx(f, 0.6)), rnd(B.y0 + 0.9, Math.max(B.y0 + 1, B.y1 - 1)), 2.4);
       }
       return !1;
@@ -1377,8 +1375,8 @@ const AQ3 = (() => {
     function decoCible(f) {
       if (!tank || !C) return null;
       const R = fenR(), lim = zoneBas(), L = [];
-      tank.querySelectorAll(JX ? ".cjp[data-id]" : ".dc[data-id]").forEach((el) => {
-        const id = el.dataset.id, k = JX ? (id.startsWith("anemone") ? "anemone" : "plante") : id === "anemone" ? "anemone" : DPL.has(id) ? "plante" : DCA.has(id) ? "cache" : null;
+      tank.querySelectorAll(".dc[data-id]").forEach((el) => {
+        const id = el.dataset.id, k = id === "anemone" ? "anemone" : DPL.has(id) ? "plante" : DCA.has(id) ? "cache" : null;
         if (!k) return;
         const r = el.getBoundingClientRect();
         if (r.width < 8 || r.right < R.left + 20 || r.left > R.right - 20 || r.top > lim || r.bottom < R.top) return;
@@ -1918,20 +1916,6 @@ const AQ3 = (() => {
       f.far = b[1] + recul;
     });
   }
-  let sonde = null, JX = null;
-  /* animaux du fond et animaux fixes : ils restent dans l'aquarium */
-  const DUFOND = new Set(["crabe", "homard", "etoile", "limace", "bernard", "crevette", "cory", "ancistrus", "hippo", "bhippo", "pieuvre", "rascasse", "urano"]);
-  function sonder() {
-    const g = RB.getContext(), w = g.drawingBufferWidth, h = g.drawingBufferHeight, d = new Uint8Array(4), m = [0, 0, 0], cb = sonde;
-    let n = 0;
-    sonde = null;
-    for (let i = 1; i < 12; i++)
-      for (const y of [0.17, 0.2, 0.23]) {
-        g.readPixels(((i / 12) * w) | 0, (y * h) | 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, d);
-        if (d[3] > 200) (m[0] += d[0]), (m[1] += d[1]), (m[2] += d[2]), n++;
-      }
-    n && cb(m.map((v) => v / n));
-  }
   function camBase() {
     C.position.set(...CAM0);
     C.lookAt(...VISE0);
@@ -1958,7 +1942,7 @@ const AQ3 = (() => {
       r && C.position.addScaledVector(C.getWorldDirection(new V3()), -r);
       C.updateMatrixWorld();
     };
-    calerCote(window.AQVUE && AQVUE.jardin ? AQVUE.jardin() * U.w : 0);
+    calerCote(0);
     let r = 0;
     if (s < 0.999) {
       /* vue d'ensemble (v1784) : la caméra RECULE au lieu d'élargir le champ. Avec le champ élargi, le fond lointain
@@ -2035,7 +2019,7 @@ const AQ3 = (() => {
       placeFont(1);
     }
     crs.forEach((f) => {
-      JX || (f.pos.x = T.MathUtils.clamp(f.pos.x, -B.x, B.x));
+      f.pos.x = T.MathUtils.clamp(f.pos.x, -B.x, B.x);
       f.pos.y = T.MathUtils.clamp(f.pos.y, B.y0, B.y1);
     });
     camVue();
@@ -2044,23 +2028,6 @@ const AQ3 = (() => {
   A.vue = () => C && tank && camVue();
   A.refit = () => C && tank && fit();
   A.lacher = () => drag && up();
-  /* coin jardin (monde/jardin/coin.js) : on = les nageurs y vont, puis reviennent quand on repart */
-  A.jardin = (on) => {
-    const tl = (window.AQVUE && AQVUE.taille()) || [1, 1], v = on && C ? [((tl[0] + 1) / 2) * U.w, 0.36 * U.w] : null;
-    if (!!v === !!JX) return void (JX = v);
-    JX = v;
-    if (!tank || !tank.isConnected) return; /* écran redessiné : les poissons se replacent d'eux-mêmes */
-    crs.forEach((f) => {
-      if (!f.tgt || f.vis || f.mange || !K.pickT || DUFOND.has(f.cid)) return;
-      f.mode = null;
-      f.rest = !1;
-      f.deco = null;
-      f.suit || K.pickT(f);
-      f.depl = Math.max(f.spd || 0.3, Math.abs(f.tgt.x - f.pos.x) / rnd(2.6, 4.4));
-    });
-  };
-  /* couleur moyenne du sable à l'écran (cb([r, v, b])) : le jardin prend celle de l'aquarium, quel que soit le thème */
-  A.sableVu = (cb) => ((sonde = cb), (dirtyB = 1));
   function lumiere() {
     const g = typeof GS === "number" ? GS : 1;
     const lu = AQNUIT.maj(tank, wId, g, W, H);
@@ -2182,7 +2149,7 @@ const AQ3 = (() => {
     });
     if (!best) return;
     if (best !== lastCall) (lastCall = best), K.emote(best, "bang"), (best.mode = null), (best.rest = !1);
-    best.tgt.set(JX ? T.MathUtils.clamp(hit.x, JX[0] - JX[1], JX[0] + JX[1]) : T.MathUtils.clamp(hit.x, -B.x, B.x), T.MathUtils.clamp(hit.y, B.y0, B.y1), 0);
+    best.tgt.set(T.MathUtils.clamp(hit.x, -B.x, B.x), T.MathUtils.clamp(hit.y, B.y0, B.y1), 0);
     best.boost = 1.5;
   }
   const mv = (e) => drag && tank && (ray(e), call());
@@ -2195,7 +2162,7 @@ const AQ3 = (() => {
   };
   function down(e) {
     if (!tank || !crs.length || sale || (typeof aqEd !== "undefined" && aqEd) || tank.closest(".gdn")) return;
-    if (e.target.closest("button,a,input,.aqstw,.a3q,.cjp.rec")) return; /* une plante prête à récolter passe avant le poisson */
+    if (e.target.closest("button,a,input,.aqstw,.a3q,.cj,.cjplg")) return; /* au jardin, on ne touche pas aux poissons de l'autre côté */
     rc.r = rc.r || new T.Raycaster();
     rc.n = rc.n || new T.Vector2();
     ray(e);
@@ -2573,6 +2540,10 @@ const AQ3 = (() => {
     /* aperçu d'adoption ouvert : le bassin, caché dessous, ne calcule plus rien */
     if (PV || document.hidden || t.closest(".gdn") || document.querySelector(".clz.plein")) return void (last = 0); // v2086 : chemin des paliers
     if (doigt || agite || dirtyB) (doigt = 0), (actT = now);
+    /* la coquille de Zeni s'ouvre ou se ferme (jardin/coquille.js) : l'aquarium garde, du début à la fin, son rythme de repos, animaux et fond
+       compris (v2189 ; arrêter le fond puis le faire repartir donnait mal à la tête) ; il ne lit pas la mise en page en chemin */
+    const plonge = !!window.COQ && COQ.actif();
+    if (plonge) actT = now - 2501;
     if (last && now - actT > 2500 && now - last < 1000 / 30 - 2) return;
 
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
@@ -2580,12 +2551,12 @@ const AQ3 = (() => {
     fr++;
     /* v1790 : lire la taille de la fenêtre forçait une mise en page complète à chaque image (SVG des décors animés compris) ;
        maintenant seulement quand elle change (ResizeObserver) ou une fois par seconde par sécurité */
-    if (fenSale || fr % 30 === 0) {
+    if (!plonge && (fenSale || fr % 30 === 0)) {
       fenSale = 0;
       const [fw, fh] = tailleFen();
       if (fw !== W || fh !== H) fit();
     }
-    if (fr % 15 === 0) {
+    if (!plonge && fr % 15 === 0) {
       const s = !!t.querySelector("#aqstw");
       s !== sale && ((sale = s), t.classList.toggle("a3sale", s));
       lumiere();
@@ -2617,7 +2588,7 @@ const AQ3 = (() => {
     /* fond : une image sur deux ; toutes, au repos (déjà ralenti), quand le décor bouge : sinon les pétales tomberaient par à-coups */
     const vit = anim && ecran && ecran.G && (ecran.vie || ecran.bal.length);
     fdT += dt;
-    if (dirtyB || (anim && (fr % 2 === 0 || (vit && now - actT > 2500)))) vit && bougeEcran(fdT), (fdT = 0), RB.render(SB, C), (dirtyB = 0), sonde && sonder();
+    if (dirtyB || (anim && (plonge && COQ.lent() ? fr % 3 === 0 : fr % 2 === 0 || (vit && now - actT > 2500)))) vit && bougeEcran(fdT), (fdT = 0), RB.render(SB, C), (dirtyB = 0);
     /* devant : seulement s'il y a quelque chose à montrer */
     if (sale) return void (frontOn && (RF.clear(), (frontOn = 0)));
     crs.forEach((f) => {
