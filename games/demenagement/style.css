@@ -25,6 +25,7 @@ h2,#nom{font-family:Fraunces,Georgia,serif;font-weight:700;line-height:1.08}
 header{z-index:5}
 .etapes{display:flex;gap:6px;justify-content:center;padding:4px 0 3px}
 .etapes i{width:9px;height:9px;border-radius:50%;background:#cfe3e9}.etapes i.fait{background:#7ccad8}.etapes i.ici{background:var(--corail);scale:1.25}
+#hautm{position:absolute;left:0;top:0;width:0;height:var(--haut);visibility:hidden}
 header{position:absolute;left:0;right:0;top:var(--haut);max-width:480px;margin:auto;padding:10px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center;pointer-events:none}
 header>*{pointer-events:auto;background:#fff;box-shadow:0 4px 0 #a9d3dd;border-radius:24px;min-height:44px}
 header button{width:56px;display:grid;place-items:center}
@@ -180,7 +181,7 @@ header button{width:56px;display:grid;place-items:center}
 .hub[data-hub=cite] .titre,.hub[data-hub=zeni] .titre{display:none}
 .selv{left:58px;width:268px;height:60px;display:grid;grid-template-columns:48px 1fr 48px;align-items:center;background:#fff;border-radius:24px;box-shadow:0 4px 0 #a9d3dd;text-align:center}.selv button{height:60px;display:grid;place-items:center;border-radius:24px}.selv .pasla{opacity:.3}
 .selv b{display:block;font:600 19px/1.2 Fraunces,Georgia,serif;white-space:nowrap}.selv small{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;line-height:1.2;color:#3a6a7c;white-space:nowrap}.selv i{width:84px;height:8px;border-radius:5px;background:#dbe8ee;overflow:hidden}.selv u{display:block;height:100%;border-radius:5px;background:#7cc3c6}
-.selv.court{height:48px;left:78px;width:228px;grid-template-columns:40px 1fr 40px}.selv.court button{height:48px}.etroit[data-hub=cite] #retour b{display:none}.etroit[data-hub=cite] #retour{padding:0 11px}.etroit .selv.court{left:62px}.selv.court b{font-size:17px}.selv.court i{width:58px;height:7px}
+.selv.court{height:48px}.selv.court button{height:48px}.etroit[data-hub=cite] #retour b{display:none}.etroit[data-hub=cite] #retour{padding:0 11px}.selv.court b{font-size:var(--nv)}.selv.court i{width:58px;height:7px}
 .suitev .corail{width:100%;height:78px;padding:0 12px 0 9px;border-radius:26px;display:grid;grid-template-columns:60px 1fr 26px;gap:9px;align-items:center;text-align:left}.suitev b{display:block;font-weight:800;font-size:20px;line-height:1.15}.suitev small{display:block;text-wrap:balance;line-height:1.15;font-size:14px;line-height:1.25}
 .rond{width:60px;height:60px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden}.rond img{width:50px;height:46px;object-fit:contain}.arrive .suitev,.arrive .selv,.part .suitev,.part .selv{opacity:0}.suitev,.selv{transition:opacity .3s}
 /* Rejouer */
@@ -189,7 +190,7 @@ header button{width:56px;display:grid;place-items:center}
 .rim{position:relative;flex:1;min-height:0;border-radius:20px;overflow:hidden;margin-bottom:8px;pointer-events:none;background:#cfeaea}.rim img,.rbat,.rcoq{position:absolute;max-width:none}.rcoq svg{width:100%;height:100%;display:block}.rbat{left:50%;top:78%;width:0;height:0;transform:scale(.52) translateX(-96px)}
 .rej b{font-weight:800;font-size:16px;line-height:1.15}.rej small{font-size:14px;color:#3a6a7c}
 /* chez Zeni, avec la barre dessous */
-.onglet h2,.onglet .zj-x,.onglet .zj-ville{display:none!important}.chez.onglet .annz{top:62px;left:14px}
+.onglet h2,.onglet .zj-x,.onglet .zj-ville{display:none!important}.chez.onglet .annz{top:calc(var(--ht) + 62px);left:14px}
 .compteb{left:0;top:0;font-weight:800;font-size:17px;color:#0b2f4a;background:#fff;border-radius:12px;padding:0 6px;line-height:22px}.compteb:empty{display:none}
 
 /* les cartons mélangés : ce que dit chaque habitant, et la place visée */

@@ -150,7 +150,7 @@
       let yy = quai + 36;
       for (const r of rangs.map((r) => r.map((i) => O[i]))) { const hr = Math.max(...r.map((o) => o.h)) * k, lr = r.reduce((t, o) => t + o.w * k + 8, -8); let x = 192 - lr / 2; yy += hr; for (const o of r) { o.qx = x + (o.w * k) / 2; o.qy = yy; x += o.w * k + 8; pose(o, o.qx, o.qy, k); } yy += 12; }
 
-      const pil = met(`<img class="av" alt="" src="${IU(FIL ? FIL.D.h.i : "pieuvre")}"><span style="flex:1"></span><button class="aidez" data-aide aria-label="Un indice">${AMPOULE}Indice</button>`, "pilule", "left:14px;right:14px;top:62px;z-index:44");
+      const pil = met(`<img class="av" alt="" src="${IU(FIL ? FIL.D.h.i : "pieuvre")}"><span style="flex:1"></span><button class="aidez" data-aide aria-label="Un indice">${AMPOULE}Indice</button>`, "pilule", `left:14px;right:14px;top:${Math.max(62, 62 / S.s)}px;z-index:44`);
       const poses1 = (sauf) => O.filter((o) => o.pos && o !== sauf), compte = () => { const n = O.filter((o) => !o.pos).length; $("span", pil).textContent = FIL && FIL.D.mot && FIL.E[0] === "bateau" && n === O.length ? FIL.D.mot : !n ? "On largue les amarres !" : n === 1 ? "Encore un meuble" : `Encore ${n} meubles`; return !n; };
       const corps = (o, L2, ms) => calme || $(".corps", o.el).animate(L2, { duration: ms, easing: "ease-out" });
       // l'arrivée d'un meuble : il s'écrase un peu, le bateau s'enfonce puis remonte avec toute sa charge

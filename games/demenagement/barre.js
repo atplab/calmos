@@ -34,7 +34,7 @@ const basse = () => barre.offsetHeight / S.s;
   JEUX.rejouer = {
     nom: "Rejouer", niv: () => "Une étape seule", fond: () => eau(["#dff3f2", "#c4e6ea", "#a5d5de"], ["#000", "#000"]),
     jouer() {
-      const n = JEUX.memoire().niv || {}, c = met(`<div class="rejg">${L.map(([k, t]) => `<button class="rej" data-i="${k}"><b>${t}</b><small>${k === "maison" ? "Pour le plaisir" : `Niveau ${(n[k] || 0) + 1}`}</small></button>`).join("")}</div>`, "rejz", `left:0;top:0;width:384px;height:${S.H - basse()}px;--ht:${70 / S.s}px`);
+      const n = JEUX.memoire().niv || {}, c = met(`<div class="rejg">${L.map(([k, t]) => `<button class="rej" data-i="${k}"><b>${t}</b><small>${k === "maison" ? "Pour le plaisir" : `Niveau ${(n[k] || 0) + 1}`}</small></button>`).join("")}</div>`, "rejz", `left:0;top:${-S.T}px;width:384px;height:${S.H + S.T - basse()}px;--ht:${70 / S.s + S.T}px`);
       c.querySelectorAll(".rej").forEach((b) => b.prepend(vignette[b.dataset.i]())); c.addEventListener("click", (e) => { const b = e.target.closest("[data-i]"); b && !PAS && JEUX.va1(b.dataset.i); });
     },
   };

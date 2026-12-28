@@ -5,19 +5,19 @@
   const habitant = (h, w, z = 40) => { const l = h === "hippo" ? w * 0.52 : w, q = { el: met(`<div class="flot">${img(h)}${FIL && FIL.D.h.i === h ? suite(FIL.D, w) : ""}</div>`, "pose rien", `width:${l}px;height:${l / T[h]}px;z-index:${z}`), w: l, h: l / T[h] }; q.el.dataset.hote = 1; return q; };
   const signes = (g, x, y, n = 4) => { for (let i = 0; i < n; i++) { const e = met(`<svg viewBox="0 0 24 24">${JEUX.signes[g]}</svg>`, "pose rien", `width:30px;height:30px;opacity:0;z-index:70;transform:translate(${x - 15 + (i - (n - 1) / 2) * 26}px,${y - 15}px)`); if (calme) { e.remove(); continue; } e.animate([{ opacity: 0, translate: "0 10px" }, { opacity: 1, offset: 0.25 }, { opacity: 0, translate: "0 -80px" }], { duration: 1500, delay: i * 130 }).finished.then(() => e.remove()).catch(() => {}); } };
   /* aide : ce que fait le bouton « Indice », quand l'étape en a un ; il s'efface avec une réponse vide */
-  const pilule = (t, aide) => { const p = met(`<img class="av" alt="" src="${IU(`${FIL.D.h.i}`)}"><span style="flex:1">${t}</span>${aide ? `<button class="aidez" aria-label="Un indice">${AMPOULE}Indice</button>` : ""}`, "pilule", "left:14px;right:14px;top:62px;z-index:60"); if (aide) $(".aidez", p).onclick = aide; return (x) => ($("span", p).innerHTML = x); };
+  const pilule = (t, aide) => { const p = met(`<img class="av" alt="" src="${IU(`${FIL.D.h.i}`)}"><span style="flex:1">${t}</span>${aide ? `<button class="aidez" aria-label="Un indice">${AMPOULE}Indice</button>` : ""}`, "pilule", `left:14px;right:14px;top:${Math.max(62, 62 / S.s)}px;z-index:60`); if (aide) $(".aidez", p).onclick = aide; return (x) => ($("span", p).innerHTML = x); };
   const eauF = () => eau(["#c9edf0", "#7ccad8", "#3a97b4"], ["#000", "#000"]);
 
   /* ---------- dernier regard : la vieille chambre à retenir, sans chrono ---------- */
   JEUX.regard = {
     nom: "Dernier regard", fond: () => eau(["#e9d3a4", "#dcbf8c", "#a9764f"], ["#000", "#000"]),
     jouer() {
-      const moi = partie, vit = () => partie === moi, D = FIL.D, z = Math.max(1.2, S.H / 700), sol = S.H - 176 * z + 52, lum = D.gauche === D.haut ? 262 : 122, bas = S.H - 62;
-      const L = -(S.W - 384) / 2 - 1; met(`<div class="abs" style="left:0;top:0;width:${S.W + 2}px;height:${S.H + 2}px;overflow:hidden">${PEINT.chambre(D.n, S.W + 2, S.H + 2, z, lum - L)}</div>`, "abs rien", `left:${L}px;top:0;width:${S.W + 2}px;height:${S.H + 2}px`);
+      const moi = partie, vit = () => partie === moi, D = FIL.D, z = Math.max(1.2, (S.H + S.T) / 700), sol = S.H - 176 * z + 52, lum = D.gauche === D.haut ? 262 : 122, bas = S.H - 62;
+      const L = -(S.W - 384) / 2 - 1; met(`<div class="abs" style="left:0;top:0;width:${S.W + 2}px;height:${S.H + S.T + 2}px;overflow:hidden">${PEINT.chambre(D.n, S.W + 2, S.H + S.T + 2, z, lum - L)}</div>`, "abs rien", `left:${L}px;top:${-S.T}px;width:${S.W + 2}px;height:${S.H + S.T + 2}px`);
       const [a, b, c] = D.memoire.map((id) => MEUBLES[id]), xa = D.gauche ? 128 : 256, xb = D.gauche ? 298 : 86, x0 = D.haut ? xa : xb, k = Math.min(1.06, S.H / 700), xc = c.g !== "mur" ? x0 : lum > 192 ? 86 : 298; // accroché au mur : à l'écart du hublot
       const T2 = [[a, Math.max((a.w * k) / 2 + 12, Math.min(372 - (a.w * k) / 2, xa)), sol], [b, Math.max((b.w * k) / 2 + 8, Math.min(376 - (b.w * k) / 2, xb)), sol + 6], [c, xc, c.g === "plafond" ? 128 + c.ht * k : 262 * k]];
       PEINT.boite(PEINT.peint(384, 60, 0, sol - 30, (g) => T2.slice(0, 2).forEach(([m, x]) => PEINT.ovale(g, x, 32, m.w * k * 0.46, 7, 0.45)), 1));
-      if (c.g === "plafond") met("", "abs rien", `left:${xc - 1}px;top:0;width:2px;height:132px;background:#6d5f5d`);
+      if (c.g === "plafond") met("", "abs rien", `left:${xc - 1}px;top:${-S.T}px;width:2px;height:${132 + S.T}px;background:#6d5f5d`);
       met(img(["z-tapis-t_vagues", "z-tapis-t_rond", "z-tapis-t_corail"][D.n % 3]), "abs rien", `left:42px;top:${sol + 22}px;width:300px`).firstChild.style.width = "100%";
       T2.forEach(([m, x, y]) => { const w = m.w * k, h = m.ht * k, e = met(dessin(m.id), "abs rien", `left:${x - w / 2}px;top:${y - h}px;width:${w}px;height:${h}px`); e.dataset.obj = m.id; });
       /* les coins du viseur */
