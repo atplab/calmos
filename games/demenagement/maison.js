@@ -321,7 +321,9 @@
       const apercu = (N) => { const cle = N.map(([q, n]) => q.id + Math.round(n.x) + "," + Math.round(n.y)).join(); if (cle === (P0.cle || "")) return; P0.cle = cle; clearTimeout(P0.ta); const P = P0; P0.ta = setTimeout(() => { if (P0 !== P) return; const la = N.map((a) => a[0]); (P.ap || []).forEach(([q]) => la.includes(q) || montre(q, q.x, q.y)); N.forEach(([q, n]) => n.p === q.p && montre(q, n.x, n.y)); P.ap = N; }, 110); };
       /* il suit le doigt ; quand il change de taille (vers le plan, ou en entrant dans une pièce), il y va en douceur */
       const porte = (X, Y, k, ms) => { const T = performance.now(), { o } = P0; if (ms) P0.tg = T + ms; const d = (P0.tg || 0) - T; [[o, 0, 0], ...P0.avec].forEach(([q, a, b]) => { if (d > 16) glisse(q, X + a * k, Y + b * k, k, d); else q.an && q.an.cancel(), pose(q, X + a * k, Y + b * k, k); }); };
-      const tient = (x, y) => { const o = P0.o; if (surPlan(x, y)) return; let Y = y + P0.dy; if (P0.bute) { const h = 124 + o.h; if (Y < h) Y = h; else P0.bute = 0; } porte(x + P0.dx, Y, 1); const [mx, my] = monde([o.x, o.y]), la = y > S.H - BANDE + 10, l = la ? null : pousse(o, mx, my, cam.p, P0.etait); P0.la = la; ranger.classList.toggle("vise", la); retourne(o, l && l.sur === "plafond"); apercu(l ? l.M : []); P0.l = l; ombre.style.opacity = l ? 0.3 : 0; if (l) ombre.style.transform = `translate(${l.x - 50}px,${(o.d.g === "plafond" || l.sur === "plafond" ? l.y - o.h : l.y) - 9}px) scaleX(${o.w / 100})`; };
+      /* sur un écran large (PC), les pièces d'à côté se voient : à la souris, on y pose et on y prend directement. La pièce sous la flèche, au même étage */
+      const large = PC && S.W > 620, ouF = (x, y) => { if (!large || x > 0 && x < CW) return cam.p; const c = Math.floor(monde([x, y])[0] / CW); return M.P.find((q) => q.r === cam.p.r && q.c === c) || cam.p; };
+      const tient = (x, y) => { const o = P0.o; if (surPlan(x, y)) return; let Y = y + P0.dy; if (P0.bute) { const h = 124 + o.h; if (Y < h) Y = h; else P0.bute = 0; } porte(x + P0.dx, Y, 1); const [mx, my] = monde([o.x, o.y]), la = y > S.H - BANDE + 10, l = la ? null : pousse(o, mx, my, P0.souris ? ouF(x, y) : cam.p, P0.etait); P0.la = la; ranger.classList.toggle("vise", la); retourne(o, l && l.sur === "plafond"); apercu(l ? l.M : []); P0.l = l; ombre.style.opacity = l ? 0.3 : 0; if (l) ombre.style.transform = `translate(${l.x - 50}px,${(o.d.g === "plafond" || l.sur === "plafond" ? l.y - o.h : l.y) - 9}px) scaleX(${o.w / 100})`; };
       /* ou l'amener sur le petit plan, qui grandit tant qu'on tient un objet. Lâcher sur une case l'y dépose ; y rester un instant ouvre la
          pièce, l'objet toujours en main : la case se remplit pendant ce temps. Dedans, le plan reste petit pour laisser poser partout ; le
          doigt doit en sortir avant de pouvoir y revenir */
@@ -349,7 +351,7 @@
          Une seule pièce à la fois : il faut quitter le bord avant de pouvoir le reprendre. Lâcher tout de suite laisse l'objet dans sa pièce */
       const lisere = [-1, 1].map((d) => met("", "lisere rien", `${d < 0 ? "left" : "right"}:${-S.W / 2 + 192}px;top:112px;width:${S.W / 2 - 192 + 34}px;height:${S.H - BANDE - 112}px;background:linear-gradient(to ${d < 0 ? "right" : "left"},#f58d86,rgba(245,141,134,0))`));
       const auBord = (x, y) => {
-        const cote = !P0.surP && y > 112 && y < S.H - BANDE ? (x < 28 ? -1 : x > 356 ? 1 : 0) : 0; if (!cote && x > 46 && x < 338) P0.passe = 0;
+        const cote = !(large && P0.souris) && !P0.surP && y > 112 && y < S.H - BANDE ? (x < 28 ? -1 : x > 356 ? 1 : 0) : 0; if (!cote && x > 46 && x < 338) P0.passe = 0;
         const f = !P0.surP && FL.find((b) => b.classList.contains("vu") && (cote && voisin(cote, 0) ? b.f[0] === cote && !P0.passe : Math.hypot(x - b.cx, y - b.cy) < (b.f[1] > 0 ? 28 : 34) && !(P0.passe && b.f[0]))); if (P0.f === f) return;
         P0.f && P0.f.classList.remove("vise"); lisere.forEach((l) => (l.style.opacity = 0)); clearTimeout(P0.t); P0.f = f; if (!f) return; f.classList.add("vise"); if (f.f[0]) lisere[f.f[0] < 0 ? 0 : 1].style.opacity = 1;
         const P = P0; P0.t = setTimeout(() => { if (P0 !== P) return; f.classList.remove("vise"); lisere.forEach((l) => (l.style.opacity = 0)); P.passe = 1; P.f = undefined; entre(voisin(...f.f)); setTimeout(() => { if (P0 === P) tient(P.px, P.py); }, 540); }, f.f[1] > 0 ? 900 : 480); // en bas, on pose aussi des meubles : la flèche attend plus longtemps
@@ -359,7 +361,7 @@
       const vise = (x, y) => {
         if (cam.loin || (bri && bri.seul && bri.ouvert())) return null;
         if (y > S.H - BANDE) { const L = enBas().sort((a, b) => Math.abs(a.cx - x) - Math.abs(b.cx - x)); return L[0] && Math.abs(L[0].cx - x) < 60 ? L[0] : null; }
-        const [mx, my] = monde([x, y]); return proche(m.dans(cam.p), mx, my, 26);
+        const [mx, my] = monde([x, y]); return proche(m.dans(ouF(x, y)), mx, my, 26);
       };
       /* annuler : chaque geste garde l'état d'avant ; on y revient en glissant, objet par objet */
       const HI = [], annul = met("Annuler", "annule", `right:12px;top:${S.H - BANDE - 46}px`); annul.dataset.annule = 1; annul.setAttribute("role", "button");
@@ -391,7 +393,7 @@
         if (o.mis) { for (const q of [o, ...avec]) { main.append(q.el); pose(q, q.x + cam.x, q.y + cam.y); } P0.dx = o.x - P0.x; P0.dy = o.y - P0.y; } else P0.dx = 0;
         P0.dy = P0.souris ? (o.mis ? P0.dy : Math.min(o.h * 0.5, 60)) : auDessus({}); annul.classList.add("range"); ecarte(x, y);
         o.mis = false; pend(o); allume(o); o.el.style.zIndex = 55; P0.avec.forEach(([p]) => { p.mis = false; p.el.style.zIndex = 56; }); pieds(); if (P0.etait) { bande.classList.remove("bas"); pret.classList.remove("vu"); ranger.classList.add("vu"); }
-        glisse(o, x + P0.dx, y + P0.dy, 1, 140); portes(true); grandit(true);
+        glisse(o, x + P0.dx, y + P0.dy, 1, 140); if (P0.souris && !P0.etait) P0.tg = performance.now() + 140; portes(true); grandit(true);
       };
       scene.onpointermove = (e) => {
         const [x, y] = pt(e); if (doigts.has(e.pointerId)) doigts.set(e.pointerId, [x, y]); if (bri && bri.bouge(e, x, y)) return;
@@ -412,7 +414,7 @@
         if (P.fond) {
           if (cam.loin) { const [mx, my] = monde([x, y]), p = M.P.find((q) => mx >= q.c * CW && mx < (q.c + 1) * CW && my >= q.r * CH && my < (q.r + 1) * CH); return p && entre(p); }
           if (P.sens) { const a = Math.abs(P.d), v = a / (performance.now() - P.t0); const va = P.q && e.type === "pointerup" && (a > 64 || (v > 0.35 && a > 22)); if (va && ++glissades > 1) sait(); return entre(va ? P.q : cam.p, 380); }
-          if (Math.hypot(x - P.x, y - P.y) < 14 && y < S.H - BANDE) { const [mx, my] = monde([x, y]); signe("bulle", mx, my, 2); nage(Math.max(cam.p.c * CW + 60, Math.min(cam.p.c * CW + 324, mx)), Math.max(cam.p.r * CH + 170, Math.min(cam.p.r * CH + SOL - 10, my + Q.h / 2))); occupe++; }
+          if (Math.hypot(x - P.x, y - P.y) < 14 && y < S.H - BANDE) { const v = ouF(x, y); if (v !== cam.p) return entre(v); const [mx, my] = monde([x, y]); signe("bulle", mx, my, 2); nage(Math.max(cam.p.c * CW + 60, Math.min(cam.p.c * CW + 324, mx)), Math.max(cam.p.r * CH + 170, Math.min(cam.p.r * CH + SOL - 10, my + Q.h / 2))); occupe++; }
           return;
         }
         if (!P.o) { if (P.prise.mis) (bri && bri.touche(P.prise)) || utilise(P.prise); else secoue(P.prise); return; } // un simple toucher : il réagit
@@ -439,7 +441,10 @@
       const garde2 = () => { ici().o = plie(); garde(); };
 
       /* la fin : on recule, la nuit tombe, les lumières s'allument, la maison se ferme et rejoint le village */
+      JEUX.maison.crans = 1; JEUX.maison.molette = (h, v) => { if (!vit() || P0 || cam.loin || clos || scene.classList.contains("dehors") || (bri && bri.tient())) return; const q = voisin(h, v) || (v && voisin(v, 0)); q && entre(q); };
+      JEUX.maison.garde1 = () => (cam.loin ? -1 : cam.p.i); JEUX.maison.remet1 = (i) => { vit() && i >= 0 && !scene.classList.contains("dehors") && !cam.loin && entre(M.P[i], 0); };
       const finir = async () => {
+        couche.fixe = 1;
         if (FIL && FIL.visite) { garde2(); return FIL.fini(plie()); } if (D.place) return ouvrePlace();
         pret.classList.remove("vu"); pret.style.pointerEvents = "none"; zeni(""); scene.onpointerdown = scene.onpointermove = scene.onpointerup = null; clearInterval(vie); musique(false);
         clos = true; bri && bri.hud(); annul.classList.remove("vu"); photo(false); mini && mini.classList.remove("vu"); pil.style.opacity = plan.style.opacity = 0; FL.forEach((b) => b.classList.remove("vu"));
@@ -453,6 +458,7 @@
       };
       /* la grande place s'ouvre : la nuit tombe, les lumières s'allument, et toute la ville danse */
       const ouvrePlace = async () => {
+        couche.fixe = 1;
         const VI = VILLES[D.n - PLACE];
         pret.classList.remove("vu"); pret.style.pointerEvents = "none"; zeni(""); scene.onpointerdown = scene.onpointermove = scene.onpointerup = null; clearInterval(vie); clearInterval(vie2); HI.length = 0; annul.classList.remove("vu"); pil.style.opacity = plan.style.opacity = 0; garde();
         const nuit = el("", "calque", `position:absolute;${PLEIN()}background:rgba(13,42,88,.66)`), voile = dans(M.nuit(0.42), "calque abs", "z-index:15"); scene.insertBefore(nuit, vue); vue.style.zIndex = 3; entre(M.P[0], 900); await attends(900); if (!vit()) return;

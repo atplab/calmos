@@ -100,7 +100,7 @@ const coquille = (forme, coul, motif) => {
         if (P0 || fini || e.target.closest("button")) return; const [x, y] = pt(e);
         if (timide && timide.cache && Math.abs(x - 300) < 84 && y > W2 - 120) { timide.cache = 0; zeni("« Oh ! Tu m’as trouvé. »", yz, 2200); guet.va(); timide.el.style.zIndex = 16; timide.qx = 216; timide.qy = W2; glisse(timide, 216, W2, 1, 620).then(() => vit() && hop($(".corps", timide.el))); coeurs(290, W2 - 90, 2, "etoile"); return; }
         const o = prends(x, y); if (!o) return; zeni(""); montreVise(null); scene.setPointerCapture(e.pointerId); file.forEach((L) => L.includes(o) && L.splice(L.indexOf(o), 1)); if (o.vide) { const i = tete.indexOf(o); if (i >= 0) tete[i] = null; }
-        P0 = { o, id: e.pointerId, dx: (o.x - x) * 0.6, dy: auDessus(e, Math.min(o.h * 0.5, 40)), bal: tangue(o), x, y }; o.el.style.zIndex = 60; glisse(o, x + P0.dx, y + P0.dy, 1.06, 130);
+        P0 = { o, id: e.pointerId, dx: (o.x - x) * 0.6, dy: auDessus(e, Math.min(o.h * 0.5, 40)), bal: tangue(o), x, y }; o.el.style.zIndex = 60; if (estSouris(e)) [P0.dx, P0.dy] = prends1(o, x, y, 1.06); else glisse(o, x + P0.dx, y + P0.dy, 1.06, 130);
       };
       scene.onpointermove = (e) => {
         if (!P0 || e.pointerId !== P0.id) return; const { o } = P0, [x, y] = pt(e); o.an && o.an.cancel(); pose(o, x + P0.dx, y + P0.dy, 1.06); P0.bal.suit(x); const c = cible(o, o.x, o.y - o.h * 0.4), cle = c ? c.join() : ""; if (cle === P0.cle) return; P0.cle = cle; P0.c = c;
@@ -114,6 +114,12 @@ const coquille = (forme, coul, motif) => {
         guet.va(); setTimeout(() => vit() && !P0 && !fini && verifie(), 480);
       };
       if (Z.dit) setTimeout(() => vit() && zeni(Z.dit, yz, nf ? 7000 : 0), 500); else if (nf >= NIV.length) zeni("");
+      /* la fenêtre change de taille (PC) : chacun garde sa place */
+      JEUX.file.garde1 = () => ({ n: nf, f: file.map((L) => L.map((o) => O.indexOf(o))), t: tete.map((o) => V.indexOf(o)), c: !!(timide && !timide.cache), l: !!(tard && !tard.loin) });
+      JEUX.file.remet1 = (g) => {
+        if (g.n !== nf || !vit()) return; if (g.c) (timide.cache = 0), (timide.qx = 216), (timide.qy = W2), (timide.el.style.zIndex = 16), pose(timide, 216, W2); if (g.l) (tard.loin = 0), (tard.qx = 192), (tard.qy = W2 - 30), pose(tard, 192, W2 - 30);
+        g.f.forEach((L, f) => file[f].splice(0, 9, ...L.map((i) => O[i]))); if (Z.trop) g.t.forEach((i, f) => { tete[f] = V[i] || null; tete[f] && pose(tete[f], ...ou(f, 0)); }); range(0);
+      };
       JEUX.file.essai = { Z, O, V, file, tete, rang, montre, timide, W2, fini: () => fini };
     },
   };
@@ -206,7 +212,7 @@ const coquille = (forme, coul, motif) => {
           lignes(i, A, "oui"); const ok = !!A[i] && Z.G[i].every((q) => plait(q, A[i], A)); tous = tous && ok; visage(c.el, ok ? "ravi" : A[i] ? "triste" : "neutre"); c.b.classList.toggle("ok", ok);
           if (ok && !c.content && !muet) { hop($(".corps", c.el), 2); hop($(".corps", A[i].el), 2); coeurs(c.cx, YC - A[i].w - 4, 2); } else if (!ok && c.content && !muet) oscille($(".corps", c.el)); c.content = ok;
         });
-        if (FIL && !muet) FIL.note({ c: sceau, A: A.map((o) => (o ? o.i : -1)), p: peinte ? peinte.i : -1 });
+        if (!muet) retiens1({ c: sceau, A: A.map((o) => (o ? o.i : -1)), p: peinte ? peinte.i : -1 });
         if (tous && !fini && !muet) photo();
       };
       const chez = (o, ms = 380) => { o.el.style.zIndex = 12; return glisse(o, o.qx, o.qy, 1, ms); }, sur = (o, i, ms = 260) => { o.el.style.zIndex = 13; return glisse(o, C[i].cx, YC + 2, 1, ms).then(() => vit() && toc(o.w)); };
@@ -235,7 +241,7 @@ const coquille = (forme, coul, motif) => {
         const o = proche([...O, ...(pot ? [pot] : [])], x, y, 18), i = client(x, y, 48), bul = i >= 0 && y < YC - 90 && y > YC - 190; P0 = { id: e.pointerId, x, y, o: bul ? null : o || (i >= 0 && y > YC - 90 ? A[i] : null), i: i >= 0 && y > YC - 190 ? i : -1, bul };
       };
       scene.onpointermove = (e) => {
-        if (!P0 || e.pointerId !== P0.id || !P0.o) return; const { o } = P0, [x, y] = pt(e); if (!P0.va) { if (Math.hypot(x - P0.x, y - P0.y) < 9) return; choisit(null); zeni(""); P0.va = 1; P0.bal = tangue(o); P0.dx = (o.x - P0.x) * 0.6; P0.dy = auDessus(e, Math.min(o.h * 0.55, o.y - P0.y + 14)); o.el.style.zIndex = 60; const d = A.indexOf(o); if (d >= 0) nu(C[d]); apercu(o); }
+        if (!P0 || e.pointerId !== P0.id || !P0.o) return; const { o } = P0, [x, y] = pt(e); if (!P0.va) { if (Math.hypot(x - P0.x, y - P0.y) < 9) return; choisit(null); zeni(""); P0.va = 1; P0.bal = tangue(o); P0.dx = (o.x - P0.x) * 0.6; P0.dy = auDessus(e); if (estSouris(e)) [P0.dx, P0.dy] = prends1(o, P0.x, P0.y, 1.06); o.el.style.zIndex = 60; const d = A.indexOf(o); if (d >= 0) nu(C[d]); apercu(o); }
         o.an && o.an.cancel(); pose(o, x + P0.dx, y + P0.dy, 1.06); P0.bal.suit(x); if (!o.pot) { const c = client(x + P0.dx, y); if (c !== P0.c) (P0.c = c), vise(c); } else { const c = proche(O, x, y + 10, 34); if (c !== P0.c) { P0.c && P0.c.el.classList.remove("choisie"); P0.c = c; c && c.el.classList.add("choisie"); } }
       };
       scene.onpointerup = scene.onpointercancel = (e) => {
@@ -248,7 +254,7 @@ const coquille = (forme, coul, motif) => {
       };
       /* pendant un déménagement : l'habitant attend au comptoir, et ce qui était déjà donné l'est encore */
       if (FIL) { const h = FIL.D.h.i, l = h === "hippo" ? 27 : 50, q = { el: met(`<div class="flot">${img(h)}</div>`, "pose rien", `width:${l}px;height:${l / T[h]}px;z-index:11`), w: l, h: l / T[h] }; q.el.dataset.hote = 1; pose(q, k > 3 ? 352 : 344, YC - 214); }
-      const g0 = FIL && FIL.p && FIL.p.A && FIL.p.c === sceau ? FIL.p : null; if (g0) { if (g0.p >= 0) (peinte = O[g0.p]), (peinte.coul = Z.pot), ($(".corps", peinte.el).innerHTML = neuf(coquille(peinte.forme, peinte.coul, peinte.motif))); g0.A.forEach((x, i) => (A[i] = x < 0 ? null : O[x])); }
+      const g1 = reprise(), g0 = g1 && g1.A && g1.c === sceau ? g1 : null; if (g0) { if (g0.p >= 0) (peinte = O[g0.p]), (peinte.coul = Z.pot), ($(".corps", peinte.el).innerHTML = neuf(coquille(peinte.forme, peinte.coul, peinte.motif))); g0.A.forEach((x, i) => (A[i] = x < 0 ? null : O[x])); }
       C.forEach((c, i) => { pose(c, -60 - i * 60, YC - 20 * c.k); calme || $(".cr", c.el).animate([{ translate: "0 0" }, { translate: "0 -6px" }, { translate: "0 0" }], { duration: 200, iterations: 6 }); if (A[i]) pose(A[i], c.cx, YC + 2); (A[i] ? dedans(c, A[i], 900 + i * 160) : nu(c, 900 + i * 160)).then(() => vit() && c.b.classList.add("vu")); }); maj(true); if (g0) setTimeout(() => vit() && maj(), 1500);
       const neufs = ["pot", "grande", "autre", "meme"].filter((q) => (q === "pot" ? Z.pot : Z.G.some((g) => g.some((e2) => e2[0] === q)))).find((q) => !connait("bout-" + q));
       setTimeout(() => { if (!vit() || P0 || fini) return; if (neufs) { apprend("bout-" + neufs); if (neufs === "pot") return hop(pot.el), zeni("Nouveau : ce pot repeint <b>une seule coquille</b>. Tu peux changer d’avis.", yz, 8000); return explique(Z.G.findIndex((g) => g.some((e2) => e2[0] === neufs)), 8000); } const mot = FIL && nn === 1 ? "Une escale ! Donne à chacun <b>la coquille qu’il aime</b>." : Z.dit; if (mot) zeni(mot, yz, nb || FIL ? 7000 : 0); else if (!connait("bout-bulle")) apprend("bout-bulle"), zeni("Touche une <b>bulle</b> si un dessin n’est pas clair.", yz, 6000); }, 1300);

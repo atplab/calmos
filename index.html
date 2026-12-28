@@ -120414,7 +120414,7 @@ function netUI() {
   ));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2187 · gs1440";
+const APPV = "v2188 · gs1441";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -345726,6 +345726,8 @@ const taille = () => {
   scene.style.cssText = `width:384px;height:${S.H}px;transform:translate(${S.x}px,0) scale(${s})`;
 };
 const pt = (e) => [(e.clientX - S.x) / S.s, e.clientY / S.s];
+/* sur ordinateur (pas un téléphone ni une tablette) : on joue à la souris, et sur un écran large on voit autour de la scène (les pièces voisines, toute la ville) */
+const PC = !Appareil.tactile(), estSouris = (e) => e.pointerType === "mouse";
 /* chaque dessin posé reçoit ses propres identifiants : une copie cachée ailleurs (l'accueil) ne casse pas ses dégradés ni ses découpes */
 const neuf = (h) => { const k = "_" + (++nid).toString(36); return h.replace(/\bid="([^"]+)"/g, `id="$1${k}"`).replace(/url\(#([^)]+)\)/g, `url(#$1${k})`); };
 const el = (html, cls = "", st = "") => {
@@ -345765,7 +345767,15 @@ const tangue = (o) => {
   return { suit(x) { const t = performance.now(); if (x0 !== null && t > tp) vx = vx * 0.6 + (0.4 * (x - x0) * 1000) / (t - tp); x0 = x; tp = t; }, fin() { on = false; } };
 };
 /* tenu au doigt, un objet flotte au-dessus du pouce au lieu d'être dessous ; à la souris, il reste sous la flèche. bas : où se tient son bas, sous le pointeur */
-const auDessus = (e, bas) => (e.pointerType === "mouse" ? bas : -28);
+const auDessus = (e, bas) => (estSouris(e) ? bas : -28);
+/* à la souris, on tient l'objet exactement par où on l'a pris, même s'il était en route : il ne saute jamais sous la flèche. S'il change de
+   taille (k : celle qu'il aura en main), il grandit autour de la flèche. Rend l'écart à garder entre la flèche et l'objet */
+const prends1 = (o, x, y, k = 1) => {
+  const m = new DOMMatrix(getComputedStyle(o.el).transform), k0 = Math.hypot(m.a, m.b) || 1, dx = ((m.e + o.w / 2 - x) / k0) * k, dy = ((m.f + o.h - y) / k0) * k, c = $(".corps", o.el);
+  o.an && o.an.cancel(); pose(o, x + dx, y + dy, k);
+  if (!calme && c && Math.abs(k0 - k) > 0.02) { const og = `${50 - (dx / (o.w * k)) * 100}% ${100 - (dy / (o.h * k)) * 100}%`; c.animate([{ scale: k0 / k, transformOrigin: og }, { scale: 1, transformOrigin: og }], { duration: 150, easing: "ease-out" }); }
+  return [dx, dy];
+};
 /* un petit toc doux et une légère vibration quand un objet se pose */
 const toc = (w = 100) => { CAL.vib(9); const A = CAL.sons(); if (!A) return; const [c, sortie] = A, o = c.createOscillator(), g = c.createGain(), t = c.currentTime + 0.01, f = Math.max(150, 300 - w * 0.8); o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 0.6, t + 0.12); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.11, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0006, t + 0.2); o.connect(g).connect(sortie); o.start(t); o.stop(t + 0.22); };
 /* un passage se regarde en entier, ou s'accélère d'un toucher */
@@ -345825,7 +345835,7 @@ const batis = (id) => {
   enCours = id; partie++; aVenir = [];
   $("#jeu").hidden = false;
   cache(); if (couche) { scene.onpointerdown = scene.onpointermove = scene.onpointerup = scene.onpointercancel = null; scene.id = ""; }
-  couche = document.createElement("div"); couche.className = "couche arrive"; couche.style.opacity = VOILE; couche.innerHTML = '<div class="fond"></div><div class="scene" id="scene"></div>'; $("#jeu").insertBefore(couche, $("header")); scene = $(".scene", couche); taille(); dit = null;
+  couche = document.createElement("div"); couche.className = "couche arrive"; couche.style.opacity = VOILE; couche.innerHTML = '<div class="fond"></div><div class="scene" id="scene"></div>'; $("#jeu").insertBefore(couche, $("header")); scene = $(".scene", couche); taille(); couche.forme = [S.W, S.H]; dernier = null; dit = null;
   const J = JEUX[id]; 
   $("#refaire").style.visibility = "";
   $("#nom").textContent = FIL && !FIL.libre ? JEUX.voyage.noms[id].nom : FIL ? FIL.nom : J.nom; $(".fond", couche).innerHTML = neuf(J.fond()); if (FIL && !FIL.seul && !FIL.libre) $("#niv").innerHTML = `<span class="etapes" role="img" aria-label="Étape ${FIL.i + 1} sur ${FIL.E.length}">${FIL.E.map((_, i) => `<i class="${i < FIL.i ? "fait" : i === FIL.i ? "ici" : ""}"></i>`).join("")}</span>`; else $("#niv").textContent = FIL && FIL.seul ? "Une étape seule" : J.niv ? J.niv() : "";
@@ -345914,7 +345924,42 @@ const recul = () => { if (PAS) return CAL.enPanne() && CAL.sort(); const f = [..
 $("#refaire").onclick = () => { if (PAS) return; const J = JEUX[enCours]; FIL && FIL.note(null); J.efface && J.efface(); ouvre(enCours); };
 $("#jeu").addEventListener("pointerdown", accelere);
 let lw = innerWidth;
-addEventListener("resize", () => { if (!enCours || !couche) return; if (innerWidth !== lw) { lw = innerWidth; ouvre(enCours); } else taille(); });
+/* ce qu'un jeu seul a déjà fait, gardé seulement le temps de refaire l'écran à la nouvelle taille de la fenêtre (PC) */
+let dernier = null, repris = null, tFen = 0;
+const retiens1 = (p) => (FIL ? FIL.note(p) : (dernier = p)), reprise = () => (FIL ? FIL.p : repris);
+/* PC : pendant qu'on tire le bord de la fenêtre, la scène change seulement d'échelle, rien ne bouge ni ne recommence. Une fois la fenêtre
+   posée, on la refait une seule fois à sa vraie taille, si elle a vraiment changé de forme et que rien n'est en main ni en train de passer */
+const suitFenetre = () => {
+  const w = innerWidth, h = innerHeight, H = S.H, s = Math.min(w / 384, h / H); S = { s, W: w / s, H, x: (w - 384 * s) / 2 };
+  CAL.hote.style.setProperty("--vw", w / 100 + "px"); scene.style.transform = `translate(${S.x}px,0) scale(${s})`; clearTimeout(tFen); tFen = setTimeout(refait, 260);
+};
+const refait = () => {
+  if (!enCours || !couche || couche.fixe) return; const w = innerWidth, h = innerHeight, s = Math.min(w / 384, h / 664), f = couche.forme; if (Math.abs(f[0] - w / s) < 3 && Math.abs(f[1] - h / s) < 3) return;
+  if (vic.classList.contains("vu") || RAC.querySelector(".voilef.vu,.voile.vu")) return; // un panneau est ouvert, ou une fin se joue (couche.fixe) : l'écran suivant aura la bonne taille
+  if (PAS || tenu !== null) return void (tFen = setTimeout(refait, 260));
+  repris = dernier; const o = JEUX[enCours].garde1 && JEUX[enCours].garde1(); try { ouvre(enCours); } finally { dernier = repris; repris = null; } JEUX[enCours].remet1 && o !== undefined && JEUX[enCours].remet1(o);
+};
+addEventListener("resize", () => { if (!enCours || !couche) return; if (PC) return suitFenetre(); if (innerWidth !== lw) { lw = innerWidth; ouvre(enCours); } else taille(); });
+
+/* ---------- la souris ----------
+   Seul le bouton gauche joue ; le navigateur n'emporte jamais une image ; un bouton relâché sans qu'on l'ait su (hors de la fenêtre, un autre
+   logiciel passé devant) lâche l'objet ; la molette parcourt la ville et les pièces (JEUX[écran].molette) */
+let tenu = null;
+{
+  const j = $("#jeu"), lache1 = (e) => { tenu = null; const o = { bubbles: true, pointerId: e.pointerId, pointerType: "mouse", clientX: e.clientX, clientY: e.clientY }; (sur && sur.isConnected ? sur : scene).dispatchEvent(new PointerEvent("pointercancel", o)); }; let sur = null;
+  j.addEventListener("dragstart", (e) => e.preventDefault());
+  j.addEventListener("pointerdown", (e) => { if (!estSouris(e)) return; if (e.button) { e.stopPropagation(); return void e.preventDefault(); } tenu = e.pointerId; sur = e.target; }, true);
+  j.addEventListener("pointermove", (e) => { if (!estSouris(e)) return; if (tenu === e.pointerId && !(e.buttons & 1)) lache1(e); }, true);
+  for (const t of ["pointerup", "pointercancel"]) j.addEventListener(t, (e) => { if (estSouris(e)) tenu = null; }, true);
+  let cumul = 0, tMol = 0;
+  j.addEventListener("wheel", (e) => {
+    if (e.ctrlKey || PAS || tenu !== null || !enCours) return; const J = JEUX[enCours], u = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? 400 : 1, dx = e.deltaX * u, dy = e.deltaY * u;
+    for (let n = e.target; n && n !== j; n = n.parentElement) { const o = getComputedStyle(n); if (/auto|scroll/.test(o.overflowY) && n.scrollHeight - n.clientHeight > 2) return; if (/auto|scroll/.test(o.overflowX) && n.scrollWidth - n.clientWidth > 2) return void (dx || (n.scrollLeft += dy)); }
+    if (e.target.closest(".voilef,.voile") || !J || !J.molette) return; if (!J.crans) return J.molette((dx || dy) / S.s);
+    /* une pièce à la fois : un cran de molette, ou un vrai geste au pavé tactile, puis un temps mort */
+    const t = performance.now(), d = Math.abs(dx) > Math.abs(dy) ? dx : dy; if (t - tMol < 480) return (cumul = 0); cumul = cumul * d < 0 ? d : cumul + d; if (Math.abs(cumul) < 60) return; tMol = t; cumul = 0; J.molette(Math.abs(dx) > Math.abs(dy) ? Math.sign(d) : 0, Math.abs(dx) > Math.abs(dy) ? 0 : Math.sign(d));
+  }, { passive: true });
+}
 
 /* fonds d'eau et de sable, étirés à tout l'écran */
 const eau = (haut, bas, plus = "") => `<svg preserveAspectRatio="xMidYMax slice" viewBox="0 0 400 800"><defs><linearGradient id="fe" x2="0" y2="1"><stop stop-color="${haut[0]}"/><stop offset=".55" stop-color="${haut[1]}"/><stop offset="1" stop-color="${haut[2]}"/></linearGradient><linearGradient id="fs" x2="0" y2="1"><stop stop-color="${bas[0]}"/><stop offset="1" stop-color="${bas[1]}"/></linearGradient></defs><rect x="-1200" y="-800" width="2800" height="1700" fill="url(#fe)"/>${plus}</svg>`;
@@ -346653,7 +346698,7 @@ const renove = (x) => {
   const bas = (e, x0, y0, t) => {
     if (!ouvert || cam.loin) return false; if (P0) return true; guet.va(); const fl = reste().length && salle() && t.closest("[data-f]"); /* une flèche posée sur les algues : un toucher la suit, un geste frotte */ if (!fl && t.closest("[data-f],[data-plan],[data-photo],[data-e],[data-pil]") && y0 < S.H - BANDE) return false;
     const la = y0 > S.H - BANDE, prend = (p) => { P0 = { id: e.pointerId, x: x0, y: y0, souris: e.pointerType === "mouse", ...p }; scene.setPointerCapture(e.pointerId); return true; };
-    if (reste().length) { ep.demo && ep.demo.cancel(); if (la) return prend({ s: 1, bande: 1 }); if (!salle() || y0 - HT > HS + 14) return false; zeni(""); if (fl) return prend({ s: 1, fl: fl.f }); prend({ s: 1, va: 1 }); commence(); EP.an && EP.an.cancel(); essuie(x0, y0, 1); return true; }
+    if (reste().length) { ep.demo && ep.demo.cancel(); if (la) return prend({ s: 1, bande: 1 }); if (!salle() || y0 - HT > HS + 14 || (estSouris(e) && (x0 < 0 || x0 > CW))) return false; zeni(""); if (fl) return prend({ s: 1, fl: fl.f }); prend({ s: 1, va: 1 }); commence(); EP.an && EP.an.cancel(); essuie(x0, y0, 1); return true; }
     if (atelier()) { if (cam.p !== ST.p) return la ? (x.entre(ST.p), true) : false; const m = morceaux.filter((q) => !E.mis.includes(q.k)).map((q) => [Math.hypot(q.X - x0, (q.Y - y0) * 0.8), q]).sort((a, b) => a[0] - b[0])[0]; if (m && (la || m[0] < 40)) { zeni(""); prend({ m: m[1] }); m[1].e.style.zIndex = 57; va(m[1], x0, y0 - (P0.souris ? 0 : 52), GR, 130); P0.t = performance.now(); return true; } }
     return la;
   };
@@ -347099,7 +347144,9 @@ const flotte = (x) => {
       const apercu = (N) => { const cle = N.map(([q, n]) => q.id + Math.round(n.x) + "," + Math.round(n.y)).join(); if (cle === (P0.cle || "")) return; P0.cle = cle; clearTimeout(P0.ta); const P = P0; P0.ta = setTimeout(() => { if (P0 !== P) return; const la = N.map((a) => a[0]); (P.ap || []).forEach(([q]) => la.includes(q) || montre(q, q.x, q.y)); N.forEach(([q, n]) => n.p === q.p && montre(q, n.x, n.y)); P.ap = N; }, 110); };
       /* il suit le doigt ; quand il change de taille (vers le plan, ou en entrant dans une pièce), il y va en douceur */
       const porte = (X, Y, k, ms) => { const T = performance.now(), { o } = P0; if (ms) P0.tg = T + ms; const d = (P0.tg || 0) - T; [[o, 0, 0], ...P0.avec].forEach(([q, a, b]) => { if (d > 16) glisse(q, X + a * k, Y + b * k, k, d); else q.an && q.an.cancel(), pose(q, X + a * k, Y + b * k, k); }); };
-      const tient = (x, y) => { const o = P0.o; if (surPlan(x, y)) return; let Y = y + P0.dy; if (P0.bute) { const h = 124 + o.h; if (Y < h) Y = h; else P0.bute = 0; } porte(x + P0.dx, Y, 1); const [mx, my] = monde([o.x, o.y]), la = y > S.H - BANDE + 10, l = la ? null : pousse(o, mx, my, cam.p, P0.etait); P0.la = la; ranger.classList.toggle("vise", la); retourne(o, l && l.sur === "plafond"); apercu(l ? l.M : []); P0.l = l; ombre.style.opacity = l ? 0.3 : 0; if (l) ombre.style.transform = `translate(${l.x - 50}px,${(o.d.g === "plafond" || l.sur === "plafond" ? l.y - o.h : l.y) - 9}px) scaleX(${o.w / 100})`; };
+      /* sur un écran large (PC), les pièces d'à côté se voient : à la souris, on y pose et on y prend directement. La pièce sous la flèche, au même étage */
+      const large = PC && S.W > 620, ouF = (x, y) => { if (!large || x > 0 && x < CW) return cam.p; const c = Math.floor(monde([x, y])[0] / CW); return M.P.find((q) => q.r === cam.p.r && q.c === c) || cam.p; };
+      const tient = (x, y) => { const o = P0.o; if (surPlan(x, y)) return; let Y = y + P0.dy; if (P0.bute) { const h = 124 + o.h; if (Y < h) Y = h; else P0.bute = 0; } porte(x + P0.dx, Y, 1); const [mx, my] = monde([o.x, o.y]), la = y > S.H - BANDE + 10, l = la ? null : pousse(o, mx, my, P0.souris ? ouF(x, y) : cam.p, P0.etait); P0.la = la; ranger.classList.toggle("vise", la); retourne(o, l && l.sur === "plafond"); apercu(l ? l.M : []); P0.l = l; ombre.style.opacity = l ? 0.3 : 0; if (l) ombre.style.transform = `translate(${l.x - 50}px,${(o.d.g === "plafond" || l.sur === "plafond" ? l.y - o.h : l.y) - 9}px) scaleX(${o.w / 100})`; };
       /* ou l'amener sur le petit plan, qui grandit tant qu'on tient un objet. Lâcher sur une case l'y dépose ; y rester un instant ouvre la
          pièce, l'objet toujours en main : la case se remplit pendant ce temps. Dedans, le plan reste petit pour laisser poser partout ; le
          doigt doit en sortir avant de pouvoir y revenir */
@@ -347127,7 +347174,7 @@ const flotte = (x) => {
          Une seule pièce à la fois : il faut quitter le bord avant de pouvoir le reprendre. Lâcher tout de suite laisse l'objet dans sa pièce */
       const lisere = [-1, 1].map((d) => met("", "lisere rien", `${d < 0 ? "left" : "right"}:${-S.W / 2 + 192}px;top:112px;width:${S.W / 2 - 192 + 34}px;height:${S.H - BANDE - 112}px;background:linear-gradient(to ${d < 0 ? "right" : "left"},#f58d86,rgba(245,141,134,0))`));
       const auBord = (x, y) => {
-        const cote = !P0.surP && y > 112 && y < S.H - BANDE ? (x < 28 ? -1 : x > 356 ? 1 : 0) : 0; if (!cote && x > 46 && x < 338) P0.passe = 0;
+        const cote = !(large && P0.souris) && !P0.surP && y > 112 && y < S.H - BANDE ? (x < 28 ? -1 : x > 356 ? 1 : 0) : 0; if (!cote && x > 46 && x < 338) P0.passe = 0;
         const f = !P0.surP && FL.find((b) => b.classList.contains("vu") && (cote && voisin(cote, 0) ? b.f[0] === cote && !P0.passe : Math.hypot(x - b.cx, y - b.cy) < (b.f[1] > 0 ? 28 : 34) && !(P0.passe && b.f[0]))); if (P0.f === f) return;
         P0.f && P0.f.classList.remove("vise"); lisere.forEach((l) => (l.style.opacity = 0)); clearTimeout(P0.t); P0.f = f; if (!f) return; f.classList.add("vise"); if (f.f[0]) lisere[f.f[0] < 0 ? 0 : 1].style.opacity = 1;
         const P = P0; P0.t = setTimeout(() => { if (P0 !== P) return; f.classList.remove("vise"); lisere.forEach((l) => (l.style.opacity = 0)); P.passe = 1; P.f = undefined; entre(voisin(...f.f)); setTimeout(() => { if (P0 === P) tient(P.px, P.py); }, 540); }, f.f[1] > 0 ? 900 : 480); // en bas, on pose aussi des meubles : la flèche attend plus longtemps
@@ -347137,7 +347184,7 @@ const flotte = (x) => {
       const vise = (x, y) => {
         if (cam.loin || (bri && bri.seul && bri.ouvert())) return null;
         if (y > S.H - BANDE) { const L = enBas().sort((a, b) => Math.abs(a.cx - x) - Math.abs(b.cx - x)); return L[0] && Math.abs(L[0].cx - x) < 60 ? L[0] : null; }
-        const [mx, my] = monde([x, y]); return proche(m.dans(cam.p), mx, my, 26);
+        const [mx, my] = monde([x, y]); return proche(m.dans(ouF(x, y)), mx, my, 26);
       };
       /* annuler : chaque geste garde l'état d'avant ; on y revient en glissant, objet par objet */
       const HI = [], annul = met("Annuler", "annule", `right:12px;top:${S.H - BANDE - 46}px`); annul.dataset.annule = 1; annul.setAttribute("role", "button");
@@ -347169,7 +347216,7 @@ const flotte = (x) => {
         if (o.mis) { for (const q of [o, ...avec]) { main.append(q.el); pose(q, q.x + cam.x, q.y + cam.y); } P0.dx = o.x - P0.x; P0.dy = o.y - P0.y; } else P0.dx = 0;
         P0.dy = P0.souris ? (o.mis ? P0.dy : Math.min(o.h * 0.5, 60)) : auDessus({}); annul.classList.add("range"); ecarte(x, y);
         o.mis = false; pend(o); allume(o); o.el.style.zIndex = 55; P0.avec.forEach(([p]) => { p.mis = false; p.el.style.zIndex = 56; }); pieds(); if (P0.etait) { bande.classList.remove("bas"); pret.classList.remove("vu"); ranger.classList.add("vu"); }
-        glisse(o, x + P0.dx, y + P0.dy, 1, 140); portes(true); grandit(true);
+        glisse(o, x + P0.dx, y + P0.dy, 1, 140); if (P0.souris && !P0.etait) P0.tg = performance.now() + 140; portes(true); grandit(true);
       };
       scene.onpointermove = (e) => {
         const [x, y] = pt(e); if (doigts.has(e.pointerId)) doigts.set(e.pointerId, [x, y]); if (bri && bri.bouge(e, x, y)) return;
@@ -347190,7 +347237,7 @@ const flotte = (x) => {
         if (P.fond) {
           if (cam.loin) { const [mx, my] = monde([x, y]), p = M.P.find((q) => mx >= q.c * CW && mx < (q.c + 1) * CW && my >= q.r * CH && my < (q.r + 1) * CH); return p && entre(p); }
           if (P.sens) { const a = Math.abs(P.d), v = a / (performance.now() - P.t0); const va = P.q && e.type === "pointerup" && (a > 64 || (v > 0.35 && a > 22)); if (va && ++glissades > 1) sait(); return entre(va ? P.q : cam.p, 380); }
-          if (Math.hypot(x - P.x, y - P.y) < 14 && y < S.H - BANDE) { const [mx, my] = monde([x, y]); signe("bulle", mx, my, 2); nage(Math.max(cam.p.c * CW + 60, Math.min(cam.p.c * CW + 324, mx)), Math.max(cam.p.r * CH + 170, Math.min(cam.p.r * CH + SOL - 10, my + Q.h / 2))); occupe++; }
+          if (Math.hypot(x - P.x, y - P.y) < 14 && y < S.H - BANDE) { const v = ouF(x, y); if (v !== cam.p) return entre(v); const [mx, my] = monde([x, y]); signe("bulle", mx, my, 2); nage(Math.max(cam.p.c * CW + 60, Math.min(cam.p.c * CW + 324, mx)), Math.max(cam.p.r * CH + 170, Math.min(cam.p.r * CH + SOL - 10, my + Q.h / 2))); occupe++; }
           return;
         }
         if (!P.o) { if (P.prise.mis) (bri && bri.touche(P.prise)) || utilise(P.prise); else secoue(P.prise); return; } // un simple toucher : il réagit
@@ -347217,7 +347264,10 @@ const flotte = (x) => {
       const garde2 = () => { ici().o = plie(); garde(); };
 
       /* la fin : on recule, la nuit tombe, les lumières s'allument, la maison se ferme et rejoint le village */
+      JEUX.maison.crans = 1; JEUX.maison.molette = (h, v) => { if (!vit() || P0 || cam.loin || clos || scene.classList.contains("dehors") || (bri && bri.tient())) return; const q = voisin(h, v) || (v && voisin(v, 0)); q && entre(q); };
+      JEUX.maison.garde1 = () => (cam.loin ? -1 : cam.p.i); JEUX.maison.remet1 = (i) => { vit() && i >= 0 && !scene.classList.contains("dehors") && !cam.loin && entre(M.P[i], 0); };
       const finir = async () => {
+        couche.fixe = 1;
         if (FIL && FIL.visite) { garde2(); return FIL.fini(plie()); } if (D.place) return ouvrePlace();
         pret.classList.remove("vu"); pret.style.pointerEvents = "none"; zeni(""); scene.onpointerdown = scene.onpointermove = scene.onpointerup = null; clearInterval(vie); musique(false);
         clos = true; bri && bri.hud(); annul.classList.remove("vu"); photo(false); mini && mini.classList.remove("vu"); pil.style.opacity = plan.style.opacity = 0; FL.forEach((b) => b.classList.remove("vu"));
@@ -347231,6 +347281,7 @@ const flotte = (x) => {
       };
       /* la grande place s'ouvre : la nuit tombe, les lumières s'allument, et toute la ville danse */
       const ouvrePlace = async () => {
+        couche.fixe = 1;
         const VI = VILLES[D.n - PLACE];
         pret.classList.remove("vu"); pret.style.pointerEvents = "none"; zeni(""); scene.onpointerdown = scene.onpointermove = scene.onpointerup = null; clearInterval(vie); clearInterval(vie2); HI.length = 0; annul.classList.remove("vu"); pil.style.opacity = plan.style.opacity = 0; garde();
         const nuit = el("", "calque", `position:absolute;${PLEIN()}background:rgba(13,42,88,.66)`), voile = dans(M.nuit(0.42), "calque abs", "z-index:15"); scene.insertBefore(nuit, vue); vue.style.zIndex = 3; entre(M.P[0], 900); await attends(900); if (!vit()) return;
@@ -347486,7 +347537,7 @@ const flotte = (x) => {
     const D = maison(v), E = seul ? [seul] : etapes(v), e = seul || E[i], m = JEUX.memoire();
     JEUX.cadre = D.cadre; FIL = { v, D, E, e, i, seul, pal: durete(v, e), elan: elan(v, durete(v, e)), charge: charge(v),
       /* où l'étape en est, pour la reprendre au même endroit */
-      p: seul ? null : etat().e === e ? etat().p : null, note(p) { if (seul) return; const w = etat(); w.e = e; w.p = p; JEUX.garde(); this.p = p; },
+      p: seul ? null : etat().e === e ? etat().p : null, note(p) { if (seul) return void (this.p = p); const w = etat(); w.e = e; w.p = p; JEUX.garde(); this.p = p; },
       fini() {
         if (seul) { FIL = null; CAL.temps("e-" + e); let k = v + 1; while (e !== "cartons" && !etapes(k).includes(e)) k++; return victoire(ETAPES[e].bravo, "", "Encore une", () => lance(k, 0, e), "Revenir en ville", ferme); }
         const w = etat(); w.p = null; w.i = i + 1;
@@ -347647,6 +347698,8 @@ const cadeau = (petit) => `<svg viewBox="0 0 92 84"><g class="couv">${vol("M4 22
       O.forEach((o, i) => { if (i < cur) { pose(o, 318, F[i].y); F[i].plein = 1; FE[i].e.style.opacity = 0; o.el.style.zIndex = 8; o.el.style.pointerEvents = "none"; } else if (i > cur) pose(o, 40 + (i - cur - 1) * 52, S.H - 60 + (i - cur) * 2, 0.4); }); pose(O[cur], XO, sol - 6); outils(); dire(cur); requestAnimationFrame(boucle);
       const lot = PL[0].n && !connait("bulles-n"); if (lot) apprend("bulles-n");
       zeni(lot ? "Nouveau : les bulles sont <b>comptées</b>. Partage-les bien entre les deux côtés." : "Accroche des <b>bulles</b> des deux côtés : plus il y en a, plus il monte. Touche une bulle pour l’éclater.", sol - 210 > 330 ? sol - 96 : sol - 90);
+      /* la fenêtre change de taille (PC) : les bulles déjà accrochées le restent */
+      JEUX.bulles.garde1 = () => ({ cur, L: cur < O.length ? O[cur].b.map((b) => [b.t, b.c]) : [] }); JEUX.bulles.remet1 = (g) => { if (vit() && g.cur === cur && cur < O.length) g.L.forEach(([t, c]) => accroche(neuve(t, ...crochet(c, -30)), c)); };
       JEUX.bulles.essai = { O, PL, F, u, sol, gen, partage, etat: () => ({ cur, h, inc, vh, entre }), XO };
     },
   };
@@ -347754,9 +347807,9 @@ const cadeau = (petit) => `<svg viewBox="0 0 92 84"><g class="couv">${vol("M4 22
       const guet = veille(() => { if (P0 || fini) return false; if (FIL.elan <= 0.4) return aide(); zeni("Besoin d’un coup de main ? Touche <b>Indice</b>.", S.H - 176, 4000); }, FIL.elan > 0.4 ? 75000 : 32000);
       const cible = (x, y) => { const l = R.find((q) => y > q.y - 4 && y < q.y + pasR - 4); if (!l) return null; const [a, b] = CA.filter((c) => c.l === l); if (x > 166) return Math.abs(x - a.x) < Math.abs(x - b.x) ? a : b; return !a.o || a.o === P0.o ? a : !b.o || b.o === P0.o ? b : a; };
       scene.onpointerdown = (e) => { if (P0 || fini || e.target.closest("button")) return; const [x, y] = pt(e), t = proche(B, x, y, 14); if (!t) return montre(null); P0 = { o: t, x, y, id: e.pointerId }; scene.setPointerCapture(e.pointerId); };
-      scene.onpointermove = (e) => { if (!P0 || e.pointerId !== P0.id) return; const [x, y] = pt(e), o = P0.o; if (!P0.va && Math.hypot(x - P0.x, y - P0.y) < 9) return; if (!P0.va) { P0.va = 1; montre(null); zeni(""); o.el.style.zIndex = 40; } o.an && o.an.cancel(); pose(o, x, y + auDessus(e, CH * 0.45), 1); const c = cible(x, y - 20); CA.forEach((q) => q.e.classList.toggle("vu", q === c)); };
+      scene.onpointermove = (e) => { if (!P0 || e.pointerId !== P0.id) return; const [x, y] = pt(e), o = P0.o; if (!P0.va && Math.hypot(x - P0.x, y - P0.y) < 9) return; if (!P0.va) { P0.va = 1; montre(null); zeni(""); o.el.style.zIndex = 40; } const so = estSouris(e); if (so && !P0.d) P0.d = prends1(o, P0.x, P0.y); o.an && o.an.cancel(); so ? pose(o, x + P0.d[0], y + P0.d[1], 1) : pose(o, x, y + auDessus(e), 1); const c = so ? cible(o.x, o.y - o.h / 2) : cible(x, y - 20); CA.forEach((q) => q.e.classList.toggle("vu", q === c)); };
       scene.onpointerup = scene.onpointercancel = (e) => {
-        if (!P0 || e.pointerId !== P0.id) return; const { o, va: b } = P0, [x, y] = pt(e), c = b && e.type === "pointerup" ? cible(x, y - 20) : null; P0 = null; CA.forEach((q) => q.e.classList.remove("vu"));
+        if (!P0 || e.pointerId !== P0.id) return; const { o, va: b } = P0, [x, y] = pt(e), c = b && e.type === "pointerup" ? (estSouris(e) ? cible(o.x, o.y - o.h / 2) : cible(x, y - 20)) : null; P0 = null; CA.forEach((q) => q.e.classList.remove("vu"));
         if (!b) return zeni(""), montre(ouvert === o ? null : o); guet.va();
         if (b && e.type !== "pointerup") return va(o, o.c); if (!c) (va(o, null), note(), verifie()); else { const x2 = c.o, de = o.c; if (x2 && x2 !== o) { o.c && (o.c.o = null); o.c = null; va(x2, de); } va(o, c, 240); toc(80); note(); verifie(); }
       };
@@ -347843,8 +347896,8 @@ JEUX.cite = {
   jouer() {
     const VI = JEUX.cite.ici(), v0 = VI.v0, NB = VI.n, mem = JEUX.memoire(), moi = partie, vit = () => partie === moi, neuve = mem.neuve ?? null; JEUX.cite.vue = VILLES.indexOf(VI); mem.neuve = null; JEUX.garde();
         const W = VI.W, H = 860, bb = basse(), yc = S.H - bb - 94, haut = yc - 752, yz = yc - 70, bord = (S.W - 384) / 2, xMin = Math.min(0, 384 + bord - W), xMax = bord > (W - 384) / 2 ? (384 - W) / 2 : -bord;
-    const V = met(`<img alt="" src="${IU(VI.fond)}" draggable="false" style="width:${W}px;height:${H}px"><div class="abs" style="left:0;top:${H - 1}px;width:${W}px;height:130px;overflow:hidden"><img alt="" src="${IU(VI.fond)}" draggable="false" style="position:absolute;left:0;top:0;width:${W}px;height:${H}px;transform:scaleY(-1)"></div>`, "abs cite", `width:${W}px;height:${H}px;top:${haut}px`), dans = (h, c, st) => V.appendChild(el(h, c, st));
-    const O = { x: 0 }, lim = (x) => Math.max(Math.min(xMin, xMax), Math.min(Math.max(-bord, xMin) , x));
+    const V = met(`<img alt="" src="${IU(VI.fond)}" draggable="false" style="width:${W}px;height:${H}px"><div class="abs" style="left:0;top:${H - 1}px;width:${W}px;height:130px;overflow:hidden"><img alt="" src="${IU(VI.fond)}" draggable="false" style="position:absolute;left:0;top:0;width:${W}px;height:${H}px;transform:scaleY(-1)"></div>${S.W > W ? [-W + 1, W - 1].map((x) => `<img alt="" src="${IU(VI.fond)}" draggable="false" style="position:absolute;left:${x}px;top:0;max-width:none;width:${W}px;height:${H}px;transform:scaleX(-1)">`).join("") : ""}`, "abs cite", `width:${W}px;height:${H}px;top:${haut}px`), dans = (h, c, st) => V.appendChild(el(h, c, st));
+    const O = { x: 0 }, lim = (x) => S.W > W ? (384 - W) / 2 : Math.max(Math.min(xMin, xMax), Math.min(Math.max(-bord, xMin) , x));
     /* hors de l'écran, un habitant ne flotte pas : rien ne tourne pour rien, et il ne garde pas de calque en mémoire */
     const eveille = (x0) => { const a = -Math.max(x0, O.x) - bord - 110, b = -Math.min(x0, O.x) + 384 + bord + 110; for (const g of GENS) { const dort = Math.max(g.x0, g.x) < a || Math.min(g.x0, g.x) > b; if (dort !== g.dort) g.el.firstChild.classList.toggle("dort", (g.dort = dort)); } };
     const va = (x, ms = 0) => { const x0 = O.x; O.x = lim(x); eveille(ms ? x0 : O.x); V.style.transition = ms && !calme ? `transform ${ms}ms cubic-bezier(.3,.6,.3,1)` : "none"; V.style.transform = `translateX(${O.x}px)`; };
@@ -347882,7 +347935,7 @@ JEUX.cite = {
     };
     setTimeout(visite, neuve === null ? 1600 : 5200);
     /* le doigt : glisser parcourt la ville, toucher entre dans une maison */
-    let D0 = null;
+    let D0 = null; JEUX.cite.molette = (d) => vit() && !D0 && va(O.x - d, Math.abs(d) > 30 ? 200 : 0); JEUX.cite.garde1 = () => O.x; JEUX.cite.remet1 = (x) => vit() && va(x);
     scene.onpointerdown = (e) => { if (e.target.closest("button")) return; const [x, y] = pt(e); D0 = { id: e.pointerId, x, y, x0: O.x, t: performance.now(), sur: e.target.closest("[data-maison],[data-cadeau],[data-suivant],[data-place]") }; scene.setPointerCapture(e.pointerId); };
     scene.onpointermove = (e) => { if (!D0 || e.pointerId !== D0.id) return; const [x] = pt(e); if (!D0.va && Math.abs(x - D0.x) < 9) return; D0.va = 1; va(D0.x0 + x - D0.x); };
     scene.onpointerup = scene.onpointercancel = (e) => {
@@ -348055,9 +348108,10 @@ const PEINT = (() => {
   /* ---------- la maison aux fenêtres ouvertes : F = [{ y, h }] ; le mur part de X et va jusqu'au bord de l'écran ---------- */
   const TEINTES = { theiere: "#efe3cd", phare: "#e79a90", botte: "#e9bf62", arrosoir: "#8fc3c6", tasses: "#eab3bb", malle: "#c7a3d2", temple: "#e3cf9a", fontaine: "#a9d0cc", sablier: "#b98a72", amphore: "#dd9a78", fusee: "#e5a7a0", planete: "#c0aee3", lune: "#e6cfa6", etoile: "#f0cd8a", soucoupe: "#a9cfc9" }, PAPIERS = ["#f3b9ae", "#f3dca6", "#a9d3dd"];
   const maison = (M, F, X, sol) => {
-    const c = TEINTES[M] || TEINTES.malle, W = Math.min(640, 192 + S.W / 2 - X + 30), B = X + W;
-    return peint(W + 14, sol + 40, X - 14, 0, (g) => {
-      g.translate(14 - X, 0); bombe(g, `M${X} ${sol + 6}C${X + 10} ${sol * 0.74} ${X + 6} ${sol * 0.46} ${X + 12} ${sol * 0.23}C${X + 14} 64 ${X + 40} 40 ${X + 90} 38H${B + 60}V${sol + 6}Z`, [X + W / 2, sol * 0.56, W / 2 + 30, sol * 0.46], c, 0.35);
+    /* sur un écran large, elle a son côté droit elle aussi, au lieu d'un mur coupé net */
+    const c = TEINTES[M] || TEINTES.malle, seule = S.W > 620, W = seule ? 206 : Math.min(640, 192 + S.W / 2 - X + 30), B = X + W;
+    return peint(W + (seule ? 28 : 14), sol + 40, X - 14, 0, (g) => {
+      g.translate(14 - X, 0); bombe(g, `M${X} ${sol + 6}C${X + 10} ${sol * 0.74} ${X + 6} ${sol * 0.46} ${X + 12} ${sol * 0.23}C${X + 14} 64 ${X + 40} 40 ${X + 90} 38${seule ? `H${B - 90}C${B - 40} 40 ${B - 14} 64 ${B - 12} ${sol * 0.23}C${B - 6} ${sol * 0.46} ${B - 10} ${sol * 0.74} ${B} ${sol + 6}` : `H${B + 60}V${sol + 6}`}Z`, [X + W / 2, sol * 0.56, W / 2 + 30, sol * 0.46], c, 0.35);
       flou(g, "#fff2e6", 0.4, 7, 0, 0, () => { g.lineWidth = 11; g.stroke(new Path2D(`M${X + 17} ${sol - 60}C${X + 23} ${sol * 0.7} ${X + 19} ${sol * 0.46} ${X + 25} 150`)); });
       F.forEach(({ y, h }, i) => {
         const x = X + 34, w = 138, t = y - h, q = new Path2D(`M${x} ${y}V${t + 22}Q${x} ${t} ${x + 26} ${t}H${x + w - 26}Q${x + w} ${t} ${x + w} ${t + 22}V${y}Z`), m = PAPIERS[i % 3];
@@ -348235,7 +348289,9 @@ const PEINT = (() => {
       const X0 = 192 - (N * M) / 2, yz = quai - 42;
       /* la ville au loin, puis le quai ; ils défileront au départ */
       const z = Math.max(1, (S.W + 40) / 1100), im = (n, w, h, st) => `<img alt="" draggable="false" src="${IU(n)}" style="position:absolute;max-width:none;width:${w}px;height:${h}px;${st}">`;
-      const cote = { el: met(im("port-fond-" + ville, 1100 * z, 720 * z, "left:0;top:0") + `<div class="abs" style="left:0;top:-300px;width:100%;height:302px;background:${["#cfeee6", "#d2ede5", "#c2eae0", "#b9a6e6"][ville]}"></div><div class="abs" style="left:0;top:${720 * z - 2}px;width:${1100 * z}px;height:600px;background:${["#dcc795", "#e6c3a8", "#d1d1b5"][ville]}"></div>`, "abs rien", `left:${192 - 550 * z}px;top:${quai - 462 * z}px;width:${1100 * z}px;height:0`), w: 0, h: 0 };
+      /* sur un écran large, la côte continue à droite (la même, en miroir) : elle peut défiler elle aussi, sinon le bateau a l'air de rester à quai */
+      const loinC = Math.min((S.W + 74) * 0.5, 460), plusC = loinC > 550 * z - S.W / 2 - 6 ? 2 : 1;
+      const cote = { el: met(im("port-fond-" + ville, 1100 * z, 720 * z, "left:0;top:0") + (plusC > 1 ? im("port-fond-" + ville, 1100 * z, 720 * z, `left:${1100 * z - 1}px;top:0;transform:scaleX(-1)`) : "") + `<div class="abs" style="left:0;top:-300px;width:${plusC * 100}%;height:302px;background:${["#cfeee6", "#d2ede5", "#c2eae0", "#b9a6e6"][ville]}"></div><div class="abs" style="left:0;top:${720 * z - 2}px;width:${1100 * z * plusC}px;height:600px;background:${["#dcc795", "#e6c3a8", "#d1d1b5"][ville]}"></div>`, "abs rien", `left:${192 - 550 * z}px;top:${quai - 462 * z}px;width:${1100 * z}px;height:0`), w: 0, h: 0 };
       // le soir tombe pendant le voyage : ces voiles existent dès le début, seule leur transparence change
       const soir = met("", "abs rien", `${PLEIN()}opacity:0;background:linear-gradient(rgba(74,74,150,.72) 20%,rgba(150,96,150,.5) 62%,rgba(226,140,120,.42))`);
       const sous = met("", "abs rien", `left:${X0}px;top:${quai - 4}px;width:${N * M}px;height:18px;border-radius:50%;background:radial-gradient(closest-side,rgba(70,40,50,.42),rgba(70,40,50,0))`);
@@ -348261,7 +348317,7 @@ const PEINT = (() => {
       const plouf = (o, vague) => { vague || corps(o, [{ scale: "1 1" }, { scale: "1.050 .94" }, { scale: ".985 1.020" }, { scale: "1 1" }], 320); if (calme) return; const d = Math.min(5, 1 + o.F.C.length * (o.l ? 1.200 : 0.7)); for (const e of [vue, ...poses1().map((q) => q.el)]) e.animate([{ translate: "0 0" }, { translate: `0 ${d}px` }, { translate: `0 ${-d * 0.4}px` }, { translate: "0 0" }], { duration: 900, easing: "ease-in-out" }); };
       const ou = (q, o) => [X0 + (q.x + o.F.W / 2) * M, Y0 - q.y * M], au = (o, ms = 450) => { o.pos = null; o.el.style.zIndex = 20; return glisse(o, o.qx, o.qy, k, ms); };
       /* où en est la cale : reprise telle quelle si c'est bien la même ; sinon (une partie d'avant) on recharge ce bateau */
-      const sceau = L.map((o) => o.i + (o.c || "")).join() + sol.join("") + H, retient = () => FIL && FIL.note({ c: sceau, p: O.map((o) => o.pos && [o.pos.x, o.pos.y]) });
+      const sceau = L.map((o) => o.i + (o.c || "")).join() + sol.join("") + H, retient = () => retiens1({ c: sceau, p: O.map((o) => o.pos && [o.pos.x, o.pos.y]) });
       const bon = (o, q, L2 = poses1(o)) => L2.every((p) => CALE.va(o, q, p, p.pos));
       /* la place visée : la plus proche où il tient. Sur un ou deux meubles déjà posés, il prend leur place et ils retournent sur le quai ; sinon, pourquoi pas */
       const vise = (o) => {
@@ -348289,7 +348345,7 @@ const PEINT = (() => {
         if (P0 || fin) return; if (e.target.closest("[data-aide]")) return guet.va(), montre(); const [x, y] = pt(e), o = sousDoigt(x, y); if (!o) return;
         const deja = o.pos; o.pos = null; compte(); zeni(""); clearTimeout(tInd); montreP(); scene.setPointerCapture(e.pointerId); allume(o);
         const neuve = [...["l", "p", "f", "a"].filter((k) => o[k]), o.c && "c"].find((k) => k && !connait("cale-" + k)); if (neuve) apprend("cale-" + neuve), zeni(LECON[neuve], yz, 5000);
-        P0 = { o, deja, id: e.pointerId, x0: x, y0: y, dx: (o.x - x) * 0.5, dy: auDessus(e, 14), bal: tangue(o) }; o.el.style.zIndex = 50; glisse(o, x + P0.dx, y + P0.dy, 1, 150);
+        P0 = { o, deja, id: e.pointerId, x0: x, y0: y, dx: (o.x - x) * 0.5, dy: auDessus(e, 14), bal: tangue(o) }; o.el.style.zIndex = 50; if (estSouris(e)) [P0.dx, P0.dy] = prends1(o, x, y); else glisse(o, x + P0.dx, y + P0.dy, 1, 150);
       };
       scene.onpointermove = (e) => {
         if (!P0 || e.pointerId !== P0.id) return; const { o } = P0, [x, y] = pt(e); if (!P0.va && Math.hypot(x - P0.x0, y - P0.y0) < 6) return; P0.va = 1; o.an && o.an.cancel(); pose(o, x + P0.dx, y + P0.dy, 1); P0.bal.suit(x);
@@ -348314,7 +348370,7 @@ const PEINT = (() => {
         scene.onpointerup = scene.onpointercancel = (e) => { if (!Q0 || e.pointerId !== Q0.id) return; const q = Q0; Q0 = null; q.bal.fin(); if (e.type === "pointerup" && (q.d === undefined || Math.abs(q.d) < 8 || q.d > 50)) return hisse(); pose(anc, x0, y0); tend(); };
       });
       const partir = async (ms) => {
-        fin = true; zeni(""); $("[data-aide]", pil).style.display = "none"; await attends(ms + 700); if (!vit()) return;
+        fin = true; if (couche) couche.fixe = 1; zeni(""); $("[data-aide]", pil).style.display = "none"; await attends(ms + 700); if (!vit()) return;
         for (const o of O) { vue.append(o.el); pose(o, o.x - 192, o.y - Y0, 1); }
         cap.animate([{ translate: "0 0" }, { translate: "0 -18px" }, { translate: "0 0" }], { duration: 420, iterations: calme ? 1 : 3 });
         await attends(700); if (!vit()) return;
@@ -348322,9 +348378,9 @@ const PEINT = (() => {
           await leve(); if (!vit()) return;
           // le bateau reste sous les yeux : la côte s'éloigne, le soir tombe
           pil.style.transition = "opacity .5s"; pil.style.opacity = 0; const d = LQ - 192 + S.W / 2 + 14, fort = FIL.E[FIL.i + 1] === "boutique" ? 0.6 : 1, o3 = { duration: 4200, easing: "cubic-bezier(.45,0,.55,1)", fill: "forwards" };
-          bois.el.style.transform = `translateX(${-d}px)`; cote.el.style.transform = `translateX(${-Math.max(0, Math.min(d * 0.5, 550 * z - S.W / 2 - 6))}px)`;
+          bois.el.style.transform = `translateX(${-d}px)`; cote.el.style.transform = `translateX(${-(plusC > 1 ? loinC : Math.max(0, Math.min(d * 0.5, 550 * z - S.W / 2 - 6)))}px)`;
           if (calme) { soir.style.opacity = penombre.style.opacity = fort; sous.style.opacity = 0; return FIL.fini(); }
-          film = [[bois.el, [{ transform: "none" }, { transform: bois.el.style.transform }], { ...o3, duration: 3000 }], [cote.el, [{ transform: "none" }, { transform: cote.el.style.transform }], o3], [soir, [{ opacity: 0 }, { opacity: fort }], o3], [penombre, [{ opacity: 0 }, { opacity: fort }], o3], [sous, [{ opacity: 1 }, { opacity: 0 }], { ...o3, duration: 900 }]].map(([e, K, q]) => e.animate(K, q));
+          film = [[bois.el, [{ transform: "none" }, { transform: bois.el.style.transform }], { ...o3, duration: S.W > 640 ? 4200 : 3000 }], [cote.el, [{ transform: "none" }, { transform: cote.el.style.transform }], o3], [soir, [{ opacity: 0 }, { opacity: fort }], o3], [penombre, [{ opacity: 0 }, { opacity: fort }], o3], [sous, [{ opacity: 1 }, { opacity: 0 }], { ...o3, duration: 900 }]].map(([e, K, q]) => e.animate(K, q));
           film.push(vue.animate([{ translate: "0 0" }, { translate: "0 5px" }, { translate: "0 -4px" }, { translate: "0 4px" }, { translate: "0 0" }], { duration: 4200, easing: "ease-in-out" }));
           await film[1].finished.catch(() => {}); return vit() && FIL.fini();
         }
@@ -348332,7 +348388,7 @@ const PEINT = (() => {
         if (prete) return prete.fin(victoire); const suit = REGLES.find((r) => r.n === niv + 1), neuf = niv >= (M0().bateau || 0); if (neuf) M0().bateau = niv + 1; const b = recolte("bateau", neuf ? 5 : 1, neuf); CAL.temps("bateau"); JEUX.garde();
         victoire("Bon voyage !", (suit ? "Une nouveauté t’attend !" : "Tout est arrivé entier.") + b, "Niveau suivant", () => { niv++; ouvre("bateau"); }, "Un autre jeu", ferme);
       };
-      if (FIL && FIL.p && FIL.p.c === sceau) O.forEach((o, i) => { const s = FIL.p.p[i], q = s && o.P.find((q) => q.x === s[0] && q.y === s[1]); if (!q || !bon(o, q)) return; o.pos = q; o.el.style.zIndex = 5; pose(o, ...ou(q, o)); });
+      const g0 = reprise(); if (g0 && g0.c === sceau) O.forEach((o, i) => { const s = g0.p[i], q = s && o.P.find((q) => q.x === s[0] && q.y === s[1]); if (!q || !bon(o, q)) return; o.pos = q; o.el.style.zIndex = 5; pose(o, ...ou(q, o)); });
       if (compte()) partir(0);
       const nv = !prete && REGLES.find((r) => r.n === niv), q0 = ["p", "f"].find((k) => L.some((o) => o[k]) && !connait("cale-" + k));
       if (FIL) { if (!fin) zeni(FIL.D.dit && !FIL.p ? FIL.D.dit : q0 ? { p: "Nouveau : les lampes <b>s’accrochent en haut</b> de la cale.", f: "Nouveau : <b>rien sur le fragile</b>." }[q0] : connait("cale") ? "Tout doit entrer dans la cale." : REGLES[0].dit, yz - 8, connait("cale") && !q0 ? 3600 : 0); apprend("cale"); } else if (nv) zeni(nv.dit, yz - 8);
@@ -348444,7 +348500,7 @@ const coquille = (forme, coul, motif) => {
         if (P0 || fini || e.target.closest("button")) return; const [x, y] = pt(e);
         if (timide && timide.cache && Math.abs(x - 300) < 84 && y > W2 - 120) { timide.cache = 0; zeni("« Oh ! Tu m’as trouvé. »", yz, 2200); guet.va(); timide.el.style.zIndex = 16; timide.qx = 216; timide.qy = W2; glisse(timide, 216, W2, 1, 620).then(() => vit() && hop($(".corps", timide.el))); coeurs(290, W2 - 90, 2, "etoile"); return; }
         const o = prends(x, y); if (!o) return; zeni(""); montreVise(null); scene.setPointerCapture(e.pointerId); file.forEach((L) => L.includes(o) && L.splice(L.indexOf(o), 1)); if (o.vide) { const i = tete.indexOf(o); if (i >= 0) tete[i] = null; }
-        P0 = { o, id: e.pointerId, dx: (o.x - x) * 0.6, dy: auDessus(e, Math.min(o.h * 0.5, 40)), bal: tangue(o), x, y }; o.el.style.zIndex = 60; glisse(o, x + P0.dx, y + P0.dy, 1.06, 130);
+        P0 = { o, id: e.pointerId, dx: (o.x - x) * 0.6, dy: auDessus(e, Math.min(o.h * 0.5, 40)), bal: tangue(o), x, y }; o.el.style.zIndex = 60; if (estSouris(e)) [P0.dx, P0.dy] = prends1(o, x, y, 1.06); else glisse(o, x + P0.dx, y + P0.dy, 1.06, 130);
       };
       scene.onpointermove = (e) => {
         if (!P0 || e.pointerId !== P0.id) return; const { o } = P0, [x, y] = pt(e); o.an && o.an.cancel(); pose(o, x + P0.dx, y + P0.dy, 1.06); P0.bal.suit(x); const c = cible(o, o.x, o.y - o.h * 0.4), cle = c ? c.join() : ""; if (cle === P0.cle) return; P0.cle = cle; P0.c = c;
@@ -348458,6 +348514,12 @@ const coquille = (forme, coul, motif) => {
         guet.va(); setTimeout(() => vit() && !P0 && !fini && verifie(), 480);
       };
       if (Z.dit) setTimeout(() => vit() && zeni(Z.dit, yz, nf ? 7000 : 0), 500); else if (nf >= NIV.length) zeni("");
+      /* la fenêtre change de taille (PC) : chacun garde sa place */
+      JEUX.file.garde1 = () => ({ n: nf, f: file.map((L) => L.map((o) => O.indexOf(o))), t: tete.map((o) => V.indexOf(o)), c: !!(timide && !timide.cache), l: !!(tard && !tard.loin) });
+      JEUX.file.remet1 = (g) => {
+        if (g.n !== nf || !vit()) return; if (g.c) (timide.cache = 0), (timide.qx = 216), (timide.qy = W2), (timide.el.style.zIndex = 16), pose(timide, 216, W2); if (g.l) (tard.loin = 0), (tard.qx = 192), (tard.qy = W2 - 30), pose(tard, 192, W2 - 30);
+        g.f.forEach((L, f) => file[f].splice(0, 9, ...L.map((i) => O[i]))); if (Z.trop) g.t.forEach((i, f) => { tete[f] = V[i] || null; tete[f] && pose(tete[f], ...ou(f, 0)); }); range(0);
+      };
       JEUX.file.essai = { Z, O, V, file, tete, rang, montre, timide, W2, fini: () => fini };
     },
   };
@@ -348550,7 +348612,7 @@ const coquille = (forme, coul, motif) => {
           lignes(i, A, "oui"); const ok = !!A[i] && Z.G[i].every((q) => plait(q, A[i], A)); tous = tous && ok; visage(c.el, ok ? "ravi" : A[i] ? "triste" : "neutre"); c.b.classList.toggle("ok", ok);
           if (ok && !c.content && !muet) { hop($(".corps", c.el), 2); hop($(".corps", A[i].el), 2); coeurs(c.cx, YC - A[i].w - 4, 2); } else if (!ok && c.content && !muet) oscille($(".corps", c.el)); c.content = ok;
         });
-        if (FIL && !muet) FIL.note({ c: sceau, A: A.map((o) => (o ? o.i : -1)), p: peinte ? peinte.i : -1 });
+        if (!muet) retiens1({ c: sceau, A: A.map((o) => (o ? o.i : -1)), p: peinte ? peinte.i : -1 });
         if (tous && !fini && !muet) photo();
       };
       const chez = (o, ms = 380) => { o.el.style.zIndex = 12; return glisse(o, o.qx, o.qy, 1, ms); }, sur = (o, i, ms = 260) => { o.el.style.zIndex = 13; return glisse(o, C[i].cx, YC + 2, 1, ms).then(() => vit() && toc(o.w)); };
@@ -348579,7 +348641,7 @@ const coquille = (forme, coul, motif) => {
         const o = proche([...O, ...(pot ? [pot] : [])], x, y, 18), i = client(x, y, 48), bul = i >= 0 && y < YC - 90 && y > YC - 190; P0 = { id: e.pointerId, x, y, o: bul ? null : o || (i >= 0 && y > YC - 90 ? A[i] : null), i: i >= 0 && y > YC - 190 ? i : -1, bul };
       };
       scene.onpointermove = (e) => {
-        if (!P0 || e.pointerId !== P0.id || !P0.o) return; const { o } = P0, [x, y] = pt(e); if (!P0.va) { if (Math.hypot(x - P0.x, y - P0.y) < 9) return; choisit(null); zeni(""); P0.va = 1; P0.bal = tangue(o); P0.dx = (o.x - P0.x) * 0.6; P0.dy = auDessus(e, Math.min(o.h * 0.55, o.y - P0.y + 14)); o.el.style.zIndex = 60; const d = A.indexOf(o); if (d >= 0) nu(C[d]); apercu(o); }
+        if (!P0 || e.pointerId !== P0.id || !P0.o) return; const { o } = P0, [x, y] = pt(e); if (!P0.va) { if (Math.hypot(x - P0.x, y - P0.y) < 9) return; choisit(null); zeni(""); P0.va = 1; P0.bal = tangue(o); P0.dx = (o.x - P0.x) * 0.6; P0.dy = auDessus(e); if (estSouris(e)) [P0.dx, P0.dy] = prends1(o, P0.x, P0.y, 1.06); o.el.style.zIndex = 60; const d = A.indexOf(o); if (d >= 0) nu(C[d]); apercu(o); }
         o.an && o.an.cancel(); pose(o, x + P0.dx, y + P0.dy, 1.06); P0.bal.suit(x); if (!o.pot) { const c = client(x + P0.dx, y); if (c !== P0.c) (P0.c = c), vise(c); } else { const c = proche(O, x, y + 10, 34); if (c !== P0.c) { P0.c && P0.c.el.classList.remove("choisie"); P0.c = c; c && c.el.classList.add("choisie"); } }
       };
       scene.onpointerup = scene.onpointercancel = (e) => {
@@ -348592,7 +348654,7 @@ const coquille = (forme, coul, motif) => {
       };
       /* pendant un déménagement : l'habitant attend au comptoir, et ce qui était déjà donné l'est encore */
       if (FIL) { const h = FIL.D.h.i, l = h === "hippo" ? 27 : 50, q = { el: met(`<div class="flot">${img(h)}</div>`, "pose rien", `width:${l}px;height:${l / T[h]}px;z-index:11`), w: l, h: l / T[h] }; q.el.dataset.hote = 1; pose(q, k > 3 ? 352 : 344, YC - 214); }
-      const g0 = FIL && FIL.p && FIL.p.A && FIL.p.c === sceau ? FIL.p : null; if (g0) { if (g0.p >= 0) (peinte = O[g0.p]), (peinte.coul = Z.pot), ($(".corps", peinte.el).innerHTML = neuf(coquille(peinte.forme, peinte.coul, peinte.motif))); g0.A.forEach((x, i) => (A[i] = x < 0 ? null : O[x])); }
+      const g1 = reprise(), g0 = g1 && g1.A && g1.c === sceau ? g1 : null; if (g0) { if (g0.p >= 0) (peinte = O[g0.p]), (peinte.coul = Z.pot), ($(".corps", peinte.el).innerHTML = neuf(coquille(peinte.forme, peinte.coul, peinte.motif))); g0.A.forEach((x, i) => (A[i] = x < 0 ? null : O[x])); }
       C.forEach((c, i) => { pose(c, -60 - i * 60, YC - 20 * c.k); calme || $(".cr", c.el).animate([{ translate: "0 0" }, { translate: "0 -6px" }, { translate: "0 0" }], { duration: 200, iterations: 6 }); if (A[i]) pose(A[i], c.cx, YC + 2); (A[i] ? dedans(c, A[i], 900 + i * 160) : nu(c, 900 + i * 160)).then(() => vit() && c.b.classList.add("vu")); }); maj(true); if (g0) setTimeout(() => vit() && maj(), 1500);
       const neufs = ["pot", "grande", "autre", "meme"].filter((q) => (q === "pot" ? Z.pot : Z.G.some((g) => g.some((e2) => e2[0] === q)))).find((q) => !connait("bout-" + q));
       setTimeout(() => { if (!vit() || P0 || fini) return; if (neufs) { apprend("bout-" + neufs); if (neufs === "pot") return hop(pot.el), zeni("Nouveau : ce pot repeint <b>une seule coquille</b>. Tu peux changer d’avis.", yz, 8000); return explique(Z.G.findIndex((g) => g.some((e2) => e2[0] === neufs)), 8000); } const mot = FIL && nn === 1 ? "Une escale ! Donne à chacun <b>la coquille qu’il aime</b>." : Z.dit; if (mot) zeni(mot, yz, nb || FIL ? 7000 : 0); else if (!connait("bout-bulle")) apprend("bout-bulle"), zeni("Touche une <b>bulle</b> si un dessin n’est pas clair.", yz, 6000); }, 1300);
@@ -348862,7 +348924,7 @@ const FACADES = (() => {
         for (const q of L) { const k = Math.max(0, Math.abs(px - q.x) - q.w * 0.42) * 6 - zi(q) * 0.4 + (q.g === "tapis" ? 400 : 0); if (k < d) (d = k), (o = q); }
         const surZ = Math.abs(px - Zi.x) < 32 && py < Zi.y + 6 && py > Zi.y - 90 && (!o || zi(o) < +Zi.el.style.zIndex); P0 = { id: e.pointerId, x, y, prend: o, surZ, hub: Math.hypot(px - FZ.x, py - FZ.y) < FZ.r + 12 }; C.setPointerCapture(e.pointerId);
       });
-      const souleve = (o, x, y, e) => { avant(); P0.o = o; if (P0.carte) C.setPointerCapture(e.pointerId); const L = dessus(o); P0.avec = L.map((q) => [q, q.x - o.x, q.y - o.y]); if (Zi.sur === o) { occ++; face("no"); Zi.sur = o; descend().then(() => vit() && setTimeout(() => face(""), 700)); } const de = o.mis; sort(o); o.fil && o.fil.remove(); main.append(o.el, ...L.map((q) => q.el)); o.el.style.zIndex = 5; L.forEach((q) => (q.el.style.zIndex = 6)); P0.bal = tangue(o); const [px, py] = piece([x, y]); P0.dx = de ? (o.x - piece([P0.x, P0.y])[0]) * 0.7 : 0; P0.dy = o.g === "tapis" ? Math.min(o.h * 0.55, 70) : auDessus(e, Math.min(o.h * 0.55, 70)); if (!de) pose(o, px, py + P0.dy, 0.6); P0.t0 = performance.now(); o.halo && o.halo.classList.remove("vu"); tiroir(); rng.classList.add("ouvre"); };
+      const souleve = (o, x, y, e) => { avant(); P0.o = o; if (P0.carte) C.setPointerCapture(e.pointerId); const L = dessus(o); P0.avec = L.map((q) => [q, q.x - o.x, q.y - o.y]); if (Zi.sur === o) { occ++; face("no"); Zi.sur = o; descend().then(() => vit() && setTimeout(() => face(""), 700)); } const de = o.mis; sort(o); o.fil && o.fil.remove(); main.append(o.el, ...L.map((q) => q.el)); o.el.style.zIndex = 5; L.forEach((q) => (q.el.style.zIndex = 6)); P0.bal = tangue(o); const [px, py] = piece([x, y]); P0.dx = de ? (o.x - piece([P0.x, P0.y])[0]) * 0.7 : 0; P0.dy = o.g === "tapis" ? Math.min(o.h * 0.55, 70) : auDessus(e, Math.min(o.h * 0.55, 70)); if (de && estSouris(e)) { const [a, b] = piece([P0.x, P0.y]); P0.dx = o.x - a; P0.dy = o.y - b; P0.t0 = -1e9; } if (!de) pose(o, px, py + P0.dy, 0.6); P0.t0 = P0.t0 || performance.now(); o.halo && o.halo.classList.remove("vu"); tiroir(); rng.classList.add("ouvre"); };
       C.addEventListener("pointermove", (e) => {
         if (!P0 || e.pointerId !== P0.id) return; const [x, y] = pt(e), dx = x - P0.x, dy = y - P0.y;
         if (!P0.o) { if (Math.hypot(dx, dy) < 9 && !P0.glis) return; if (P0.carte) { if (P0.glis || (P0.souris && Math.abs(dx) > Math.abs(dy))) { P0.glis = 1; q$(".rangee").scrollLeft = P0.sl - dx; return; } if (P0.t !== "m" || P0.carte.classList.contains("non") || dy > -6) return; if (plein()) return void (P0 = null); souleve(O[P0.v], x, y, e); } else if (P0.prend && !vis) souleve(P0.prend, x, y, e); else return; }
@@ -348899,6 +348961,7 @@ const FACADES = (() => {
       else if (E.vue === "d" && !vis && !connait("zeni")) setTimeout(() => { if (!vit()) return; apprend("zeni"); dire("Glisse mes meubles où tu veux !", 5200); gagne(6200); }, 1200 + passage);
       if (!dep.pose && !dep.voir && connait("zeni")) gagne(1300 + passage);
       if (z.vue === "nuit" && E.vue === "d") setTimeout(() => vit() && dodo(), 1500);
+      JEUX.zeni.garde1 = () => { JEUX.zeni.va({ ...dep, pose: null, voir: null, on: E.on, vue: E.vue }); }; // la fenêtre change de taille (PC) : même visite, même onglet
       JEUX.zeni.essai = { O, E, Zi, HI, z, lieu, coin, cam, X0, Hd, yT, FZ, peins, sert, occupe: () => !!P0, zi, tiroir, HM };
     },
   };
@@ -349021,6 +349084,7 @@ const FACADES = (() => {
       };
       bas.onclick = (ev) => { const b = ev.target.closest("[data-b]"); if (!b || parti) return; if (b.dataset.b === "fac") return editeur(); loinB ? va(0, Math.min(1400, 500 + Math.abs(O.x) * 0.6)) : chezMoi(); }; pil.onclick = voisins;
       /* ---------- le doigt : glisser parcourt la ville, toucher entre ---------- */
+      JEUX.amis.molette = (d) => vit() && !D0 && !parti && !hausse && va(O.x + d, Math.abs(d) > 30 ? 200 : 0); JEUX.amis.garde1 = () => O.x; JEUX.amis.remet1 = (x) => vit() && va(x);
       let D0 = null; const visite0 = (q) => { JEUX.zeni.compte("visites", +q.el.dataset.hab); setTimeout(() => vit() && !parti && !D0 && JEUX.zeni.offre(), 2300); bond(q); $(".gz", q.el) && !calme && $(".gz", q.el).animate([{ translate: "0 0" }, { translate: "0 -14px" }, { translate: "0 0" }], { duration: 440, iterations: 3 }); dire(q, ["Merci pour le coup de main !", "On est bien, ici !", "Bonjour, toi !"][(q.nb = (q.nb ?? -1) + 1) % 3]); };
       scene.onpointerdown = (ev) => { if (ev.target.closest("button,.pilule") || parti) return; const [x, y] = pt(ev); D0 = { id: ev.pointerId, x, y, x0: O.x, t: performance.now(), sur: ev.target.closest(".lot") }; scene.setPointerCapture(ev.pointerId); };
       scene.onpointermove = (ev) => { if (!D0 || ev.pointerId !== D0.id) return; const [x] = pt(ev); if (!D0.va && Math.abs(x - D0.x) < 9) return; if (!D0.va) { D0.va = 1; D0.x = x; zeni(""); } va(D0.x0 - (x - D0.x)); };

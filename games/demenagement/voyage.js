@@ -153,7 +153,7 @@
     const D = maison(v), E = seul ? [seul] : etapes(v), e = seul || E[i], m = JEUX.memoire();
     JEUX.cadre = D.cadre; FIL = { v, D, E, e, i, seul, pal: durete(v, e), elan: elan(v, durete(v, e)), charge: charge(v),
       /* où l'étape en est, pour la reprendre au même endroit */
-      p: seul ? null : etat().e === e ? etat().p : null, note(p) { if (seul) return; const w = etat(); w.e = e; w.p = p; JEUX.garde(); this.p = p; },
+      p: seul ? null : etat().e === e ? etat().p : null, note(p) { if (seul) return void (this.p = p); const w = etat(); w.e = e; w.p = p; JEUX.garde(); this.p = p; },
       fini() {
         if (seul) { FIL = null; CAL.temps("e-" + e); let k = v + 1; while (e !== "cartons" && !etapes(k).includes(e)) k++; return victoire(ETAPES[e].bravo, "", "Encore une", () => lance(k, 0, e), "Revenir en ville", ferme); }
         const w = etat(); w.p = null; w.i = i + 1;

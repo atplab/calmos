@@ -36,9 +36,10 @@ const PEINT = (() => {
   /* ---------- la maison aux fenêtres ouvertes : F = [{ y, h }] ; le mur part de X et va jusqu'au bord de l'écran ---------- */
   const TEINTES = { theiere: "#efe3cd", phare: "#e79a90", botte: "#e9bf62", arrosoir: "#8fc3c6", tasses: "#eab3bb", malle: "#c7a3d2", temple: "#e3cf9a", fontaine: "#a9d0cc", sablier: "#b98a72", amphore: "#dd9a78", fusee: "#e5a7a0", planete: "#c0aee3", lune: "#e6cfa6", etoile: "#f0cd8a", soucoupe: "#a9cfc9" }, PAPIERS = ["#f3b9ae", "#f3dca6", "#a9d3dd"];
   const maison = (M, F, X, sol) => {
-    const c = TEINTES[M] || TEINTES.malle, W = Math.min(640, 192 + S.W / 2 - X + 30), B = X + W;
-    return peint(W + 14, sol + 40, X - 14, 0, (g) => {
-      g.translate(14 - X, 0); bombe(g, `M${X} ${sol + 6}C${X + 10} ${sol * 0.74} ${X + 6} ${sol * 0.46} ${X + 12} ${sol * 0.23}C${X + 14} 64 ${X + 40} 40 ${X + 90} 38H${B + 60}V${sol + 6}Z`, [X + W / 2, sol * 0.56, W / 2 + 30, sol * 0.46], c, 0.35);
+    /* sur un écran large, elle a son côté droit elle aussi, au lieu d'un mur coupé net */
+    const c = TEINTES[M] || TEINTES.malle, seule = S.W > 620, W = seule ? 206 : Math.min(640, 192 + S.W / 2 - X + 30), B = X + W;
+    return peint(W + (seule ? 28 : 14), sol + 40, X - 14, 0, (g) => {
+      g.translate(14 - X, 0); bombe(g, `M${X} ${sol + 6}C${X + 10} ${sol * 0.74} ${X + 6} ${sol * 0.46} ${X + 12} ${sol * 0.23}C${X + 14} 64 ${X + 40} 40 ${X + 90} 38${seule ? `H${B - 90}C${B - 40} 40 ${B - 14} 64 ${B - 12} ${sol * 0.23}C${B - 6} ${sol * 0.46} ${B - 10} ${sol * 0.74} ${B} ${sol + 6}` : `H${B + 60}V${sol + 6}`}Z`, [X + W / 2, sol * 0.56, W / 2 + 30, sol * 0.46], c, 0.35);
       flou(g, "#fff2e6", 0.4, 7, 0, 0, () => { g.lineWidth = 11; g.stroke(new Path2D(`M${X + 17} ${sol - 60}C${X + 23} ${sol * 0.7} ${X + 19} ${sol * 0.46} ${X + 25} 150`)); });
       F.forEach(({ y, h }, i) => {
         const x = X + 34, w = 138, t = y - h, q = new Path2D(`M${x} ${y}V${t + 22}Q${x} ${t} ${x + 26} ${t}H${x + w - 26}Q${x + w} ${t} ${x + w} ${t + 22}V${y}Z`), m = PAPIERS[i % 3];

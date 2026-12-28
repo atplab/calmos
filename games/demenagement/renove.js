@@ -95,7 +95,7 @@ const renove = (x) => {
   const bas = (e, x0, y0, t) => {
     if (!ouvert || cam.loin) return false; if (P0) return true; guet.va(); const fl = reste().length && salle() && t.closest("[data-f]"); /* une flèche posée sur les algues : un toucher la suit, un geste frotte */ if (!fl && t.closest("[data-f],[data-plan],[data-photo],[data-e],[data-pil]") && y0 < S.H - BANDE) return false;
     const la = y0 > S.H - BANDE, prend = (p) => { P0 = { id: e.pointerId, x: x0, y: y0, souris: e.pointerType === "mouse", ...p }; scene.setPointerCapture(e.pointerId); return true; };
-    if (reste().length) { ep.demo && ep.demo.cancel(); if (la) return prend({ s: 1, bande: 1 }); if (!salle() || y0 - HT > HS + 14) return false; zeni(""); if (fl) return prend({ s: 1, fl: fl.f }); prend({ s: 1, va: 1 }); commence(); EP.an && EP.an.cancel(); essuie(x0, y0, 1); return true; }
+    if (reste().length) { ep.demo && ep.demo.cancel(); if (la) return prend({ s: 1, bande: 1 }); if (!salle() || y0 - HT > HS + 14 || (estSouris(e) && (x0 < 0 || x0 > CW))) return false; zeni(""); if (fl) return prend({ s: 1, fl: fl.f }); prend({ s: 1, va: 1 }); commence(); EP.an && EP.an.cancel(); essuie(x0, y0, 1); return true; }
     if (atelier()) { if (cam.p !== ST.p) return la ? (x.entre(ST.p), true) : false; const m = morceaux.filter((q) => !E.mis.includes(q.k)).map((q) => [Math.hypot(q.X - x0, (q.Y - y0) * 0.8), q]).sort((a, b) => a[0] - b[0])[0]; if (m && (la || m[0] < 40)) { zeni(""); prend({ m: m[1] }); m[1].e.style.zIndex = 57; va(m[1], x0, y0 - (P0.souris ? 0 : 52), GR, 130); P0.t = performance.now(); return true; } }
     return la;
   };

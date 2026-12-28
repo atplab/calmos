@@ -7,8 +7,8 @@ JEUX.cite = {
   jouer() {
     const VI = JEUX.cite.ici(), v0 = VI.v0, NB = VI.n, mem = JEUX.memoire(), moi = partie, vit = () => partie === moi, neuve = mem.neuve ?? null; JEUX.cite.vue = VILLES.indexOf(VI); mem.neuve = null; JEUX.garde();
         const W = VI.W, H = 860, bb = basse(), yc = S.H - bb - 94, haut = yc - 752, yz = yc - 70, bord = (S.W - 384) / 2, xMin = Math.min(0, 384 + bord - W), xMax = bord > (W - 384) / 2 ? (384 - W) / 2 : -bord;
-    const V = met(`<img alt="" src="${IU(VI.fond)}" draggable="false" style="width:${W}px;height:${H}px"><div class="abs" style="left:0;top:${H - 1}px;width:${W}px;height:130px;overflow:hidden"><img alt="" src="${IU(VI.fond)}" draggable="false" style="position:absolute;left:0;top:0;width:${W}px;height:${H}px;transform:scaleY(-1)"></div>`, "abs cite", `width:${W}px;height:${H}px;top:${haut}px`), dans = (h, c, st) => V.appendChild(el(h, c, st));
-    const O = { x: 0 }, lim = (x) => Math.max(Math.min(xMin, xMax), Math.min(Math.max(-bord, xMin) , x));
+    const V = met(`<img alt="" src="${IU(VI.fond)}" draggable="false" style="width:${W}px;height:${H}px"><div class="abs" style="left:0;top:${H - 1}px;width:${W}px;height:130px;overflow:hidden"><img alt="" src="${IU(VI.fond)}" draggable="false" style="position:absolute;left:0;top:0;width:${W}px;height:${H}px;transform:scaleY(-1)"></div>${S.W > W ? [-W + 1, W - 1].map((x) => `<img alt="" src="${IU(VI.fond)}" draggable="false" style="position:absolute;left:${x}px;top:0;max-width:none;width:${W}px;height:${H}px;transform:scaleX(-1)">`).join("") : ""}`, "abs cite", `width:${W}px;height:${H}px;top:${haut}px`), dans = (h, c, st) => V.appendChild(el(h, c, st));
+    const O = { x: 0 }, lim = (x) => S.W > W ? (384 - W) / 2 : Math.max(Math.min(xMin, xMax), Math.min(Math.max(-bord, xMin) , x));
     /* hors de l'écran, un habitant ne flotte pas : rien ne tourne pour rien, et il ne garde pas de calque en mémoire */
     const eveille = (x0) => { const a = -Math.max(x0, O.x) - bord - 110, b = -Math.min(x0, O.x) + 384 + bord + 110; for (const g of GENS) { const dort = Math.max(g.x0, g.x) < a || Math.min(g.x0, g.x) > b; if (dort !== g.dort) g.el.firstChild.classList.toggle("dort", (g.dort = dort)); } };
     const va = (x, ms = 0) => { const x0 = O.x; O.x = lim(x); eveille(ms ? x0 : O.x); V.style.transition = ms && !calme ? `transform ${ms}ms cubic-bezier(.3,.6,.3,1)` : "none"; V.style.transform = `translateX(${O.x}px)`; };
@@ -46,7 +46,7 @@ JEUX.cite = {
     };
     setTimeout(visite, neuve === null ? 1600 : 5200);
     /* le doigt : glisser parcourt la ville, toucher entre dans une maison */
-    let D0 = null;
+    let D0 = null; JEUX.cite.molette = (d) => vit() && !D0 && va(O.x - d, Math.abs(d) > 30 ? 200 : 0); JEUX.cite.garde1 = () => O.x; JEUX.cite.remet1 = (x) => vit() && va(x);
     scene.onpointerdown = (e) => { if (e.target.closest("button")) return; const [x, y] = pt(e); D0 = { id: e.pointerId, x, y, x0: O.x, t: performance.now(), sur: e.target.closest("[data-maison],[data-cadeau],[data-suivant],[data-place]") }; scene.setPointerCapture(e.pointerId); };
     scene.onpointermove = (e) => { if (!D0 || e.pointerId !== D0.id) return; const [x] = pt(e); if (!D0.va && Math.abs(x - D0.x) < 9) return; D0.va = 1; va(D0.x0 + x - D0.x); };
     scene.onpointerup = scene.onpointercancel = (e) => {

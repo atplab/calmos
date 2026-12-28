@@ -136,6 +136,8 @@
       O.forEach((o, i) => { if (i < cur) { pose(o, 318, F[i].y); F[i].plein = 1; FE[i].e.style.opacity = 0; o.el.style.zIndex = 8; o.el.style.pointerEvents = "none"; } else if (i > cur) pose(o, 40 + (i - cur - 1) * 52, S.H - 60 + (i - cur) * 2, 0.4); }); pose(O[cur], XO, sol - 6); outils(); dire(cur); requestAnimationFrame(boucle);
       const lot = PL[0].n && !connait("bulles-n"); if (lot) apprend("bulles-n");
       zeni(lot ? "Nouveau : les bulles sont <b>comptées</b>. Partage-les bien entre les deux côtés." : "Accroche des <b>bulles</b> des deux côtés : plus il y en a, plus il monte. Touche une bulle pour l’éclater.", sol - 210 > 330 ? sol - 96 : sol - 90);
+      /* la fenêtre change de taille (PC) : les bulles déjà accrochées le restent */
+      JEUX.bulles.garde1 = () => ({ cur, L: cur < O.length ? O[cur].b.map((b) => [b.t, b.c]) : [] }); JEUX.bulles.remet1 = (g) => { if (vit() && g.cur === cur && cur < O.length) g.L.forEach(([t, c]) => accroche(neuve(t, ...crochet(c, -30)), c)); };
       JEUX.bulles.essai = { O, PL, F, u, sol, gen, partage, etat: () => ({ cur, h, inc, vh, entre }), XO };
     },
   };
@@ -243,9 +245,9 @@
       const guet = veille(() => { if (P0 || fini) return false; if (FIL.elan <= 0.4) return aide(); zeni("Besoin d’un coup de main ? Touche <b>Indice</b>.", S.H - 176, 4000); }, FIL.elan > 0.4 ? 75000 : 32000);
       const cible = (x, y) => { const l = R.find((q) => y > q.y - 4 && y < q.y + pasR - 4); if (!l) return null; const [a, b] = CA.filter((c) => c.l === l); if (x > 166) return Math.abs(x - a.x) < Math.abs(x - b.x) ? a : b; return !a.o || a.o === P0.o ? a : !b.o || b.o === P0.o ? b : a; };
       scene.onpointerdown = (e) => { if (P0 || fini || e.target.closest("button")) return; const [x, y] = pt(e), t = proche(B, x, y, 14); if (!t) return montre(null); P0 = { o: t, x, y, id: e.pointerId }; scene.setPointerCapture(e.pointerId); };
-      scene.onpointermove = (e) => { if (!P0 || e.pointerId !== P0.id) return; const [x, y] = pt(e), o = P0.o; if (!P0.va && Math.hypot(x - P0.x, y - P0.y) < 9) return; if (!P0.va) { P0.va = 1; montre(null); zeni(""); o.el.style.zIndex = 40; } o.an && o.an.cancel(); pose(o, x, y + auDessus(e, CH * 0.45), 1); const c = cible(x, y - 20); CA.forEach((q) => q.e.classList.toggle("vu", q === c)); };
+      scene.onpointermove = (e) => { if (!P0 || e.pointerId !== P0.id) return; const [x, y] = pt(e), o = P0.o; if (!P0.va && Math.hypot(x - P0.x, y - P0.y) < 9) return; if (!P0.va) { P0.va = 1; montre(null); zeni(""); o.el.style.zIndex = 40; } const so = estSouris(e); if (so && !P0.d) P0.d = prends1(o, P0.x, P0.y); o.an && o.an.cancel(); so ? pose(o, x + P0.d[0], y + P0.d[1], 1) : pose(o, x, y + auDessus(e), 1); const c = so ? cible(o.x, o.y - o.h / 2) : cible(x, y - 20); CA.forEach((q) => q.e.classList.toggle("vu", q === c)); };
       scene.onpointerup = scene.onpointercancel = (e) => {
-        if (!P0 || e.pointerId !== P0.id) return; const { o, va: b } = P0, [x, y] = pt(e), c = b && e.type === "pointerup" ? cible(x, y - 20) : null; P0 = null; CA.forEach((q) => q.e.classList.remove("vu"));
+        if (!P0 || e.pointerId !== P0.id) return; const { o, va: b } = P0, [x, y] = pt(e), c = b && e.type === "pointerup" ? (estSouris(e) ? cible(o.x, o.y - o.h / 2) : cible(x, y - 20)) : null; P0 = null; CA.forEach((q) => q.e.classList.remove("vu"));
         if (!b) return zeni(""), montre(ouvert === o ? null : o); guet.va();
         if (b && e.type !== "pointerup") return va(o, o.c); if (!c) (va(o, null), note(), verifie()); else { const x2 = c.o, de = o.c; if (x2 && x2 !== o) { o.c && (o.c.o = null); o.c = null; va(x2, de); } va(o, c, 240); toc(80); note(); verifie(); }
       };

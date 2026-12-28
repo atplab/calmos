@@ -129,7 +129,9 @@
       const X0 = 192 - (N * M) / 2, yz = quai - 42;
       /* la ville au loin, puis le quai ; ils défileront au départ */
       const z = Math.max(1, (S.W + 40) / 1100), im = (n, w, h, st) => `<img alt="" draggable="false" src="${IU(n)}" style="position:absolute;max-width:none;width:${w}px;height:${h}px;${st}">`;
-      const cote = { el: met(im("port-fond-" + ville, 1100 * z, 720 * z, "left:0;top:0") + `<div class="abs" style="left:0;top:-300px;width:100%;height:302px;background:${["#cfeee6", "#d2ede5", "#c2eae0", "#b9a6e6"][ville]}"></div><div class="abs" style="left:0;top:${720 * z - 2}px;width:${1100 * z}px;height:600px;background:${["#dcc795", "#e6c3a8", "#d1d1b5"][ville]}"></div>`, "abs rien", `left:${192 - 550 * z}px;top:${quai - 462 * z}px;width:${1100 * z}px;height:0`), w: 0, h: 0 };
+      /* sur un écran large, la côte continue à droite (la même, en miroir) : elle peut défiler elle aussi, sinon le bateau a l'air de rester à quai */
+      const loinC = Math.min((S.W + 74) * 0.5, 460), plusC = loinC > 550 * z - S.W / 2 - 6 ? 2 : 1;
+      const cote = { el: met(im("port-fond-" + ville, 1100 * z, 720 * z, "left:0;top:0") + (plusC > 1 ? im("port-fond-" + ville, 1100 * z, 720 * z, `left:${1100 * z - 1}px;top:0;transform:scaleX(-1)`) : "") + `<div class="abs" style="left:0;top:-300px;width:${plusC * 100}%;height:302px;background:${["#cfeee6", "#d2ede5", "#c2eae0", "#b9a6e6"][ville]}"></div><div class="abs" style="left:0;top:${720 * z - 2}px;width:${1100 * z * plusC}px;height:600px;background:${["#dcc795", "#e6c3a8", "#d1d1b5"][ville]}"></div>`, "abs rien", `left:${192 - 550 * z}px;top:${quai - 462 * z}px;width:${1100 * z}px;height:0`), w: 0, h: 0 };
       // le soir tombe pendant le voyage : ces voiles existent dès le début, seule leur transparence change
       const soir = met("", "abs rien", `${PLEIN()}opacity:0;background:linear-gradient(rgba(74,74,150,.72) 20%,rgba(150,96,150,.5) 62%,rgba(226,140,120,.42))`);
       const sous = met("", "abs rien", `left:${X0}px;top:${quai - 4}px;width:${N * M}px;height:18px;border-radius:50%;background:radial-gradient(closest-side,rgba(70,40,50,.42),rgba(70,40,50,0))`);
@@ -155,7 +157,7 @@
       const plouf = (o, vague) => { vague || corps(o, [{ scale: "1 1" }, { scale: "1.050 .94" }, { scale: ".985 1.020" }, { scale: "1 1" }], 320); if (calme) return; const d = Math.min(5, 1 + o.F.C.length * (o.l ? 1.200 : 0.7)); for (const e of [vue, ...poses1().map((q) => q.el)]) e.animate([{ translate: "0 0" }, { translate: `0 ${d}px` }, { translate: `0 ${-d * 0.4}px` }, { translate: "0 0" }], { duration: 900, easing: "ease-in-out" }); };
       const ou = (q, o) => [X0 + (q.x + o.F.W / 2) * M, Y0 - q.y * M], au = (o, ms = 450) => { o.pos = null; o.el.style.zIndex = 20; return glisse(o, o.qx, o.qy, k, ms); };
       /* où en est la cale : reprise telle quelle si c'est bien la même ; sinon (une partie d'avant) on recharge ce bateau */
-      const sceau = L.map((o) => o.i + (o.c || "")).join() + sol.join("") + H, retient = () => FIL && FIL.note({ c: sceau, p: O.map((o) => o.pos && [o.pos.x, o.pos.y]) });
+      const sceau = L.map((o) => o.i + (o.c || "")).join() + sol.join("") + H, retient = () => retiens1({ c: sceau, p: O.map((o) => o.pos && [o.pos.x, o.pos.y]) });
       const bon = (o, q, L2 = poses1(o)) => L2.every((p) => CALE.va(o, q, p, p.pos));
       /* la place visée : la plus proche où il tient. Sur un ou deux meubles déjà posés, il prend leur place et ils retournent sur le quai ; sinon, pourquoi pas */
       const vise = (o) => {
@@ -183,7 +185,7 @@
         if (P0 || fin) return; if (e.target.closest("[data-aide]")) return guet.va(), montre(); const [x, y] = pt(e), o = sousDoigt(x, y); if (!o) return;
         const deja = o.pos; o.pos = null; compte(); zeni(""); clearTimeout(tInd); montreP(); scene.setPointerCapture(e.pointerId); allume(o);
         const neuve = [...["l", "p", "f", "a"].filter((k) => o[k]), o.c && "c"].find((k) => k && !connait("cale-" + k)); if (neuve) apprend("cale-" + neuve), zeni(LECON[neuve], yz, 5000);
-        P0 = { o, deja, id: e.pointerId, x0: x, y0: y, dx: (o.x - x) * 0.5, dy: auDessus(e, 14), bal: tangue(o) }; o.el.style.zIndex = 50; glisse(o, x + P0.dx, y + P0.dy, 1, 150);
+        P0 = { o, deja, id: e.pointerId, x0: x, y0: y, dx: (o.x - x) * 0.5, dy: auDessus(e, 14), bal: tangue(o) }; o.el.style.zIndex = 50; if (estSouris(e)) [P0.dx, P0.dy] = prends1(o, x, y); else glisse(o, x + P0.dx, y + P0.dy, 1, 150);
       };
       scene.onpointermove = (e) => {
         if (!P0 || e.pointerId !== P0.id) return; const { o } = P0, [x, y] = pt(e); if (!P0.va && Math.hypot(x - P0.x0, y - P0.y0) < 6) return; P0.va = 1; o.an && o.an.cancel(); pose(o, x + P0.dx, y + P0.dy, 1); P0.bal.suit(x);
@@ -208,7 +210,7 @@
         scene.onpointerup = scene.onpointercancel = (e) => { if (!Q0 || e.pointerId !== Q0.id) return; const q = Q0; Q0 = null; q.bal.fin(); if (e.type === "pointerup" && (q.d === undefined || Math.abs(q.d) < 8 || q.d > 50)) return hisse(); pose(anc, x0, y0); tend(); };
       });
       const partir = async (ms) => {
-        fin = true; zeni(""); $("[data-aide]", pil).style.display = "none"; await attends(ms + 700); if (!vit()) return;
+        fin = true; if (couche) couche.fixe = 1; zeni(""); $("[data-aide]", pil).style.display = "none"; await attends(ms + 700); if (!vit()) return;
         for (const o of O) { vue.append(o.el); pose(o, o.x - 192, o.y - Y0, 1); }
         cap.animate([{ translate: "0 0" }, { translate: "0 -18px" }, { translate: "0 0" }], { duration: 420, iterations: calme ? 1 : 3 });
         await attends(700); if (!vit()) return;
@@ -216,9 +218,9 @@
           await leve(); if (!vit()) return;
           // le bateau reste sous les yeux : la côte s'éloigne, le soir tombe
           pil.style.transition = "opacity .5s"; pil.style.opacity = 0; const d = LQ - 192 + S.W / 2 + 14, fort = FIL.E[FIL.i + 1] === "boutique" ? 0.6 : 1, o3 = { duration: 4200, easing: "cubic-bezier(.45,0,.55,1)", fill: "forwards" };
-          bois.el.style.transform = `translateX(${-d}px)`; cote.el.style.transform = `translateX(${-Math.max(0, Math.min(d * 0.5, 550 * z - S.W / 2 - 6))}px)`;
+          bois.el.style.transform = `translateX(${-d}px)`; cote.el.style.transform = `translateX(${-(plusC > 1 ? loinC : Math.max(0, Math.min(d * 0.5, 550 * z - S.W / 2 - 6)))}px)`;
           if (calme) { soir.style.opacity = penombre.style.opacity = fort; sous.style.opacity = 0; return FIL.fini(); }
-          film = [[bois.el, [{ transform: "none" }, { transform: bois.el.style.transform }], { ...o3, duration: 3000 }], [cote.el, [{ transform: "none" }, { transform: cote.el.style.transform }], o3], [soir, [{ opacity: 0 }, { opacity: fort }], o3], [penombre, [{ opacity: 0 }, { opacity: fort }], o3], [sous, [{ opacity: 1 }, { opacity: 0 }], { ...o3, duration: 900 }]].map(([e, K, q]) => e.animate(K, q));
+          film = [[bois.el, [{ transform: "none" }, { transform: bois.el.style.transform }], { ...o3, duration: S.W > 640 ? 4200 : 3000 }], [cote.el, [{ transform: "none" }, { transform: cote.el.style.transform }], o3], [soir, [{ opacity: 0 }, { opacity: fort }], o3], [penombre, [{ opacity: 0 }, { opacity: fort }], o3], [sous, [{ opacity: 1 }, { opacity: 0 }], { ...o3, duration: 900 }]].map(([e, K, q]) => e.animate(K, q));
           film.push(vue.animate([{ translate: "0 0" }, { translate: "0 5px" }, { translate: "0 -4px" }, { translate: "0 4px" }, { translate: "0 0" }], { duration: 4200, easing: "ease-in-out" }));
           await film[1].finished.catch(() => {}); return vit() && FIL.fini();
         }
@@ -226,7 +228,7 @@
         if (prete) return prete.fin(victoire); const suit = REGLES.find((r) => r.n === niv + 1), neuf = niv >= (M0().bateau || 0); if (neuf) M0().bateau = niv + 1; const b = recolte("bateau", neuf ? 5 : 1, neuf); CAL.temps("bateau"); JEUX.garde();
         victoire("Bon voyage !", (suit ? "Une nouveauté t’attend !" : "Tout est arrivé entier.") + b, "Niveau suivant", () => { niv++; ouvre("bateau"); }, "Un autre jeu", ferme);
       };
-      if (FIL && FIL.p && FIL.p.c === sceau) O.forEach((o, i) => { const s = FIL.p.p[i], q = s && o.P.find((q) => q.x === s[0] && q.y === s[1]); if (!q || !bon(o, q)) return; o.pos = q; o.el.style.zIndex = 5; pose(o, ...ou(q, o)); });
+      const g0 = reprise(); if (g0 && g0.c === sceau) O.forEach((o, i) => { const s = g0.p[i], q = s && o.P.find((q) => q.x === s[0] && q.y === s[1]); if (!q || !bon(o, q)) return; o.pos = q; o.el.style.zIndex = 5; pose(o, ...ou(q, o)); });
       if (compte()) partir(0);
       const nv = !prete && REGLES.find((r) => r.n === niv), q0 = ["p", "f"].find((k) => L.some((o) => o[k]) && !connait("cale-" + k));
       if (FIL) { if (!fin) zeni(FIL.D.dit && !FIL.p ? FIL.D.dit : q0 ? { p: "Nouveau : les lampes <b>s’accrochent en haut</b> de la cale.", f: "Nouveau : <b>rien sur le fragile</b>." }[q0] : connait("cale") ? "Tout doit entrer dans la cale." : REGLES[0].dit, yz - 8, connait("cale") && !q0 ? 3600 : 0); apprend("cale"); } else if (nv) zeni(nv.dit, yz - 8);

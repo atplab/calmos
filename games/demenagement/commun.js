@@ -45,6 +45,8 @@ const taille = () => {
   scene.style.cssText = `width:384px;height:${S.H}px;transform:translate(${S.x}px,0) scale(${s})`;
 };
 const pt = (e) => [(e.clientX - S.x) / S.s, e.clientY / S.s];
+/* sur ordinateur (pas un téléphone ni une tablette) : on joue à la souris, et sur un écran large on voit autour de la scène (les pièces voisines, toute la ville) */
+const PC = !Appareil.tactile(), estSouris = (e) => e.pointerType === "mouse";
 /* chaque dessin posé reçoit ses propres identifiants : une copie cachée ailleurs (l'accueil) ne casse pas ses dégradés ni ses découpes */
 const neuf = (h) => { const k = "_" + (++nid).toString(36); return h.replace(/\bid="([^"]+)"/g, `id="$1${k}"`).replace(/url\(#([^)]+)\)/g, `url(#$1${k})`); };
 const el = (html, cls = "", st = "") => {
@@ -84,7 +86,15 @@ const tangue = (o) => {
   return { suit(x) { const t = performance.now(); if (x0 !== null && t > tp) vx = vx * 0.6 + (0.4 * (x - x0) * 1000) / (t - tp); x0 = x; tp = t; }, fin() { on = false; } };
 };
 /* tenu au doigt, un objet flotte au-dessus du pouce au lieu d'être dessous ; à la souris, il reste sous la flèche. bas : où se tient son bas, sous le pointeur */
-const auDessus = (e, bas) => (e.pointerType === "mouse" ? bas : -28);
+const auDessus = (e, bas) => (estSouris(e) ? bas : -28);
+/* à la souris, on tient l'objet exactement par où on l'a pris, même s'il était en route : il ne saute jamais sous la flèche. S'il change de
+   taille (k : celle qu'il aura en main), il grandit autour de la flèche. Rend l'écart à garder entre la flèche et l'objet */
+const prends1 = (o, x, y, k = 1) => {
+  const m = new DOMMatrix(getComputedStyle(o.el).transform), k0 = Math.hypot(m.a, m.b) || 1, dx = ((m.e + o.w / 2 - x) / k0) * k, dy = ((m.f + o.h - y) / k0) * k, c = $(".corps", o.el);
+  o.an && o.an.cancel(); pose(o, x + dx, y + dy, k);
+  if (!calme && c && Math.abs(k0 - k) > 0.02) { const og = `${50 - (dx / (o.w * k)) * 100}% ${100 - (dy / (o.h * k)) * 100}%`; c.animate([{ scale: k0 / k, transformOrigin: og }, { scale: 1, transformOrigin: og }], { duration: 150, easing: "ease-out" }); }
+  return [dx, dy];
+};
 /* un petit toc doux et une légère vibration quand un objet se pose */
 const toc = (w = 100) => { CAL.vib(9); const A = CAL.sons(); if (!A) return; const [c, sortie] = A, o = c.createOscillator(), g = c.createGain(), t = c.currentTime + 0.01, f = Math.max(150, 300 - w * 0.8); o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 0.6, t + 0.12); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.11, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0006, t + 0.2); o.connect(g).connect(sortie); o.start(t); o.stop(t + 0.22); };
 /* un passage se regarde en entier, ou s'accélère d'un toucher */
@@ -144,7 +154,7 @@ const batis = (id) => {
   enCours = id; partie++; aVenir = [];
   $("#jeu").hidden = false;
   cache(); if (couche) { scene.onpointerdown = scene.onpointermove = scene.onpointerup = scene.onpointercancel = null; scene.id = ""; }
-  couche = document.createElement("div"); couche.className = "couche arrive"; couche.style.opacity = VOILE; couche.innerHTML = '<div class="fond"></div><div class="scene" id="scene"></div>'; $("#jeu").insertBefore(couche, $("header")); scene = $(".scene", couche); taille(); dit = null;
+  couche = document.createElement("div"); couche.className = "couche arrive"; couche.style.opacity = VOILE; couche.innerHTML = '<div class="fond"></div><div class="scene" id="scene"></div>'; $("#jeu").insertBefore(couche, $("header")); scene = $(".scene", couche); taille(); couche.forme = [S.W, S.H]; dernier = null; dit = null;
   const J = JEUX[id]; 
   $("#refaire").style.visibility = "";
   $("#nom").textContent = FIL && !FIL.libre ? JEUX.voyage.noms[id].nom : FIL ? FIL.nom : J.nom; $(".fond", couche).innerHTML = neuf(J.fond()); if (FIL && !FIL.seul && !FIL.libre) $("#niv").innerHTML = `<span class="etapes" role="img" aria-label="Étape ${FIL.i + 1} sur ${FIL.E.length}">${FIL.E.map((_, i) => `<i class="${i < FIL.i ? "fait" : i === FIL.i ? "ici" : ""}"></i>`).join("")}</span>`; else $("#niv").textContent = FIL && FIL.seul ? "Une étape seule" : J.niv ? J.niv() : "";
@@ -233,7 +243,42 @@ const recul = () => { if (PAS) return CAL.enPanne() && CAL.sort(); const f = [..
 $("#refaire").onclick = () => { if (PAS) return; const J = JEUX[enCours]; FIL && FIL.note(null); J.efface && J.efface(); ouvre(enCours); };
 $("#jeu").addEventListener("pointerdown", accelere);
 let lw = innerWidth;
-addEventListener("resize", () => { if (!enCours || !couche) return; if (innerWidth !== lw) { lw = innerWidth; ouvre(enCours); } else taille(); });
+/* ce qu'un jeu seul a déjà fait, gardé seulement le temps de refaire l'écran à la nouvelle taille de la fenêtre (PC) */
+let dernier = null, repris = null, tFen = 0;
+const retiens1 = (p) => (FIL ? FIL.note(p) : (dernier = p)), reprise = () => (FIL ? FIL.p : repris);
+/* PC : pendant qu'on tire le bord de la fenêtre, la scène change seulement d'échelle, rien ne bouge ni ne recommence. Une fois la fenêtre
+   posée, on la refait une seule fois à sa vraie taille, si elle a vraiment changé de forme et que rien n'est en main ni en train de passer */
+const suitFenetre = () => {
+  const w = innerWidth, h = innerHeight, H = S.H, s = Math.min(w / 384, h / H); S = { s, W: w / s, H, x: (w - 384 * s) / 2 };
+  CAL.hote.style.setProperty("--vw", w / 100 + "px"); scene.style.transform = `translate(${S.x}px,0) scale(${s})`; clearTimeout(tFen); tFen = setTimeout(refait, 260);
+};
+const refait = () => {
+  if (!enCours || !couche || couche.fixe) return; const w = innerWidth, h = innerHeight, s = Math.min(w / 384, h / 664), f = couche.forme; if (Math.abs(f[0] - w / s) < 3 && Math.abs(f[1] - h / s) < 3) return;
+  if (vic.classList.contains("vu") || RAC.querySelector(".voilef.vu,.voile.vu")) return; // un panneau est ouvert, ou une fin se joue (couche.fixe) : l'écran suivant aura la bonne taille
+  if (PAS || tenu !== null) return void (tFen = setTimeout(refait, 260));
+  repris = dernier; const o = JEUX[enCours].garde1 && JEUX[enCours].garde1(); try { ouvre(enCours); } finally { dernier = repris; repris = null; } JEUX[enCours].remet1 && o !== undefined && JEUX[enCours].remet1(o);
+};
+addEventListener("resize", () => { if (!enCours || !couche) return; if (PC) return suitFenetre(); if (innerWidth !== lw) { lw = innerWidth; ouvre(enCours); } else taille(); });
+
+/* ---------- la souris ----------
+   Seul le bouton gauche joue ; le navigateur n'emporte jamais une image ; un bouton relâché sans qu'on l'ait su (hors de la fenêtre, un autre
+   logiciel passé devant) lâche l'objet ; la molette parcourt la ville et les pièces (JEUX[écran].molette) */
+let tenu = null;
+{
+  const j = $("#jeu"), lache1 = (e) => { tenu = null; const o = { bubbles: true, pointerId: e.pointerId, pointerType: "mouse", clientX: e.clientX, clientY: e.clientY }; (sur && sur.isConnected ? sur : scene).dispatchEvent(new PointerEvent("pointercancel", o)); }; let sur = null;
+  j.addEventListener("dragstart", (e) => e.preventDefault());
+  j.addEventListener("pointerdown", (e) => { if (!estSouris(e)) return; if (e.button) { e.stopPropagation(); return void e.preventDefault(); } tenu = e.pointerId; sur = e.target; }, true);
+  j.addEventListener("pointermove", (e) => { if (!estSouris(e)) return; if (tenu === e.pointerId && !(e.buttons & 1)) lache1(e); }, true);
+  for (const t of ["pointerup", "pointercancel"]) j.addEventListener(t, (e) => { if (estSouris(e)) tenu = null; }, true);
+  let cumul = 0, tMol = 0;
+  j.addEventListener("wheel", (e) => {
+    if (e.ctrlKey || PAS || tenu !== null || !enCours) return; const J = JEUX[enCours], u = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? 400 : 1, dx = e.deltaX * u, dy = e.deltaY * u;
+    for (let n = e.target; n && n !== j; n = n.parentElement) { const o = getComputedStyle(n); if (/auto|scroll/.test(o.overflowY) && n.scrollHeight - n.clientHeight > 2) return; if (/auto|scroll/.test(o.overflowX) && n.scrollWidth - n.clientWidth > 2) return void (dx || (n.scrollLeft += dy)); }
+    if (e.target.closest(".voilef,.voile") || !J || !J.molette) return; if (!J.crans) return J.molette((dx || dy) / S.s);
+    /* une pièce à la fois : un cran de molette, ou un vrai geste au pavé tactile, puis un temps mort */
+    const t = performance.now(), d = Math.abs(dx) > Math.abs(dy) ? dx : dy; if (t - tMol < 480) return (cumul = 0); cumul = cumul * d < 0 ? d : cumul + d; if (Math.abs(cumul) < 60) return; tMol = t; cumul = 0; J.molette(Math.abs(dx) > Math.abs(dy) ? Math.sign(d) : 0, Math.abs(dx) > Math.abs(dy) ? 0 : Math.sign(d));
+  }, { passive: true });
+}
 
 /* fonds d'eau et de sable, étirés à tout l'écran */
 const eau = (haut, bas, plus = "") => `<svg preserveAspectRatio="xMidYMax slice" viewBox="0 0 400 800"><defs><linearGradient id="fe" x2="0" y2="1"><stop stop-color="${haut[0]}"/><stop offset=".55" stop-color="${haut[1]}"/><stop offset="1" stop-color="${haut[2]}"/></linearGradient><linearGradient id="fs" x2="0" y2="1"><stop stop-color="${bas[0]}"/><stop offset="1" stop-color="${bas[1]}"/></linearGradient></defs><rect x="-1200" y="-800" width="2800" height="1700" fill="url(#fe)"/>${plus}</svg>`;

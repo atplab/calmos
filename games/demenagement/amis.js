@@ -103,6 +103,7 @@
       };
       bas.onclick = (ev) => { const b = ev.target.closest("[data-b]"); if (!b || parti) return; if (b.dataset.b === "fac") return editeur(); loinB ? va(0, Math.min(1400, 500 + Math.abs(O.x) * 0.6)) : chezMoi(); }; pil.onclick = voisins;
       /* ---------- le doigt : glisser parcourt la ville, toucher entre ---------- */
+      JEUX.amis.molette = (d) => vit() && !D0 && !parti && !hausse && va(O.x + d, Math.abs(d) > 30 ? 200 : 0); JEUX.amis.garde1 = () => O.x; JEUX.amis.remet1 = (x) => vit() && va(x);
       let D0 = null; const visite0 = (q) => { JEUX.zeni.compte("visites", +q.el.dataset.hab); setTimeout(() => vit() && !parti && !D0 && JEUX.zeni.offre(), 2300); bond(q); $(".gz", q.el) && !calme && $(".gz", q.el).animate([{ translate: "0 0" }, { translate: "0 -14px" }, { translate: "0 0" }], { duration: 440, iterations: 3 }); dire(q, ["Merci pour le coup de main !", "On est bien, ici !", "Bonjour, toi !"][(q.nb = (q.nb ?? -1) + 1) % 3]); };
       scene.onpointerdown = (ev) => { if (ev.target.closest("button,.pilule") || parti) return; const [x, y] = pt(ev); D0 = { id: ev.pointerId, x, y, x0: O.x, t: performance.now(), sur: ev.target.closest(".lot") }; scene.setPointerCapture(ev.pointerId); };
       scene.onpointermove = (ev) => { if (!D0 || ev.pointerId !== D0.id) return; const [x] = pt(ev); if (!D0.va && Math.abs(x - D0.x) < 9) return; if (!D0.va) { D0.va = 1; D0.x = x; zeni(""); } va(D0.x0 - (x - D0.x)); };
