@@ -7,9 +7,10 @@
            r = le plus récent gagne (heure locale sync:kt) : sac de pêche, style choisi, tutoriels éteints…
            e = étoiles par niveau (la plus grande par case)   m = moments de calme d’Escale (totaux les plus grands,
            série du jour le plus récent)   j = jardin (le plus avancé, xp ; à égalité le plus récent)
+           d = déménagement (dg:s) : la ville la plus avancée ; à égalité la plus récente ; maisons aidées et visites réunies
            a = calendrier de l'avent { d: { jour: 1 } } (union des cases ouvertes)
            p = pierres trouvées à Ricochets (une ligne par pierre)
-           r, e, m et j voyagent avec leur heure : [valeur, heure]. Avant, e, m et j suivaient « r » : un jardin vide
+           r, e, m, j et d voyagent avec leur heure : [valeur, heure]. Avant, e, m et j suivaient « r » : un jardin vide
            ouvert sur un autre appareil effaçait le vrai.
    Compteurs (Motuiles coups, Carcaché manches…) : le plus grand, donc deux appareils joués en même temps
    ne s'additionnent pas ; aucun ne recule. */
@@ -37,12 +38,13 @@ const KXT = [
   [/^jd$/, "j"],
   [/^av:(z|vu|m|fi|f2|fn|fj|fc|an)$/, "n"],
   [/^av:b$/, "u"], // les niveaux de l'aventure déjà payés en bulles
+  [/^dg:s$/, "d"],
 ];
 const kxType = (k) => {
   for (const [re, t] of KXT) if (re.test(k)) return t;
   return "";
 };
-const kxH = (t) => /^[remj]$/.test(t); // types qui voyagent avec leur heure
+const kxH = (t) => /^[remjd]$/.test(t); // types qui voyagent avec leur heure
 const KX = (() => {
   const num = (v) => (true === v ? 1 : false === v || null == v ? 0 : +v);
   const isNum = (v) => "boolean" == typeof v || ("number" == typeof v && isFinite(v));
@@ -92,6 +94,22 @@ const KX = (() => {
         const a = +l.xp || 0,
           b = +v.xp || 0;
         return b > a || (b === a && tv > tl) ? v : l;
+      }
+      case "d": {
+        const av = (x) => (+(x.voy || {}).v || 0) * 100 + Object.keys(x.ville || {}).length * 10 + ((x.pl || {}).fait ? 5 : 0) + Object.values(x.niv || {}).reduce((a, b) => a + (+b || 0), 0) / 1e3,
+          a = av(l),
+          b = av(v),
+          g = b > a || (b === a && tv > tl) ? v : l, // la base : le plus avancé
+          o = g === v ? l : v,
+          r = Object.assign({}, o, g, { ville: Object.assign({}, o.ville, g.ville), niv: fus("o", o.niv || {}, g.niv || {}) }),
+          q = (g.zeni || {}).q || {},
+          p = (o.zeni || {}).q || {};
+        /* sa maison et sa façade : la dernière décorée, d'où qu'elle vienne ; les petites quêtes ne reculent pas */
+        const m = tv > tl ? v : l;
+        const z = m.zeni || g.zeni || o.zeni;
+        z && (r.zeni = Object.assign({}, z, { q: Object.assign({}, p, q, { clients: Math.max(+q.clients || 0, +p.clients || 0), visites: [...new Set((q.visites || []).concat(p.visites || []))] }) }));
+        (m.amis || o.amis || g.amis) && (r.amis = m.amis || g.amis || o.amis);
+        return r;
       }
       case "w": {
         if (!obj(l) || !obj(v)) return l;

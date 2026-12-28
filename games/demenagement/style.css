@@ -1,0 +1,214 @@
+/* Le jeu de déménagement : la scène, les étapes, les maisons. Ces styles vivent dans la racine du jeu (pont.js), pas dans la page */
+:host{--encre:#0b2f4a;--corail:#f58d86;--corail2:#d3645f;--haut:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px));--bas:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px));position:fixed;inset:0;z-index:10050;display:block;color:var(--encre);font:700 16px/1.4 "Nunito Sans",system-ui,sans-serif;text-align:left;letter-spacing:normal;user-select:none;-webkit-user-select:none}
+:host([hidden]){display:none}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #0b2f4a;outline-offset:3px}
+img{display:block;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+h2,#nom{font-family:Fraunces,Georgia,serif;font-weight:700;line-height:1.08}
+.corail{background:linear-gradient(#fba39b,var(--corail) 45%);box-shadow:0 5px 0 var(--corail2),0 9px 14px rgba(11,47,74,.2);border-radius:28px;min-height:50px;padding:8px 26px;font-weight:800;font-size:18px;color:#4a1518}
+.corail:active,.galet:active,header button:active{transform:translateY(3px)}
+.galet{background:#fff;box-shadow:0 4px 0 #a9d3dd;border-radius:24px;min-height:46px;padding:6px 20px;font-weight:800}
+
+#jeu{position:absolute;inset:0;overflow:clip;touch-action:none;user-select:none;-webkit-user-select:none;background:#7ccad8}
+#jeu[hidden]{display:none}
+/* une couche = un décor et sa scène, à la taille de l'écran. Pas de will-change ici ni sur les meubles : chaque calque prend la mémoire de
+   ses pixels, et au-delà d'environ 180 Mo le téléphone laisse des rectangles vides (S25, 27 déc.). Un objet n'a son calque que pendant qu'il bouge (.vif, pose()) */
+.couche{position:absolute;inset:0;overflow:clip;isolation:isolate}
+.fond,.fond>svg{position:absolute;inset:0;width:100%;height:100%}
+.scene{position:absolute;left:0;top:0;transform-origin:0 0}
+.passe .couche{pointer-events:none}
+/* pendant le passage, seuls le décor et les objets se voient : les phrases et les boutons s'effacent, puis reviennent */
+.scene .pilule,.scene button,.scene .plan{transition:opacity .25s}
+.part .pilule,.part .dit,.part button,.part .plan,.part .plateau,.arrive .pilule,.arrive .dit,.arrive button,.arrive .plan{opacity:0!important}
+.vole{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;z-index:3}
+header{z-index:5}
+.etapes{display:flex;gap:6px;justify-content:center;padding:4px 0 3px}
+.etapes i{width:9px;height:9px;border-radius:50%;background:#cfe3e9}.etapes i.fait{background:#7ccad8}.etapes i.ici{background:var(--corail);scale:1.25}
+header{position:absolute;left:0;right:0;top:var(--haut);max-width:480px;margin:auto;padding:10px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center;pointer-events:none}
+header>*{pointer-events:auto;background:#fff;box-shadow:0 4px 0 #a9d3dd;border-radius:24px;min-height:44px}
+header button{width:56px;display:grid;place-items:center}
+.titre{padding:4px 14px;white-space:nowrap;text-align:center;display:grid;align-content:center;line-height:1.1}
+.titre b{font-size:min(18px,calc(4.7*var(--vw)))}.titre small{font-size:13px}
+.abs{position:absolute;left:0;top:0}
+.pose{position:absolute;left:0;top:0;transform-origin:50% 100%}.vif{will-change:transform}
+.pose img,.pose svg{width:100%;height:100%;display:block;overflow:visible}
+.abs>img{width:100%}
+.rien{pointer-events:none}
+.pilule{position:absolute;display:flex;align-items:center;gap:8px;background:#fff;border-radius:26px;box-shadow:0 4px 0 #a9d3dd;padding:5px 14px 5px 6px;font-size:15px;line-height:1.2;min-height:48px}
+.pilule .av{width:44px;height:38px;flex:none;object-fit:contain}
+.coeurs{display:flex;gap:3px;margin-left:auto;flex:none}
+.coeurs svg{width:20px;height:20px}
+.coeurs path{fill:#d5e3e8;transition:fill .5s}.coeurs .ok path{fill:#f0597a}
+.dit{position:absolute;display:flex;align-items:center;gap:4px;opacity:0;transition:opacity .4s;pointer-events:none;z-index:60}
+.dit.vu{opacity:1}
+.dit img{width:46px;flex:none}
+.dit span{background:#fff;border-radius:18px;padding:9px 13px;font-size:15px;line-height:1.25;box-shadow:0 4px 0 #a9d3dd}
+.dit b{color:#c2433f}
+.flot{animation:flot 4.5s ease-in-out infinite alternate}.flot.dort{animation:none}
+@keyframes flot{to{translate:0 -6px}}
+.calque{opacity:0;transition:opacity 1.1s;pointer-events:none}
+.calque.vu{opacity:1}
+#victoire{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,40,90,.42);opacity:0;pointer-events:none;transition:opacity .5s;z-index:90}
+#victoire.vu{opacity:1;pointer-events:auto}
+#victoire section{position:relative;width:min(calc(86*var(--vw)),340px);aspect-ratio:1;border-radius:50%;border:3px solid rgba(225,248,255,.95);background:radial-gradient(circle at 28% 20%,rgba(255,255,255,.6),transparent 26%),rgba(30,112,170,.86);box-shadow:inset 0 0 30px rgba(190,240,255,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;text-align:center;padding:52px 34px 26px;transform:scale(.8);transition:transform .6s cubic-bezier(.3,1.3,.5,1)}
+#victoire.vu section{transform:none}
+#victoire section>img{position:absolute;top:-52px;width:84px}
+#victoire h2{font-size:29px;margin:0}#victoire p{margin:0;font-size:16px;line-height:1.3}
+#victoire .galet{color:var(--encre)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+.corps{width:100%;height:100%;transform-origin:50% 100%}
+.bande{position:absolute;left:0;right:0;z-index:48;transition:transform .7s cubic-bezier(.4,.1,.3,1);pointer-events:none}
+.bande.bas{transform:translateY(130px)}
+.fondb{position:absolute;left:-900px;right:-900px;top:0;bottom:0;background:linear-gradient(#f1dcae,#e2c48c 60px);box-shadow:0 -4px 0 #cfae78}
+.fleche{position:absolute;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.88);box-shadow:0 3px 0 rgba(90,150,170,.6);display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .4s,scale .5s,background-color .5s;cursor:pointer;z-index:46}
+.fleche.vu{opacity:1;pointer-events:auto}
+.fleche svg{width:28px;height:28px}
+.fleche.porte{box-shadow:0 0 0 4px #f58d86}.fleche.vise{scale:1.35;background:#f58d86}
+.plan{position:absolute;width:48px;height:48px;border-radius:16px;background:#fff;box-shadow:0 4px 0 #a9d3dd;display:grid;place-items:center;cursor:pointer;z-index:73;transition:opacity .5s}
+.envie{cursor:pointer;transition:opacity .5s}
+.coeurs i{display:grid;place-items:center;width:30px;height:38px;margin:0 -3px;border-radius:12px}
+.coeurs i.ok path{fill:#f0597a}
+.coeurs i.ici{background:#dcf1f4}
+.parole{position:absolute;left:0;top:0;width:0;opacity:0;transition:opacity .4s;z-index:72}
+.parole.vu{opacity:1}
+.parole span{position:absolute;bottom:0;left:0;translate:-50% 0;width:max-content;max-width:196px;background:#fff;border-radius:18px;padding:8px 13px;font-size:16px;line-height:1.2;text-align:center;box-shadow:0 4px 0 #a9d3dd}
+
+
+.coque{transition:opacity .4s}.debris{opacity:0;transition:opacity .4s}
+.pince{transform-box:fill-box;transform-origin:0 100%}
+.bouge{animation:bouge 5.2s ease-in-out infinite}
+@keyframes bouge{0%,82%,100%{transform:none}86%{transform:translateY(-3px) rotate(-3deg)}91%{transform:translateY(0) rotate(3deg)}}
+
+.arret{border-radius:50%;background:rgba(255,255,255,.34);border:4px solid rgba(255,255,255,.75);display:grid;place-items:center;overflow:hidden}
+.arret>*{opacity:.5}
+.arret.fait{background:#cdeef0}.arret.fait>*{opacity:1}
+.arret.la{background:#fff;border-color:#f58d86;box-shadow:0 5px 0 rgba(20,90,120,.35)}.arret.la>*{opacity:1}
+.nomarret{position:absolute;width:136px;min-height:44px;display:grid;align-content:center;font-size:15px;line-height:1.15;color:#0b2f4a}
+.nomarret.la{font-size:17px}
+.chambre{position:relative;width:260px;height:292px;border-radius:18px;overflow:hidden;border:6px solid #fffaf0;background:#e3cc9f}
+.photo{background:#fffaf0;padding:0 0 8px;border-radius:18px;box-shadow:0 8px 0 rgba(23,50,76,.25);text-align:center;rotate:-2deg}
+.ombrechinoise{filter:brightness(0);opacity:.24;transition:opacity .4s}
+.dedans{position:absolute;bottom:0;left:0;translate:-50% 0;display:flex;gap:10px;align-items:flex-end;background:rgba(235,250,252,.97);border:4px solid #fff;border-radius:34px;padding:12px 16px;box-shadow:0 5px 0 rgba(90,150,170,.6);width:max-content}
+.couv{transition:transform .8s cubic-bezier(.3,.8,.4,1),opacity .8s;transform-box:fill-box;transform-origin:100% 100%}.couv.part{transform:translate(20px,-60px) rotate(38deg);opacity:0}
+.essais.g{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;padding:0 10px}
+.essais.g button{background:rgba(255,255,255,.9);border-radius:16px;min-height:36px;padding:4px 11px;font-size:14px;box-shadow:0 3px 0 rgba(36,120,150,.35)}
+.arret img,.dedans img,.dansc>div img,.chambre img{width:100%;display:block}
+.ranger{position:absolute;left:0;right:0;text-align:center;opacity:0;transition:opacity .3s;z-index:49}.ranger.vu{opacity:1}
+.ranger span{display:inline-block;background:#fff;border-radius:16px;padding:4px 14px;font-size:15px;box-shadow:0 3px 0 #a9d3dd;transition:scale .25s,background-color .25s}
+.ranger.vise span{background:#f58d86;scale:1.15}
+.bon{position:absolute;right:-8px;top:-10px;width:30px;height:30px;opacity:0;scale:.5;transition:opacity .4s,scale .4s cubic-bezier(.3,1.6,.5,1)}.bon.vu{opacity:1;scale:1}.bon svg{width:100%;height:100%;overflow:visible}.bon path{fill:#f0597a;stroke:#fff;stroke-width:2.4}
+.scene .mini{position:absolute;width:66px;height:74px;border-radius:12px;background:#fffaf0;box-shadow:0 4px 0 #a9d3dd;opacity:0;pointer-events:none;transition:opacity .4s;cursor:pointer;z-index:45;overflow:hidden;rotate:3deg}.scene .mini.vu{opacity:1;pointer-events:auto}
+.scene .mini>div{transform-origin:0 0;transform:translate(2px,2px) scale(.24)}.scene .mini .bon{width:76px;height:76px;right:-14px;top:-14px}
+.photo small{display:block;font-size:14px;line-height:1.2;padding:0 8px 2px}
+.arrive .mini,.part .mini{opacity:0!important}
+.annule{position:absolute;background:#fff;border-radius:18px;padding:7px 12px;font-size:15px;line-height:1.2;box-shadow:0 4px 0 #a9d3dd;opacity:0;pointer-events:none;transition:opacity .4s;cursor:pointer;z-index:45}.annule.vu{opacity:1;pointer-events:auto}.arrive .annule,.part .annule{opacity:0!important}
+/* devant la porte fermée : rien d'autre à l'écran que la maison */
+.dehors .bande,.dehors .plan,.dehors .mini,.dehors [data-carton],.dehors .pilule{opacity:0!important;pointer-events:none!important}
+.bande{opacity:1;transition:transform .7s cubic-bezier(.4,.1,.3,1),opacity .4s}
+.porteh{animation:porteh 2.4s ease-in-out infinite alternate}@keyframes porteh{from{opacity:.35}to{opacity:.95}}
+.lisere{position:absolute;opacity:0;transition:opacity .45s;z-index:44}
+
+/* l'ombre au sol des meubles posés : une seule lumière, la même que dans la peinture des pièces */
+.pied{position:absolute;left:3%;right:-2%;bottom:-6px;height:15px;border-radius:50%;background:radial-gradient(closest-side,rgba(48,18,8,.55),rgba(48,18,8,.24) 60%,transparent);opacity:0;transition:opacity .3s}
+.pose1>.pied{opacity:1}
+/* les lampes : le fil et sa rosace de laiton au plafond ; éteinte, la lampe s'assombrit */
+.lueur{z-index:-1}
+.pend>.corps{transform-origin:50% calc(var(--fil,0px) * -1)}
+.fil{position:absolute;left:50%;bottom:calc(100% - 2px);width:2px;margin-left:-1px;height:calc(var(--fil,0px) + 2px);background:#6d5f5d;transition:height .24s}
+.fil::before{content:"";position:absolute;left:-10px;top:0;width:22px;height:7px;border-radius:2px 2px 8px 8px;background:linear-gradient(100deg,#c0a361 58%,#8d815b 58%)}
+.corps>img{transition:filter .3s}.eteint>.corps>img{filter:brightness(.72) saturate(.7)}
+[data-o=tableau]>.corps>img{border-radius:2px;box-shadow:3px 4px 6px rgba(60,24,10,.42)}
+.cite{will-change:transform}
+.cite [data-maison]{cursor:pointer}
+.panneau{position:absolute;width:74px;height:84px}
+/* la boutique : ce que chaque client aime, au-dessus de lui */
+.env{position:absolute;left:0;right:0;bottom:0;display:grid;gap:3px;justify-items:center;background:#fffdf8;border-radius:22px;padding:6px 4px;box-shadow:0 4px 0 rgba(43,84,92,.28);transition:box-shadow .2s,background .25s}
+.env:after{content:"";position:absolute;left:38px;bottom:-10px;width:17px;height:17px;background:inherit;border-radius:50%;z-index:-1}
+.ligne{position:relative;height:36px;min-width:46px;padding:0 5px;display:flex;align-items:center;justify-content:center;gap:2px;border-radius:14px;transition:opacity .2s,background .2s}
+.ligne i{position:absolute;right:-3px;top:-3px;width:19px;height:19px;scale:0;transition:scale .3s cubic-bezier(.3,1.6,.5,1)}.ligne i path{fill:#f0597a;stroke:#fff;stroke-width:2.500px}
+.ligne.oui i{scale:1}.calque.ok .env{background:#ffe9ec}
+.tient .ligne{opacity:.38}.tient .ligne.irait{opacity:1;background:#ffd9df}.tient .ligne i{scale:0}
+.calque.la .env{box-shadow:0 0 0 4px #ffcf6b,0 4px 0 4px rgba(43,84,92,.28)}
+.choisie{filter:drop-shadow(0 0 7px #ffe9a8) drop-shadow(0 0 3px #fff)}.choisie .corps{scale:1.1}
+.cliche{position:absolute;inset:0;background:#fffdf8;border-radius:10px;box-shadow:0 10px 24px rgba(20,30,50,.4)}.vueph{position:absolute;left:12px;right:12px;top:12px;bottom:40px;border-radius:6px;overflow:hidden;background:linear-gradient(#bcd9d1 0 88%,#d3a271 88%)}
+.tient .calque.ok .env{background:#fffdf8}
+/* la bulle du compteur : claire, elle a besoin d’un peu d’eau derrière elle */
+.pilule:not(.voisz)>svg{border-radius:50%;background:radial-gradient(closest-side,#6cbdd0 84%,transparent 88%)}
+
+/* le confort de la maison : flèches discrètes, petit plan qui reçoit un objet, « Annuler » près du pouce */
+.fleche.petite:not(.porte){background:radial-gradient(circle,rgba(255,255,255,.86) 15.5px,transparent 16.5px);box-shadow:none}.fleche.petite:not(.porte) svg{width:17px;height:17px}
+.plan{box-sizing:border-box;transition:opacity .5s,width .22s ease-out,height .22s ease-out}.plan svg{display:block}.plan.grand{padding:2px;border-radius:18px;box-shadow:0 0 0 4px #f58d86,0 4px 0 4px rgba(43,84,92,.28)}.plan.grand svg{width:100%;height:100%}
+.plan.grand{background:rgba(255,255,255,.84)}.plan rect{transition:fill .2s}.plan.grand rect.ici{fill:#f9cfcb!important}.plan rect.la{fill:#f9b4ae!important}.plan rect.pleine{fill:#b9c4c9!important}
+.annule.range,.scene .mini.range{opacity:0!important;pointer-events:none!important}
+/* ce dont il rêve quand son envie n'est pas encore comblée : une image, jamais un mot */
+.reve{position:absolute;left:0;top:0;width:0;opacity:0;transition:opacity .35s;z-index:71}.reve.vu{opacity:1}
+.reve span{position:absolute;bottom:20px;left:0;translate:-50% 0;display:flex;align-items:center;gap:7px;background:#fff;border-radius:34px;padding:9px 16px;min-height:50px;box-shadow:0 4px 0 #a9d3dd}
+.reve i{position:absolute;border-radius:50%;background:#fff;box-shadow:0 2px 0 #a9d3dd;width:13px;height:13px;left:-16px;bottom:6px}.reve i+i{width:8px;height:8px;left:-24px;bottom:-4px}
+.reve b{display:block}.reve b>*{width:100%;height:100%;display:block}.reve span>svg{width:42px;height:42px;display:block}.reve span>svg.fl{width:30px;height:30px}
+
+
+/* le Récif : les murs à part, le papier qu'on déroule, les guirlandes (bricole.js) */
+.murs{position:absolute;left:0;top:0}.murs>div{position:absolute;width:384.6px;height:500px;overflow:hidden;background:#e6d8c2}.murs img{position:absolute;left:0;top:0;width:384.6px;height:274px;max-width:none}.murs .pie{height:500px}
+.pap,.les{position:absolute;left:0;top:0;width:384.6px;height:274px}.le{position:absolute;top:0;width:96.4px;overflow:hidden}
+.roul{width:104px;height:30px;filter:drop-shadow(0 7px 6px rgba(60,25,12,.4))}
+.outilp{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);border:3px solid #fff;display:grid;place-items:center;opacity:0;pointer-events:none;translate:0 26px;transition:opacity .3s,translate .35s cubic-bezier(.3,1.2,.5,1),box-shadow .2s;cursor:pointer;z-index:53}.outilp.vu{opacity:1;pointer-events:auto;translate:0 0}
+.outilp.ici{box-shadow:0 0 0 4px #f58d86}.ot{position:relative;display:grid;place-items:center;width:72%;height:72%;border-radius:18px;overflow:hidden;pointer-events:none}.ot img{position:absolute;left:0;top:0;width:260px;height:auto;max-width:none}.ot svg{width:100%;height:auto}
+.annule.outils{display:flex;align-items:center;gap:7px;right:auto}.range2 [data-o]:not(.pose1),.range2 .rien{visibility:hidden}
+.tire{opacity:0;transition:opacity .25s}.tire.vu{opacity:1}.tire svg{animation:tire 1.1s ease-in-out infinite alternate}@keyframes tire{to{translate:0 13px}}
+.halog{width:100%;height:330px;opacity:0;transition:opacity .5s;background:radial-gradient(60% 60% at 50% 22%,rgba(255,216,140,.5),rgba(255,206,130,0))}.guir>div+div{transform-origin:50% 40px}
+.noir{background:#12204e;opacity:.62;transition:opacity .9s}
+.soif>.corps{filter:saturate(.42) brightness(.94)}.soif>.corps>*{transform:scaleY(.93) skewX(3deg);transform-origin:50% 100%}.corps{transition:filter .6s}
+.goutte{position:absolute;top:26px;width:6px;height:9px;border-radius:50% 50% 50% 50%/65% 65% 35% 35%;background:#7fd0e6;opacity:0;animation:goutte .5s ease-in 2 both}@keyframes goutte{0%{opacity:0;translate:0 0}30%{opacity:1}100%{opacity:0;translate:0 44px}}
+.ech{position:relative!important;width:44px!important;height:44px!important;left:0!important;bottom:0!important;border-radius:12px!important;overflow:hidden;box-shadow:inset 0 0 0 2px #d9c7a8!important}.ech img{position:absolute;left:0;top:0;width:190px;max-width:none}.reve span>svg.ig{width:58px;height:40px}
+.arrive .outils,.part .outils,.arrive .outilp,.part .outilp{opacity:0!important}
+.dehors .outils,.dehors .outilp{opacity:0!important;pointer-events:none!important}
+/* la case où l'on reste avec un objet se remplit, un peu plus grande que le doigt, puis sa pièce s'ouvre */
+.monte{position:absolute;width:51px;height:51px;border-radius:14px;background:#f0746c;box-shadow:0 0 0 3px #fff;opacity:0}.monte.vu{opacity:1}
+.aidez{display:flex;align-items:center;gap:5px;min-height:38px;padding:0 12px 0 9px;border-radius:19px;background:#fff3cf;box-shadow:0 3px 0 #ecd392;font-weight:800;font-size:14.500px;flex:none;margin-right:-4px}
+
+/* la barre du bas et le haut de l'écran, les mêmes dans les quatre onglets (barre.js) */
+#barre{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;gap:4px;padding:6px 6px calc(6px + var(--bas));background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -4px 0 #a9d3dd;transform:translateY(115%);transition:transform .4s cubic-bezier(.3,.8,.3,1);min-height:calc(76px + var(--bas))}
+.hub>#barre{transform:none}
+#barre button,.selv button{background:none;border:0;color:inherit;font:inherit;cursor:pointer}#barre button{flex:1 1 0;max-width:116px;height:64px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:1px;padding:0 0 5px;transition:background-color .25s}#barre button:active{scale:.96}
+#barre i{display:grid;place-items:center;width:52px;height:40px;pointer-events:none}#barre i>:is(img,svg){height:40px;width:auto;max-width:48px;object-fit:contain;display:block}#barre i{position:relative}#barre i>.mai{position:absolute;left:12px;top:27px;width:0;height:0;transform:scale(.21)}
+#barre b{font-weight:800;font-size:13px;line-height:1.1;white-space:nowrap}#barre [aria-current=page]{background:#ffe1dc}#barre [aria-current=page] b{color:#a83e38}
+#jeu:has(.voile.vu,.voilef.vu)>#barre,#jeu:has(.voile.vu,.voilef.vu)>header{pointer-events:none}#jeu:has(.voile.vu,.voilef.vu)>#barre{transform:translateY(115%)}
+#retour span,.bourse{display:none}.hub #retour{width:auto;padding:0 15px 0 10px}.hub #retour>svg,.hub #refaire{display:none}.hub #retour span{display:flex;align-items:center;gap:6px}.hub #retour b{font-weight:800;font-size:15px}
+.hub .bourse{display:flex;align-items:center;gap:7px;padding:0 14px 0 8px;font-size:15px}.bourse svg{border-radius:50%;background:radial-gradient(closest-side,#6cbdd0 84%,transparent 88%)}.bourse b{font-weight:800}
+.hub[data-hub=cite] .titre,.hub[data-hub=zeni] .titre{display:none}
+.selv{left:58px;width:268px;height:60px;display:grid;grid-template-columns:48px 1fr 48px;align-items:center;background:#fff;border-radius:24px;box-shadow:0 4px 0 #a9d3dd;text-align:center}.selv button{height:60px;display:grid;place-items:center;border-radius:24px}.selv .pasla{opacity:.3}
+.selv b{display:block;font:600 19px/1.2 Fraunces,Georgia,serif;white-space:nowrap}.selv small{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;line-height:1.2;color:#3a6a7c;white-space:nowrap}.selv i{width:84px;height:8px;border-radius:5px;background:#dbe8ee;overflow:hidden}.selv u{display:block;height:100%;border-radius:5px;background:#7cc3c6}
+.selv.court{height:48px;left:78px;width:228px;grid-template-columns:40px 1fr 40px}.selv.court button{height:48px}.etroit[data-hub=cite] #retour b{display:none}.etroit[data-hub=cite] #retour{padding:0 11px}.etroit .selv.court{left:62px}.selv.court b{font-size:17px}.selv.court i{width:58px;height:7px}
+.suitev .corail{width:100%;height:78px;padding:0 12px 0 9px;border-radius:26px;display:grid;grid-template-columns:60px 1fr 26px;gap:9px;align-items:center;text-align:left}.suitev b{display:block;font-weight:800;font-size:20px;line-height:1.15}.suitev small{display:block;text-wrap:balance;line-height:1.15;font-size:14px;line-height:1.25}
+.rond{width:60px;height:60px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden}.rond img{width:50px;height:46px;object-fit:contain}.arrive .suitev,.arrive .selv,.part .suitev,.part .selv{opacity:0}.suitev,.selv{transition:opacity .3s}
+/* Rejouer */
+.rejz{position:absolute;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;padding:var(--ht) 14px 18px}.rejg{display:grid;grid-template-columns:1fr 1fr;gap:14px;min-height:calc(100% - 4px);grid-auto-rows:1fr}
+.scene .rej{position:relative;display:flex;flex-direction:column;align-items:stretch;padding:7px 7px 11px;background:#fff;border-radius:26px;box-shadow:0 4px 0 #a9d3dd;text-align:center;min-height:190px;color:var(--encre)}.rej:active{transform:translateY(3px)}
+.rim{position:relative;flex:1;min-height:0;border-radius:20px;overflow:hidden;margin-bottom:8px;pointer-events:none;background:#cfeaea}.rim img,.rbat,.rcoq{position:absolute;max-width:none}.rcoq svg{width:100%;height:100%;display:block}.rbat{left:50%;top:78%;width:0;height:0;transform:scale(.52) translateX(-96px)}
+.rej b{font-weight:800;font-size:16px;line-height:1.15}.rej small{font-size:14px;color:#3a6a7c}
+/* chez Zeni, avec la barre dessous */
+.onglet h2,.onglet .zj-x,.onglet .zj-ville{display:none!important}.chez.onglet .annz{top:62px;left:14px}
+.compteb{left:0;top:0;font-weight:800;font-size:17px;color:#0b2f4a;background:#fff;border-radius:12px;padding:0 6px;line-height:22px}.compteb:empty{display:none}
+
+/* les cartons mélangés : ce que dit chaque habitant, et la place visée */
+.veut{position:absolute;text-wrap:balance;display:grid;place-content:center;text-align:center;font-weight:800;font-size:15px;line-height:1.15;color:#0b2f4a;pointer-events:none}
+.casev{position:absolute;border-radius:14px;box-shadow:0 0 0 4px #ffcf6b;opacity:0;transition:opacity .15s;pointer-events:none}.casev.vu{opacity:1}
+/* Val-Atlante : les algues, ce qu'elles cachent, et la statue à recoller (renove.js) */
+.algues{overflow:hidden}.algues img,.algues canvas{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none}
+.stat{position:relative;width:100%;height:100%}.stat>img{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none}
+.eclat{position:absolute;left:50%;top:50%;width:200px;height:200px;margin:-100px;border-radius:50%;background:radial-gradient(circle,rgba(255,240,180,.95),rgba(255,226,140,.4) 42%,transparent 68%);opacity:0;transition:opacity .3s}.trouve .eclat{opacity:1}
+.cache .corps{position:absolute;left:0;top:0;width:100%;height:100%}.cache .corps>img{width:100%;height:100%;max-width:none}.statue img{max-width:none}
+.arrive .morceau,.part .morceau{opacity:0!important}
+.frotte :is(.fleche,.plan){opacity:.12!important;transition:opacity .2s}
+.clos>:not(.devant){opacity:0!important}
+/* Belle-Étoile : au plafond la tête en bas, au bout d'une corde, et les étoiles tombées (flotte.js) */
+.corps>:is(svg,img,.stat){transition:transform .34s cubic-bezier(.3,.9,.4,1),filter .3s}.envers>.corps>:is(svg,img,.stat){transform:rotate(180deg)}
+.envers>.corps{transform-origin:50% 0}.envers>.pied{bottom:auto;top:-9px}.vole1>.pied{opacity:0!important}.flot{transition:rotate .45s cubic-bezier(.4,.1,.4,1)}
+.vole1.pose1>.corps{animation:planer 2.7s ease-in-out infinite alternate}.vole1.pose1.lie>.corps{animation-duration:4.2s;animation-name:planer1}@keyframes planer{from{translate:0 5px}to{translate:0 -6px}}@keyframes planer1{from{translate:0 1.500px}to{translate:0 -2.500px}}
+.corde,.poignee{transition:opacity .2s}.ombrec{width:100px;height:14px;border-radius:50%;background:radial-gradient(closest-side,rgba(48,18,28,.36),transparent)}.corde>.anneau{width:40px;height:34px;max-width:none}
+.poignee svg{animation:tire 1s ease-in-out infinite alternate;filter:drop-shadow(0 3px 3px rgba(40,18,30,.4)) drop-shadow(0 0 7px rgba(255,238,170,.9))}
+.fila{left:50%;top:auto;bottom:78%;width:1.500px;height:0;background:rgba(255,244,214,.8);transition:height .2s}.astre.haute .fila{height:var(--fa)}.astre.haute>.flot{animation-duration:3.600s}.astre:not(.haute)>.flot{animation:luit 1.500s ease-in-out infinite alternate}@keyframes luit{from{rotate:-13deg}to{rotate:-9deg;translate:0 -3px}}
+.dort1>.corps,.dort1>.flot{animation:none!important}
+.dehors .corde,.dehors .poignee,.arrive .poignee,.part .poignee{opacity:0!important}

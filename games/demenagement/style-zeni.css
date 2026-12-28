@@ -1,0 +1,107 @@
+/* Chez Zeni : les formes et les couleurs de shared/ui/zeni-ecran.css, plus la section Décorer */
+.sanstete>header{display:none}
+.chez{--zj-f:#0b2c45;--zj-b:#8fe6df;--zj-g:#bfdcea;color:#fff;overflow:clip;display:flex;flex-direction:column;align-items:center;font-weight:400;background:linear-gradient(#21607f,#1a5373 50%,#154563)}
+.chez button{background:none;padding:0}.chez button:focus-visible{outline:3px solid #ffe27a;outline-offset:2px}
+.chez :is(h2,h3,b){font-family:Fraunces,Georgia,serif;font-weight:700}
+.zj-scene{flex:none;position:relative;width:100%;overflow:clip;background:#28586f}
+.vuez{position:absolute;left:0;top:0;width:1152px;height:680px;transform-origin:0 0;will-change:transform}
+.tenu{pointer-events:none;z-index:30}
+.monde{position:absolute;left:384px;top:180px;width:0;height:0}
+.monde .rondz{border-radius:50%;overflow:hidden}
+.monde .flotz{width:100%;height:100%;transition:transform .25s}.monde .flotz svg{width:100%;height:100%;display:block;overflow:visible}
+.monde .cadrez>.corps>img{border-radius:2px;box-shadow:3px 4px 6px rgba(20,24,30,.4)}
+.monde .pied{background:radial-gradient(closest-side,rgba(24,14,14,.5),rgba(24,14,14,.22) 60%,transparent)}
+.monde .parole span{color:var(--encre);font-weight:800;max-width:190px}
+.zj-scene h2{position:absolute;left:16px;top:max(14px,var(--haut));margin:0;font-size:24px;line-height:1.2;text-shadow:0 2px 6px rgba(4,32,54,.75),0 0 2px rgba(4,32,54,.6);pointer-events:none}
+.chez .zj-x{position:absolute;right:12px;top:max(10px,var(--haut));width:44px;height:44px;border-radius:50%;border:1.6px solid #4a2210;background:linear-gradient(#ffe8c9,#f5be92);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.85),0 3px 0 #c97a2a,0 6px 10px rgba(40,16,6,.25);display:grid;place-items:center}
+.zj-x svg{width:18px;height:18px;fill:none;stroke:#4a2210;stroke-width:3;stroke-linecap:round}
+.chez .annz{position:absolute;left:12px;top:56px;width:44px;height:44px;border-radius:50%;background:rgba(11,44,69,.86);display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .3s}.chez .annz.vu{opacity:1;pointer-events:auto}
+.haloz{background:radial-gradient(circle,rgba(255,226,150,.62),rgba(255,215,130,.22) 42%,transparent 68%)}.nuitz .haloz{background:radial-gradient(circle,rgba(255,190,96,.6),rgba(255,160,80,.2) 44%,transparent 68%);scale:1.15;mix-blend-mode:screen}
+.zj-ong,.zj-b{flex:none;position:relative;z-index:2;display:flex;gap:5px;padding:5px;background:var(--zj-f);border-radius:18px;box-shadow:0 3px 10px rgba(4,32,54,.5);width:calc(var(--lg) - 24px)}
+.zj-ong{margin-top:-14px}
+.chez :is(.zj-ong,.zj-b)>button{flex:1;min-height:44px;border-radius:14px;font-weight:800;font-size:16px;line-height:1.15;color:#cfe6f4;padding:0 4px}
+.chez .zj-ong [aria-selected=true],.chez .zj-b>.zj-ok,.chez .zj-go{background:#f4fbff;color:#123757}
+.chez i{font-style:normal}
+.zj-bu{text-decoration:none;display:inline-grid;place-items:center;min-width:23px;height:23px;padding:0 5px;margin-left:6px;border-radius:99px;border:1.5px solid #4a2210;font:900 13px/1 "Nunito Sans",sans-serif;color:#0b3f46;background:radial-gradient(ellipse 34% 22% at 34% 22%,#fff 0 55%,transparent),radial-gradient(circle at 42% 36%,#d5faf6 0,#8fe6df 42%,#4fc9c0 78%,#2aa8a4)}
+.zj-t{flex:none;display:flex;overflow-x:auto;touch-action:pan-x;scrollbar-width:none;padding:10px 10px 0;border-bottom:1.5px solid rgba(255,255,255,.11);width:var(--lg)}
+.chez .zj-t button{flex:1 0 66px;position:relative;padding:0 0 8px;font-weight:800;font-size:13px;line-height:1.15;color:var(--zj-g)}
+.zj-t .zj-im{display:block;width:54px;height:54px;margin:0 auto 3px;opacity:.62}.zj-im svg{width:100%;height:100%;display:block}
+.chez .zj-t [aria-selected=true]{color:#fff}.zj-t [aria-selected=true] .zj-im{opacity:1}
+.zj-t [aria-selected=true]::after{content:"";position:absolute;left:50%;bottom:0;width:36px;margin-left:-18px;height:3px;border-radius:9px;background:var(--zj-b)}
+.chez[data-vue=d] .zj-t .zj-im{width:38px;height:38px}.chez[data-vue=d] .zj-t{padding-top:7px}.chez[data-vue=d] .zj-t button{padding-bottom:7px}
+.chez [aria-pressed=true]:is(.zj-v,.ct){background:rgba(143,230,223,.18);box-shadow:inset 0 0 0 2px var(--zj-b)}
+.zj-ja{display:flex;align-items:center;gap:9px;margin-top:6px}.zj-ja s{flex:1;height:7px;border-radius:9px;background:rgba(6,36,55,.65);overflow:hidden}.zj-ja i{display:block;height:100%;border-radius:9px;background:linear-gradient(#8fe6df,#4fc9c0)}.zj-ja u{text-decoration:none;white-space:nowrap;font-weight:900;font-size:16px;line-height:1}.zj-ja small{font-size:14px;font-weight:800;color:#bfdcea}
+.coche{width:24px;height:24px;flex:none}.zj-q>.coche{margin:0 24px}.bup{width:15px;height:15px;flex:none}
+.px{display:flex;align-items:center;gap:4px;font-weight:900;font-size:14px;line-height:1}.px.gr{justify-content:center;font-size:19px;gap:7px;margin:0 0 16px}.px.gr .bup{width:24px;height:24px}
+/* une image d'objet, entière dans son carré ; un échantillon de mur ou de sol le remplit */
+.vi{display:grid;place-items:center;width:100%;height:100%}.vi>span{display:block;max-height:100%}.vi img,.vi svg{width:100%;height:100%;display:block;object-fit:contain;pointer-events:none}
+.ech img{border-radius:14px;object-fit:cover}.ech.rond img{border-radius:50%;box-shadow:0 0 0 3px #a5774e}
+/* Décorer : les objets en bas, on les glisse dans la maison ou on les touche */
+.tiroir{flex:1 1 0;min-height:0;width:var(--lg);position:relative}
+.rangee{display:flex;gap:8px;overflow-x:auto;touch-action:pan-x;scrollbar-width:none;padding:9px 12px 12px;height:100%;align-items:flex-start}
+.chez .ct{flex:0 0 94px;height:116px;position:relative;border-radius:18px;background:rgba(11,52,78,.4);display:flex;flex-direction:column;align-items:center;padding:7px 4px 5px;touch-action:pan-x;transition:opacity .3s}
+.ct .vi{height:62px;width:62px;flex:none}.ct .ech{height:60px;width:60px}.ct.non .vi{height:54px;width:54px}.ct.non .ech{height:52px;width:52px}.ct.non .rond{width:48px;height:48px;margin:2px 0}.ct .zj-ja{width:76px;margin:0 0 3px;gap:5px}.ct .zj-ja s{height:6px}.ct .zj-ja u{font-size:12px}.ct .zj-ja small{font-size:11px}.ct .px{margin:0 0 3px}.ct .rond{width:56px;height:56px;margin:3px 0}
+.ct b{font:800 13px/1.12 "Nunito Sans",sans-serif!important;margin:auto 0;text-align:center}
+.chez .ct.non{background:rgba(11,52,78,.2)}.ct.non .vi{opacity:.72}.ct.non b{color:#d3e4ec}
+.ct .zj-cad{position:absolute;right:5px;top:5px;width:22px;height:22px}.ct .zj-bu{position:absolute;right:5px;top:5px;min-width:0;width:16px;height:16px;padding:0;margin:0;border:0}
+.vide{margin:34px auto;color:var(--zj-g);font-weight:700}
+.rng{position:absolute;inset:6px 12px 10px;margin:0;border-radius:18px;border:2px dashed rgba(143,230,223,.7);background:rgba(11,44,69,.82);display:grid;place-items:center;font-weight:800;font-size:17px;opacity:0;pointer-events:none;transition:opacity .25s,background-color .2s,scale .2s}
+.ouvre .rng{opacity:1}.vise .rng{background:rgba(47,132,140,.95);scale:1.02}
+.chez:not([data-vue=d]) .tiroir,.chez[data-vue=d] :is(.zj-choix,.zj-b),.chez[data-vue=q] :is(.zj-t,.zj-b){display:none}
+/* la trouvaille gagnée, au retour en ville */
+.voile{position:absolute;left:-1200px;right:-1200px;top:-200px;bottom:-200px;display:grid;place-items:center;background:rgba(9,30,58,.5);opacity:0;transition:opacity .5s;z-index:80}.voile.vu{opacity:1}
+.offre{position:relative;width:316px;border-radius:28px;background:linear-gradient(#21607f,#154563);box-shadow:0 18px 50px rgba(2,14,28,.5);color:#fff;text-align:center;padding:96px 0 14px;transform:translateY(30px) scale(.92);transition:transform .6s cubic-bezier(.3,1.4,.5,1)}.vu>.offre{transform:none}
+.offre .oz{position:absolute;left:26px;top:-34px;width:104px}.offre .oz svg{width:100%;overflow:visible}
+.offre .ob{position:absolute;right:28px;top:-40px;width:132px;height:132px;border-radius:50%;padding:22px;border:3px solid #fff;background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.75),transparent 28%),rgba(180,232,240,.92);animation:flot 3s ease-in-out infinite alternate}
+.offre small{font-size:15px;font-weight:800;color:#cfe9f2}.offre h2{margin:2px 14px 14px;font-size:25px;line-height:1.15}
+.zj-ib{display:flex;gap:4px;margin:0 14px;padding:5px;border-radius:16px;background:#0b2c45}.zj-ib button{flex:1;min-height:50px;border-radius:12px;background:none;color:#fff;font-weight:800;font-size:16px}.zj-ib .on{flex-grow:1.3;background:#f4fbff;color:#123757}
+.offre p{margin:-4px 20px 14px;font-size:16.5px;line-height:1.35;font-weight:700;color:#e6f5fa}.offre>.zj-ja{margin:-2px 34px 18px}.offre .fait{display:flex;justify-content:center;align-items:center;gap:8px;text-align:left}
+.aussi{display:flex;justify-content:center;gap:8px;margin:-6px 14px 14px}.aussi span:not(.vi,.vi>span){flex:0 1 66px;font-size:12px;line-height:1.15;font-weight:800;color:#cfe9f2}.aussi .vi{height:48px;width:48px;margin:0 auto 4px}
+.offre .zj-eu{display:block;width:calc(100% - 28px);min-height:44px;margin:10px 14px 0;border:1.5px dashed rgba(255,255,255,.45);border-radius:12px;font-weight:800;font-size:15px;color:#fff;background:none}
+.ob .ten{scale:1.3}.offre .nt{margin-top:-8px;font-size:14.5px;color:#bfdcea}.offre .zj-eu+.zj-eu{margin-top:8px}
+
+/* La ville des amis */
+#jeu .couche{touch-action:none}
+.taville .lot{cursor:pointer}.taville .lot[hidden]{display:none}
+.mz{position:absolute;left:0;top:0;width:200px;height:240px;transform-origin:0 0}.lot{transform-origin:50% 95%}
+.fz{display:block;width:100%;height:100%}.fz canvas{display:block;width:100%;height:100%}.mz .fz{position:absolute;inset:0}
+.hz{position:absolute;inset:0;width:200px;height:240px}
+.lz{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,226,140,.95) 0 34%,rgba(255,208,110,.42) 48%,transparent 70%);mix-blend-mode:hard-light;pointer-events:none}
+.zz{position:absolute;left:146px;top:170px;width:58px;height:72px}.zz svg{width:100%;height:100%;overflow:visible;display:block}
+.dz{position:absolute;bottom:4px;display:block}.dz img,.gz img{width:100%;height:auto;display:block}.gz{position:absolute}
+.nomz{position:absolute;left:50%;top:calc(95% + 9px);translate:-50% 0;width:max-content;display:flex;align-items:center;gap:6px;background:#fff;border-radius:14px;padding:3px 11px 4px;font-size:15px;font-weight:800;line-height:1.2;box-shadow:0 3px 0 #a9d3dd;color:var(--encre)}
+.nomz i,.liz i{width:10px;height:10px;border-radius:50%;background:#3dbb82;flex:none}.moiz{background:linear-gradient(#fba39b,#f58d86);box-shadow:0 3px 0 #d3645f;color:#4a1518}
+.basz{display:flex;justify-content:center;gap:10px;transition:opacity .3s}.basz .corail{font-size:17px;padding:8px 22px}.basz .galet{min-height:50px;font-size:16px}.basz [hidden]{display:none}
+.voisz[hidden]{display:none}.voisz{padding:4px 15px 4px 11px!important;font-weight:800}.cachez{opacity:0!important;pointer-events:none!important}.arrive .basz,.part .basz{opacity:0}
+.taville.seulm .nomz{opacity:0}
+.voilef{position:absolute;top:0;display:flex;justify-content:center;align-items:flex-end;background:rgba(9,40,66,.42);opacity:0;transition:opacity .35s;z-index:70}.voilef.vu{opacity:1}.voilef.clair{background:none}
+.fe{width:100%;max-width:560px;background:#f3fbfc;border-radius:30px 30px 0 0;padding:14px 14px max(14px,var(--bas));box-shadow:0 -6px 24px rgba(9,40,66,.28);transform:translateY(60px);transition:transform .4s cubic-bezier(.3,.8,.3,1);display:flex;flex-direction:column;align-items:center}.vu>.fe{transform:none}
+.entf{width:100%;padding:0 0 10px 6px;display:flex;justify-content:space-between;align-items:center}.fe h2{margin:0;font:700 24px/1.2 Fraunces,Georgia,serif;color:var(--encre)}
+.fe .xz{width:46px;height:46px;border-radius:50%;padding:0;border:1.6px solid #4a2210;background:linear-gradient(#ffe8c9,#f5be92);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.85),0 3px 0 #c97a2a;display:grid;place-items:center;flex:none}
+.hautf{height:78%}.liz{width:100%;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;display:grid;gap:8px;align-content:start;padding-bottom:10px;scrollbar-width:none}
+.fe .liz button{display:grid;grid-template-columns:52px 1fr auto;grid-template-rows:auto auto;column-gap:12px;align-items:center;text-align:left;background:#fff;border-radius:20px;padding:6px 10px;box-shadow:0 3px 0 #cfe6ea;color:var(--encre);min-height:70px}
+.liz .avz{grid-row:1/3;width:52px;height:58px}.avz svg{width:100%;height:100%;display:block}.liz b{font-size:18px;align-self:end}.liz small{grid-column:2;font-size:14px;font-weight:700;color:#3b6b7c;display:flex;align-items:center;gap:6px;align-self:start}.liz small:empty{display:none}.liz b:has(+small:empty){grid-row:1/3;align-self:center}.liz .miz{grid-row:1/3;grid-column:3;width:50px;height:60px}
+.ongz{display:flex;gap:5px;padding:5px;background:#d6ebee;border-radius:18px;width:100%}.fe .ongz button{flex:1 1 auto;min-width:0;min-height:44px;border-radius:14px;background:none;font-weight:800;font-size:15px;color:#2a5c6d;padding:0}.fe .ongz [aria-selected=true]{background:#fff;color:var(--encre);box-shadow:0 2px 0 #b5d6dc}
+.choz{display:flex;gap:8px;width:calc(100% + 28px);overflow-x:auto;touch-action:pan-x;scrollbar-width:none;padding:12px 14px 12px}.fe .choz button{flex:0 0 88px;margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border-radius:18px;padding:7px 4px;box-shadow:0 3px 0 #cfe6ea;color:var(--encre)}.choz button:first-child{margin-left:auto}.choz button:last-child{margin-right:auto}
+.choz [aria-pressed=true]{outline:3px solid #f58d86;outline-offset:-1px}.ecz{width:64px;height:72px;display:grid;place-items:center}.ecz .vi{width:60px;height:62px;overflow:hidden}.ecz .vi img{width:60px;height:62px;object-fit:contain}.ecz .fz{width:62px;height:74px}.choz b{font-size:14px;line-height:1.15}.rz{width:54px;height:54px;border-radius:50%;box-shadow:inset 0 -4px 8px rgba(20,40,60,.22)}.videz{background:none;box-shadow:none;border:3px dashed #a9c9d0}
+.fe .corail{min-width:170px}.ntz{margin:-2px 0 10px;font-size:15px;font-weight:700;color:#3b6b7c;text-align:center}
+/* chez un ami : la pièce entière, sans tiroir */
+.chez[data-vue=v] :is(.zj-ong,.zj-t,.zj-choix,.zj-b,.tiroir,.zj-ville,.annz){display:none}.chez[data-vue=v] .zj-scene{height:100%!important}
+.chez .cou{position:absolute;left:50%;bottom:16px;translate:-50% 0;z-index:40;padding:8px 26px;background:linear-gradient(#fba39b,var(--corail) 45%)}.chez:not([data-vue=v]) .cou{display:none}
+
+.facv .fz{height:100%;width:auto;aspect-ratio:5/6}.vi.facv>div{max-height:100%}
+.choz .ecz{position:relative}.choz .non .fz{opacity:.62}.choz .zj-cad{position:absolute;right:-4px;top:-2px;width:24px;height:24px}.choz small{font-size:13px;font-weight:800;color:#3b6b7c;margin-top:-3px}.finz{display:flex;gap:10px;align-items:center}.fe .galet{min-height:50px;font-size:15px}
+/* les couleurs : tout se voit d'un coup, huit par ligne */
+.rangz{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;height:216px}
+.nuan{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;width:100%;max-width:400px;padding:12px 0 2px;justify-items:center}
+.fe .pas{width:42px;height:42px;padding:0;margin:0;border-radius:50%;background:none;box-shadow:none;position:relative;display:grid;place-items:center;min-height:0}
+.pas::before{content:"";position:absolute;inset:3px;border-radius:50%;background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.4),transparent 46%),var(--c);box-shadow:inset 0 -3px 5px rgba(40,30,60,.16)}
+.pas[aria-pressed=true]::before{inset:5px}.pas[aria-pressed=true]{outline:3px solid #f58d86;outline-offset:-2px}
+/* les décos : deux rangées de petites portes, qu'on fait glisser */
+.portz{flex:none;display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,76px);gap:6px 10px;width:calc(100% + 28px);overflow-x:auto;touch-action:pan-x;scrollbar-width:none;padding:4px 16px}.fe .portz button{margin:0;padding:0;width:58px;height:76px;min-height:0;border-radius:29px 29px 8px 8px;background:none;box-shadow:none}.portz canvas{display:block;width:57px;height:75.300px}.portz [aria-pressed=true]{outline:3px solid #f58d86;outline-offset:1px}
+.suitz{flex:none;margin-top:6px;display:flex;gap:6px;width:calc(100% + 28px);overflow-x:auto;touch-action:pan-x;scrollbar-width:none;padding:3px 16px}.fe .suitz button{flex:0 0 38px;height:34px;min-height:0;margin:0;padding:0;border-radius:12px;background:#fff;box-shadow:0 2px 0 #cfe6ea;font-size:17px;font-weight:800;display:grid;place-items:center;color:var(--encre)}.fe .suitz button:has(img){flex-basis:41px}.suitz img{width:34px;height:27px;object-fit:contain}.fe .suitz [aria-pressed=true]{outline:3px solid #f58d86;outline-offset:-1px}
+.nomc{margin:8px 0 6px;min-height:34px;display:flex;align-items:center;gap:12px;font-size:16px;color:var(--encre)}.fe .lien{background:#fff;border-radius:14px;padding:4px 12px;min-height:34px;font-size:14px;font-weight:800;color:#2a5c6d;box-shadow:0 2px 0 #b5d6dc;margin:0}
+.pers,.finz .galet{display:inline-flex;align-items:center;gap:7px}.basz .pers{padding:8px 16px 8px 12px}
+.chez .zj-ville{position:absolute;right:64px;top:max(12px,var(--haut));min-height:42px;padding:0 15px;border-radius:21px;background:rgba(11,44,69,.86);color:#fff;font-weight:800;font-size:15px}
+/* « Ailleurs » : les endroits et les jeux, chacun avec son image */
+.ailz .avz{display:grid;place-items:center}.ailz .avz img{max-width:100%;max-height:58px;object-fit:contain}.ailz .miz{width:46px;height:56px}

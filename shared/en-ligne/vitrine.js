@@ -95,6 +95,9 @@
         e && e.f && (o[q.v] = court(e));
       } catch (x) {}
     });
+    /* la maison de son Zeni, pour la ville des amis (éteint : VILLE_EN_LIGNE, games/demenagement/pont.js) */
+    const z = window.VILLE_EN_LIGNE && (st.get("dg:s", null) || {}).zeni;
+    z && (o.mz = { mur: z.mur, sol: z.sol, vue: z.vue, o: z.o });
     return o;
   }
   let db = null,

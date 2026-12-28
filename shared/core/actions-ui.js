@@ -1,7 +1,5 @@
 // Table act : actions déclenchées par les boutons data-a="…" de l’interface (complétée ailleurs par Object.assign(act, …)).
 const act = {
-  dbook: () => demBook(),
-  dbk: () => hub("demenage"),
   open: (e) => {
     if ("function" == typeof gHid && gHid(e)) return home();
     if ("function" == typeof gLock && gLock(e) && !sxOn()) return (null !== cur && home(), act.gLk(e));
@@ -9,7 +7,9 @@ const act = {
     const t =
       "quiz" === e
         ? qzSalon()
-        : "quote" === e
+        : "demenage" === e
+          ? DMG.ouvrir()
+          : "quote" === e
           ? quote()
           : "wordle" === e && "function" == typeof wdScreen
             ? wdScreen()

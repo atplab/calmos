@@ -17,9 +17,20 @@ const ESC = path.join(root, 'escale', 'musiques');
 for (const f of fs.readdirSync(ESC)) mus['escale:' + f.slice(0, -5)] = crypto.createHash('sha256').update(fs.readFileSync(path.join(ESC, f))).digest('hex');
 // cartes/img/ = images des cartes à collectionner, chargées à la demande (shared/cartes/images.js)
 for (const d of ['voix', 'musiques', 'politique-confidentialite', 'vendor', 'cartes', 'escale']) fs.cpSync(path.join(root, d), path.join(www, d), { recursive: true, filter: f => ![AQ, ESC].includes(path.resolve(f)) });
+// demenage/ : même principe que les musiques d'aquarium (hors de l'app et de ses mises à jour, une seule fois) : DG_APP = { nom: [sha256 avif,
+// sha256 webp] }, lu par games/demenagement/images.js. Seule la tuile de la page Jeux est livrée.
+const DEM = path.join(root, 'demenage'), dem = {}, fichiers = [];
+fs.mkdirSync(path.join(www, 'demenage')); fs.copyFileSync(path.join(DEM, 'tuile.webp'), path.join(www, 'demenage', 'tuile.webp'));
+// la musique du jeu : même adresse, à son contenu (EMPREINTE, games/demenagement/musique.js)
+fichiers.push([path.join(DEM, 'valse.ogg'), crypto.createHash('sha256').update(fs.readFileSync(path.join(DEM, 'valse.ogg'))).digest('hex')]);
+for (const f of fs.readdirSync(DEM)) if (/\.(avif|webp|mp3)$/.test(f) && f !== 'tuile.webp') {
+  const h = crypto.createHash('sha256').update(fs.readFileSync(path.join(DEM, f))).digest('hex'), e = path.extname(f);
+  (dem[e === '.mp3' ? f : path.basename(f, e)] ||= [])[e === '.webp' ? 1 : 0] = h; fichiers.push([path.join(DEM, f), h]);
+}
+for (const id in mus) fichiers.push([id.startsWith('escale:') ? path.join(ESC, id.slice(7) + '.webm') : path.join(AQ, id + '.ogg'), mus[id]]);
 fs.copyFileSync(path.join(root, 'native', 'calmos-native.js'), path.join(www, 'calmos-native.js'));
 const p = path.join(www, 'index.html'), s = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 if (!s.includes('<head>')) throw new Error('<head> introuvable');
 // version allégée (~25 % plus petite) : l'app, les mises à jour et le cache prennent moins de place
 module.exports = require('./minifier.js')(s).then(m => { const E = {}, A = {}; for (const [k, h] of Object.entries(mus)) k.startsWith('escale:') ? (E[k.slice(7)] = h) : (A[k] = h);
-  fs.writeFileSync(p, m.replace('<head>', '<head><script src="calmos-native.js"></script><script>window.AQ_MUS=' + JSON.stringify(A) + ';window.ESC_MUS=' + JSON.stringify(E) + '</script>')); console.log('www/ prêt'); return mus; });
+  fs.writeFileSync(p, m.replace('<head>', '<head><script src="calmos-native.js"></script><script>window.AQ_MUS=' + JSON.stringify(A) + ';window.ESC_MUS=' + JSON.stringify(E) + ';window.DG_APP=' + JSON.stringify(dem) + '</script>')); console.log('www/ prêt'); return fichiers; });

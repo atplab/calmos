@@ -541,7 +541,7 @@
     }
   }
   setInterval(() => {
-    if (occupe() || (S && S.aide)) return;
+    if (occupe() || (S && S.aide) || document.body.classList.contains("dgOn")) return; // Port-Calmos couvre tout et n'a pas de leçon ici : rien à guetter dessous
     st.get("tjn", 0) || coupe() || !window.pjJeux || essai(retrouver);
     const f = dessus();
     const tait = window.DEBUT ? DEBUT.tait : () => !1; // début de l'app : lui seul parle

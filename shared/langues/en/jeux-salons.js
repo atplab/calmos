@@ -20,7 +20,7 @@ Object.assign(LANGUES.en.mots, {
   "Sudoku": "Sudoku",
   "Mots cachés": "Word Search",
   "Labyrinthe": "Maze",
-  "Déménagement": "Moving Day",
+  "Port-Calmos": "Port-Calmos",
   "Quiz": "Quiz",
   "Regarde bien": "Look Closely",
   "Enligne-bloc": "Block Lines",
@@ -77,7 +77,6 @@ Object.assign(LANGUES.en.mots, {
   "Dans le ciel, des pièces brillantes se mêlent. Aligne-les pour les faire briller : quatre alignées font naître une lune, un carré de quatre une étoile, et cinq alignées un soleil.":
     "Shiny pieces mingle in the sky. Line them up to make them shine: four in a row make a moon, a square of four makes a star, and five in a row make a sun.",
   "Le ciel brille un peu plus fort ce soir.": "The sky shines a little brighter tonight.",
-  "Les boîtes du déménagement": "The moving boxes",
   "Une nouvelle maison, des boîtes partout. Sors les objets un à un et range-les là où ils vont : la brosse à dents sur le lavabo, le toutou sur le lit…":
     "A new home, boxes everywhere. Take the things out one by one and put them where they belong: the toothbrush by the sink, the teddy on the bed…",
   "Tout est rangé. La maison sent déjà le chez-soi.": "Everything is put away. The house already feels like home.",

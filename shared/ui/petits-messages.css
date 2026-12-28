@@ -71,3 +71,7 @@ body:not(#zz):not(#zy):not(#zx) .skw .skp:active {
   transform: translateY(2px);
   box-shadow: 0 1px 0 #0a565c;
 }
+/* Port-Calmos ouvert : sous le nom de la ville */
+body.dgOn .btmp {
+  top: calc(env(safe-area-inset-top, 0px) + 140px) !important;
+}

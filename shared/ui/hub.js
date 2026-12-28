@@ -1,4 +1,5 @@
 function hub(e) {
+  if ("demenage" === e) return DMG.ouvrir();
   const t = (e) => ("ana" === e ? "mots" : e),
     a = app.dataset.hub || "",
     s = !!a && t(a) === t(e) && !!app.querySelector(".story.pt-" + a),
@@ -61,5 +62,5 @@ function hub0(e) {
             },
           ).join(
             "",
-          )}</div></div></div></div></section>${"sudoku" === e && !sdBW() ? sdAlbum() : ""}${"demenage" === e ? '<section class="rc" data-g="📖"><div class="rc-ic">📖</div><div class="rc-t"><small>Le livre</small><b>Revoir l’histoire</b><span>Les pages que tu as déjà écrites</span></div><button class="rc-go" data-a="dbook">Ouvrir<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></section>' : ""}${d && p >= 10 ? `<section class="rc xm" data-g="✦"><div class="rc-ic">✦</div><div class="rc-t"><small>Spécial Noël</small><b>${h < 0 && m < 0 ? "Rejouer Fêtes 10" : "Fêtes " + (b + 1) + (h < 0 ? " (passé)" : "")}</b><span>${p} / 10 terminés</span></div><button class="rc-go" data-a="play" data-v="${a + b}" title="Jusqu’au 11 janvier">${h < 0 && m < 0 ? "Rejouer" : g ? "Continuer" : "Commencer"}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></section>` : ""}</div>`);
+          )}</div></div></div></div></section>${"sudoku" === e && !sdBW() ? sdAlbum() : ""}${d && p >= 10 ? `<section class="rc xm" data-g="✦"><div class="rc-ic">✦</div><div class="rc-t"><small>Spécial Noël</small><b>${h < 0 && m < 0 ? "Rejouer Fêtes 10" : "Fêtes " + (b + 1) + (h < 0 ? " (passé)" : "")}</b><span>${p} / 10 terminés</span></div><button class="rc-go" data-a="play" data-v="${a + b}" title="Jusqu’au 11 janvier">${h < 0 && m < 0 ? "Rejouer" : g ? "Continuer" : "Commencer"}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></section>` : ""}</div>`);
 }

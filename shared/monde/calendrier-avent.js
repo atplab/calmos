@@ -109,7 +109,7 @@ function advDo(d) {
               air: "Air hockey",
               rico: "Ricochets",
               canal: "Bouchons au ponton",
-              dem: "Déménagement",
+              dem: "Port-Calmos",
               deco: "Couronne de Noël",
               fish: "Poisson boule de Noël",
               tuque: "Tuque pour ton Zeni",
@@ -147,12 +147,12 @@ function advDo(d) {
     if (advOk(d)) {
       const e = st.get("g:unl", []);
       (e.includes("demenage") || (e.push("demenage"), st.set("g:unl", e)),
-        (ti = "Nouveau jeu : Déménagement"),
+        (ti = "Nouveau jeu : Port-Calmos"),
         (tx = "Ouvert tout de suite, parce que tu es là le jour même !"),
         (go = '<button class="btn alt" data-a="advGo" data-v="demenage">Y jouer</button>'));
     } else
-      ((ti = "Déménagement"),
-        (tx = "Tu as raté le jour même : Déménagement s’ouvrira à l’étape 80 de l’histoire."));
+      ((ti = "Port-Calmos"),
+        (tx = "Tu as raté le jour même : Port-Calmos s’ouvrira à l’étape 80 de l’histoire."));
   } else if ("deco" === dt) {
     const e = aqRead();
     (void 0 === e.d.xcouronne && ((e.d.xcouronne = 1), aqSave(e)),

@@ -1,9 +1,11 @@
-/* « Chez Zeni » (v2061, demandé ; avant : « Ton Zeni », v2045) : sa maison (zeni-maison.js), et deux vues.
+/* « Chez Zeni » (v2061, demandé ; avant : « Ton Zeni », v2045) : sa maison (zeni-maison.js), et trois vues.
    - Habiller : une section par place (ONG : couleurs, motifs, antennes, chapeaux, visage, cou, corps, dos, mains, amis, effets,
      joues), les objets gagnés puis ceux à débloquer. Une pièce par place ; les mains ont chacune leur objet (E.main). Toucher un objet verrouillé l'essaie sur Zeni
      (E.es, jamais enregistré) et montre sa quête en bas, avec Jouer (ou Acheter).
-   - Quêtes : les plus proches, un chemin pour tous les jeux, un pour l'aquarium (avec les objets de la clé de Zeni, encore
-     verrouillés : ZJ.enPasse), puis les quêtes par jeu, le cadeau et la boutique, les compagnons.
+   - Quêtes : une seule liste, tenues et maison. Trois à la fois, de trois jeux (Changer en prend une autre), puis toutes, une ligne par
+     jeu qui s'ouvre sur son chemin (l'aquarium avec les objets de la clé de Zeni, encore verrouillés : ZJ.enPasse), le cadeau et la
+     boutique, les compagnons.
+   - Décorer : sa pièce, un autre écran (games/demenagement/zeni.js, DMG.ouvrir("zeni")) ; la pièce décorée se voit en haut des deux autres.
    Ouvert par le bouton de la page Jeux (zjRangee, à côté de Bouteilles à la mer), les Réglages et « Modifier mon profil »
    (act.zjO). Aussi affiché une fois, sans les quêtes, avant le premier prologue
    où Zeni apparaît (ZJE.avant), ou depuis « Habiller Zeni » à la fin du début de l'app (shared/ui/debut.js). Les joueurs actuels gardent le Zeni classique et reçoivent une
@@ -15,6 +17,7 @@ const ZJE = (() => {
     /* retirées (v2048, demandé) : trop proches d'une autre ; un Zeni qui en porte déjà une la garde */
     RETIR = [6, 8, 9, 10, 11],
     ETO = ["dorée", "rose", "turquoise", "verte", "violette", "orange", "argentée", "rouge"].map((x) => "Étoile " + x),
+    COCHE = '<svg class="zj-coc" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="9" fill="#6fd8d0"/><path d="M4.5 9.5l3 3 6-7" fill="none" stroke="#0b3f46" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     CAD = '<svg class="zj-cad" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11.5" fill="#0b2f47"/><rect x="7" y="11" width="10" height="7" rx="1.8" fill="#bfdcea"/><path d="M9 11V9a3 3 0 0 1 6 0v2" fill="none" stroke="#bfdcea" stroke-width="1.8"/></svg>';
   /* une sorte par section : clé du look, nom, « sans », cadre des vignettes (on s'approche de ce qui change), exemple */
   const ONG = [
@@ -120,6 +123,11 @@ const ZJE = (() => {
     const tab = (v) => () => act.tab(v);
     if (o.ami) return o.ami.pk ? null : ["Y aller", tab("aqua")];
     const x = o.x || o;
+    /* la maison : dans le jeu de déménagement, ou à décorer juste à côté */
+    if ("deco" === x.ou) return ["Décorer", () => DMG.ouvrir("zeni", { on: "aq" })];
+    if ("boutique" === x.ou) return ["Jouer", () => DMG.joue("boutique")];
+    if (["voyage", "cite"].includes(x.ou) || "demenage" === x.cle) return ["Jouer", () => DMG.joue("voyage" === x.ou ? "voyage" : "")];
+    if (["garde", "recif"].includes(x.cle)) return ["Jouer", () => act.open(x.cle)];
     if ("pack" === x.par) return window.BQPOP ? ["Voir", () => BQPOP.ouvrir(x.pk)] : null;
     if ("bulles" === x.par || ("passe" === x.par && !cle())) return null;
     if ("avent" === x.par) return ZJ.prix(x) ? null : ["Y aller", () => act.adv()];
@@ -177,49 +185,122 @@ const ZJE = (() => {
 
   /* ---------- vue Quêtes ---------- */
   const vign = (k, v) => `<span class="zj-im">${zeni(Object.assign({}, VIDE, { [k]: v }), "", cadre(k, v))}</span>`;
-  const rang = (x) => {
-    const p = x.px ? ZJ.prix(x) : 0;
-    return `<div class="zj-q"><button type="button" class="zj-qv" data-zj="m" data-id="${x.id}" aria-label="${T("Essayer : {x}", { x: nom(x) })}">${vign(x.k, x.v)}</button><span class="zj-qt"><b>${nom(x)}</b><em>${comment({ x })}</em>${p ? jauge(Math.min(fl, p), p) : x.px || "pack" === x.par ? "" : jauge(ZJ.avance(x), x.but)}</span>${p && fl >= p ? `<button type="button" class="zj-go" data-zj="m" data-id="${x.id}">${T("Voir")}</button>` : bGo(x)}</div>`;
+  /* une récompense de la maison, dessinée par le jeu de déménagement */
+  const maison = (id) => `<span class="zj-im zj-mi">${DMG.image(id)}</span>`,
+    vignette = (x) => (x.maison ? maison(x.id) : vign(x.k, x.v));
+  /* une quête ; i : sa place parmi les trois du moment, avec le nom du jeu ; chg : on peut en prendre une autre */
+  const rang = (x, i = -1, chg) => {
+    const p = x.px ? ZJ.prix(x) : 0,
+      ok = aMoi(x);
+    return `<div class="zj-q${i >= 0 ? " zj-tr" : ""}${ok ? " ok" : ""}">${i >= 0 ? `<small class="zj-jx">${groupe(x.cle)}</small>` : ""}<button type="button" class="zj-qv" data-zj="m" data-id="${x.id}" aria-label="${T(x.maison ? "Voir : {x}" : "Essayer : {x}", { x: nom(x) })}">${vignette(x)}</button><span class="zj-qt"><b>${nom(x)}</b><em>${comment({ x })}</em>${p ? jauge(Math.min(fl, p), p) : x.px || "pack" === x.par ? "" : ok ? "" : jauge(ZJ.avance(x), x.but)}</span><span class="zj-dr">${ok ? COCHE : p && fl >= p ? `<button type="button" class="zj-go" data-zj="m" data-id="${x.id}">${T("Voir")}</button>` : bGo(x)}${chg ? `<button type="button" class="zj-ch" data-zj="chg" data-v="${i}" aria-label="${T("Changer cette quête")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5A8.300 8.300 0 0 1 19 8M20 14.500A8.300 8.300 0 0 1 5 16M19.500 3.500V8.500H14.500M4.500 20.500V15.500H9.500"/></svg>${T("Changer")}</button>` : ""}</span></div>`;
   };
-  /* un chemin : tous les objets d'une même progression, du plus proche au plus lointain, le prochain en évidence */
-  function route(fil, titre, ou) {
-    const L = ZJ.LISTE.filter((x) => x.cle === fil && "jeu" === x.par && ZJ.sorti(x))
-      .concat("aqua" === fil ? ZJ.enPasse() : [])
-      .sort((p, q) => p.but - q.but);
-    if (!L.length) return "";
+  /* ---------- une seule liste : les tenues (ZJ.LISTE) et la maison (ZQ.L, games/demenagement/quetes.js), rangées par jeu ---------- */
+  const NOMG = { tous: "Tous tes jeux", aqua: "Ton aquarium", maison: "Chez Zeni", bravo: "Bravos", bouteille: "Bouteilles à la mer", kiosque: "Kiosque de Zeni", cherche: "Cherche et trouve", differences: "Différences", recif: "Récif appétissant", garde: "Attaque marine", lune: "Cadeau" },
+    IDG = { mot: "wordle", manche: "carcache", hockey: "airhockey" },
+    groupe = (c) => (NOMG[c] ? T(NOMG[c]) : nomJeu(IDG[c] || c)),
+    aMoi = (x) => (x.maison ? ZQ.a(x.id) : ZJ.a(x.id)),
+    score = (p, q) => part(q) - part(p) || p.but - q.but;
+  const toutes = () => ZJ.LISTE.filter((x) => "jeu" === x.par && ZJ.sorti(x)).concat(ZQ.L);
+  /* { clé : ses quêtes, de la plus courte à la plus longue } */
+  const parJeu = () => {
+    const G = {};
+    toutes().forEach((x) => (G[x.cle] = G[x.cle] || []).push(x));
+    Object.values(G).forEach((L) => L.sort((p, q) => p.but - q.but));
+    return G;
+  };
+  /* la prochaine d'un jeu : la plus avancée de celles qui restent (un jeu peut avoir deux compteurs) */
+  const prochaine = (L) => L.filter((x) => !aMoi(x)).sort(score)[0];
+  /* trois quêtes à la fois, de trois jeux différents (zj:tr) ; une place libre prend la plus proche d'être finie */
+  function trio(G) {
+    const R = Object.keys(G).filter((k) => prochaine(G[k])),
+      t = (st.get("zj:tr", []) || []).filter((k) => R.includes(k)).slice(0, 3);
+    R.filter((k) => !t.includes(k))
+      .sort((a, b) => score(prochaine(G[a]), prochaine(G[b])))
+      .forEach((k) => t.length < 3 && t.push(k));
+    return t;
+  }
+  /* une autre à la place ; celles qu'on a passées reviennent en dernier (E.pas) */
+  function changer(i) {
+    const G = parJeu(),
+      t = trio(G),
+      L = Object.keys(G)
+        .filter((k) => prochaine(G[k]) && !t.includes(k))
+        .sort((a, b) => score(prochaine(G[a]), prochaine(G[b])));
+    if (!L.length) return;
+    let k = L.find((x) => !E.pas.includes(x));
+    k || ((E.pas = []), (k = L[0]));
+    E.pas.push(t[i]);
+    t[i] = k;
+    st.set("zj:tr", t);
+    dessine();
+    const c = document.querySelectorAll("#zjo .zj-tr")[i];
+    c && !document.body.classList.contains("calm") && c.animate && c.animate([{ opacity: 0, transform: "translateX(26px)" }, { opacity: 1, transform: "none" }], { duration: 320, easing: "cubic-bezier(.3,.8,.4,1)" });
+    c && c.querySelector("[data-zj=chg]").focus({ preventScroll: !0 });
+  }
+  /* un chemin : les objets d'un même compteur, du plus proche au plus lointain, le prochain en évidence */
+  function route(L) {
     const n = L[0].fait();
     let av = 0,
       su = 0;
     const N = L.map((x) => {
       const r = Math.max(0, Math.min(1, (n - av) / (x.but - av || 1))) * 100,
         pa = "passe" === x.par && !cle(),
-        ok = ZJ.a(x.id),
-        c = ok ? "ok" : pa ? "ps" : su ? "" : ((su = 1), "su");
+        ok = aMoi(x),
+        c = ok ? "ok" : pa ? "ps" : su ? "" : ((su = x), "su");
       av = x.but;
-      return `<button type="button" class="zj-nd ${c}" style="--r:${r.toFixed(0)}%" data-zj="m" data-id="${x.id}" aria-label="${nom(x)}, ${ok ? T("à toi") : but(x)}">${vign(x.k, x.v)}${pa && !ok ? PASSE() : ""}<b>${x.but}</b><span>${nom(x)}</span></button>`;
+      return `<button type="button" class="zj-nd ${c}" style="--r:${r.toFixed(0)}%" data-zj="m" data-id="${x.id}" aria-label="${nom(x)}, ${ok ? T("à toi") : but(x)}">${vignette(x)}${pa && !ok ? PASSE() : ""}<b>${x.but}</b><span>${nom(x)}</span></button>`;
     }).join("");
-    return `<h3>${titre}<small>${ou(n)}</small></h3><div class="zj-ro"><div class="zj-rt">${N}</div>${ACHATS_OUVERTS && "aqua" === fil && !cle() ? `<button type="button" class="zj-lg" data-a="clezPop">${PASSE()}${T("S’ouvre avec la clé de Zeni")}</button>` : ""}</div>`;
+    return `<div class="zj-ro">${su ? `<div class="zj-rp"><b>${but(su)}</b>${bGo(su)}</div>` : ""}<div class="zj-rt">${N}</div></div>`;
+  }
+  /* toutes les quêtes : une ligne par jeu, qui s'ouvre sur ses chemins (un par compteur), ou sur la liste pour la maison */
+  function ligne(k, L) {
+    const q = prochaine(L),
+      ouv = E.jeu === k,
+      F = "maison" === k ? [] : ((c) => [...new Set(L.map(c))].map((t) => L.filter((x) => c(x) === t)))((x) => ("demenage" === k && x.maison ? k : x.t));
+    "aqua" === k && (F[0] = L.concat(ZJ.enPasse()).sort((p, x) => p.but - x.but), (F.length = 1));
+    return `<div class="zj-jl"><button type="button" class="zj-jb" data-zj="jeu" data-v="${k}" aria-expanded="${ouv}"><span class="zj-qv">${vignette(q || L[L.length - 1])}</span><span class="zj-qt"><b>${groupe(k)}</b>${q ? jauge(ZJ.avance(q), q.but) : `<em>${T("Tout est à toi")}</em>`}</span><small>${T("{a} sur {b}", { a: L.filter(aMoi).length, b: L.length })}</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>${
+      ouv ? (F.length ? F.map(route).join("") : L.map((x) => rang(x)).join("")) + (ACHATS_OUVERTS && "aqua" === k && !cle() ? `<button type="button" class="zj-lg" data-a="clezPop">${PASSE()}${T("S’ouvre avec la clé de Zeni")}</button>` : "") : ""
+    }</div>`;
   }
   function quetes() {
-    const Q = ZJ.LISTE.filter((x) => "jeu" === x.par && ZJ.sorti(x) && !ZJ.a(x.id)).sort((p, q) => part(q) - part(p) || p.but - q.but),
-      P = Q.slice(0, 3),
-      J = Q.filter((x) => !["tous", "aqua"].includes(x.cle) && !P.includes(x)),
+    const G = parJeu(),
+      K = Object.keys(G).sort((a, b) => !prochaine(G[a]) - !prochaine(G[b])),
+      T3 = trio(G),
+      A = toutes(),
       B = ZJ.LISTE.filter((x) => x.px && ZJ.sorti(x) && !ZJ.a(x.id)).concat(ZJ.enPack().filter((x) => !ZJ.a(x.id))),
-      li = (L) => `<div class="zj-li">${L.map(rang).join("")}</div>`;
+      li = (L) => `<div class="zj-li">${L.map((x) => rang(x)).join("")}</div>`;
     const amis = ZJ.amis()
       .map((x) => ({ v: x.v, n: x.n, ok: ZJ.ok("k", x.v), ami: x }))
       .sort((p, q) => q.ok - p.ok);
     return (
-      (P.length ? `<h3>${T(part(P[0]) >= 0.5 ? "Presque à toi" : "Pour commencer")}</h3>${P.map((x) => rang(x)).join("")}` : `<p class="zj-ri">${T("Tu as tout gagné. De nouveaux objets arriveront plus tard.")}</p>`) +
-      route("tous", T("Tous tes jeux"), (n) => T(n > 1 ? "{n} niveaux réussis" : "{n} niveau réussi", { n })) +
-      route("aqua", T("Ton aquarium"), (n) => T("palier {n}", { n })) +
-      (J.length ? `<h3>${T("Dans un jeu")}</h3>${li(J)}` : "") +
+      (T3.length ? `<h3>${T(T3.length > 1 ? "Tes {n} quêtes" : "Ta dernière quête", { n: T3.length })}</h3>${T3.map((k, i) => rang(prochaine(G[k]), i, K.filter((x) => prochaine(G[x])).length > T3.length)).join("")}` : `<p class="zj-ri">${T("Tu as tout gagné. De nouveaux objets arriveront plus tard.")}</p>`) +
+      `<h3>${T("Toutes les quêtes")}<small>${T("{a} sur {b}", { a: A.filter(aMoi).length, b: A.length })}</small></h3><div class="zj-li">${K.map((k) => ligne(k, G[k])).join("")}</div>` +
+      `<h3>${T("Décors de l’aquarium")}<small>${T("{a} sur {b}", { a: ZQ.DECOS.filter((id) => UNL() || ZQ.aDeco(id)).length, b: ZQ.DECOS.length })}</small></h3><div class="zj-q"><span class="zj-qv">${maison("vue:aqb")}</span><span class="zj-qt"><em>${T("Un décor acheté une fois : Zeni a le même. Un aquarium à toi : Zeni l’a dehors.")}</em></span><button type="button" class="zj-go" data-zj="deco" data-v="aq">${T("Voir")}</button></div>` +
       (B.length ? `<h3>${T(B.some((x) => "avent" === x.par && !ZJ.prix(x)) ? "Cadeau et boutique" : "Boutique")}</h3>${li(B)}` : "") +
       `<h3>${T("Compagnons")}</h3><div class="zj-gr">${amis
         .map((o) => `<button type="button" class="zj-v${o.ok ? "" : " non"}" data-zj="m" data-id="k_${o.v}" aria-label="${nom(o)}, ${o.ok ? T("à toi") : comment(o)}">${zeni(Object.assign({}, VIDE, { k: o.v }), "", cadre("k"))}<b>${nom(o)}</b><small>${o.ok ? T("Avec toi") : compte(o)}</small></button>`)
         .join("")}</div>`
     );
   }
+
+  /* ---------- sa maison, en haut : la pièce qu'il a décorée (l'écran « Décorer » est dans games/demenagement/zeni.js) ---------- */
+  let pieceLa = !1;
+  const piece = () => {
+    try {
+      if (DMG.app() && !pieceLa) throw 0; // app : ses images arrivent (ouvrir) ; en attendant, la maison d'avant
+      return `<div class="zj-pi" aria-hidden="true">${DMG.piece()}</div><div class="zj-ma zj-mp">`;
+    } catch (e) {
+      return `<div class="zj-ma"><img src="${ZMAISON()}" alt="">`;
+    }
+  };
+  /* la pièce suit la hauteur de la scène : 262 unités montrées, le bas à 460 */
+  const taille = () => {
+    const p = q$(".zj-pi");
+    p && (p.style.transform = `scale(${(p.parentNode.clientHeight / 262).toFixed(4)})`);
+  };
+  addEventListener("resize", () => E && taille());
+  /* Décorer : on garde sa tenue, et l'autre écran prend la place */
+  const decorer = (ecran, d) => (garder(), fermer(), rafraichir(), DMG.ouvrir(ecran, d));
 
   /* ---------- l'écran ---------- */
   const q$ = (s) => document.querySelector("#zjo " + s);
@@ -250,11 +331,12 @@ const ZJE = (() => {
       nw = nouveaux().map((id) => (ZJ.de(id) || {}).k),
       l = E.es ? mettre(E.l, E.es.k, E.es.v) : E.l;
     q$(".zj-z").innerHTML = zeni(l, E.ok || "", boite(ZJ.propre(l), [-50, -70, 50, 6]));
+    const nm = ZQ.neufs().length;
     o.querySelectorAll(".zj-ong button").forEach((b) => {
       const on = b.dataset.vue === E.vue;
       b.setAttribute("aria-selected", on);
       b.tabIndex = on ? 0 : -1;
-      "h" === b.dataset.vue && (b.querySelector("i").innerHTML = bulle(nw.length));
+      "q" !== b.dataset.vue && (b.querySelector("i").innerHTML = bulle("h" === b.dataset.vue ? nw.length : nm));
     });
     o.classList.toggle("zj-qu", !hab);
     if (hab) {
@@ -287,10 +369,12 @@ const ZJE = (() => {
   }
   function ouvrir(p) {
     fermer();
-    const g = ZJ.verifier();
+    const g = ZJ.verifier(),
+      voir = p && p.voir;
     g.length && st.set("zj:nw", nouveaux().concat(g));
+    ZQ.verifier();
     const nw = nouveaux().map((id) => (ZJ.de(id) || {}).k);
-    E = Object.assign({ l: ZJ.look(), vue: "h", on: (ONG.find((g) => nw.includes(g[0])) || ONG[0])[0], main: "h", es: null, vus: {} }, p);
+    E = Object.assign({ l: ZJ.look(), vue: "h", on: (ONG.find((g) => nw.includes(g[0])) || ONG[0])[0], main: "h", es: null, vus: {}, pas: [], jeu: "" }, p);
     const o = document.createElement("div");
     o.className = "sfr zjo" + (E.debut ? " zj-deb" : "");
     o.id = "zjo";
@@ -298,8 +382,8 @@ const ZJE = (() => {
     o.setAttribute("aria-modal", "true");
     o.setAttribute("aria-labelledby", "zjh");
     const vue = (v, n) => `<button type="button" role="tab" data-zj="vue" data-vue="${v}" aria-selected="false">${T(n)}<i></i></button>`;
-    o.innerHTML = `<div class="zj-c"><div class="zj-scene"><div class="zj-ma"><img src="${ZMAISON()}" alt=""><div class="zj-z" aria-hidden="true"></div></div><h2 id="zjh">${T(E.debut ? "Ton Zeni" : "Chez Zeni")}</h2>${E.debut ? "" : `<button type="button" class="zj-x" data-zj="x" aria-label="${T("Fermer")}"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3 3 15"/></svg></button>`}</div>
-${E.debut ? "" : `<div class="zj-ong" role="tablist">${vue("h", "Habiller")}${vue("q", "Quêtes")}</div>`}
+    o.innerHTML = `<div class="zj-c"><div class="zj-scene">${E.debut ? `<div class="zj-ma"><img src="${ZMAISON()}" alt="">` : piece()}<div class="zj-z" aria-hidden="true"></div></div><h2 id="zjh">${T(E.debut ? "Ton Zeni" : "Chez Zeni")}</h2>${E.debut ? "" : `<button type="button" class="zj-x" data-zj="x" aria-label="${T("Fermer")}"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3 3 15"/></svg></button>`}</div>
+${E.debut ? "" : `<div class="zj-ong" role="tablist">${vue("h", "Habiller")}${vue("q", "Quêtes")}${vue("d", "Décorer")}</div>`}
 <div class="zj-t" role="tablist" aria-label="${T("Sections")}">${sections().map((g) => `<button type="button" role="tab" data-zj="t" data-v="${g[0]}" aria-selected="false">${vign(g[0], icone(g))}${T(g[1])}<i></i></button>`).join("")}</div>
 <div class="zj-choix"></div><div class="zj-b" aria-live="polite"></div></div>`;
     o.addEventListener("click", clic);
@@ -314,7 +398,11 @@ ${E.debut ? "" : `<div class="zj-ong" role="tablist">${vue("h", "Habiller")}${vu
         b = d && e.target.closest("[role=tab]");
       if (!b || !E) return;
       e.preventDefault();
-      if (b.dataset.vue) E.vue = "h" === E.vue ? "q" : "h";
+      if (b.dataset.vue) {
+        const V = ["h", "q", "d"][("hq".indexOf(E.vue) + d + 3) % 3];
+        if ("d" === V) return decorer("zeni");
+        E.vue = V;
+      }
       else {
         const S = sections();
         ((E.on = S[(S.findIndex((g) => g[0] === E.on) + d + S.length) % S.length][0]), (E.es = null));
@@ -323,8 +411,51 @@ ${E.debut ? "" : `<div class="zj-ong" role="tablist">${vue("h", "Habiller")}${vu
       q$((b.dataset.vue ? ".zj-ong" : ".zj-t") + ' [aria-selected="true"]').focus({ preventScroll: !0 });
     });
     document.body.appendChild(o);
+    taille();
     dessine(1);
-    o.querySelector("[role=tab]").focus({ preventScroll: !0 });
+    /* app Android : les images de cette pièce, et elles seules, arrivent (une seule fois) ; l'écran les reçoit sans bouger */
+    DMG.suis(o); // les vignettes de la maison aussi, à mesure qu'elles arrivent
+    if (!E.debut && DMG.app() && !pieceLa) {
+      const moi = o,
+        essai = document.createElement("div");
+      essai.innerHTML = DMG.piece();
+      DMG.scene(essai).then(
+        () => {
+          pieceLa = !0;
+          if (!E || !moi.isConnected) return;
+          const s = moi.querySelector(".zj-scene"),
+            z = s.querySelector(".zj-z"),
+            n = document.createElement("div");
+          n.innerHTML = piece() + "</div>";
+          n.querySelector(".zj-ma").append(z);
+          s.querySelector(".zj-ma").remove();
+          s.prepend(...n.childNodes);
+          taille();
+          dessine();
+        },
+        () => {},
+      );
+    }
+    voir && montrer(voir);
+    const tab = E && o.isConnected && o.querySelector('[role=tab][aria-selected="true"]');
+    tab && tab.focus({ preventScroll: !0 });
+  }
+  /* un objet précis : une tenue essayée dans sa section ; une récompense de la maison, sur l'écran Décorer ou dans sa ville */
+  function montrer(id) {
+    const am = /^k_/.test(id),
+      x = am ? null : ZJ.de(id);
+    if (!am && !x) {
+      const [t, v] = id.split(":");
+      if ("fac" === t) return decorer("amis", { fac: 1, prend: ZQ.a(id) ? v : 0, ong: "f" });
+      return decorer("zeni", ZQ.a(id) ? { on: t, pose: [t, v] } : { on: t, voir: [t, v] });
+    }
+    const kk = am ? "k" : x.k,
+      w = am ? id.slice(2) : x.v;
+    ((E.vue = "h"), (E.on = kk), (E.main = "h"), (E.es = null));
+    ZJ.ok(kk, w) ? (E.l = mettre(E.l, kk, w)) : (E.es = { k: kk, v: w });
+    dessine(1);
+    const n = q$('.zj-v[aria-pressed="true"]');
+    n && n.focus({ preventScroll: !0 });
   }
   function clic(e) {
     const b = e.target.closest("[data-zj]");
@@ -333,22 +464,23 @@ ${E.debut ? "" : `<div class="zj-ong" role="tablist">${vue("h", "Habiller")}${vu
       v = b.dataset.v;
     e.stopPropagation();
     E.ok = "";
+    if ("vue" === k && "d" === b.dataset.vue) return decorer("zeni");
+    if ("deco" === k) return decorer("zeni", { on: v });
+    if ("chg" === k) return changer(+v);
+    if ("jeu" === k) {
+      E.jeu = E.jeu === v ? "" : v;
+      dessine();
+      const c = q$(".zj-choix"),
+        n = q$(`.zj-jb[data-v="${v}"]`),
+        d = n.parentNode.getBoundingClientRect().bottom + 14 - c.getBoundingClientRect().bottom;
+      E.jeu && d > 0 && c.scrollTo({ top: c.scrollTop + d, behavior: document.body.classList.contains("calm") ? "auto" : "smooth" });
+      return n.focus({ preventScroll: !0 });
+    }
     if ("vue" === k) return (E.vue = b.dataset.vue), (E.es = null), dessine(1);
     if ("t" === k) return (E.on = v), (E.es = null), dessine(1);
     if ("unl" === k) return st.set("unl", !UNL()), garder(), ouvrir({ vue: E.vue, on: E.on });
     if ("main" === k) return (E.main = v), (E.es = null), dessine(1), void q$('.zj-mn [aria-pressed="true"]').focus({ preventScroll: !0 });
-    if ("m" === k) {
-      /* depuis les quêtes : l'objet, essayé sur Zeni dans sa section */
-      const am = /^k_/.test(b.dataset.id),
-        x = am ? null : ZJ.de(b.dataset.id),
-        kk = am ? "k" : x.k,
-        w = am ? b.dataset.id.slice(2) : x.v;
-      ((E.vue = "h"), (E.on = kk), (E.main = "h"), (E.es = null));
-      ZJ.ok(kk, w) ? (E.l = mettre(E.l, kk, w)) : (E.es = { k: kk, v: w });
-      dessine(1);
-      const n = q$('.zj-v[aria-pressed="true"]');
-      return void (n && n.focus({ preventScroll: !0 }));
-    }
+    if ("m" === k) return montrer(b.dataset.id);
     if ("v" === k) {
       const w = "c" === E.on || "e" === E.on ? +v : v,
         it = ZJ.item(E.on, w);
@@ -388,7 +520,7 @@ ${E.debut ? "" : `<div class="zj-ong" role="tablist">${vue("h", "Habiller")}${vu
     }
     if ("go" === k) {
       const id = b.dataset.id,
-        c = chemin(/^k_/.test(id) ? { ami: ZJ.amis().find((x) => x.id === id) } : ZJ.de(id));
+        c = chemin(/^k_/.test(id) ? { ami: ZJ.amis().find((x) => x.id === id) } : ZJ.de(id) || ZQ.de(id));
       return void (c && (garder(), fermer(), rafraichir(), c[1]()));
     }
     if ("ok" === k) return valider();
@@ -430,9 +562,11 @@ ${E.debut ? "" : `<div class="zj-ong" role="tablist">${vue("h", "Habiller")}${vu
   function bouton() {
     let p = null;
     try {
-      p = ZJ.LISTE.filter((x) => "jeu" === x.par && ZJ.sorti(x) && !ZJ.a(x.id)).sort((a, b) => part(b) - part(a) || a.but - b.but)[0];
+      const G = parJeu(),
+        t = trio(G);
+      p = t.map((k) => prochaine(G[k])).sort(score)[0];
     } catch (e) {}
-    const n = st.get("zj:vu", 0) ? nouveaux().length : 0,
+    const n = st.get("zj:vu", 0) ? nouveaux().length + ZQ.neufs().length : 0,
       so = p ? `<span>${nom(p)}</span> ${ZJ.avance(p)}/${p.but}` : `<span>${T("Habiller · Quêtes")}</span>`;
     return zjCadre(T("Chez Zeni"), so, `${T("Chez Zeni")}${n ? ", " + T("{n} nouveautés pour ton Zeni", { n }) : ""}`, n);
   }
@@ -485,21 +619,23 @@ ${E.debut ? "" : `<div class="zj-ong" role="tablist">${vue("h", "Habiller")}${vu
     const L = att;
     att = [];
     try {
-      gToast(1 === L.length ? T("Nouveau pour ton Zeni : {x}", { x: T(ZJ.de(L[0]).n) }) : T("{n} nouveautés pour ton Zeni", { n: L.length }));
+      gToast(1 === L.length ? T("Nouveau pour ton Zeni : {x}", { x: T((ZJ.de(L[0]) || ZQ.de(L[0])).n) }) : T("{n} nouveautés pour ton Zeni", { n: L.length }));
     } catch (e) {}
   }
   function voir() {
     clearTimeout(vT);
     vT = setTimeout(() => {
       if ("undefined" != typeof playing && playing) return;
-      let L = [];
+      let L = [],
+        M = []; // les tenues, et les récompenses de la maison : une seule annonce pour tout
       try {
         L = ZJ.verifier();
+        M = ZQ.verifier();
       } catch (e) {}
-      if (L.length) {
-        st.set("zj:nw", nouveaux().concat(L));
+      if (L.length || M.length) {
+        L.length && st.set("zj:nw", nouveaux().concat(L));
         /* pas encore vu l'écran : les éléments déjà mérités y attendent, sans annonce */
-        st.get("zj:vu", 0) && (att = att.concat(L));
+        st.get("zj:vu", 0) && (att = att.concat(L, M));
         majBouton();
       }
       annoncer();
@@ -539,7 +675,7 @@ ${E.debut ? "" : `<div class="zj-ong" role="tablist">${vue("h", "Habiller")}${vu
     voir();
     setTimeout(inviter, 3500);
   }, 600);
-  return { ouvrir, avant, retour, rafraichir, inviter, chemin };
+  return { ouvrir, avant, retour, rafraichir, inviter, chemin, phrase: but, vignette };
 })();
 window.ZJE = ZJE;
 /* la page Jeux est souvent déjà affichée : le bouton reçoit tout de suite sa quête et ses nouveautés */

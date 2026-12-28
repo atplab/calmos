@@ -36,7 +36,6 @@
     "blocs",
     "brick",
     "cherche",
-    "demenage",
   ];
   const nomJeu = (g) => (jeuDe(g) || {}).n || g;
   const nomAmi = (f) => {

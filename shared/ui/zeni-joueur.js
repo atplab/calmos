@@ -103,6 +103,8 @@ const ZJ = (() => {
     const c = COND[t];
     return Object.assign(o, { par: "jeu", but, t: c ? c[0] : "{n} niveaux dans {x}", fait: c ? c[1] : () => nivJeu(t) }, c ? {} : { jeu: t });
   };
+  /* le même compteur pour les récompenses de la maison (games/demenagement/quetes.js) : { t phrase, fait, jeu } */
+  const compte = (t) => (COND[t] ? { t: COND[t][0], fait: COND[t][1] } : { t: "{n} niveaux dans {x}", fait: () => nivJeu(t), jeu: t });
   /* Conditions choisies par lui le 22 déc. 2026 (page « Débloquer les objets de Zeni »). Un nombre plus grand que ce que
      le jeu permet est ramené au maximum, avec le sien à côté. Sans ligne ici : toujours offert (Blanc, étoile dorée). */
   const LISTE = [
@@ -837,7 +839,7 @@ const ZJ = (() => {
 
   return {
     enPasse, enPack, duPack, LISTE, ACC, CLES, DEUX, de, item, ok, amis, espece, visibles, sorti, SORTIS, ORDRE, DATES, QUAND, maintenant, donner, prix, acheter, bravos, bravosProfil,
-    look, propre, garde, classique, pid, lire, ancien, teinte, eclat, a, avance, verifier, gagnes, h, boite, cadre, photo, canvas, mainsPrises,
+    compte, look, propre, garde, classique, pid, lire, ancien, teinte, eclat, a, avance, verifier, gagnes, h, boite, cadre, photo, canvas, mainsPrises,
   };
 })();
 window.ZJ = ZJ;

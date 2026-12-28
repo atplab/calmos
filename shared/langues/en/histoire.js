@@ -1,7 +1,7 @@
 /* Anglais : histoires (Le voyage de Zeni, Un noël pour Zeni) et livre. */
 Object.assign(LANGUES.en.mots, {
   "Aller à un chapitre": "Go to a chapter", "Le voyage du petit bonhomme": "The little guy’s journey", "à la recherche de la paix intérieure": "in search of inner peace",
-  "Livre de l’histoire": "Story book", "Le livre de l’histoire": "The story book", "‹ Déménagement": "‹ Moving Day", "Fais glisser ou touche un bord pour ouvrir": "Swipe or tap an edge to open",
+  "Livre de l’histoire": "Story book", "Le livre de l’histoire": "The story book", "‹ Port-Calmos": "‹ Port-Calmos", "Fais glisser ou touche un bord pour ouvrir": "Swipe or tap an edge to open",
   "Cette page s’écrira plus loin sur le chemin, quand le petit bonhomme y sera arrivé.": "This page will be written further along the way, once the little guy gets there.",
   "Fin du premier voyage": "End of the first journey", "Bonne nuit, petit bonhomme. D’autres pages viendront.": "Good night, little guy. More pages will come.",
   "Page précédente": "Previous page", "Page suivante": "Next page", "Le voyage continue bientôt… d’autres histoires sont à venir ✦": "The journey continues soon… more stories are on the way ✦",

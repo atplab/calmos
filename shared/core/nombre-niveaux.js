@@ -6,7 +6,7 @@ const NLS = {
   phrase: 40,
   maze: 50,
   match3: 120,
-  demenage: 11,
+  demenage: 22, // l’ancien jeu ; le nouveau compte à part (DMG.niveaux)
   quiz: 1,
   cherche: 35,
   tournade: 40,

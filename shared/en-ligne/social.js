@@ -129,6 +129,13 @@ function socMerge(e, t) {
         "string" == typeof e.zj.v &&
         /^j\d{1,2}\.\d{1,2}\.[a-z.]{0,80}$/.test(e.zj.v) &&
         (a.zj = { v: e.zj.v, t: +e.zj.t, ...("string" == typeof e.zj.n && /^j\d{1,2}\.\d{1,2}\.[a-z.]{0,112}$/.test(e.zj.n) ? { n: e.zj.n } : {}) });
+      /* sa maison dans la ville des amis (games/demenagement/pont.js, facades.js) : dg = { v: façade en un mot court, t: heure } */
+      e.dg &&
+        "object" == typeof e.dg &&
+        (+e.dg.t || 0) > ((a.dg && a.dg.t) || 0) &&
+        "string" == typeof e.dg.v &&
+        /^[a-z0-9.*~_:-]{1,60}$/i.test(e.dg.v) &&
+        (a.dg = { v: e.dg.v, t: +e.dg.t });
       /* confidentialité (confidentialite.js) : pv = { s: 1|0 statut en ligne visible, n: 1|0 nouvelles dans le fil, j: 1|0 jeux préférés visibles,
          r: 1|0 trouvable par son pseudo (éteint par défaut, trouver.js), t: heure du choix } */
       e.pv &&
@@ -381,8 +388,8 @@ function socMerge(e, t) {
     a
   );
 }
-/* clé sans la progression, le statut « joue à » ni le look de Zeni (g, dk, pr, zj) : un changement ici est publié tout de suite */
-const socKeyP = (e) => socKey(Object.assign({}, e, { g: null, dk: null, pr: null, zj: null }));
+/* clé sans la progression, le statut « joue à » ni le look de Zeni ni sa maison (g, dk, pr, zj, dg) : un changement ici est publié tout de suite */
+const socKeyP = (e) => socKey(Object.assign({}, e, { g: null, dk: null, pr: null, zj: null, dg: null }));
 const socKey = (e) =>
   JSON.stringify([
     e.code,
@@ -395,6 +402,7 @@ const socKey = (e) =>
     e.pr ? [e.pr.g, e.pr.t] : 0,
     e.bc || 0,
     e.zj ? [e.zj.v, e.zj.t, e.zj.n || 0] : 0,
+    e.dg ? [e.dg.v, e.dg.t] : 0,
     e.pv ? [e.pv.s, e.pv.n, e.pv.j, e.pv.t, e.pv.r || 0] : 0,
     e.df ? JSON.stringify(e.df) : 0,
     e.nw ? JSON.stringify(e.nw) : 0,
@@ -507,7 +515,7 @@ function socDot() {
    Zeni, code) : ni statut, ni jeux, ni nouvelles, ni aquariums, ni photo. « Seuls tes amis peuvent voir » devient vrai. */
 function socVoile(p, id, moi) {
   if (id === SO.uid || (p.fr && p.fr[SO.uid] > 0 && moi && moi.fr && moi.fr[id] > 0)) return p;
-  const { g, pr, nw, q, qs, hs, df, w, wy, bv, nr, va, dk, cm, ct, un, ah, fv, cf, av, ...r } = p;
+  const { g, pr, nw, q, qs, hs, df, w, wy, bv, nr, va, dk, cm, ct, un, ah, fv, cf, av, dg, ...r } = p;
   return av && "object" == typeof av && "p" !== av.k ? Object.assign(r, { av }) : r;
 }
 function socSnap(e) {
@@ -658,6 +666,7 @@ async function socPush() {
         ...(e.pv ? { pv: e.pv } : {}),
         ...(e.bc ? { bc: e.bc } : {}),
         ...(e.zj ? { zj: e.zj } : {}),
+        ...(e.dg ? { dg: e.dg } : {}),
         ...(e.df && e.df.length ? { df: e.df } : {}),
         ...(e.nw && e.nw.length && !(e.pv && 0 === e.pv.n) ? { nw: e.nw } : {}),
         ...(e.bv && Object.keys(e.bv).length ? { bv: e.bv } : {}),

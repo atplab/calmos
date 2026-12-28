@@ -384,18 +384,8 @@ const GSC = (() => {
     t += C(x0 + 82.5, y0 + 82.5, 4, "#ffe2a0", ' opacity=".85"');
     return t;
   };
-  S.demenage = (p) => {
-    let t = bg(p, ["#c9ced6", "#b3b9c4"]);
-    t += R(4, 4, 88, 104, "#e9dcc4", 3, ' stroke="#3e4352" stroke-width="3"');
-    for (let i = 0; i < 9; i++) t += `<path d="M5 ${16 + i * 11}H91" stroke="#d8c8a8" stroke-width=".8"/>`;
-    t += R(10, 10, 34, 22, "#e8667a", 4) + R(12, 12, 30, 7, "#f2a0ac", 3);
-    t += R(58, 10, 28, 16, "#8a5a36", 2) + R(60, 12, 24, 12, "#a87048", 1);
-    t += C(70, 52, 10, "#e2b84a") + C(62, 46, 3.4, "#8a8f9a") + C(78, 46, 3.4, "#8a8f9a") + C(62, 59, 3.4, "#8a8f9a") + C(78, 59, 3.4, "#8a8f9a");
-    const box = (x, y, w, h) => R(x, y, w, h, "#c9935a", 2, ' stroke="#8a5a30" stroke-width=".8"') + `<path d="M${x} ${y + h / 2}H${x + w}M${x + w / 2} ${y}V${y + h}" stroke="#e8c48a" stroke-width="2"/>`;
-    t += box(10, 74, 22, 18) + box(36, 80, 18, 14) + box(16, 60, 16, 13) + box(64, 84, 22, 18);
-    t += R(10, 40, 16, 14, "#3e4352", 2) + R(12, 42, 12, 4, "#8a8f9a", 1);
-    return t;
-  };
+  /* une maison de la ville des amis, peinte (capture du jeu) */
+  S.demenage = (p) => bg(p, ["#7fc4bf", "#d8c394"]) + '<image href="demenage/tuile.webp" width="96" height="112" preserveAspectRatio="xMidYMid slice"/>';
   S.cherche = (p) => {
     let t = bg(p, ["#bfe6ff", "#e8f6ff"]);
     t += `<path d="M0 60Q24 48 48 56T96 52V112H0Z" fill="#7ad65a"/><path d="M0 76Q30 66 60 74T96 70V112H0Z" fill="#5cb84a"/>`;

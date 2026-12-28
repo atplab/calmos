@@ -27,7 +27,7 @@ function rjAdd(g, lv, done) {
 /* niveau affiché et action du bouton ▶ : res = reprendre, next = niveau suivant, lv = refaire ce niveau, new = jouer depuis le lobby */
 function rjInfo(e) {
   const g = e.g;
-  if (void 0 === e.lv || "quiz" === g) return { t: rjNiv(g), go: "new" };
+  if (void 0 === e.lv || "quiz" === g || "demenage" === g) return { t: rjNiv(g), go: "new" };
   const s = isX(g, e.lv),
     m = s ? nl(g) + xnl(g) : nl(g),
     n = e.done && e.lv < m - 1,
@@ -69,7 +69,7 @@ const RJGO = {
   carcache: '[data-a="ccFree"]',
   canal: '[data-a="cnlGo"]',
 };
-const RJLOB = ["quiz", "peche", "wordle", "scrabble", "ricochets", "airhockey", "colorie", "medit"];
+const RJLOB = ["quiz", "peche", "wordle", "scrabble", "ricochets", "airhockey", "colorie", "medit", "demenage"];
 /* les salons remplacent le bouton .rc-go du lobby par le leur : mots, réflexion, blocs, arcade */
 const RJSAL = '.wlgo,.rfgo,.blf .vzbig,.arw .vzbig,.rc-go[data-a="play"]';
 function rjNew(g) {

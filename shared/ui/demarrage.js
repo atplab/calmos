@@ -34,7 +34,7 @@ function start(e, t, a, s) {
             sudoku: pSudoku,
             caches: pSearch,
             match3: pMatch,
-            demenage: pDemen2,
+            demenage: () => DMG.ouvrir(),
             quiz: pQuiz,
             cherche: () => ("function" == typeof ctOuvrir ? ctOuvrir() : pCherche(s)),
           }[e](s),

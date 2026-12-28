@@ -7,7 +7,7 @@
    l'observateur retire tout quand on sort. Sous « Bien joué ! », tout reste en place et l'eau s'arrête.
    Les niveaux de fêtes, le mode Noël et les habillages de Noël gardent leur décor. */
 const RCF = (() => {
-  const JEUX = "memo maze g2048 tetris blocs brick demenage phrase".split(" ");
+  const JEUX = "memo maze g2048 tetris blocs brick phrase".split(" ");
   const hex = (c) => {
     c = c.slice(1);
     c.length < 5 && (c = [...c].map((x) => x + x).join(""));

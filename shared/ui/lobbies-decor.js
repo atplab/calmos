@@ -1,10 +1,9 @@
-/* Lobbies de Mémoire, Labyrinthe, Déménagement et Coloriage (choix de Naka, 24 déc. 2026 : « leur décor,
+/* Lobbies de Mémoire, Labyrinthe et Coloriage (choix de Naka, 24 déc. 2026 : « leur décor,
    boutons en tuiles »). hub() et cbHub() écrivent leur page comme avant ; mettre() en reprend les vrais boutons
-   (Jouer, niveaux, flèches, livre, album) et les range sur le décor (lobbies-scenes.js). Les listes vont dans
+   (Jouer, niveaux, flèches, album) et les range sur le décor (lobbies-scenes.js). Les listes vont dans
    une feuille (#vzsh). Mode Noël : la page d'avant est gardée telle quelle. Style : lobbies-decor.css. */
 const LBD = (() => {
   const TXT = {
-    demenage: "Une nouvelle maison, des boîtes partout. Sors les objets un à un et range-les là où ils vont.",
     colorie: "De grands dessins à numéros : touche une zone pour la colorier, pince pour zoomer.",
   };
   const fiche = (id) => ALL.find((e) => e.id === id);
@@ -44,7 +43,6 @@ const LBD = (() => {
         [
           ["lbSh", "niv", dessins ? "Dessins" : "Niveaux"],
           fl && ["lbSh", "fl", "Flèches"],
-          "demenage" === id && ["dbook", "", "Le livre"],
           dessins && ["cdAlb", "", "Mon album"],
           ["rulesGo", "", "Règles"],
         ].filter(Boolean),
@@ -89,7 +87,7 @@ const LBD = (() => {
     function (...x) {
       const r = f.apply(this, x),
         k = id || x[0];
-      if (id || ["memo", "maze", "demenage"].includes(k))
+      if (id || ["memo", "maze"].includes(k))
         try {
           mettre(k);
         } catch (e) {

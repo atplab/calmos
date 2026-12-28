@@ -1,0 +1,119 @@
+/* Port-Calmos : Zeni et ses cartons quand les images se font attendre (attente(), pont.js). Dans la page, avant le jeu */
+#dgatt {
+  position: fixed;
+  inset: 0;
+  z-index: 10051;
+  display: grid;
+  place-items: center;
+  padding: 80px 28px 60px;
+  overflow: auto;
+  background: linear-gradient(#a9dfe6, #7ccad8 55%, #5fb6c4);
+  color: #0b2f4a;
+  font: 700 16px/1.35 "Nunito Sans", system-ui, sans-serif;
+  text-align: center;
+}
+#dgatt .dgx {
+  position: absolute;
+  left: 14px;
+  top: calc(max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px)) + 10px);
+  width: 56px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 4px 0 #a9d3dd;
+}
+#dgatt .dgc {
+  width: 100%;
+  max-width: 320px;
+}
+#dgatt .dgz {
+  width: 150px;
+  margin: 0 auto 14px;
+  animation: dgflot 3.6s ease-in-out infinite;
+}
+#dgatt .dgz svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+@keyframes dgflot {
+  50% {
+    transform: translateY(-9px);
+  }
+}
+#dgatt p {
+  margin: 0 0 16px;
+  font: 700 23px/1.2 Fraunces, Georgia, serif;
+  text-wrap: balance;
+}
+#dgatt .dgb {
+  display: block;
+  height: 16px;
+  padding: 3px;
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 0 4px 0 rgba(60, 130, 150, 0.35);
+}
+#dgatt .dgb b {
+  display: block;
+  width: 0;
+  min-width: 10px;
+  height: 100%;
+  border-radius: 6px;
+  background: #f58d86;
+  transition: width 0.25s;
+}
+#dgatt small {
+  display: block;
+  min-height: 1.4em;
+  color: #0b2f4a;
+  opacity: 1;
+  margin-top: 14px;
+  font-size: 15px;
+}
+#dgatt .dgk {
+  display: none;
+  margin-top: 18px;
+}
+#dgatt .dgk button {
+  min-height: 50px;
+  padding: 8px 28px;
+  border: 0;
+  border-radius: 28px;
+  background: linear-gradient(#fba39b, #f58d86 45%);
+  box-shadow: 0 5px 0 #d3645f, 0 9px 14px rgba(11, 47, 74, 0.2);
+  color: #4a1518;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 800;
+}
+#dgatt.non .dgb {
+  display: none;
+}
+#dgatt.non .dgk {
+  display: block;
+}
+@media (prefers-reduced-motion: reduce) {
+  #dgatt .dgz {
+    animation: none;
+  }
+}
+/* le jeu couvre tout : la page dessous ne se dessine plus (mémoire du téléphone) */
+body.dgOn > :is(#app, #nav, #tint, #pat, #snow) {
+  visibility: hidden !important;
+}
+/* ses styles ne se recalculent plus non plus (navigateurs récents) ; elle garde sa hauteur, donc sa place (pont.js) */
+body.dgOn > :is(#app, #nav) {
+  content-visibility: hidden;
+}
+/* et ses animations s'arrêtent : cachées, elles coûtaient encore la moitié du travail d'une ville au repos (batterie) */
+body.dgOn > :is(#app, #nav, #tint, #pat, #snow) :is(*, *::before, *::after) {
+  animation-play-state: paused !important;
+}
+body.dgOn::before,
+body.dgOn::after {
+  display: none !important;
+}

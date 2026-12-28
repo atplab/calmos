@@ -379,17 +379,13 @@
       t: "Joue en bas du plateau : les cascades font plus de combos.",
     },
     demenage: {
-      g: "Ranger chaque objet à sa place dans la pièce.",
+      g: "Aider les poissons à s’installer, jusqu’à remplir la ville.",
       s: [
-        ["box", "Ouvre les cartons", "Touche un carton pour sortir les objets un à un."],
-        [
-          "drag",
-          "Place les objets",
-          "Glisse chaque objet là où il va : sur le lit, dans l’armoire, sur l’étagère…",
-        ],
-        ["star", "Pièce rangée", "Valide : les objets mal placés clignotent pour t’aider."],
+        ["drag", "Charge le bateau", "Glisse chaque meuble dans la cale : les cases où il entre s’allument."],
+        ["box", "Range la maison", "Ouvre les cartons et mets chaque meuble où tu veux, selon les envies de son habitant."],
+        ["star", "La ville grandit", "Chaque maison finie s’allume, avec une récompense pour la maison de ton Zeni."],
       ],
-      t: "Les tiroirs et les portes s’ouvrent : touche-les avant d’y glisser un objet.",
+      t: "Rien ne presse : un meuble mal placé se reprend, et Zeni te montre un bon coup si tu es bloqué.",
     },
     cherche: {
       g: "Retrouver les objets cachés, ou repérer les différences entre deux scènes.",

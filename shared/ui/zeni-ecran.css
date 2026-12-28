@@ -625,6 +625,146 @@
 .zj-deb .zj-t {
   padding-top: 10px;
 }
+/* sa pièce, telle qu'il l'a décorée : 384 de large, le bas à 460 (échelle : taille(), zeni-ecran.js) */
+.zj-pi {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 384px;
+  height: 460px;
+  margin-left: -192px;
+  transform-origin: 50% 100%;
+}
+.zj-ma.zj-mp {
+  left: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  transform: none;
+}
+/* une récompense de la maison : entière dans son carré ; un mur ou un sol le remplit */
+.zj-mi .vi,
+.zj-mi .vi > span {
+  display: block;
+  max-height: 100%;
+}
+.zj-mi .vi {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+.zj-mi :is(img, svg) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.zj-mi .ech img {
+  border-radius: 14px;
+  object-fit: cover;
+}
+.zj-mi .ech.rond img {
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px #a5774e;
+}
+.zj-mi .facv .fz {
+  display: block;
+  height: 100%;
+  aspect-ratio: 5/6;
+}
+.zj-mi .fz canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* les trois quêtes du moment : le jeu au-dessus, Changer sous le bouton */
+.zj-jx {
+  grid-column: 1/-1;
+  margin: 2px 4px -7px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #9fd9e6;
+}
+.zj-dr {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+}
+.zjo .zj-ch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 40px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #cfe6f4;
+}
+.zj-ch svg {
+  width: 18px;
+  height: 18px;
+}
+:is(.zj-ch, .zj-jb) > svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.zj-coc {
+  width: 24px;
+  height: 24px;
+  margin: 0 24px;
+}
+.zj-q.ok .zj-qv {
+  opacity: 0.75;
+}
+/* toutes les quêtes : une ligne par jeu, qui s'ouvre */
+.zj-jl + .zj-jl {
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+}
+.zjo .zj-jb {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto 22px;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  padding: 8px 12px 8px 10px;
+  text-align: left;
+}
+.zjo .zj-jb .zj-qv {
+  width: 52px;
+  height: 52px;
+}
+.zj-jb > small {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--zj-g);
+}
+.zj-jb > svg {
+  width: 22px;
+  height: 22px;
+}
+.zj-jb[aria-expanded="true"] > svg {
+  transform: rotate(180deg);
+}
+.zj-jl .zj-ro {
+  background: none;
+  border-radius: 0;
+}
+.zj-rp {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  margin: 4px 12px 0 14px;
+}
+.zj-rp b {
+  font: 800 15px/1.25 "Nunito Sans", system-ui, sans-serif;
+}
 /* téléphone couché, tablette en paysage : la maison et les boutons à gauche, la liste à droite */
 @media (min-width: 700px) and (orientation: landscape) {
   .zj-c {

@@ -73,6 +73,7 @@
   function total(id, d) {
     let t = 0;
     if ("planetes" === id) return 60;
+    if ("demenage" === id) return 0; // sans fin
     try {
       if (G.some((g) => g.id === id) || "ana" === id) t = nl(id);
       else if (TOT[id]) t = TOT[id]();
@@ -100,6 +101,7 @@
         try {
           d = Math.max(d, n0(SPEC[g.id]()));
         } catch (e) {}
+      if ("demenage" === g.id && window.DMG) d += DMG.niveaux(); // l'ancien jeu et le nouveau
       if (!(d > 0)) return;
       const r = [g.id, d, total(g.id, d)];
       try {

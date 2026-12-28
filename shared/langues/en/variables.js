@@ -19,6 +19,7 @@ Object.assign(LANGUES.en.mots, {
   "« {nom} » est rangée dans ton album": "“{nom}” is now in your album",
   "« {nom} » est épinglée : tes amis la verront": "“{nom}” is pinned: your friends will see it",
   "{nom} la cherche": "{nom} is looking for it",
+  "⏱️ +{n} bulles de temps": "⏱️ +{n} time bubbles", "⏱️ +{n} bulle de temps": "⏱️ +{n} time bubble",
   "Coffre de « {nom} » : +{n} bulles": "“{nom}” chest: +{n} bubbles",
   "Coffre de « {nom} » : +{n} bulles et une {nom2}": "“{nom}” chest: +{n} bubbles and a {nom2}",
   "Récompense de « {nom} »": "“{nom}” reward",
