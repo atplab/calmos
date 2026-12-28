@@ -170,7 +170,7 @@ const batis = (id) => {
 const VOILE = 0.004, delai = (ms) => new Promise((r) => setTimeout(r, ms)), image2 = () => Promise.race([new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))), delai(120)]);
 let PAS = null; // le passage en cours
 /* reçues d'abord, toutes : sans réseau, l'écran le dit et on réessaie ; rien d'incomplet ne se montre */
-const sure = async (f, encore) => { for (;;) { try { return await f(); } catch {} if (!encore()) return; await CAL.panne(); if (!encore()) return; } };
+const sure = async (f, encore) => { for (;;) { try { return await f(); } catch (e) { console.warn("Port-Calmos", e); } if (!encore()) return; await CAL.panne(); if (!encore()) return; } };
 const recues = async (c, encore, plus) => { await sure(() => CAL.scene(c, CAL.suit), encore); await Promise.all([...plus, ...[...c.querySelectorAll("une-facade,une-porte")].map((e) => e.prete)]); };
 const prete = async (c) => {
   const L = new Set(); c.querySelectorAll("image").forEach((e) => L.add(e.getAttribute("href"))); c.querySelectorAll('[style*="url("]').forEach((e) => { const m = /url\(["']?([^"')]+)/.exec(e.style.background || e.style.backgroundImage || ""); m && L.add(m[1]); });

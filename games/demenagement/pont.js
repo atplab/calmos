@@ -82,7 +82,7 @@ window.DMG = (() => {
         const va = () => {
           removeEventListener("online", va);
           encore = enPanne = null;
-          W && attente(0);
+          W && (O && O.vu ? range() : attente(0)); // en pleine partie, l'écran d'attente s'en va ; à l'ouverture, il reste jusqu'à la première scène
           ok();
         };
         encore = va;
@@ -304,8 +304,10 @@ window.DMG = (() => {
     const q = (s) => W.querySelector(s);
     if (void 0 === non && W.classList.contains("non")) return;
     W.classList.toggle("non", !!non);
-    q("p").textContent = T(non ? "Il faut du réseau la première fois, pour recevoir les images du jeu." : "Zeni déballe les cartons…");
-    q("small").textContent = non ? T("Ensuite, il marche aussi sans réseau.") : "";
+    /* on ne parle de réseau que s'il manque vraiment ; sinon, c'est l'envoi des images qui n'a pas marché */
+    const hors = !1 === navigator.onLine;
+    q("p").textContent = T(!non ? "Zeni déballe les cartons…" : hors ? "Il faut du réseau la première fois, pour recevoir les images du jeu." : "Les images du jeu n’arrivent pas.");
+    q("small").textContent = !non ? "" : T(hors ? "Ensuite, il marche aussi sans réseau." : "Réessaie dans un moment.");
     CAL.suit(...AV);
   }
   function range() {
