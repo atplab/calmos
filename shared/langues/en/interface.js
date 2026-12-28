@@ -181,8 +181,8 @@ Object.assign(LANGUES.en.mots, {
   "Pioche, puis échange avec une de tes cartes, ou défausse.": "Draw, then swap with one of your cards, or discard.", "Les cartes à faible valeur sont tes amies.": "Low-value cards are your friends.",
   "Colorier tout le dessin.": "Color the whole picture.", "Choisis une couleur": "Pick a color", "Touche une couleur dans la palette en bas.": "Tap a color in the palette at the bottom.", "Touche les zones qui portent son numéro.": "Tap the areas with its number.",
   "Pince pour agrandir, glisse pour te déplacer.": "Pinch to zoom, swipe to move around.", "Les zones de la couleur choisie sont mises en évidence.": "Areas of the chosen color are highlighted.",
-  "Prendre un moment pour te détendre.": "Take a moment to relax.", "Choisis une séance": "Choose a session", "Respiration, méditation guidée ou sons d’ambiance.": "Breathing, guided meditation or ambient sounds.", "Choisis la durée": "Choose the length",
-  "De quelques minutes à plus longtemps.": "From a few minutes to longer.", "Laisse-toi guider": "Let yourself be guided", "Suis le cercle qui grandit et rétrécit au rythme de ta respiration.": "Follow the circle that grows and shrinks with your breathing.",
+  "Prendre un moment pour te détendre.": "Take a moment to relax.", 
+  
   "Des écouteurs rendent l’ambiance encore plus douce.": "Headphones make the atmosphere even softer.", "Rentrer toutes tes billes, puis la noire.": "Pocket all your balls, then the black one.",
   "Glisse autour de la bille blanche pour orienter la queue.": "Slide around the cue ball to aim the cue.", "Règle la puissance, puis lâche pour frapper.": "Set the power, then let go to shoot.", "La bille 8": "The 8 ball",
   "Rentre-la en dernier : trop tôt, tu perds la partie.": "Pocket it last: too early and you lose the game.", "Pense à où la bille blanche va s’arrêter après le coup.": "Think about where the cue ball will stop after the shot.",

@@ -196,8 +196,8 @@ const ZNQ = [
         "Ouvre Motuiles, choisis le mode Normal et touche Jouer. Bats l’IA pour passer au niveau suivant : elle devient plus forte à chaque niveau. Les jumelles te montrent le meilleur mot que tu aurais pu jouer au coup précédent.",
       ],
       [
-        "C’est quoi la Méditation ?",
-        "C’est la zone calme de Calmos (fonction expérimentale) : des sons d’ambiance, des séances guidées et de la respiration pour te détendre, mieux dormir et apaiser le stress.",
+        "C’est quoi Escale ?",
+        "C’est le coin calme de Calmos : de vrais lieux qui bougent doucement, à regarder aussi longtemps que tu veux. Tu peux aussi y respirer au rythme du lieu, ou t’endormir avec un son qui s’arrête tout seul.",
       ],
     ],
   ],

@@ -121,7 +121,7 @@ body.xs-carcache .ccbg span {
     opacity: 0;
   }
 }
-/* --- Zone calme (décor de Noël seulement) --- */
+/* --- Escale (décor de Noël seulement) --- */
 body.xs-medit .pt-medit {
   background-image:
     radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.22) 0 2px, transparent 3px),
@@ -131,28 +131,6 @@ body.xs-medit .pt-medit {
     40px 40px,
     30px 30px,
     auto;
-}
-body.xs-medit .znvw::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(circle, rgba(255, 255, 255, 0.8) 0 1.4px, transparent 2px) 0 0 / 60px 60px,
-    radial-gradient(circle, rgba(255, 255, 255, 0.6) 0 1px, transparent 1.6px) 25px 30px / 45px 45px;
-  animation: xsnowbg 14s linear infinite;
-}
-@keyframes xsnowbg {
-  to {
-    background-position:
-      20px 600px,
-      45px 630px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  body.xs-medit .znvw::after {
-    animation: none;
-  }
 }
 /* --- Fond animé des skins de Noël --- */
 #xfx {

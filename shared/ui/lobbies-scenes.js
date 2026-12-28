@@ -1,4 +1,4 @@
-/* Décors des lobbies de Mémoire, Labyrinthe, Déménagement, Coloriage et Méditation (choix de Naka, 24 déc. 2026,
+/* Décors des lobbies de Mémoire, Labyrinthe, Déménagement et Coloriage (choix de Naka, 24 déc. 2026,
    page « Calmos, ancien style »). Dessins originaux, en SVG sans animation : ils sont peints une fois, puis ne coûtent plus rien.
    LBS.<jeu>() rend deux <svg> : le ciel, qui remplit l'écran depuis le haut, et la terre, posée juste au-dessus du titre
    (.rcle, la place que la page laisse libre) pour que le texte ne cache jamais le sujet. Le bas s'assombrit en CSS. */
@@ -101,18 +101,6 @@ S.colorie=()=>{const T='#a9d6e6';const N=[];
  // Zeni et son pinceau
  s+=zeni(266,222,84,98)+`<g transform="translate(216 292) rotate(10)"><rect x="6" y="-5" width="104" height="10" rx="5" fill="#e08a5a"/><rect x="0" y="-7" width="24" height="14" rx="3" fill="#cfd9e2"/><path d="M2 -7C-16 -12 -26 -4 -36 2C-24 8 -12 10 2 7Z" fill="#ffd66e"/><path d="M-14 -7C-24 -5 -30 -1 -36 2C-28 6 -20 8 -12 8Z" fill="#ffb35c"/></g>`;
  return deux('colorie',`<clipPath id="lb-ccp"><path d="${bord}H584V-600Z"/></clipPath><linearGradient id="lb-ccl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16305f"/><stop offset=".45" stop-color="#5b86c4"/></linearGradient>`,`<rect width="384" height="800" fill="#16305f"/>`,'',s,204,262)};
-/* ---- Méditation : Zeni sur un nénuphar, au milieu du lac ---- */
-S.medit=()=>{const r=rnd(5);let s=`<rect width="384" height="800" fill="url(#lb-zc)"/>${etoiles(r,44,190)}${lune(192,120,38)}`;
- s+=`<path d="M0 226Q60 176 130 204T260 184T384 214V262H0Z" fill="#2d6a7c"/>`+[8,40,70,318,350,382].map((x,i)=>sapin(x,250+(i%2)*4,.46,'#1a4a5c')).join('')+`<path d="M0 238Q90 216 190 236T384 230V262H0Z" fill="#1f5265"/><rect y="250" width="384" height="550" fill="url(#lb-ze)"/>`;
- for(let i=0;i<11;i++){const y=258+i*i*1.3+i*4,w=24+i*8;s+=`<path d="M${(192-w/2+(r()-.5)*14).toFixed(0)} ${y.toFixed(0)}h${w.toFixed(0)}" stroke="#ffeec2" stroke-width="${(1.6+i*.2).toFixed(1)}" stroke-linecap="round" opacity="${(.6-i*.045).toFixed(2)}"/>`}
- const nen=(x,y,k,fl)=>`<g transform="translate(${x} ${y}) scale(${k})"><ellipse cy="5" rx="46" ry="13" fill="#06202e" opacity=".4"/><path d="M0 0L42 -7A46 13 0 1 1 30 -10Z" fill="#3f9a6a"/><path d="M0 0L42 -7A46 13 0 1 1 30 -10Z" fill="none" stroke="#7fd0a0" stroke-width="1.8" opacity=".7"/><path d="M0 0L-36 4M0 0L-14 11M0 0L18 10M0 0L-22 -8" stroke="#2a7a52" stroke-width="1.8" opacity=".8"/>${fl?`<g transform="translate(${fl==1?-12:8} -3)">${[-50,50,-26,26,0].map((a,i)=>`<path transform="rotate(${a})" d="M0 0C-9 -8 -7 -22 0 -28C7 -22 9 -8 0 0Z" fill="${i<2?'#f0a3bd':i<4?'#f9bfd2':'#ffdce6'}"/>`).join('')}<circle cy="-5" r="4" fill="#ffd66e"/></g>`:''}</g>`;
- const lac=s;
- s=`<g fill="none" stroke="#d6f1f5" stroke-width="2"><ellipse cx="192" cy="398" rx="86" ry="20" opacity=".4"/><ellipse cx="192" cy="400" rx="118" ry="29" opacity=".25"/><ellipse cx="192" cy="402" rx="152" ry="38" opacity=".14"/></g>`;
- s+=nen(192,394,1.45,0)+`<ellipse cx="192" cy="388" rx="26" ry="6" fill="#0c3a34" opacity=".45"/>`+zeni(143,284,98,114)+nen(64,384,.68,1)+nen(330,412,.84,2)+nen(308,370,.42,1);
- // roseaux et lucioles
- s+=`<g stroke="#17504f" stroke-width="5" stroke-linecap="round" fill="none"><path d="M10 470Q14 380 2 300M28 474Q34 400 40 330M-4 470Q-8 400 -14 340M374 470Q370 380 384 290M356 474Q352 410 344 352"/></g><g fill="#8a5a3a"><rect x="-3" y="286" width="10" height="34" rx="5"/><rect x="36" y="314" width="10" height="32" rx="5"/><rect x="379" y="276" width="10" height="34" rx="5"/><rect x="339" y="336" width="10" height="30" rx="5"/></g>`;
- s+=luciole(96,262)+luciole(286,250,.8)+luciole(128,336,.8)+luciole(262,352)+luciole(62,290,.7)+luciole(322,276,.9);
- return deux('medit',`<linearGradient id="lb-zc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12294d"/><stop offset=".33" stop-color="#4d8fa0"/></linearGradient><linearGradient id="lb-ze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f7c90"/><stop offset=".45" stop-color="#17486a"/><stop offset="1" stop-color="#0b2136"/></linearGradient>`,lac,'',s,278,144,52)};
   S.zeni=zeni;
   return S;
 })();

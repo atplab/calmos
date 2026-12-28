@@ -241,14 +241,7 @@
     ) !important;
 }
 .tile.tc3.pt-medit {
-  background:
-    radial-gradient(120% 40% at 50% 110%, rgba(255, 255, 255, 0.18) 40%, transparent 41%),
-    radial-gradient(120% 40% at 30% 130%, rgba(255, 255, 255, 0.12) 50%, transparent 51%),
-    linear-gradient(
-      150deg,
-      color-mix(in srgb, var(--a) 92%, #fff 8%),
-      color-mix(in srgb, var(--b) 88%, #000 12%)
-    ) !important;
+  background: linear-gradient(150deg, #7fa9b8, #43697f) !important;
 }
 .tile.tc3.pt-tournade {
   background:

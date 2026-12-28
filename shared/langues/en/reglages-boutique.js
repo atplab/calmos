@@ -203,13 +203,11 @@ Object.assign(LANGUES.en.mots, {
   "Code et design": "Code and design",
   "une grande partie du code, des graphismes dessinés en code (poissons, décors, icônes, plateaux de jeu) et des animations a été écrite avec Claude, un assistant IA d’Anthropic, à partir des idées, des choix et des retours de Nextonset.":
     "much of the code, the graphics drawn in code (fish, scenery, icons, game boards) and the animations were written with Claude, an AI assistant by Anthropic, based on Nextonset’s ideas, choices and feedback.",
-  "certains textes (histoires, règles et consignes, séances de méditation, descriptions) ont été rédigés ou retravaillés avec l’aide de l’IA, puis relus.":
-    "some texts (stories, rules and instructions, meditation sessions, descriptions) were written or reworked with the help of AI, then proofread.",
+  
   "Musiques et sons": "Music and sounds",
   "les musiques et les sons d’ambiance sont produits en direct par le code de l’application, conçu avec l’aide de l’IA.":
     "the music and ambient sounds are generated live by the app’s code, designed with the help of AI.",
-  "la « Voix Calmos » des méditations est une voix de synthèse (TTS) générée avec le logiciel libre Piper (voix SIWIS, licence CC-BY 4.0). Les autres voix guidées proviennent de la synthèse vocale de ton appareil. Les voix du salon de HoHo ont été générées avec ElevenLabs, un service de voix par IA.":
-    "the “Calmos Voice” in the meditations is a synthetic voice (TTS) generated with the free software Piper (SIWIS voice, CC-BY 4.0 license). The other guided voices come from your device’s text-to-speech. The voices in the HoHo lounge were generated with ElevenLabs, an AI voice service.",
+  
   "Pendant que tu joues": "While you play",
   "Je suis un passionné de jeux vidéo. La plupart des jeux mobiles sont remplis de pubs, de transactions et semblent incomplets. Les jeux ne sont pas faits pour être appréciés, mais pour dépenser. Mon entourage et moi-même n’avons jamais aimé nous faire interrompre une partie par une pub, ou rester bloqués à un niveau pendant des jours. Derrière mon jeu, je voulais créer une expérience mémorable, amusante et addictive, pour que tout le monde puisse s’amuser, se relaxer avant d’aller dormir ou faire réfléchir ses neurones.":
     "I’m passionate about video games. Most mobile games are full of ads and microtransactions, and they feel unfinished. They aren’t made to be enjoyed, but to make you spend. The people around me and I never liked having a game interrupted by an ad, or being stuck on a level for days. With my game, I wanted to create a memorable, fun and engaging experience, so everyone can have fun, relax before bed or give their brain a workout.",

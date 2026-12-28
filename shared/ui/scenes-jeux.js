@@ -549,10 +549,12 @@ const GSC = (() => {
     return t;
   };
   S.medit = (p) => {
-    let t = `<defs>${lg(p + "b", ["#0a1030", "#060a1e"])}<radialGradient id="${p}g"><stop offset="0" stop-color="#bfe6ff" stop-opacity=".9"/><stop offset=".5" stop-color="#8fd0ff" stop-opacity=".35"/><stop offset="1" stop-color="#6f8ff0" stop-opacity="0"/></radialGradient></defs>`;
-    t += R(0, 0, 96, 112, `url(#${p}b)`) + stars(22, 9, 112, 0.7);
-    t += C(48, 52, 40, `url(#${p}g)`) + C(48, 52, 30, "none", ' stroke="#8fd0ff" stroke-opacity=".3" stroke-width="1"') + C(48, 52, 22, "none", ' stroke="#8ae0d0" stroke-opacity=".5" stroke-width="1.2"') + C(48, 52, 14, "#bfe6ff", ' opacity=".85"');
-    t += `<path d="M0 96Q24 88 48 94T96 90V112H0Z" fill="#4a5fc8" opacity=".25"/>`;
+    // le lac d'Escale : montagnes dans la brume, sapins et reflet
+    let t = `<defs>${lg(p + "b", ["#dfe6e6", "#a9bcc2", "#7f98a2"])}${lg(p + "e", ["#9fb4bb", "#4f6d7a", "#2f4a57"])}</defs>`;
+    t += R(0, 0, 96, 112, `url(#${p}b)`) + `<path d="M0 52 16 40 30 48 48 30 64 44 78 34 96 46V64H0Z" fill="#8ea6b0"/><path d="M0 58 20 48 40 57 60 46 80 56 96 50V66H0Z" fill="#6b8791"/>`;
+    t += R(0, 63, 96, 49, `url(#${p}e)`) + `<path d="M0 63 20 72 40 65 60 73 80 66 96 70V63Z" fill="#5d7883" opacity=".55"/>`;
+    [[5, 21], [13, 15], [20, 11], [90, 24], [82, 17], [75, 12]].forEach(([x, h]) => (t += `<path d="M${x} ${64 - h}l${h * 0.24} ${h * 0.5}h-${h * 0.09}l${h * 0.16} ${h * 0.5}h-${h * 0.62}l${h * 0.16}-${h * 0.5}h-${h * 0.09}Z" fill="#2f4a4c"/><path d="M${x} ${64 + h * 0.8}l${h * 0.3}-${h * 0.8}h-${h * 0.6}Z" fill="#2c464f" opacity=".5"/>`));
+    [[30, 80, 26], [46, 90, 34], [22, 101, 40]].forEach(([x, y, w]) => (t += `<path d="M${x} ${y}h${w}" stroke="#dbe8ea" stroke-width="1" stroke-linecap="round" opacity=".45"/>`));
     return t;
   };
   S.billard = (p) => {

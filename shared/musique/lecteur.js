@@ -204,7 +204,23 @@ function plArt(e) {
 }
 const plFmt = (e) => Math.floor(e / 60) + ":" + String(Math.floor(e % 60)).padStart(2, "0");
 const plEl = () => (PLK && !PLPA ? (Date.now() - PLT0) / 1e3 : PLE);
+/* app Android : la musique continue écran éteint (lecture-fond.js), si « Musique hors de l’application » est activée */
+function plFond() {
+  if (!PLK || !1 === prefs().pbg) return void LECF.retirer("lecteur");
+  const t = PLT[PLC],
+    /* depuis la notification : la fenêtre du lecteur ne doit pas s’ouvrir toute seule */
+    sans = (a) => {
+      const o = document.getElementById("plo");
+      (act[a](), o || act.plx());
+    };
+  LECF.poser(
+    "lecteur",
+    { titre: T(plNm(t)), texte: "Calmos", joue: !PLPA },
+    { pause: () => PLPA || sans("plpa"), lecture: () => PLPA && sans("plpl"), arreter: () => sans("pls") },
+  );
+}
 function plSess() {
+  plFond();
   const e = navigator.mediaSession;
   if (e)
     try {
@@ -421,7 +437,7 @@ function plStart(e) {
 (Object.assign(act, {
   plbg: () => {
     const e = prefs();
-    ((e.pbg = !1 === e.pbg), savePrefs(), plDraw());
+    ((e.pbg = !1 === e.pbg), savePrefs(), plFond(), plDraw());
   },
   plr: () => {
     (document.getElementById("plo") || ((PLV = null), (window.__plgx = null)), plDraw());

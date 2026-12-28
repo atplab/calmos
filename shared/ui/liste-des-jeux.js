@@ -52,7 +52,7 @@ const GLG = {
   "colorie":
     '<path class="lw" d="M32 6C16 6 5 17 5 30c0 12 9 12 12 10 4-2 5 3 5 6 0 7 6 12 14 12 17 0 23-12 23-26C59 17 48 6 32 6z"/><circle class="lgd" cx="20" cy="22" r="5"/><circle class="ld" cx="33" cy="16" r="5"/><circle class="lw5" cx="46" cy="25" r="5"/><circle cx="43" cy="40" r="5" fill="#ff7aa8"/>',
   "medit":
-    '<path class="lw" d="M32 8c8 8 10 20 0 30-10-10-8-22 0-30z"/><path class="lw5" d="M8 24c14 0 22 8 24 20C18 44 10 36 8 24zM56 24c-14 0-22 8-24 20 14 0 22-8 24-20z"/><path class="lgd" d="M10 52c14 8 30 8 44 0" fill="none" stroke="#ffd86b" stroke-width="4" stroke-linecap="round"/>',
+    '<rect class="lw" x="5" y="10" width="54" height="44" rx="7"/><path d="M9 38 22 24l10 11 8-14 15 17v8a4 4 0 0 1-4 4H13a4 4 0 0 1-4-4z" fill="#5f93a8"/><path d="M9 42h46v4a4 4 0 0 1-4 4H13a4 4 0 0 1-4-4z" fill="#a9d3de"/><circle class="lgd" cx="18" cy="19" r="4"/>',
   "billard":
     '<circle cx="30" cy="34" r="23" fill="rgba(0,0,0,.4)"/><circle class="lw" cx="30" cy="30" r="10"/><text x="30" y="35" font-size="13" text-anchor="middle" class="ld ltx">8</text><path d="M44 12l14-6" stroke="#ffd86b" stroke-width="5" stroke-linecap="round"/><circle cx="46" cy="48" r="7" fill="#fff"/>',
   "airhockey":

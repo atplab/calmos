@@ -142,9 +142,8 @@ Object.assign(LANGUES.en.mots, {
   "Le solitaire classique : des niveaux sans fin et un mode infini.": "Classic solitaire: endless levels and an infinite mode.",
   "Couleurs du soir": "Evening colors",
   "Colorie les dessins case par case, en suivant les numéros.": "Color the pictures square by square, following the numbers.",
-  "La zone calme · Expérimental": "The calm zone · Experimental",
-  "Fonction expérimentale : sons d’ambiance, séances guidées et respiration pour se détendre en douceur.":
-    "Experimental feature: ambient sounds, guided sessions and breathing to relax gently.",
+  
+  
   "Le tapis vert": "The green felt",
   "Billard américain (bille 8) aux physiques réalistes : effets, rebonds, contre l’ordinateur ou à deux.":
     "8-ball pool with realistic physics: spin and bounces, against the computer or with two players.",

@@ -26,9 +26,6 @@
 .rclb[data-j="colorie"] {
   --bas: 12, 34, 51;
 }
-.rclb[data-j="medit"] {
-  --bas: 11, 33, 54;
-}
 /* le décor : fixe, peint une seule fois */
 .rclf {
   position: fixed;
@@ -88,11 +85,6 @@ body:not(#zz):not(#zy):not(#zx) .rclb > .top.stk {
   padding-bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)) + 24px);
   text-align: center;
   background: linear-gradient(rgba(var(--bas), 0), rgba(var(--bas), 0.86) 50px, rgb(var(--bas)) 130px);
-}
-.rclb[data-j="medit"] .rclt {
-  padding: 30px 16px 16px;
-  padding-bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)) + 16px);
-  background: linear-gradient(rgba(var(--bas), 0), rgba(var(--bas), 0.6) 44px, rgba(var(--bas), 0.9) 150px);
 }
 .rclt > * {
   max-width: 420px;
@@ -237,13 +229,6 @@ body:not(#zz):not(#zy):not(#zx) .rclb .top.stk :is(.back, .chip) {
   text-shadow: 0 1px 2px var(--tf) !important;
 }
 
-/* petit téléphone : Zeni reste visible au-dessus des neuf séances */
-@media (max-height: 700px) and (orientation: portrait) {
-  body:not(#zz):not(#zy):not(#zx) .rclb[data-j="medit"] .rclt h2 + p {
-    display: none;
-  }
-}
-
 /* ---------- écran large : le décor à gauche, le texte à droite ---------- */
 @media (min-width: 700px) and (orientation: landscape), (min-width: 1100px) {
   body:not(#zz):not(#zy):not(#zx) .rclb .rclf > svg,
@@ -264,8 +249,7 @@ body:not(#zz):not(#zy):not(#zx) .rclb .top.stk :is(.back, .chip) {
     top: 66px;
     height: calc(100% - 66px - 9vh);
   }
-  .rclb .rclt,
-  .rclb[data-j="medit"] .rclt {
+  .rclb .rclt {
     width: 46%;
     margin: auto 0 auto auto;
     padding: 12px 32px 32px;

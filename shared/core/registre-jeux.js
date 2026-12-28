@@ -276,12 +276,12 @@ const SP = [
   },
   {
     id: "medit",
-    n: "Méditation",
-    ic: "🪷",
-    a: "#7ab8d8",
-    b: "#2a3f7a",
-    t: "La zone calme · Expérimental",
-    s: "Fonction expérimentale : sons d’ambiance, séances guidées et respiration pour se détendre en douceur.",
+    n: "Escale",
+    ic: "🏞️",
+    a: "#7fa9b8",
+    b: "#43697f",
+    t: "De vrais lieux à regarder",
+    s: "De vrais lieux qui bougent doucement : regarde-les, respire avec eux, ou endors-toi au son de la pluie et des vagues.",
     sp: "",
   },
   {

@@ -40,7 +40,7 @@ Object.assign(LANGUES.en.mots, {
   "À gagner :": "To earn:", "{a} sur {b}": "{a} of {b}",
   "{n} mots du jour terminés": "{n} words of the day finished", "{n} manches de Carcaché": "{n} Carcaché rounds", "Niveau {n} de Galacfish": "Galacfish level {n}",
   "{n} niveaux de Boule de neige": "{n} Snowball levels", "{n} niveaux de Ricochets": "{n} Stone Skipping levels", "{n} espèces à la pêche": "{n} fishing species", "{n} bonnes réponses au quiz": "{n} correct quiz answers",
-  "{n} séances de méditation": "{n} meditation sessions", "Palier {n} de l’aquarium": "Aquarium tier {n}",
+  "Palier {n} de l’aquarium": "Aquarium tier {n}",
   "{n} niveaux de Bouchons au ponton": "{n} Dock Jam levels", "{n} niveaux réussis, tous jeux réunis": "{n} levels completed across all games",
   "Blanc": "White", "Lavande": "Lavender", "Menthe": "Mint", "Abricot": "Apricot", "Ciel": "Sky", "Miel": "Honey", "Galet": "Pebble", "Lilas": "Lilac", "Algue": "Seaweed", "Perle mauve": "Mauve pearl",
   "Dorée": "Gold", "Verte": "Green", "Rouge": "Red", "Violette": "Purple", "Argentée": "Silver",

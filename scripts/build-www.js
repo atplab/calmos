@@ -12,10 +12,14 @@ for (const f of fs.readdirSync(root)) if ((/\.png$/.test(f) && used.includes(f))
 const AQ = path.join(root, 'musiques', 'aquarium');
 const mus = {};
 for (const f of fs.readdirSync(AQ)) if (/\.ogg$/.test(f)) mus[f.slice(0, -4)] = crypto.createHash('sha256').update(fs.readFileSync(path.join(AQ, f))).digest('hex');
+// escale/musiques/ : pareil pour les 3 musiques facultatives d'Escale (≈ 20 Mo), téléchargées si le joueur les demande : window.ESC_MUS
+const ESC = path.join(root, 'escale', 'musiques');
+for (const f of fs.readdirSync(ESC)) mus['escale:' + f.slice(0, -5)] = crypto.createHash('sha256').update(fs.readFileSync(path.join(ESC, f))).digest('hex');
 // cartes/img/ = images des cartes à collectionner, chargées à la demande (shared/cartes/images.js)
-for (const d of ['voix', 'musiques', 'politique-confidentialite', 'vendor', 'cartes']) fs.cpSync(path.join(root, d), path.join(www, d), { recursive: true, filter: f => path.resolve(f) !== AQ });
+for (const d of ['voix', 'musiques', 'politique-confidentialite', 'vendor', 'cartes', 'escale']) fs.cpSync(path.join(root, d), path.join(www, d), { recursive: true, filter: f => ![AQ, ESC].includes(path.resolve(f)) });
 fs.copyFileSync(path.join(root, 'native', 'calmos-native.js'), path.join(www, 'calmos-native.js'));
 const p = path.join(www, 'index.html'), s = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 if (!s.includes('<head>')) throw new Error('<head> introuvable');
 // version allégée (~25 % plus petite) : l'app, les mises à jour et le cache prennent moins de place
-module.exports = require('./minifier.js')(s).then(m => { fs.writeFileSync(p, m.replace('<head>', '<head><script src="calmos-native.js"></script><script>window.AQ_MUS=' + JSON.stringify(mus) + '</script>')); console.log('www/ prêt'); return mus; });
+module.exports = require('./minifier.js')(s).then(m => { const E = {}, A = {}; for (const [k, h] of Object.entries(mus)) k.startsWith('escale:') ? (E[k.slice(7)] = h) : (A[k] = h);
+  fs.writeFileSync(p, m.replace('<head>', '<head><script src="calmos-native.js"></script><script>window.AQ_MUS=' + JSON.stringify(A) + ';window.ESC_MUS=' + JSON.stringify(E) + '</script>')); console.log('www/ prêt'); return mus; });

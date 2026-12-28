@@ -16,6 +16,7 @@ public class MainActivity extends BridgeActivity {
             if (size(getCacheDir()) + size(getCodeCacheDir()) >= MAX) { empty(getCacheDir()); empty(getCodeCacheDir()); }
         } catch (Exception e) {}
         registerPlugin(EcranPlugin.class); // v1789 : fréquence de l'écran (Réglages > Images par seconde)
+        registerPlugin(LecturePlugin.class); // v2167 : son écran éteint (Dormir, lecteur de musique)
         super.onCreate(savedInstanceState);
     }
 

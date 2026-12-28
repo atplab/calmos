@@ -45,7 +45,7 @@ Object.assign(LANGUES.en.mots, {
   "Touche l’étoile d’un jeu pour l’ajouter à tes favoris. Tu peux aussi cacher un jeu qui ne t’intéresse pas, avec le bouton prévu sur sa vignette. Dans l’onglet Jeux, la barre des sections t’amène directement à une catégorie.": "Tap a game’s star to add it to your favorites. You can also hide a game you’re not interested in, with the button on its tile. In the Games tab, the section bar takes you straight to a category.",
   "Comment jouer à Motuiles contre l’IA ?": "How do I play Motuiles against the AI?",
   "Ouvre Motuiles, choisis le mode Normal et touche Jouer. Bats l’IA pour passer au niveau suivant : elle devient plus forte à chaque niveau. Les jumelles te montrent le meilleur mot que tu aurais pu jouer au coup précédent.": "Open Motuiles, choose Normal mode and tap Play. Beat the AI to move to the next level: it gets stronger each level. The binoculars show you the best word you could have played on the previous turn.",
-  "C’est quoi la Méditation ?": "What is Meditation?",
+  
   "Amis et Social": "Friends and Social", "Comment ajouter un ami ?": "How do I add a friend?",
   "Dans le Social, choisis d’abord ton pseudo : ça débloque ton code ami. Donne ce code à ton ami, ou saisis le sien dans « Ajouter un ami ».": "In Social, first choose your username: that unlocks your friend code. Give this code to your friend, or enter theirs in “Add a friend”.",
   "Comment défier un ami ?": "How do I challenge a friend?",

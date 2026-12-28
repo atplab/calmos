@@ -1,4 +1,4 @@
-/* Anglais : textes à l’intérieur des jeux (6/…) : pêche, méditation (séances guidées lues par la voix du téléphone), déménagement. */
+/* Anglais : textes à l’intérieur des jeux (6/…) : pêche, déménagement. */
 Object.assign(LANGUES.en.mots, {
   "Koï Sanke": "Sanke koi", "Koï Showa": "Showa koi", "Koï Tancho": "Tancho koi", "Koï Papillon": "Butterfly koi", "Koï Goshiki": "Goshiki koi", "Koï Utsuri": "Utsuri koi",
   "Poisson rouge Tête de lion": "Lionhead goldfish", "Poisson rouge Œil-bulle": "Bubble-eye goldfish", "Poisson rouge Perle": "Pearlscale goldfish", "Poisson rouge Comète": "Comet goldfish", "Poisson rouge Télescope": "Telescope goldfish",
@@ -49,116 +49,115 @@ Object.assign(LANGUES.en.mots, {
   "Regarde, le bouillon": "Look, the broth", "frémit": "is simmering", "ici ! Ce sont des": "here! These are", "Lance ta ligne dedans : les poissons": "Cast your line into it: the fish",
   "y viennent plus souvent. Les bulles restent jusqu’à ce que tu y pêches un poisson.": "come there more often. The bubbles stay until you catch a fish there.", "🧾 Commande de Zeni": "🧾 Zeni’s order",
   "🫧 Pêché dans les bulles de cuisson !": "🫧 Caught in the cooking bubbles!", "🫧 Le bouillon se met à frémir quelque part…": "🫧 The broth starts simmering somewhere…",
-  // méditation
   "! Ici, pas de score : juste un moment pour souffler.": "! No score here: just a moment to breathe.", "séances guidées": "guided sessions", "une voix t’accompagne, avec un son doux en fond.": "a voice guides you, with a soft sound in the background.",
   "mer, pluie, oiseaux… Mélange-les comme tu veux.": "sea, rain, birds… Mix them however you like.", "Essayons la": "Let’s try", "Choisis un rythme.": "Choose a rhythm.", "Cohérence": "Coherence", "5 s pour inspirer, 6 s pour expirer.": "5 s to breathe in, 6 s to breathe out.",
-  "Suis le cercle": "Follow the circle", "quand il rapetisse.": "when it shrinks.", "Tu peux arrêter quand tu veux. Chaque séance finie compte dans tes moments de calme.": "You can stop whenever you want. Each finished session counts toward your calm moments.",
-  "Respire tranquillement, je te laisse 🌿": "Breathe easy, I’ll leave you to it 🌿", "Orage lointain": "Distant storm", "Feu de bois": "Wood fire", "Nuit d’été": "Summer night", "Bol chantant": "Singing bowl", "Bruit blanc": "White noise",
-  "Bruit rose": "Pink noise", "Bruit brun": "Brown noise", "Bonjour. Installe-toi confortablement, et respire tranquillement.": "Hello. Get comfortable, and breathe easy.", "Voici ma voix.": "This is my voice.",
-  "fichiers). Vérifie ta connexion et réessaie.": "files). Check your connection and try again.", "Se détendre": "Relax", "Respiration consciente et relâchement du corps.": "Mindful breathing and letting the body relax.",
-  "Installe-toi confortablement, assis ou allongé. Laisse tes épaules descendre.": "Get comfortable, sitting or lying down. Let your shoulders drop.",
-  "Si tu le veux, ferme les yeux, ou pose ton regard sur un point devant toi.": "If you like, close your eyes, or rest your gaze on a point in front of you.",
-  "Remarque simplement ta respiration, sans chercher à la changer.": "Simply notice your breathing, without trying to change it.", "Sens l’air frais qui entre par le nez… et l’air plus tiède qui ressort.": "Feel the cool air coming in through your nose… and the warmer air going out.",
-  "Laisse ton ventre se gonfler doucement à l’inspiration, et se relâcher à l’expiration.": "Let your belly rise gently as you breathe in, and relax as you breathe out.",
-  "Inspire tranquillement… et expire un peu plus longtemps, comme un soupir.": "Breathe in calmly… and breathe out a little longer, like a sigh.",
-  "À chaque expiration, laisse partir un peu de tension : le front, la mâchoire, les épaules.": "With each breath out, let go of a little tension: your forehead, your jaw, your shoulders.",
-  "Si des pensées arrivent, c’est normal. Remarque-les, puis reviens au souffle, sans te juger.": "If thoughts come, that’s normal. Notice them, then come back to your breath, without judging yourself.",
-  "Relâche les bras, les mains, jusqu’au bout des doigts.": "Relax your arms, your hands, all the way to your fingertips.", "Relâche le ventre, le bas du dos, les jambes, les pieds.": "Relax your belly, your lower back, your legs, your feet.",
-  "Tout le corps respire. Il n’y a rien d’autre à faire que d’être là.": "Your whole body is breathing. There’s nothing else to do but be here.", "Reste encore quelques instants avec cette sensation de calme.": "Stay a few more moments with this feeling of calm.",
-  "Doucement, prends une respiration un peu plus profonde. Bouge les doigts, les orteils.": "Gently, take a slightly deeper breath. Move your fingers, your toes.", "Quand tu es prêt, ouvre les yeux. Garde un peu de ce calme avec toi.": "When you’re ready, open your eyes. Keep a little of this calm with you.",
-  "Scan corporel allongé pour laisser venir le sommeil.": "A lying-down body scan to let sleep come.",
-  "Allonge-toi dans ton lit, dans une position confortable. Pose le téléphone à côté de toi : tu n’as plus besoin de regarder l’écran.": "Lie down in bed in a comfortable position. Put the phone next to you: you don’t need to look at the screen anymore.",
-  "Laisse ton corps peser de tout son poids sur le matelas. Tu n’as plus rien à faire aujourd’hui.": "Let your body rest its full weight on the mattress. There’s nothing left to do today.",
-  "Respire lentement. Inspire par le nez… et expire longuement.": "Breathe slowly. Breathe in through your nose… and breathe out for a long time.",
-  "Porte ton attention sur tes pieds. Remarque la chaleur, le contact des draps… puis laisse-les se détendre.": "Bring your attention to your feet. Notice the warmth, the touch of the sheets… then let them relax.",
-  "Tes chevilles, tes mollets se relâchent… deviennent lourds et chauds.": "Your ankles, your calves relax… they become heavy and warm.", "Tes genoux, tes cuisses se détendent à leur tour.": "Your knees, your thighs relax in turn.",
-  "Ton bassin, le bas de ton dos s’enfoncent doucement dans le lit.": "Your hips, your lower back sink gently into the bed.", "Ton ventre se soulève et redescend, lentement, tout seul.": "Your belly rises and falls, slowly, on its own.",
-  "Ta poitrine, tes épaules se relâchent. Laisse-les tomber.": "Your chest, your shoulders relax. Let them drop.", "Tes bras deviennent lourds, tes mains s’ouvrent.": "Your arms become heavy, your hands open.",
-  "Ton cou et ta mâchoire se desserrent. Ta langue se pose au fond de la bouche.": "Your neck and jaw loosen. Your tongue rests at the bottom of your mouth.", "Ton visage se détend : les joues, les yeux, le front.": "Your face relaxes: your cheeks, your eyes, your forehead.",
-  "Si une pensée revient, imagine-la comme un nuage qui passe, et reviens à ta respiration.": "If a thought comes back, picture it as a passing cloud, and come back to your breathing.",
-  "Tout ton corps est lourd, au chaud, en sécurité.": "Your whole body is heavy, warm and safe.", "Il n’y a plus rien à faire. Laisse le sommeil venir quand il voudra…": "There’s nothing left to do. Let sleep come when it wants…",
-  "Réduire le stress": "Reduce stress", "Relaxation musculaire progressive : contracter, puis relâcher.": "Progressive muscle relaxation: tense, then release.", "Apaiser l’anxiété": "Ease anxiety",
-  "Soupir cyclique et ancrage par les cinq sens.": "Cyclic sighing and grounding through the five senses.",
-  "Fais cet exercice assis, les pieds bien posés au sol. Ce que tu ressens est désagréable, mais ça va passer.": "Do this exercise sitting, with your feet flat on the floor. What you’re feeling is unpleasant, but it will pass.",
-  "Commençons par le soupir : inspire par le nez… puis une deuxième petite inspiration pour remplir les poumons… et expire très longuement par la bouche.": "Let’s start with the sigh: breathe in through your nose… then a second small breath in to fill your lungs… and breathe out very slowly through your mouth.",
-  "Encore : double inspiration par le nez… longue expiration, comme un soupir de soulagement.": "Again: a double breath in through your nose… a long breath out, like a sigh of relief.",
-  "Continue à ton rythme, l’expiration toujours plus longue que l’inspiration.": "Continue at your own pace, always breathing out longer than you breathe in.",
-  "Maintenant, ancre-toi dans l’instant. Regarde autour de toi et nomme cinq choses que tu vois.": "Now, ground yourself in the moment. Look around you and name five things you see.",
-  "Remarque quatre choses que tu peux toucher : tes vêtements, le sol sous tes pieds, tes mains…": "Notice four things you can touch: your clothes, the floor under your feet, your hands…",
-  "Écoute trois sons autour de toi, proches ou lointains.": "Listen for three sounds around you, near or far.", "Repère deux odeurs, ou imagine deux parfums que tu aimes.": "Notice two smells, or imagine two scents you love.",
-  "Remarque un goût dans ta bouche, ou prends une gorgée d’eau.": "Notice a taste in your mouth, or take a sip of water.", "Sens tes pieds sur le sol. Tu es ici, maintenant.": "Feel your feet on the floor. You are here, now.",
-  "L’anxiété monte puis redescend, comme une vague. Laisse-la passer sans la combattre.": "Anxiety rises and then falls, like a wave. Let it pass without fighting it.", "Reprends quelques soupirs lents…": "Take a few more slow sighs…",
-  "Quand tu es prêt, reviens doucement à ce que tu faisais. Tu peux refaire cet exercice dès que tu en as besoin.": "When you’re ready, gently go back to what you were doing. You can do this exercise again whenever you need it.",
-  "Compter ses respirations pour muscler l’attention.": "Counting your breaths to strengthen attention.", "Assieds-toi le dos droit mais détendu, les mains posées sur les cuisses.": "Sit with your back straight but relaxed, hands resting on your thighs.",
-  "Choisis un point d’attention : l’air au bout du nez, ou le ventre qui bouge.": "Choose a focus point: the air at the tip of your nose, or your belly moving.",
-  "Compte tes expirations : un… deux… jusqu’à dix, puis recommence à un.": "Count your breaths out: one… two… up to ten, then start again at one.",
-  "Si tu perds le compte, ce n’est pas une erreur : c’est le moment même où l’attention se muscle. Recommence simplement à un.": "If you lose count, it’s not a mistake: that’s the very moment your attention gets stronger. Simply start again at one.",
-  "Continue de compter, calmement.": "Keep counting, calmly.", "Élargis maintenant l’attention aux sons de la pièce, sans les juger.": "Now widen your attention to the sounds in the room, without judging them.",
-  "Puis reviens au souffle, à un seul point.": "Then come back to your breath, to a single point.", "Pour finir, choisis la prochaine tâche que tu vas faire. Une seule.": "To finish, choose the next task you’ll do. Just one.",
-  "Ouvre les yeux, prêt à t’y consacrer pleinement.": "Open your eyes, ready to give it your full attention.", "Installe-toi et pose une main sur le cœur si tu le souhaites.": "Settle in and place a hand on your heart if you’d like.",
-  "Respire doucement. Laisse un léger sourire venir sur ton visage.": "Breathe gently. Let a slight smile come to your face.",
-  "Pense à toi, tel que tu es aujourd’hui. Répète intérieurement : que je sois en sécurité. Que je sois en paix. Que je sois bon envers moi-même.": "Think of yourself, just as you are today. Repeat inwardly: may I be safe. May I be at peace. May I be kind to myself.",
-  "Pense maintenant à quelqu’un que tu aimes. Imagine son visage. Qu’il soit en sécurité. Qu’il soit en paix. Qu’il soit heureux.": "Now think of someone you love. Picture their face. May they be safe. May they be at peace. May they be happy.",
-  "Pense à une personne que tu croises sans vraiment la connaître. Qu’elle soit en paix, elle aussi.": "Think of someone you see without really knowing them. May they be at peace too.",
-  "Si tu le peux, pense à une personne avec qui c’est difficile. Sans forcer : qu’elle soit en paix.": "If you can, think of someone you find difficult. Without forcing it: may they be at peace.",
-  "Élargis à tous les êtres : que tous soient en sécurité, en paix, libres de souffrance.": "Widen it to all beings: may all be safe, at peace, free from suffering.", "Remarque ce que tu ressens maintenant, sans rien changer.": "Notice what you feel now, without changing anything.",
-  "Doucement, reviens à la pièce, en gardant cette chaleur avec toi.": "Gently, come back to the room, keeping this warmth with you.", "Estime de soi": "Self-esteem", "Une pause d’auto-compassion, pour se parler avec douceur.": "A self-compassion break, to speak to yourself kindly.",
-  "Installe-toi confortablement et respire tranquillement.": "Get comfortable and breathe easy.",
-  "Pense à une situation qui te pèse en ce moment, ou à une critique que tu te fais souvent. Choisis quelque chose de léger pour commencer.": "Think of a situation weighing on you right now, or a criticism you often make of yourself. Choose something light to start with.",
-  "Remarque où tu le ressens dans ton corps.": "Notice where you feel it in your body.", "Dis-toi : c’est un moment difficile. Ça fait mal.": "Tell yourself: this is a hard moment. It hurts.",
-  "Puis : les difficultés font partie de la vie. Je ne suis pas seul à vivre ça.": "Then: difficulties are part of life. I’m not alone in going through this.", "Pose une main sur ton cœur ou sur ta joue, et sens sa chaleur.": "Place a hand on your heart or your cheek, and feel its warmth.",
-  "Dis-toi : que je sois bon envers moi-même. Que je m’accorde la patience dont j’ai besoin.": "Tell yourself: may I be kind to myself. May I give myself the patience I need.",
-  "Que dirais-tu à un ami qui vit la même chose ? Dis-le-toi maintenant, avec la même douceur.": "What would you say to a friend going through the same thing? Say it to yourself now, just as kindly.",
-  "Pense à trois choses que tu as faites récemment, petites ou grandes, dont tu peux être fier.": "Think of three things you’ve done recently, small or big, that you can be proud of.",
-  "Respire. Tu mérites la même gentillesse que tu offres aux autres.": "Breathe. You deserve the same kindness you give others.", "Quand tu es prêt, ouvre les yeux.": "When you’re ready, open your eyes.",
-  "Apprivoiser l’inconfort": "Making peace with discomfort", "Observer une sensation désagréable avec douceur. Ne remplace pas un avis médical.": "Gently observing an unpleasant sensation. Not a substitute for medical advice.",
-  "Installe-toi dans la position la moins inconfortable possible. Bouge si tu en as besoin.": "Settle into the least uncomfortable position you can. Move if you need to.", "Respire lentement, avec une expiration un peu plus longue.": "Breathe slowly, with a slightly longer breath out.",
-  "Repère la zone d’inconfort. Au lieu de la fuir, observe-la avec curiosité : sa forme, sa taille, sa température.": "Find the area of discomfort. Instead of avoiding it, observe it with curiosity: its shape, its size, its temperature.",
-  "Remarque que la sensation n’est pas figée : elle bouge, elle change d’un instant à l’autre.": "Notice that the sensation isn’t fixed: it moves, it changes from one moment to the next.",
-  "Imagine que ton souffle va jusqu’à cette zone, et qu’à l’expiration elle s’adoucit un peu.": "Imagine your breath reaching that area, and softening it a little as you breathe out.",
-  "Repère maintenant une zone du corps qui va bien : les mains, les pieds… et repose ton attention là.": "Now find an area of your body that feels fine: your hands, your feet… and rest your attention there.",
-  "Fais aller ton attention de l’une à l’autre, doucement, à ton rythme.": "Move your attention from one to the other, gently, at your own pace.", "Accueille ce qui est là, sans te juger. Tu fais de ton mieux.": "Welcome what’s there, without judging yourself. You’re doing your best.",
-  "Reviens doucement. Si l’inconfort est fort ou inhabituel, parles-en à un professionnel de santé.": "Come back gently. If the discomfort is strong or unusual, talk to a health professional.", "Traverser une envie": "Riding out a craving",
-  "Si une envie forte est là, tu n’as pas besoin d’y céder, ni de la combattre. Tu vas juste l’observer.": "If a strong craving is here, you don’t need to give in to it or fight it. You’ll just observe it.",
-  "Note son intensité, de zéro à dix, avec le curseur.": "Rate its strength, from zero to ten, with the slider.", "Remarque où tu la ressens dans le corps : la gorge, le ventre, les mains…": "Notice where you feel it in your body: your throat, your belly, your hands…",
-  "Décris-la : est-elle chaude, serrée, piquante ? Change-t-elle ?": "Describe it: is it warm, tight, prickly? Is it changing?", "Imagine l’envie comme une vague. Elle monte, atteint un sommet…": "Picture the craving as a wave. It rises, reaches a peak…",
-  "Respire, et surfe sur la vague. Tu restes à la surface.": "Breathe, and ride the wave. You stay on the surface.", "Elle redescend, doucement, comme toutes les vagues.": "It comes back down, gently, like every wave.",
-  "Note à nouveau son intensité. A-t-elle changé ?": "Rate its strength again. Has it changed?",
-  "Chaque vague que tu laisses passer renforce ta capacité à le refaire. Si tu en as besoin, parles-en à quelqu’un de confiance ou à un professionnel.": "Every wave you let pass makes it easier to do again. If you need to, talk to someone you trust or to a professional.",
-  "Serre les poings, fort mais sans douleur…": "Clench your fists, tight but without pain…", "Relâche les mains. Sens la différence, la chaleur qui arrive.": "Release your hands. Feel the difference, the warmth coming in.",
-  "Plie les coudes et contracte les bras, comme pour montrer tes muscles…": "Bend your elbows and tense your arms, as if showing your muscles…", "Relâche. Laisse les bras retomber, lourds.": "Release. Let your arms fall, heavy.",
-  "Monte les épaules vers les oreilles…": "Raise your shoulders toward your ears…", "Laisse-les retomber. Sens le cou se libérer.": "Let them drop. Feel your neck loosen.", "Fronce les sourcils, plisse le front…": "Frown, wrinkle your forehead…",
-  "Relâche. Ton front devient lisse.": "Release. Your forehead becomes smooth.", "Ferme fort les yeux, plisse les joues…": "Squeeze your eyes shut, scrunch your cheeks…", "Relâche ton visage.": "Relax your face.",
-  "Serre doucement les dents…": "Gently clench your teeth…", "Relâche la mâchoire, laisse-la s’entrouvrir.": "Release your jaw, let it open slightly.", "Rentre le ventre, contracte les abdominaux…": "Pull in your belly, tense your stomach muscles…",
-  "Relâche. Laisse le ventre respirer librement.": "Release. Let your belly breathe freely.", "Serre les cuisses l’une contre l’autre…": "Press your thighs together…", "Relâche les jambes.": "Relax your legs.",
-  "Tire les orteils vers toi pour tendre les mollets…": "Pull your toes toward you to stretch your calves…", "Relâche. Les mollets s’adoucissent.": "Release. Your calves soften.", "Recroqueville les orteils…": "Curl your toes…", "Relâche les pieds.": "Relax your feet.",
-  "Assieds-toi ou allonge-toi. Nous allons contracter puis relâcher les muscles, groupe par groupe. Contracte sans jamais forcer ni avoir mal.": "Sit or lie down. We’ll tense and then release the muscles, one group at a time. Tense without ever forcing or hurting.",
-  "Prends deux respirations lentes.": "Take two slow breaths.", "Parcours ton corps : si une zone est encore tendue, relâche-la à l’expiration.": "Scan your body: if an area is still tense, release it as you breathe out.",
-  "Respire calmement et savoure cette détente.": "Breathe calmly and enjoy this relaxation.", "Reviens doucement, en bougeant les doigts et les orteils.": "Come back gently, moving your fingers and toes.",
-  "Séances guidées": "Guided sessions", "Pour souffler": "To unwind", "Sons d’ambiance": "Ambient sounds", "Mixeur de sons": "Sound mixer", "Règle inspiration, rétention, expiration": "Set breathe in, hold, breathe out", "Arrêt prévu à": "Stops at",
-  "Encore un peu": "A little more", "Expire longuement": "Breathe out slowly", "Touche l’écran à chaque élément trouvé": "Tap the screen for each thing you find", "tous les êtres": "all beings", "Touche l’écran pour chaque chose trouvée": "Tap the screen for each thing you find",
-  "Voix Calmos": "Calmos voice", "Tester la voix": "Test the voice", "‹ Arrêter": "‹ Stop", "Bonne nuit 🌙": "Good night 🌙", "≈ 5,5 respirations/min, le rythme qui synchronise le plus le cœur et le souffle": "≈ 5.5 breaths/min, the rhythm that best syncs heart and breath",
-  "Expiration longue": "Long breath out", "Respiration carrée": "Box breathing", "Rythme égal, utile pour se recentrer": "Even rhythm, helpful to refocus", "Souvent utilisée avant de dormir": "Often used before sleep", "Soupir cyclique": "Cyclic sighing",
-  "Son doux à chaque phase": "Soft sound at each phase", "Voix Calmos.": "Calmos voice.", "Aucun son : vérifie le volume média.": "No sound: check the media volume.", "La voix fonctionne.": "The voice works.",
-  "Ton appareil a refusé de lire le texte.": "Your device refused to read the text.", "Aucun son ? Vérifie le volume média de ton téléphone.": "No sound? Check your phone’s media volume.",
-  "Aucune voix française n’est installée : ajoute-la dans les réglages de synthèse vocale de ton téléphone.": "No English voice is installed: add one in your phone’s text-to-speech settings.", "La voix n’est pas disponible ici.": "The voice isn’t available here.",
-  "Pour dormir : pose le téléphone à côté de toi. L’écran s’assombrit, la musique s’éteint doucement et les sons continuent 30 minutes.": "For sleep: put the phone next to you. The screen dims, the music fades out and the sounds continue for 30 minutes.",
-  "La zone calme": "The calm zone", "🧪 Fonction expérimentale": "🧪 Experimental feature", ": la méditation est en test, elle peut encore changer ou comporter des défauts.": ": meditation is being tested, it may still change or have flaws.",
-  "Un espace pour souffler : des sons d’ambiance, des séances guidées et des exercices de respiration. Mets des écouteurs si tu peux, et installe-toi confortablement.": "A space to unwind: ambient sounds, guided sessions and breathing exercises. Put on headphones if you can, and get comfortable.",
-  "Bon à savoir": "Good to know",
-  "La méditation et la respiration aident beaucoup de gens à se détendre, à mieux dormir et à apaiser le stress. Elles complètent, mais ne remplacent pas, l’aide d’un professionnel de santé.": "Meditation and breathing help many people relax, sleep better and ease stress. They add to, but don’t replace, help from a health professional.",
-  "Si un exercice te met mal à l’aise, te donne le vertige ou fait remonter des émotions difficiles, arrête-toi, respire normalement, et reviens-y plus tard ou essaie une autre séance.": "If an exercise makes you uncomfortable, dizzy or brings up difficult emotions, stop, breathe normally, and come back later or try another session.",
-  "Besoin de parler maintenant ?": "Need to talk now?", "NHS : exercices de respiration contre le stress": "NHS: breathing exercises for stress", "Stanford Medicine : le soupir cyclique": "Stanford Medicine: cyclic sighing",
-  "Relaxation musculaire progressive": "Progressive muscle relaxation", "Sleep Foundation : méditation et sommeil": "Sleep Foundation: meditation and sleep",
-  "Mélange les sons comme tu veux : chacun a son curseur. Ils continuent pendant les séances et la respiration.": "Mix the sounds however you like: each has its own slider. They keep playing during sessions and breathing.",
-  "Minuteur de sommeil": "Sleep timer", "Les sons s’éteignent doucement à la fin.": "The sounds fade out at the end.", "Tout arrêter": "Stop everything", "Durée": "Length", "Son d’ambiance": "Ambient sound",
-  "Télécharge la Voix Calmos pour l’entendre ici": "Download the Calmos voice to hear it here", "Plus de voix sur ton téléphone": "More voices on your phone", "Paramètres › Gestion globale › Synthèse vocale": "Settings › General management › Text-to-speech",
-  "Choisis le moteur": "Choose the engine", "puis ⚙ ›": "then ⚙ ›", "Installer des données vocales": "Install voice data", "Français": "English",
-  "Télécharge les voix proposées, puis reviens ici et choisis-la dans la liste.": "Download the voices offered, then come back here and pick one from the list.", "Intensité de l’envie": "Craving strength", "Revenir à la zone calme": "Back to the calm zone",
-  "Préréglages": "Presets", "Sur mesure": "Custom", "Vibration à chaque phase": "Vibrate at each phase",
-  "Respire par le nez si tu peux, le ventre qui se gonfle. Si tu as le tournis, arrête et reprends ta respiration normale. Si tu as un problème cardiaque ou respiratoire, ou si tu es enceinte, préfère les exercices sans rétention.": "Breathe through your nose if you can, with your belly rising. If you feel dizzy, stop and go back to normal breathing. If you have a heart or breathing condition, or if you’re pregnant, choose the exercises without holding your breath.",
-  "Prépare-toi": "Get ready", "Suis le cercle : il grandit quand tu inspires, rapetisse quand tu expires.": "Follow the circle: it grows as you breathe in, shrinks as you breathe out.",
-  "Voix guidée": "Guided voice", "Téléchargée · marche hors ligne": "Downloaded · works offline", "Voix douce et posée, 3 Mo": "Soft, calm voice, 3 MB", "Aucun": "None",
+  "Tu peux arrêter quand tu veux. Chaque séance finie compte dans tes moments de calme.": "You can stop whenever you want. Each finished session counts toward your calm moments.",
+  "Respire tranquillement, je te laisse 🌿": "Breathe easy, I’ll leave you to it 🌿", "Bruit blanc": "White noise",
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  "Encore un peu": "A little more", "tous les êtres": "all beings", 
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  "Durée": "Length", 
+  
+  "Français": "English",
+  
+  
+  
+  "Prépare-toi": "Get ready", 
+  "Aucun": "None",
 });
 /* Déménagement */
 Object.assign(LANGUES.en.mots, {

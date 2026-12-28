@@ -64,9 +64,9 @@ for (const rel of lister(path.join(root, 'www'))) { // rel avec des « / », mê
   manifest.push({ file_name: nom, file_hash: h, download_url: SITE + 'f/' + f });
   tailles[h] = data.length;
 }
-// Musiques des aquariums : publiées à côté, sous la même forme f/<sha256>, mais PAS dans le manifeste : l'app les télécharge elle-même,
+// Musiques des aquariums et d'Escale : publiées à côté, sous la même forme f/<sha256>, mais PAS dans le manifeste : l'app les télécharge elle-même,
 // une seule fois chacune (build-www.js, musiques-themes.js).
-for (const [id, h] of Object.entries(mus)) fs.copyFileSync(path.join(root, 'musiques', 'aquarium', id + '.ogg'), path.join(up, 'f', h));
+for (const [id, h] of Object.entries(mus)) fs.copyFileSync(id.startsWith('escale:') ? path.join(root, 'escale', 'musiques', id.slice(7) + '.webm') : path.join(root, 'musiques', 'aquarium', id + '.ogg'), path.join(up, 'f', h));
 const parFichier = Object.values(tailles).reduce((a, b) => a + b, 0);
 console.log('Par fichier :', manifest.length, 'fichiers,', (parFichier / 1048576).toFixed(1), 'Mo au total (seuls les fichiers changés seront téléchargés)');
 const man = JSON.stringify({ version: ver, native, checksum, size: fs.statSync(path.join(up, zip)).size, url: SITE + zip, manifest, tailles });

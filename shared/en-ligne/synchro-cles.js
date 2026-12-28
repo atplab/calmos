@@ -5,7 +5,7 @@
            u = liste (union)   o = objet ou tableau de nombres (le plus grand par case)
            w = { own, cur } styles achetés (union des own)   i = records inf:<jeu> (30 meilleurs par clé)
            r = le plus récent gagne (heure locale sync:kt) : sac de pêche, style choisi, tutoriels éteints…
-           e = étoiles par niveau (la plus grande par case)   m = séances de méditation (totaux les plus grands,
+           e = étoiles par niveau (la plus grande par case)   m = moments de calme d’Escale (totaux les plus grands,
            série du jour le plus récent)   j = jardin (le plus avancé, xp ; à égalité le plus récent)
            a = calendrier de l'avent { d: { jour: 1 } } (union des cases ouvertes)
            p = pierres trouvées à Ricochets (une ligne par pierre)

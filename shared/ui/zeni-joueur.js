@@ -58,7 +58,7 @@ const ZJ = (() => {
   const COND = {
     tous: ["{n} niveaux réussis, tous jeux réunis", niveaux],
     aqua: ["Palier {n} de l’aquarium", aqua],
-    medit: ["{n} séances de méditation", calme],
+    medit: ["{n} moments de calme dans Escale", calme],
     mot: ["{n} mots du jour terminés", mots],
     peche: ["{n} espèces à la pêche", mer],
     quiz: ["{n} bonnes réponses au quiz", quiz],

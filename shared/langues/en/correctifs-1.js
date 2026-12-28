@@ -290,36 +290,36 @@ Object.assign(LANGUES.en.mots, {
   "Pose ton doigt sur le": "Put your finger on the",
   "et glisse le long du sentier, comme la main.": "and slide along the path, like the hand.",
   "au terrier": "to its den",
-  "Téléchargement incomplet (": "Download incomplete (",
-  "Méditation de l’amour bienveillant (metta), pour soi et les autres.": "Loving-kindness meditation (metta), for yourself and others.",
-  "Surfer sur une envie (fumer, grignoter, écran…) sans y céder ni la combattre.": "Surf a craving (smoking, snacking, screens…) without giving in or fighting it.",
+  
+  
+  
   "séance": "session",
-  "min au calme": "min of calm",
-  "Au lit": "In bed",
-  "Séance guidée": "Guided session",
+  
+  
+  
   "un proche": "someone close",
-  "une connaissance": "an acquaintance",
-  "une personne difficile": "a difficult person",
-  "/ 10   Après :": "/ 10   After:",
-  "min au calme ·": "min of calm ·",
-  "Intensité de l’envie :": "Craving intensity:",
-  "Expirer plus longtemps qu’on inspire calme le corps (NHS)": "Breathing out longer than you breathe in calms the body (NHS)",
-  "Double inspiration + longue expiration (étude de Stanford, 2023)": "Double inhale + long exhale (Stanford study, 2023)",
-  "Rétention": "Hold",
-  "Un cycle dure": "One cycle lasts",
-  "Canada : 9-8-8, par appel ou texto, 24 h/24. France : 3114, 24 h/24. Danger immédiat : 911 (Canada) ou 112 (Europe).": "US: 988, call or text, 24/7. Canada: 9-8-8, call or text, 24/7. UK: Samaritans 116 123, 24/7. Immediate danger: 911 (US, Canada), 999 (UK) or 112 (Europe).",
-  "NCCIH (NIH) : méditation et pleine conscience, efficacité et sécurité": "NCCIH (NIH): meditation and mindfulness, effectiveness and safety",
-  "Respiration à fréquence de résonance (~6/min)": "Resonance frequency breathing (~6/min)",
-  "Greater Good (Berkeley) : méditation de bienveillance": "Greater Good (Berkeley): loving-kindness meditation",
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
   "(ou": "(or",
-  "ouvre-la directement": "open it directly",
-  "séances en tout": "sessions in all",
+  
+  
   "Bienvenue dans la": "Welcome to the",
   ": une voix t’accompagne, avec un son doux en fond.": ": a voice guides you, with a soft sound in the background.",
   ": mer, pluie, oiseaux… Mélange-les comme tu veux.": ": sea, rain, birds… Mix them however you like.",
   ". Touche « Ouvrir ».": ". Touch “Open”.",
   ": 5 s pour inspirer, 6 s pour expirer.": ": 5 s to breathe in, 6 s to breathe out.",
-  "Suis le cercle :": "Follow the circle:",
+  
   ", celle de tout à l’heure.": ", the one from earlier.",
   "reçu": "received",
   "la grille de": "the grid of",
@@ -884,7 +884,7 @@ Object.assign(LANGUES.en.mots, {
   "à Galacfish (course)": "at Galacfish (race)",
   "au billard": "at pool",
   "Toi :": "You:",
-  "C’est la zone calme de Calmos (fonction expérimentale) : des sons d’ambiance, des séances guidées et de la respiration pour te détendre, mieux dormir et apaiser le stress.": "This is Calmos’s calm zone (experimental feature): ambient sounds, guided sessions and breathing to help you relax, sleep better and ease stress.",
+  
   "Méduse heureuse": "Happy jellyfish",
   "Ton avis sur Calmos…": "Your thoughts on Calmos…",
   "Décris le bug : où, quand, ce qui se passe…": "Describe the bug: where, when, what happens…",
@@ -1686,18 +1686,18 @@ Object.assign(LANGUES.en.mots, {
   "Oiseaux": "Birds",
   "Sommeil": "Sleep",
   "jours de suite": "days in a row",
-  "Mer, pluie, oiseaux, bruit blanc…": "Sea, rain, birds, white noise…",
+  
   "Orage": "Storm",
   "Bol": "Bowl",
-  "Voix SIWIS · Piper (CC-BY 4.0)": "SIWIS voice · Piper (CC-BY 4.0)",
+  
   "Lente": "Slow",
   "Normale": "Normal",
-  "Pause poumons vides": "Pause with empty lungs",
-  "s, soit ≈": "s, about",
-  "min de respiration ·": "min of breathing ·",
+  
+  
+  
   "Moins": "Less",
   "Exercice": "Exercise",
-  "🌙 Voix Calmos": "🌙 Calmos voice",
+  
   "Ouvre": "Open",
   "zone calme": "calm zone",
   "quand il grandit,": "when it grows,",
@@ -2016,7 +2016,7 @@ Object.assign(LANGUES.en.mots, {
   "Nage": "Swim",
   "Remonte": "Climb",
   "Astuce :": "Tip:",
-  "Retiens": "Remember",
+  "Retiens": "Hold",
   "1 fois": "Once",
   ": musique, mode calme, apparence…": ": music, calm mode, appearance…",
   "poisson rouge": "goldfish",

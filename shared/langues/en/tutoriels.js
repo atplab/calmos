@@ -249,9 +249,9 @@ Object.assign(LANGUES.en.mots, {
   "Ramène-le à son terrier, <b>la porte dorée</b> !": "Take it home to its den, <b>the golden door</b>!",
   "Ces <b>flèches</b> marchent aussi.": "These <b>arrows</b> work too.",
   "Perdu ? L’<b>ampoule</b> éclaire le chemin.": "Lost? The <b>light bulb</b> lights the way.",
-  /* méditation, mémoire */
-  "Ici, <b>aucun score</b>. Une séance, une respiration ou des sons doux ?": "<b>No score</b> here. A session, a breath or some soft sounds?",
-  "Mer, pluie, oiseaux : <b>mélange les sons</b> comme tu veux.": "Sea, rain, birds: <b>mix the sounds</b> as you like.",
+  /* mémoire */
+  
+  
   "Retourne <b>deux cartes</b>, au choix.": "Flip any <b>two cards</b>.",
   "Maintenant, <b>celle-ci</b>…": "Now, <b>this one</b>…",
   "Tu l’as déjà vue ! Touche <b>sa jumelle</b>.": "You’ve seen it before! Tap <b>its twin</b>.",
@@ -435,7 +435,7 @@ Object.assign(LANGUES.en.mots, {
   "<b>Pince</b> avec deux doigts pour agrandir.": "<b>Pinch</b> with two fingers to zoom in.",
   "<b>Pince</b> pour voir les petits coins de près.": "<b>Pinch</b> to see small corners up close.",
   "<b>Frôle</b> les obstacles sans les toucher : ton combo grimpe !": "<b>Skim past</b> obstacles without touching: your combo climbs!",
-  "<b>Inspire</b> quand le cercle grandit, <b>expire</b> quand il rapetisse.": "<b>Breathe in</b> as the circle grows, <b>out</b> as it shrinks.",
+  
   "<b>Vert</b> : bien placée. <b>Jaune</b> : ailleurs dans le mot.": "<b>Green</b>: right spot. <b>Yellow</b>: elsewhere in the word.",
   "<b>{n}</b> : colorie {n} cases, donc toute la ligne.": "<b>{n}</b>: color {n} squares, so the whole row.",
   "<b>Ça mord !</b> Touche vite ici.": "<b>A bite!</b> Tap here, quick.",

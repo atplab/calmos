@@ -1,0 +1,866 @@
+/* Escale : interface posée sur le lieu, en plein écran (voir jeu.js). Couleurs : nuit marine #10273a, jaune #ffd77a pour ce qui est choisi. */
+body.esOn {
+  overflow: hidden;
+}
+.esc {
+  --r2: 16px 20px 17px 21px / 18px 15px 20px 16px;
+  --r3: 22px 27px 23px 28px / 25px 22px 27px 23px;
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  background: #0c1628 center / cover;
+  color: #fff;
+  font-family: "Nunito Sans", system-ui, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.esc button {
+  font: inherit;
+  color: inherit;
+  margin: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.esc p,
+.esc h2,
+.esc h3 {
+  margin: 0;
+  color: inherit;
+}
+.esc [hidden] {
+  display: none !important;
+}
+.esc svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.esc :focus-visible {
+  outline: 3px solid #ffd77a;
+  outline-offset: 2px;
+}
+#esToile,
+#esCv,
+#esHalo,
+.esVo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#esCv {
+  display: block;
+  touch-action: none;
+  opacity: 0;
+  transition: opacity 0.8s;
+}
+.esc.pret #esCv {
+  opacity: 1;
+}
+/* la lumière du lieu : elle s'ouvre à l'inspire, se referme à l'expire */
+#esHalo {
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse 62% 46% at 50% 46%, rgba(5, 10, 18, 0) 0, rgba(5, 10, 18, 0.5) 58%, rgba(5, 10, 18, 0.9) 100%);
+}
+
+/* ---------- ce qui s'efface quand on regarde ---------- */
+.esUi {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.6s,
+    visibility 0.6s;
+}
+.esc.vu .esUi {
+  opacity: 1;
+  visibility: visible;
+}
+.esc.vu .esUi button {
+  pointer-events: auto;
+}
+.esc.souf .esUi {
+  opacity: 0;
+  visibility: hidden;
+}
+.esHt {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) 64px;
+  gap: 8px;
+  align-items: center;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top, 0px) + 14px) 16px 0;
+}
+.esc .esRet {
+  position: static;
+  width: 64px;
+  height: 46px;
+  min-width: 0;
+  padding: 0;
+  border-radius: var(--r2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(150deg, #7f95a3, #586f7e 60%);
+  border: 1px solid #33454f;
+  box-shadow:
+    rgba(255, 255, 255, 0.3) 0 1.5px 0 inset,
+    #33454f 0 3px 0;
+}
+.esRet svg {
+  stroke-width: 2.4;
+}
+.esc .esTi {
+  justify-self: center;
+  max-width: 100%;
+  box-sizing: border-box;
+  min-height: 46px;
+  padding: 3px 18px;
+  border-radius: 23px;
+  background: rgba(12, 20, 32, 0.6);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.esTi b {
+  font:
+    700 16px/19px Fraunces,
+    Georgia,
+    serif;
+}
+.esTi span {
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 600;
+}
+.esc .esR {
+  justify-self: end;
+  width: 46px;
+  height: 46px;
+  border-radius: 23px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(12, 20, 32, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.esOng {
+  max-width: 440px;
+  margin: 14px auto 0;
+  padding: 0 16px;
+  display: flex;
+}
+.esc .esOng button {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 50px;
+  padding: 4px 0;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-width: 1px 0;
+  background: rgba(12, 20, 32, 0.66);
+  font-weight: 800;
+  font-size: 15px;
+  display: flex;
+}
+.esc .esOng button:first-child {
+  border-left-width: 1px;
+  border-radius: 25px 0 0 25px;
+  padding-left: 4px;
+}
+.esc .esOng button:last-child {
+  border-right-width: 1px;
+  border-radius: 0 25px 25px 0;
+  padding-right: 4px;
+}
+.esOng button {
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  position: relative;
+}
+.esOng svg {
+  width: 19px;
+  height: 19px;
+}
+.esOng button > * {
+  position: relative;
+}
+.esc .esOng button[aria-pressed="true"] {
+  color: #3a2a06;
+}
+.esOng button[aria-pressed="true"]::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 21px;
+  background: #ffd77a;
+}
+.esBas {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 70px 0 calc(env(safe-area-inset-bottom, 0px) + 18px);
+  background: linear-gradient(rgba(10, 20, 28, 0), rgba(10, 20, 28, 0.72) 60%);
+}
+.esc #esGe {
+  text-align: center;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 20px;
+  padding: 0 16px;
+}
+.esCh {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 10px 16px 0;
+}
+.esc .esCh h2 {
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 800;
+}
+.esc .esCh button {
+  min-height: 44px;
+  padding: 0 2px 0 16px;
+  border: 0;
+  background: none;
+  font-weight: 800;
+  font-size: 15px;
+  color: #ffd77a;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.esAc {
+  display: flex;
+  gap: 10px;
+  max-width: 560px;
+  margin: 12px auto 0;
+  padding: 0 16px;
+}
+.esc .esAc button {
+  flex: 1 1 auto;
+  min-height: 52px;
+  padding: 0 12px;
+  border-radius: 26px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(12, 20, 32, 0.72);
+  font-weight: 800;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.esc .esAc button.mis {
+  border-color: #ffd77a;
+  color: #ffd77a;
+}
+/* une fois les boutons cachés : comment les revoir */
+.esc #esIn {
+  position: absolute;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 34px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 32px);
+  box-sizing: border-box;
+  padding: 11px 20px;
+  border-radius: 23px;
+  background: rgba(12, 20, 32, 0.72);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 22px;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.6s;
+  pointer-events: none;
+}
+.esc #esIn.on {
+  opacity: 1;
+}
+.esc.vu #esIn {
+  opacity: 0;
+}
+.esBa {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 5px 16px;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+.esBa::-webkit-scrollbar {
+  display: none;
+}
+.esc .esBa button {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 18px;
+}
+.esBa button:first-child {
+  margin-left: auto;
+}
+.esBa button:last-child {
+  margin-right: auto;
+}
+.esBa img {
+  display: block;
+  width: 72px;
+  height: 90px;
+  object-fit: cover;
+  border-radius: 18px;
+}
+.esBa span {
+  display: block;
+  margin-top: 7px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 700;
+}
+.esBa button[aria-pressed="true"] span {
+  color: #ffd77a;
+}
+.esBa button[aria-pressed="true"] img {
+  outline: 3px solid #ffd77a;
+  outline-offset: 2px;
+}
+.esc.vu .esBa {
+  pointer-events: auto;
+}
+
+/* ---------- pendant une respiration ---------- */
+.esc #esMot {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  top: 40%;
+  text-align: center;
+  font:
+    600 38px/46px Fraunces,
+    Georgia,
+    serif;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  transition: opacity 0.9s;
+  pointer-events: none;
+}
+.esc #esMot.esHa {
+  top: 19%;
+}
+.esc #esMot.on {
+  opacity: 1;
+}
+.esSea {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 28px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  font-weight: 700;
+  font-size: 15px;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.6s,
+    visibility 0.6s;
+}
+.esc.souf.vu .esSea {
+  opacity: 1;
+  visibility: visible;
+}
+.esc .esSea button {
+  height: 50px;
+  padding: 0 30px;
+  border-radius: 25px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(12, 20, 32, 0.7);
+  font-size: 16px;
+}
+
+/* ---------- panneaux ---------- */
+.esVo {
+  background: rgba(6, 12, 20, 0.4);
+}
+.esPa {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: fit-content;
+  max-height: calc(100% - env(safe-area-inset-top, 0px) - 66px);
+  display: flex;
+  flex-direction: column;
+  background: #10273a;
+  color: #f3f6f8;
+}
+.esPa.mont {
+  animation: esMo 0.34s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+@keyframes esMo {
+  from {
+    transform: translateY(40%);
+    opacity: 0;
+  }
+}
+.esPa > * {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+.esc .esOn1 {
+  position: absolute;
+  left: 0;
+  top: -25px;
+  width: 100%;
+  max-width: none;
+  height: 26px;
+  pointer-events: none;
+}
+.esOn1 .f {
+  fill: #10273a;
+  stroke: none;
+}
+.esOn1 .l {
+  stroke: #7fb4cf;
+  stroke-width: 2;
+}
+.esc .esFe {
+  min-height: 44px;
+  padding: 0 16px 0 12px;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.1);
+  font-weight: 800;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.esFe svg {
+  width: 18px;
+  height: 18px;
+}
+.esPl summary {
+  gap: 8px;
+}
+.esPl summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  margin-top: -5px;
+  border: solid currentColor;
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg);
+}
+.esPl[open] summary::after {
+  margin-top: 5px;
+  transform: rotate(-135deg);
+}
+.esPl > div {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 8px;
+}
+.esPa header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 20px 10px;
+}
+.esc .esPa h2 {
+  font:
+    700 25px/30px Fraunces,
+    Georgia,
+    serif;
+}
+.esc .esPa h3 {
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 800;
+  margin-top: 6px;
+}
+.esCo {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 20px calc(env(safe-area-inset-bottom, 0px) + 22px);
+}
+.esCo > * {
+  flex: none;
+}
+.esc .esCo > p {
+  font-size: 15px;
+  line-height: 21px;
+  font-weight: 600;
+  color: #d5e1e9;
+}
+.esPi {
+  flex: none;
+  padding: 10px 20px calc(env(safe-area-inset-bottom, 0px) + 20px);
+}
+.esPi + *,
+.esPa:has(.esPi) .esCo {
+  padding-bottom: 14px;
+}
+.esPu {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 8px;
+}
+.esPu.c1 {
+  grid-template-columns: 1fr;
+}
+.esPu.c3,
+.esPu.c6 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.esPu.c4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.esc .esPu button {
+  min-height: 46px;
+  padding: 4px 6px;
+  border-radius: var(--r2);
+  background: rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-weight: 800;
+  font-size: 15px;
+}
+.esc .esPu button[aria-pressed="true"] {
+  background: #ffd77a;
+  color: #3a2a06;
+  border-color: #a97a1c;
+  box-shadow: #a97a1c 0 3px 0;
+}
+.esGr {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px 10px;
+  padding: 3px;
+}
+.esc .esVg {
+  border: 0;
+  padding: 0;
+  background: none;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 14px;
+  line-height: 17px;
+  font-weight: 600;
+  border-radius: 16px;
+}
+.esVg img {
+  width: 100%;
+  height: 82px;
+  object-fit: cover;
+  border-radius: 16px;
+}
+.esc .esVg[aria-pressed="true"] {
+  font-weight: 800;
+}
+.esVg[aria-pressed="true"] img {
+  outline: 3px solid #ffd77a;
+  outline-offset: 2px;
+}
+.esLi {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.esc .esLi button {
+  text-align: left;
+  min-height: 50px;
+  padding: 8px 16px;
+  border-radius: 20px 18px 21px 17px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1px 10px;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.esLi b {
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 20px;
+}
+.esLi span {
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 18px;
+}
+.esLi small {
+  grid-column: 1 / -1;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+  color: #c3d2dc;
+}
+.esc .esLi button[aria-pressed="true"] {
+  background: #fff;
+  color: #14293a;
+  border-color: #fff;
+  box-shadow: #7fb4cf 0 3px 0;
+}
+.esLi button[aria-pressed="true"] small {
+  color: #3f5667;
+}
+.esCa {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 46px;
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 700;
+}
+.esCa > span {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.esCa small {
+  display: block;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+  color: #c3d2dc;
+}
+.esCa input[type="checkbox"] {
+  appearance: none;
+  flex: none;
+  width: 54px;
+  height: 32px;
+  margin: 0;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.2);
+  position: relative;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.esCa input[type="checkbox"]::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 12px;
+  background: #fff;
+  transition: transform 0.2s;
+}
+.esCa input[type="checkbox"]:checked {
+  background: #ffd77a;
+}
+.esCa input[type="checkbox"]:checked::after {
+  transform: translateX(22px);
+  background: #3a2a06;
+}
+.esCa input[type="range"] {
+  flex: 0 1 190px;
+  min-width: 120px;
+  height: 44px;
+  margin: 0;
+  accent-color: #ffd77a;
+  touch-action: pan-y;
+}
+.esEc {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.esc .esEc button {
+  min-height: 46px;
+  border-radius: var(--r2);
+  background: rgba(127, 180, 207, 0.2);
+  border: 1px solid rgba(127, 180, 207, 0.55);
+  font-weight: 700;
+  font-size: 15px;
+}
+.esc .esTx {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #9fd0e8;
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: underline;
+}
+.esc .esGo {
+  width: 100%;
+  min-height: 56px;
+  border: 0;
+  border-radius: var(--r3);
+  background: #fff;
+  color: #14293a;
+  box-shadow: #7fb4cf 0 4px 0;
+  font-weight: 800;
+  font-size: 18px;
+}
+.esc .esGo:active {
+  transform: translateY(3px);
+  box-shadow: #7fb4cf 0 1px 0;
+}
+.esc .esGo:disabled {
+  background: #c9d6de;
+  box-shadow: none;
+}
+.esSo summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 700;
+  color: #9fd0e8;
+}
+.esc .esSo p {
+  font-size: 14px;
+  line-height: 20px;
+  color: #c3d2dc;
+  margin-bottom: 8px;
+}
+
+/* ---------- Dormir : écran noir ---------- */
+#esNoir {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  color: #a3adb0;
+}
+#esNu {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  text-align: center;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 23px;
+  visibility: hidden;
+}
+#esNoir.on #esNu {
+  visibility: visible;
+}
+.esc #esH {
+  font:
+    600 54px/62px Fraunces,
+    Georgia,
+    serif;
+}
+.esc #esAi {
+  margin-top: 8px;
+  color: #8b9598;
+}
+#esNu div {
+  margin-top: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.esc #esNu button {
+  height: 52px;
+  padding: 0 20px;
+  border-radius: 26px;
+  border: 0;
+  background: #15191a;
+  font-weight: 700;
+}
+@media (min-width: 700px) {
+  .esGr {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .esPu.c6 {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .esBa img {
+    width: 84px;
+    height: 104px;
+  }
+}
+/* téléphone couché : on garde de la place pour le lieu */
+@media (max-height: 480px) {
+  .esc #esGe {
+    display: none;
+  }
+  .esOng {
+    margin-top: 6px;
+  }
+  .esBas {
+    padding-top: 30px;
+    padding-bottom: 6px;
+  }
+  .esAc {
+    margin-top: 4px;
+  }
+  .esCh {
+    margin-top: 0;
+  }
+  .esBa span {
+    display: none;
+  }
+  .esBa img {
+    width: 56px;
+    height: 56px;
+  }
+  .esPa {
+    max-height: calc(100% - 30px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .esPa.mont {
+    animation: none;
+  }
+}
+@media (max-width: 359px) {
+  .esc .esOng button {
+    font-size: 14px;
+    gap: 4px;
+  }
+  .esc .esAc button {
+    font-size: 14px;
+    padding: 0 6px;
+  }
+  .esAc svg {
+    display: none;
+  }
+  .esOng svg {
+    width: 16px;
+    height: 16px;
+  }
+}

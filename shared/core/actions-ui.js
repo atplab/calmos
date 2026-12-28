@@ -24,7 +24,7 @@ const act = {
                     : "solitaire" === e
                       ? soHub()
                       : "medit" === e
-                        ? znHub()
+                        ? escOuvrir()
                         : "billard" === e
                           ? biHub()
                           : "airhockey" === e

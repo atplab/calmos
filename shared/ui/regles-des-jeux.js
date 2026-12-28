@@ -646,9 +646,9 @@
     medit: {
       g: "Prendre un moment pour te détendre.",
       s: [
-        ["calm", "Choisis une séance", "Respiration, méditation guidée ou sons d’ambiance."],
-        ["clock", "Choisis la durée", "De quelques minutes à plus longtemps."],
-        ["star", "Laisse-toi guider", "Suis le cercle qui grandit et rétrécit au rythme de ta respiration."],
+        ["calm", "Regarde", "Choisis un lieu et glisse doucement ton doigt : l’eau, la brume ou la flamme répondent. Un toucher met en plein écran."],
+        ["star", "Respire", "Suis la lumière du lieu ou, les yeux fermés, les notes qui montent et qui descendent."],
+        ["clock", "Dors", "Choisis un son et une durée : l’écran devient noir et le son s’arrête tout seul."],
       ],
       t: "Des écouteurs rendent l’ambiance encore plus douce.",
     },
