@@ -37,4 +37,17 @@ for (const k of MONDES) {
   if (/globalThis/.test(M)) throw new Error('monde.js écrit hors du jeu : ' + k);
   fs.writeFileSync(path.join(D, k + '.js'), `/* Matchalot, ${k} (généré, sources dans games/matchalot/mondes/${k}/) */\nMCL.mondes.${k} = function (self) {\n${lire(`mondes/${k}/atlas.js`)}${lire(`mondes/${k}/partition.js`)}${M}${lire(`mondes/${k}/reglages.js`)}${lire(`mondes/${k}/lieux.js`)}};\n`);
 }
+// le lobby « Le chemin » (games/matchalot/lobby/) : un seul fichier, chargé quand on arrive sur le chemin, et relu par l'atelier qui peint à côté (Worker)
+const lob = f => lire('lobby/' + f + '.js');
+const lobby = `/* Matchalot, le lobby « Le chemin » (généré par scripts/build-matchalot.js, sources dans games/matchalot/lobby/) */
+(function () {
+const ATELIER = typeof document === 'undefined', DOSSIER = 'matchalot/', MONDES = ${JSON.stringify(INDEX.map(M => [M.k, M.nom, M.clefs.length]))};
+if (ATELIER) self.__toile = (w, h) => new OffscreenCanvas(w, h);
+${lob('images')}${lob('donnees')}const PEINTRES = {}, LIEUX = {}, peintre_ = function (self) {
+${lire('moteur/peintre.js')}};
+${MONDES.map(k => `(function (self) { peintre_(self);\n${lire(`mondes/${k}/lieux.js`)}PEINTRES.${k} = self.Peintre; LIEUX.${k} = self.Lieux; }).call({}, {});\n`).join('')}${['commun', 'cabine', 'mondes', 'couleurs', 'ponton', 'd1', 'c1', 'e1'].map(lob).join('')}const AquaDessin = (function (self) {
+${lire('moteur/dessin.js')}return self.AquaDessin; })({});
+${lob('guide-donnees')}${lob('guide')}${lob('sortie')}})();
+`;
+fs.writeFileSync(path.join(D, 'lobby.js'), lobby);
 console.log(`matchalot/ assemblé (${n - 1} niveaux)`);
