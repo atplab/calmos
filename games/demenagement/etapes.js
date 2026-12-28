@@ -13,7 +13,7 @@
     nom: "Dernier regard", fond: () => eau(["#e9d3a4", "#dcbf8c", "#a9764f"], ["#000", "#000"]),
     jouer() {
       const moi = partie, vit = () => partie === moi, D = FIL.D, z = Math.max(1.2, (S.H + S.T) / 700), sol = S.H - 176 * z + 52, lum = D.gauche === D.haut ? 262 : 122, bas = S.H - 62;
-      const L = -(S.W - 384) / 2 - 1; met(`<div class="abs" style="left:0;top:0;width:${S.W + 2}px;height:${S.H + S.T + 2}px;overflow:hidden">${PEINT.chambre(D.n, S.W + 2, S.H + S.T + 2, z, lum - L)}</div>`, "abs rien", `left:${L}px;top:${-S.T}px;width:${S.W + 2}px;height:${S.H + S.T + 2}px`);
+      const L = -(S.W - 384) / 2 - 1; met(`<div class="abs" style="left:0;top:0;width:${S.W + 2}px;height:${S.H + S.T + S.B + 2}px;overflow:hidden">${PEINT.chambre(D.n, S.W + 2, S.H + S.T + S.B + 2, z, lum - L)}</div>`, "abs rien", `left:${L}px;top:${-S.T}px;width:${S.W + 2}px;height:${S.H + S.T + S.B + 2}px`);
       const [a, b, c] = D.memoire.map((id) => MEUBLES[id]), xa = D.gauche ? 128 : 256, xb = D.gauche ? 298 : 86, x0 = D.haut ? xa : xb, k = Math.min(1.06, S.H / 700), xc = c.g !== "mur" ? x0 : lum > 192 ? 86 : 298; // accroché au mur : à l'écart du hublot
       const T2 = [[a, Math.max((a.w * k) / 2 + 12, Math.min(372 - (a.w * k) / 2, xa)), sol], [b, Math.max((b.w * k) / 2 + 8, Math.min(376 - (b.w * k) / 2, xb)), sol + 6], [c, xc, c.g === "plafond" ? 128 + c.ht * k : 262 * k]];
       PEINT.boite(PEINT.peint(384, 60, 0, sol - 30, (g) => T2.slice(0, 2).forEach(([m, x]) => PEINT.ovale(g, x, 32, m.w * k * 0.46, 7, 0.45)), 1));

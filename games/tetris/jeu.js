@@ -278,7 +278,7 @@ function pTeconta(e) {
               .filter((e) => 4 & t.compareDocumentPosition(e))
               .reduce((e, t) => e + (t.offsetHeight || 0) + 6, 0)
           : 0,
-        i = Math.max(200, innerHeight - a - o - 22 - (document.body.dataset.rcf ? 16 : 0));
+        i = Math.max(200, innerHeight - SAB() - a - o - 22 - (document.body.dataset.rcf ? 16 : 0));
       ((G = Math.max(14, Math.floor(Math.min(e / s, i / n)))),
         (V.width = s * G * F),
         (V.height = n * G * F),

@@ -79,6 +79,7 @@ function socMerge(e, t) {
           f: Math.min(99, t(e.g.f)),
           t: +e.g.t || 0,
           x: Math.min(999, t(e.g.x)),
+          ...(window.HISTO && HISTO.lis(e.g.h) ? { h: HISTO.lis(e.g.h) } : {}),
           ...(Array.isArray(e.g.j)
             ? {
                 j: e.g.j
@@ -396,7 +397,7 @@ const socKey = (e) =>
     e.name,
     e.nt,
     e.ct ? JSON.stringify([e.ct.d, e.ct.o, e.ct.a]) : 0,
-    e.g && [e.g.p, e.g.n, e.g.f, e.g.x, JSON.stringify(e.g.j || [])],
+    e.g && [e.g.p, e.g.n, e.g.f, e.g.x, JSON.stringify(e.g.j || []), (e.g.h || []).join()],
     e.qs ? JSON.stringify(e.qs) : 0,
     e.pf ? [e.pf.v, e.pf.t] : 0,
     e.pr ? [e.pr.g, e.pr.t] : 0,
@@ -716,7 +717,7 @@ const socProg = () => {
   try {
     x = (window.AQXP && AQXP.niveau().L) || 0;
   } catch (e) {}
-  return { p: styRead().p, n: e, f: t, j: j, x: x };
+  return { p: styRead().p, n: e, f: t, j: j, x: x, ...(window.HISTO ? { h: HISTO.moi() } : {}) };
 };
 /* v2004 : le profil est commun aux appareils du compte ; la liste des jeux (j) garde le plus avancé de chaque jeu
    entre ce qui est déjà publié (o) et cet appareil (g), et les totaux ne reculent pas. Avant, l'appareil qui publiait
@@ -738,6 +739,7 @@ const socProgFus = (g, o) => {
     f: Math.max(+g.f || 0, +o.f || 0),
     x: Math.max(+g.x || 0, +o.x || 0),
     p: Math.max(+g.p || 0, +o.p || 0),
+    ...(window.HISTO && (g.h || o.h) ? { h: HISTO.fus(HISTO.lis(g.h), HISTO.lis(o.h)) } : {}),
   });
 };
 const socAqs = () => {

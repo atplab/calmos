@@ -165,23 +165,6 @@ body[data-tx="n"] .aqbar.aqdock {
   text-align: center;
   white-space: nowrap;
 }
-/* « Bêta » : étiquette de jardinier piquée dans le pot */
-.aqdk .jdbeta {
-  position: absolute;
-  right: -14px;
-  bottom: 3px;
-  padding: 2px 4px 2.5px;
-  border: 0;
-  border-radius: 3px;
-  background: #fff1c9;
-  box-shadow: 0 1.5px 0 #cfa965;
-  color: #7a2c16;
-  font-size: 9px;
-  font-weight: 900;
-  letter-spacing: 0;
-  rotate: -5deg;
-  pointer-events: none;
-}
 /* récolte : la petite bulle turquoise des notifications */
 .aqrcb {
   position: absolute;

@@ -164,9 +164,10 @@
       /* marge de la barre du téléphone : elle disparaît avec le clavier, la fiche garde la sienne */
       P.style.paddingBottom = perdu ? pb + "px" : "";
       perdu || (pb = parseFloat(getComputedStyle(P).paddingBottom) || 20);
-      const n = Math.round(Math.min(H * 0.46, 400) - 30);
-      n !== st && (P.style.top = (st = n) + "px");
       const bt = P.clientTop, tete = l.offsetTop + l.offsetHeight, hF = F.offsetHeight, hG = G.offsetHeight;
+      /* petit écran (v2192) : la fiche monte juste assez pour montrer « Adopter » au-dessus de la barre du téléphone */
+      const n = Math.max(150, Math.min(Math.round(Math.min(H * 0.46, 400) - 30), H - (bt + tete + M.offsetHeight + hF + hG + pb)));
+      n !== st && (P.style.top = (st = n) + "px");
       let p = 0, f = 0, g = 0, cache = obs;
       if (obs) {
         /* hauteur repliée : poignée, nom, lieu, boutons */

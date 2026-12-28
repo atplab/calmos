@@ -16,7 +16,7 @@ const AQDOCK = () => {
     "</div>" +
     b("aqshop", AQMER.boutique, "Boutique") +
     b("aqinv", AQMER.inventaire, "Inventaire") +
-    b("jdopen", `<span id="aqjo">${aqCoq(0)}</span><i class="jdbeta">${T("Bêta")}</i>`, "Jardin", '<i class="aqrcb" id="aqjn" hidden></i>') +
+    b("jdopen", `<span id="aqjo">${aqCoq(0)}</span>`, "Jardin", '<i class="aqrcb" id="aqjn" hidden></i>') +
     "</div>"
   );
 };

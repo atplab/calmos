@@ -451,7 +451,7 @@ function pBlocs(e) {
         const n = v.getBoundingClientRect().width / 8;
         ((f = { i: a, p: s, id: e.pointerId }),
           (x.hidden = !1),
-          (x.innerHTML = M(s, n - 2)),
+          (x.innerHTML = M(s, n / zc() - 2)),
           t.classList.add("dg"));
         try {
           S.setPointerCapture(e.pointerId);
@@ -460,6 +460,8 @@ function pBlocs(e) {
       },
       { cible: S },
     ));
+  // petit écran : le cadre du jeu est réduit (shared/ui/tenir-telephone.js), la pièce tenue aussi
+  const zc = () => (GrandEcran.possible ? 1 : v.currentCSSZoom || 1);
   const R = (e) => {
     if (!f || e.pointerId !== f.id) return;
     const [t, a, s, n, o] = ((e, t, a, l) => {
@@ -471,7 +473,7 @@ function pBlocs(e) {
         i = t - (Appareil.survole(l) ? h / 2 : h + 1.2 * n);
       return [Math.round((i - s.top) / n), Math.round((o - s.left) / n), n, o, i];
     })(e.clientX, e.clientY, f.p, e);
-    ((x.style.transform = `translate(${n}px,${o}px)`), (f.r = t), (f.c = a), T(f.p, t, a));
+    ((x.style.transform = `translate(${n / zc()}px,${o / zc()}px)`), (f.r = t), (f.c = a), T(f.p, t, a));
   };
   (Input.sur(["glisser", "survoler"], (quoi, { evt: e }) => R(e), { cible: S }),
     Input.sur(

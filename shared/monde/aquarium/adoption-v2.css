@@ -309,6 +309,16 @@
 /* écrans bas (tablette en paysage) : la fiche défile. Classe posée par fiche() et non @media : le clavier ne compte pas */
 .aqad.petit .aqadd {
   font-size: 14px;
+  margin-top: 4px;
+}
+.aqad.petit .aqadg {
+  padding-top: 8px;
+}
+.aqad.petit .aqadp {
+  padding: 6px 22px calc(8px + var(--nb, 0px));
+}
+.aqad.petit .aqadt {
+  margin-top: 2px;
 }
 /* v1753 : nom latin à droite du nom */
 .aqadt {
