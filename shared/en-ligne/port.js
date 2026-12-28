@@ -604,7 +604,7 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
     h += `</div>`;
     /* statistiques */
     h += g
-      ? `<div class="pt-st"><div class="pt-btn ora pt-st2"><b>${g.n}</b><small>niveaux terminés</small></div><div class="pt-btn ver pt-st2"><b>${g.p}<span>/${"undefined" != typeof SMX ? SMX : 100}</span></b><small>étapes du conte</small></div></div>`
+      ? `<div class="pt-st"><div class="pt-btn ora pt-st2"><b>${g.n}</b><small>niveaux terminés</small></div>${HISTO.carte(g, e)}</div>`
       : `<p class="pt-vide">Pas encore de progression : ${moi ? "elle apparaîtra dans un instant." : "ton ami doit ouvrir Calmos avec la dernière version."}</p>`;
     /* actions */
     if (moi) h += `<button class="pt-wh pt-mod" data-a="pfEd">${ci(IC2.crayon, 34)}Modifier mon profil</button><button class="pt-wh pt-mod pv-bt" data-a="pvOpen">${ci(IC.cadenas, 34)}Confidentialité</button>`;
@@ -1009,7 +1009,7 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
       if (!me || !(SO.pf === SO.uid || me.fr[SO.pf] > 0)) return _body.apply(this, arguments);
       SO.pfVu !== SO.pf && ((SO.pfVu = SO.pf), (SO.pm = ""), (SO.ptop = !1), (SO.ped = 0), (SO.pe = null));
       if (SO.ped && SO.pf === SO.uid) return scene(m, modifier(me), " v-pf v-mod");
-      return scene(m, profil(SO.pf, me, SO.pf === SO.uid ? socSelf(me) : SO.P[SO.pf]) + (SO.pf === SO.uid ? pvSheet(me) : ""), " v-pf");
+      return scene(m, profil(SO.pf, me, SO.pf === SO.uid ? socSelf(me) : SO.P[SO.pf]) + (SO.pf === SO.uid ? pvSheet(me) : "") + HISTO.feuille(), " v-pf");
     }
     const me = st.get("soc:me", null),
       pret = "na" !== SO.st && (SO.can || (me && me.code)) && SO.got && me && me.code && me.nt > 0;

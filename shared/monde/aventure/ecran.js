@@ -1173,7 +1173,6 @@ Object.assign(act, {
     void b.offsetWidth;
     b.classList.add("non");
   },
-  avNoel: () => montre(el("avmot"), T("Un Noël pour Zeni revient en décembre."), 2800),
   avGo() {
     if (!S || !S.va) return;
     const s = S,

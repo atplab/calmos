@@ -38868,6 +38868,8 @@ Object.assign(LANGUES.en.mots, {
   "t'a ajouté avec ton code": "added you with your code",
   "Pas encore d'amis au port. Donne ton code à quelqu'un, ou saisis le sien ci-dessous.": "No friends at the harbor yet. Give your code to someone, or enter theirs below.",
   "Mon code :": "My code:", "Code ami ·": "Friend code ·", "niveaux terminés": "levels finished", "étapes du conte": "story steps",
+  "Mes histoires": "My stories", "Ses histoires": "Their stories", "Terminée": "Finished", "Pas commencée": "Not started", "Voir les histoires": "See the stories", "Chapitre {c}": "Chapter {c}", "{n} / {t} niveaux": "{n} / {t} levels", "Fermée": "Closed", "Encore {n} niveaux": "{n} more levels", "Encore {n} niveau": "{n} more level",
+  "Profil : ta progression dans chaque histoire, avec un livre aux couleurs de chacune. Touche la carte pour les voir toutes.": "Profile: your progress in every story, with a book in each one’s colors. Tap the card to see them all.",
   "Pas encore de progression": "No progress yet", "Modifier mon profil": "Edit my profile", "Jouer ensemble": "Play together", "Défier": "Challenge",
   "Bouteille · bientôt": "Bottle · soon", "jeux préférés": "favorite games", "garde ses jeux préférés pour lui.": "keeps their favorite games private.",
   "Le port est calme pour l'instant": "The harbor is quiet for now",
@@ -120423,7 +120425,7 @@ function netUI() {
   ));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2192 · gs1445";
+const APPV = "v2199 · gs1452";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -127941,6 +127943,7 @@ function socMerge(e, t) {
           f: Math.min(99, t(e.g.f)),
           t: +e.g.t || 0,
           x: Math.min(999, t(e.g.x)),
+          ...(window.HISTO && HISTO.lis(e.g.h) ? { h: HISTO.lis(e.g.h) } : {}),
           ...(Array.isArray(e.g.j)
             ? {
                 j: e.g.j
@@ -128258,7 +128261,7 @@ const socKey = (e) =>
     e.name,
     e.nt,
     e.ct ? JSON.stringify([e.ct.d, e.ct.o, e.ct.a]) : 0,
-    e.g && [e.g.p, e.g.n, e.g.f, e.g.x, JSON.stringify(e.g.j || [])],
+    e.g && [e.g.p, e.g.n, e.g.f, e.g.x, JSON.stringify(e.g.j || []), (e.g.h || []).join()],
     e.qs ? JSON.stringify(e.qs) : 0,
     e.pf ? [e.pf.v, e.pf.t] : 0,
     e.pr ? [e.pr.g, e.pr.t] : 0,
@@ -128578,7 +128581,7 @@ const socProg = () => {
   try {
     x = (window.AQXP && AQXP.niveau().L) || 0;
   } catch (e) {}
-  return { p: styRead().p, n: e, f: t, j: j, x: x };
+  return { p: styRead().p, n: e, f: t, j: j, x: x, ...(window.HISTO ? { h: HISTO.moi() } : {}) };
 };
 /* v2004 : le profil est commun aux appareils du compte ; la liste des jeux (j) garde le plus avancé de chaque jeu
    entre ce qui est déjà publié (o) et cet appareil (g), et les totaux ne reculent pas. Avant, l'appareil qui publiait
@@ -128600,6 +128603,7 @@ const socProgFus = (g, o) => {
     f: Math.max(+g.f || 0, +o.f || 0),
     x: Math.max(+g.x || 0, +o.x || 0),
     p: Math.max(+g.p || 0, +o.p || 0),
+    ...(window.HISTO && (g.h || o.h) ? { h: HISTO.fus(HISTO.lis(g.h), HISTO.lis(o.h)) } : {}),
   });
 };
 const socAqs = () => {
@@ -197040,6 +197044,7 @@ body.calm #snow {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-28", "n", "🐚", "Profil : ta progression dans chaque histoire, avec un livre aux couleurs de chacune. Touche la carte pour les voir toutes.", "Social"],
     ["2026-12-28", "n", "🌊", "Le voyage de Zeni est de retour, tout refait : dix chapitres, cent petits jeux et des bulles à gagner en chemin.", "Histoire"],
     ["2026-12-28", "n", "🪸", "Déco de la semaine : les niveaux de l’histoire la font avancer aussi, la première fois que tu les réussis.", "Social"],
     ["2026-12-28", "n", "🏞️", "Escale arrive, à la place de Méditation : 13 vrais lieux qui bougent doucement, à regarder autant que tu veux. Respire avec eux, même les yeux fermés, ou endors-toi au son de la pluie et des vagues.", "Jeux"],
@@ -276371,7 +276376,264 @@ body.calm .pt-bul {
   width: 74%;
   overflow: visible;
 }
-</style><script id="portj">/* Social, refonte « Le port des amis » (maquettes E3 développé, déc. 2026) — étape 1 : accueil du port.
+/* carte et panneau des histoires (histoires.js) */
+.pt-st2 {
+  justify-content: center;
+}
+.hs-c {
+  font-family: inherit;
+  padding: 7px 6px 6px;
+}
+.hs-c b {
+  font-size: 23px;
+}
+.hs-c small {
+  margin-top: 2px;
+  white-space: nowrap;
+}
+.hs-r {
+  display: flex;
+  align-items: flex-end;
+  gap: 9px;
+  margin-top: 3px;
+}
+.hs-r svg {
+  overflow: visible;
+}
+/* la crête de la vague de la barre du bas passait sur le bouton */
+.hs-p {
+  margin-bottom: 36px;
+}
+.hs-p h2 {
+  font: 600 25px Fraunces, Georgia, serif;
+}
+.hs-p .pv-ac2 {
+  align-items: center;
+}
+.hs-et {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  margin: 6px auto 0;
+  overflow: visible;
+}
+.hs-dit {
+  display: flex;
+  width: 100%;
+  max-width: 420px;
+  margin: 2px auto 0;
+  text-align: center;
+}
+.hs-dit small {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  font-size: 13px;
+  line-height: 1.35;
+  font-weight: 700;
+  color: #2f4560;
+}
+.hs-dit b {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 900;
+  color: #123a63;
+}
+</style><script id="hslivj">/* Profil, « Mes histoires » : les livres sur leur étagère (v2196, « mieux les décorer pour que ça fasse moins IA »).
+   Les couvertures sont les VRAIES scènes du jeu (page Histoire, cartes/img/_hs-<i>.webp), le titre imprimé dessus ; les objets
+   posés autour sont ceux de l'aquarium (DECO). En cours = le ruban dépasse ; finie = une étoile pend au ruban et la tranche est
+   dorée ; fermée = ficelée. Dessous, la guirlande : une étoile par chapitre. Zeni n'a pas de bras : deux mains rondes.
+   HSLIVRE.petit(id, état 0-2, fermée) ; HSLIVRE.etagere([{id, t, e, f, k étapes, m en tout}]) = une étagère de trois livres au
+   plus ; les objets occupent la place libre. Nouvelle histoire : une ligne dans LIV et son image. */
+window.HSLIVRE = (() => {
+  let n = 0;
+  const p = (d, f, o) => `<path d="${d}" fill="${f}"${o ? ` opacity="${o}"` : ""}/>`,
+    t = (d, c, w, o, x) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${o ? ` opacity="${o}"` : ""}${x || ""}/>`,
+    deco = (id, x, y, l, r) => {
+      const D = "undefined" != typeof DECO && DECO.find((d) => d.id === id);
+      return D ? `<g transform="translate(${x} ${y}) rotate(${r || 0})"><svg width="${l}" height="${l}" viewBox="${D.vb || "0 0 100 100"}" overflow="visible">${D.svg}</svg></g>` : "";
+    };
+  /* w h = taille ; d dos en toile, dd son ombre, b broderie ; r ruban ; y titre : hauteur des deux lignes, s taille */
+  const LIV = {
+    voyage: { i: "voyage", w: 78, h: 110, d: "#d99a62", dd: "#a96d42", b: "#fbe3b4", r: "#e98a5e", y: [90, 102], s: 11.5 },
+    raccommode: { i: "monde", w: 76, h: 103, d: "#e58d80", dd: "#b35f5a", b: "#ffe6cf", r: "#f0b56a", y: [85, 95], s: 11 },
+  };
+  /* trois places par étagère : le coin gauche de chacune, et de combien le livre penche */
+  const PLACES = [[9, -1.4], [98, 0.6], [186, -0.5]];
+
+  const corde = (d, w) => t(d, "#7d5a36", w + 1.3) + t(d, "#d9b985", w) + t(d, "#f1dcb2", w * 0.45, ".9", ` stroke-dasharray="${w * 0.7} ${w * 0.9}"`);
+  const ETO = "M0-7C1.5-4 2-2.6 2.6-2.2 4-2 6-2.1 7.2-1.4 6 .3 4 1.5 3.5 2.5 3.6 4 4.8 5.8 4.3 7.1 2.6 6.8 1.2 5.3 0 5.2-1.3 5.3-2.7 7-4.4 6.9-4.8 5.5-3.4 3.9-3.5 2.4-4.1 1.3-6.3 .2-7-1.5-5.7-2.3-3.8-1.9-2.6-2.3-1.9-3-1.3-5.8 0-7z";
+  const etoile = (x, y, s, r = 8) =>
+    `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${p(ETO, "#f2b93f")}${p("M-.3-4.8C.6-3 .8-1.6 1.5-.9 0-.6-2.4-.2-4.3-.8-2.6-1.5-1.3-2-.3-4.8z", "#fbdd8f")}</g>`;
+  /* le titre sur deux lignes à peu près égales */
+  const lignes = (s) => {
+    const m = s.split(" ");
+    let k = 1,
+      d = 1e9;
+    for (let i = 1; i < m.length; i++) {
+      const e = Math.abs(m.slice(0, i).join(" ").length - m.slice(i).join(" ").length);
+      e < d && ((d = e), (k = i));
+    }
+    return m.length > 1 ? [m.slice(0, k).join(" "), m.slice(k).join(" ")] : ["", s];
+  };
+
+  /* taille du titre : mesurée avec la vraie police, pour tenir entre le dos et le bord (toutes les langues) */
+  let cx = null;
+  const taille = (L, max, place) => {
+    try {
+      cx = cx || document.createElement("canvas").getContext("2d");
+      cx.font = "600 20px Fraunces, Georgia, serif";
+      return Math.min(max, (place / Math.max(...L.map((l) => cx.measureText(l).width))) * 20);
+    } catch (e) {
+      return max * 0.75;
+    }
+  };
+
+  /* un livre dessiné de 0 0 à w h ; titre vide = petit format */
+  function corps(id, e, ferme, titre) {
+    const o = LIV[id],
+      { w, h } = o,
+      m = !titre,
+      c = "hsv" + ++n,
+      cou = `M.8 1C${w * 0.3} .2 ${w * 0.7} .8 ${w - 2} .4 ${w - 0.4} .5 ${w} 1.3 ${w - 0.1} 2.4 ${w + 0.4} ${h * 0.4} ${w - 0.5} ${h * 0.7} ${w} ${h - 2} ${w - 0.1} ${h - 0.4} ${w - 0.8} ${h} ${w - 2} ${h - 0.1} ${w * 0.6} ${h + 0.3} ${w * 0.3} ${h - 0.5} .4 ${h}-.2 ${h * 0.6} .4 ${h * 0.3} .8 1z`;
+    let s = p(`M5 3.4L${w + 4.6} 2.8C${w + 5.4} 3 ${w + 5.6} 3.6 ${w + 5.5} 4.6 ${w + 5.8} ${h * 0.4} ${w + 5} ${h * 0.8} ${w + 5.5} ${h + 0.4}L5 ${h + 0.7}z`, o.dd);
+    s += p(`M5 4.6L${w + 3.8} 4.2C${w + 4.2} ${h * 0.5} ${w + 3.4} ${h * 0.8} ${w + 3.9} ${h - 1}L5 ${h - 0.6}z`, 2 === e ? "#e6b955" : "#efe0c2");
+    m || (s += t(`M${w + 1.2} 6C${w + 1.5} ${h * 0.4} ${w + 0.8} ${h * 0.7} ${w + 1.3} ${h - 2}M${w + 2.2} 8C${w + 2.5} ${h * 0.3} ${w + 1.9} ${h * 0.5} ${w + 2.3} ${h * 0.66}M${w + 3} 12C${w + 3.1} ${h * 0.5} ${w + 2.7} ${h * 0.6} ${w + 3} ${h - 7}`, 2 === e ? "#b98a34" : "#c4aa7c", 0.45));
+    s += `<clipPath id="${c}"><path d="${cou}"/></clipPath><g clip-path="url(#${c})"><image href="cartes/img/_hs-${o.i}.webp" x="${m ? 0 : 7}" y="-1" width="${m ? w + 1 : w - 6}" height="${h + 2}" preserveAspectRatio="xMidYMid slice"/>`;
+    /* le dos en toile, qui déborde sur la couverture d'un bord irrégulier */
+    const b = 11;
+    s += p(`M0 0H${b}C${b - 0.7} ${h * 0.2} ${b + 0.5} ${h * 0.45} ${b - 0.2} ${h * 0.6} ${b + 0.6} ${h * 0.8} ${b - 0.3} ${h * 0.9} ${b + 0.2} ${h + 1}H0z`, o.d) + p(`M0 0H3.4C2.8 ${h * 0.4} 3.9 ${h * 0.7} 3 ${h + 1}H0z`, o.dd, ".6");
+    if (!m) {
+      /* trame de la toile, broderie cousue à la main, pli, bords usés */
+      let q = "",
+        z = "";
+      for (let y = 2; y < h; y += 2.1) q += `M.5 ${y}H${b - 0.6}`;
+      const g = (i) => Math.sin(i * 12.9 + w) * 0.55; /* la main qui coud : rien n'est tout à fait droit */
+      for (let k = 7, i = 0, y; k < h - 5; k += 7.4 + g(i) * 0.8, i++) (y = k + g(i + 3)), (z += i % 2 ? `M6.4 ${y - 1.7}L8.2 ${y}L6.5 ${y + 1.8}L4.9 ${y + 0.1}z` : `M${5.2 + g(i)} ${y - 1.4}L7.9 ${y + 1.3 + g(i + 1)}M7.9 ${y - 1.3}L${5.1 + g(i + 2)} ${y + 1.4}`);
+      s += t(q, o.dd, 0.35, ".45") + t(z, o.b, 0.75) + p(`M${b} 0H${b + 2.6}C${b + 1.7} ${h * 0.3} ${b + 2.9} ${h * 0.6} ${b + 2.2} ${h + 1}H${b}z`, "#120c2c", ".3") + t(`M${b + 4} 0C${b + 3.4} ${h * 0.4} ${b + 4.3} ${h * 0.7} ${b + 3.8} ${h}`, "#fff", 0.5, ".22");
+      s += p(`M${w - 4} 0C${w - 2.6} .9 ${w - 1.2} 2 ${w + 1} 5.5V0zM${w + 1} ${h - 5}C${w - 1.2} ${h - 3.4} ${w - 2} ${h - 1.7} ${w - 3} ${h + 1}H${w + 1}z`, "#e9d5b0", ".8") + t(`M${w * 0.4} .5H${w * 0.52}M${w * 0.7} .4H${w * 0.76}M${w - 0.4} ${h * 0.36}V${h * 0.43}`, "#e9d5b0", 0.7, ".7");
+      const [l1, l2] = lignes(titre),
+        x = (b + 3 + w) / 2,
+        fs = taille([l1, l2], o.s, w - b - 11);
+      s += `<g font-family="Fraunces,Georgia,serif" font-weight="600" font-size="${fs}" text-anchor="middle" fill="#fdebc4" style="paint-order:stroke" stroke="#1b1547" stroke-opacity=".45" stroke-width="1.6" stroke-linejoin="round"><text x="${x}" y="${o.y[1] - fs * 1.06}">${esc(l1)}</text><text x="${x}" y="${o.y[1]}">${esc(l2)}</text></g>`;
+    }
+    s += "</g>";
+    if (ferme) {
+      const y = h * 0.2,
+        x = w * 0.72,
+        k = m ? 4.5 : 1.7;
+      s += corde(`M-.2 ${y + 0.8}C${w * 0.3} ${y - 0.4} ${w * 0.7} ${y + 1} ${w + 5.6} ${y}`, k);
+      m || (s += corde(`M${x} ${y}C${x - 7} ${y - 9} ${x - 16} ${y - 6} ${x - 14} ${y + 1} ${x - 12} ${y + 5} ${x - 5} ${y + 2} ${x} ${y} ${x + 4} ${y - 9} ${x + 11} ${y - 11} ${x + 13} ${y - 6} ${x + 14} ${y - 1} ${x + 6} ${y + 1} ${x} ${y}C${x - 4} ${y + 5} ${x - 4} ${y + 9} ${x - 9} ${y + 13}M${x} ${y}C${x + 4} ${y + 4} ${x + 3} ${y + 10} ${x + 7} ${y + 16}`, 1.4) + p(`M${x - 1.9} ${y - 1.5}C${x - 0.6} ${y - 2.6} ${x + 1.4} ${y - 2.2} ${x + 2} ${y - 0.6} ${x + 2.2} ${y + 1.2} ${x + 0.6} ${y + 2.3} ${x - 0.9} ${y + 2} ${x - 2.3} ${y + 1.4} ${x - 2.6} ${y - 0.4} ${x - 1.9} ${y - 1.5}z`, "#c9a56e"));
+    } else if (e)
+      s += `<g transform="translate(${w * 0.66} ${h - 1}) scale(${m ? 1.6 : 1})">${2 === e ? t("M1 0C2 4 0 7 1 10", o.r, 1.6) + etoile(1, 14, 0.85) : p("M-1 0C.5 5-2 9-.6 16L2 13.6 5.2 16.4C4 10 6.5 5 5 0z", o.r) + p("M-1 0C-.4 1.6-.5 3.2-.7 4.8 1.5 3.6 3.5 3.8 5.5 3.5 5.6 2.2 5.4 1 5 0z", "#3a1c14", ".25") + t("M3.6 5C3 8.5 4 11 3.6 13.5", "#fff", 0.5, ".35")}</g>`;
+    return s.replace(/(\d*\.\d\d)\d+/g, "$1");
+  }
+  const petit = (id, e, f) => {
+    const { w, h } = LIV[id];
+    return `<svg viewBox="-1 -1 ${w + 8} ${h + 3}" style="width:${((w + 8) * 0.19).toFixed(1)}px;height:${((h + 3) * 0.19).toFixed(1)}px" aria-hidden="true">${corps(id, e, f)}</svg>`;
+  };
+
+  /* la guirlande sous un livre, accrochée à la planche : une étoile par chapitre ; allumée = fini, celle du chapitre en cours se
+     remplit, puis le fil n'est plus que ficelle et perles éteintes */
+  function guirlande(X, w, k, m, ch) {
+    const a = X + 1,
+      b = X + w + 3,
+      y0 = 160,
+      px = (u) => a + (b - a) * u,
+      py = (u) => y0 + 1 + 4 * 17 * u * (1 - u) * (1 + 0.12 * Math.sin(u * 9 + X)),
+      fil = (u, v) => Array.from({ length: 25 }, (_, i) => u + ((v - u) * i) / 24).map((q, i) => (i ? "L" : "M") + px(q).toFixed(1) + " " + py(q).toFixed(1)).join(""),
+      U = (i) => (i + 0.5) / ch,
+      q = k / m,
+      c = "hsg" + ++n;
+    let s = t(fil(0, 1), "#a98a63", 0.7, ".75", ' stroke-dasharray="2.6 1.1"') + (k ? t(fil(0, Math.min(1, q >= 1 ? 1 : U(q * ch - 0.5) + 0.02)), "#d79a2e", 1.1) : "") + p(`M${a - 1.2} ${y0 - 0.5}a1.3 1.2 0 1 1 .1 0zM${b - 1.2} ${y0 - 0.7}a1.3 1.2 0 1 1 .1 0z`, "#5a3a22");
+    for (let i = 0; i < ch; i++) {
+      const f = Math.max(0, Math.min(1, q * ch - i)),
+        x = px(U(i)),
+        y = py(U(i)) + 2.4,
+        g = `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${((i * 37 + X) % 26) - 13})`;
+      if (f >= 1) s += p(`M${x - 5} ${y}a5 5 0 1 1 0 .1z`, "#ffd873", ".3") + etoile(x, y, 0.56, ((i * 37 + X) % 26) - 13);
+      else if (f || (!f && i === Math.floor(q * ch)))
+        s += `<g transform="${g} scale(.62)">${p(ETO, "#dcc6a0")}<clipPath id="${c}"><path d="M-8 ${7.5 - 14.8 * f}H8V9H-8z"/></clipPath><g clip-path="url(#${c})">${p(ETO, "#f2b93f")}</g>${t(ETO, "#a9793a", 0.9)}</g>`;
+      else s += p(`M${x - 2} ${y - 0.6}a2 2.1 0 1 1 0 .1z`, "#cbb189") + p(`M${x - 1.2} ${y - 1.2}a.6 .6 0 1 1 0 .1z`, "#f0e1c3");
+    }
+    return s;
+  }
+
+  const SOL = 147; /* le dessus de la planche */
+  function etagere(L) {
+    const livre = (x, i) => {
+        const { w, h } = LIV[x.id],
+          [X, r] = PLACES[i];
+        return p(`M${X - 2} ${SOL + 0.6}C${X + w * 0.4} ${SOL - 1.5} ${X + w} ${SOL - 1.5} ${X + w + 17} ${SOL + 1} ${X + w} ${SOL + 4} ${X + w * 0.3} ${SOL + 4} ${X - 2} ${SOL + 0.6}z`, "#4a2a18", ".32") + `<g transform="translate(${X} ${SOL - h}) rotate(${r} 0 ${h})">${corps(x.id, x.e, x.f, T(x.t))}</g>`;
+      },
+      bois =
+        p("M3 146C50 143.5 110 146.5 150 144.5 200 143 240 146 269 144.5L273 150C272 156 268 157 270 162 225 166 170 162.5 125 164.5 80 166 40 163 5 164.5 7 159 .5 156 1 151z", "#8f623c") +
+        p("M3 146C50 143.5 110 146.5 150 144.5 200 143 240 146 269 144.5L273 150C225 153 170 150.5 125 152 80 153 40 150.5 1 151z", "#c0905c") +
+        t("M12 147.5C50 146 80 148.5 118 147.3M150 147C190 145.8 220 148 262 146.6M60 149.3C80 148.6 100 150 122 149.4", "#e0b684", 0.7, ".7") +
+        t("M8 154.5C50 153 90 156.5 128 155M140 158.5C180 160 215 156 262 157.5M20 160.5C55 159 75 161.5 104 160.5M150 154.6C175 153.6 195 155.5 214 154.5M226 161.6C240 162 250 161 264 161", "#6b4527", 0.7, ".6") +
+        p("M203 158.2C206 155.8 211 156 213 158.3 211 161 206 161 203 158.2z", "#6b4527", ".75") +
+        t("M200 158.3C204 153.9 213 154.2 216 158.2", "#6b4527", 0.5, ".6");
+    return `<svg class="hs-et" viewBox="0 30 274 156" role="img" aria-label="${esc(L.map((x) => T(x.t)).join(", "))}">${bois}${L.map((x, i) => (x.f ? "" : guirlande(PLACES[i][0], LIV[x.id].w, x.k, x.m, 10))).join("")}${L.map(livre).join("")}${L.length < 3 ? deco("coquillage", 222, 113.5, 35, 4) + deco("pelote", 183, 103, 57, 0) + deco("etoile", 250, 129, 21, -8) : ""}</svg>`;
+  }
+  return { petit, etagere };
+})();
+</script><script id="histoj">/* Profil : la carte verte des histoires (v2193, demandée le 28 déc. 2026). Même taille que « niveaux terminés » : les étapes et
+   le nom de l'histoire en cours, puis un petit livre par histoire (histoires-livres.js). Au toucher : les livres sur leur planche.
+   Publié dans le profil : g.h = [étapes du voyage]. Avant, la carte lisait g.p, le progrès de l'ANCIEN voyage. Un ami dont
+   l'app n'est pas à jour n'a pas g.h : ancienne carte. Noël retiré (v2195, « elle va disparaître »).
+   Nouvelle histoire : une ligne dans LISTE, sa place dans g.h (moi, lis), son livre. */
+window.HISTO = (() => {
+  const LISTE = (h) => [
+    { id: "voyage", t: "Le voyage de Zeni", k: h[0], m: SMX },
+    { id: "raccommode", t: "Le monde raccommodé", k: 0, m: 0 } /* m = 0 : pas encore ouverte */,
+  ];
+  const lis = (h) => (Array.isArray(h) ? [Math.max(0, Math.min(SMX, Math.floor(+h[0]) || 0))] : null);
+  const moi = () => lis([Math.max((st.get("av:z", 0) | 0) % 1000, st.get("av:m", 0) | 0)]);
+  const fus = (a, b) => (a && b ? a.map((v, i) => Math.max(v, b[i] || 0)) : a || b);
+  const etat = (x) => (!x.k ? 0 : x.k < x.m ? 1 : 2);
+  /* l'histoire en cours : la première ouverte pas finie, sinon la dernière finie */
+  const cours = (L) => L.find((x) => x.m && x.k < x.m) || L.filter((x) => x.m).pop();
+
+  function carte(g, uid) {
+    const h = lis(g.h);
+    if (!h) return `<div class="pt-btn ver pt-st2"><b>${g.p}<span>/${SMX}</span></b><small>étapes du conte</small></div>`;
+    const L = LISTE(h),
+      x = cours(L);
+    return `<button class="pt-btn ver pt-st2 hs-c" data-a="hsOpen" data-v="${esc(uid)}" aria-haspopup="dialog"><b>${x.k}<span>/${x.m}</span></b><small>${x.t}</small><span class="hs-r" aria-hidden="true">${L.map((y) => HSLIVRE.petit(y.id, etat(y), !y.m)).join("")}</span></button>`;
+  }
+
+  /* sous chaque livre : le chapitre en cours et le compte ; fermée : ce qu'il reste avant qu'elle s'ouvre */
+  const sous = (x, L) => {
+    if (x.m) return `<b>${2 === etat(x) ? T("Terminée") : T("Chapitre {c}", { c: Math.floor(x.k / 10) + 1 })}</b>${T("{n} / {t} niveaux", { n: x.k, t: x.m })}`;
+    const r = L[0].m - L[0].k;
+    return `<b>${T("Fermée")}</b>${r ? T(r > 1 ? "Encore {n} niveaux" : "Encore {n} niveau", { n: r }) : T("Bientôt")}`;
+  };
+  function feuille() {
+    const u = SO.hsO,
+      o = u === SO.uid,
+      p = u && (o ? { g: { h: moi() } } : SO.P[u]),
+      h = p && p.g && lis(p.g.h);
+    if (!h || SO.pf !== u) return "";
+    const nv = document.getElementById("nav"),
+      bas = nv ? Math.max(0, Math.round(window.innerHeight - nv.getBoundingClientRect().top)) + 6 : 0,
+      L = LISTE(h),
+      x = cours(L);
+    let e = "";
+    for (let i = 0; i < L.length; i += 3) {
+      const R = L.slice(i, i + 3);
+      e += HSLIVRE.etagere(R.map((y) => ({ id: y.id, t: y.t, e: etat(y), f: !y.m, k: y.k, m: y.m }))) + `<div class="hs-dit">${[0, 1, 2].map((k) => `<small>${R[k] ? sous(R[k], L) : ""}</small>`).join("")}</div>`;
+    }
+    return `<div class="pv-ov" style="bottom:${bas}px" data-a="hsX" role="dialog" aria-modal="true" aria-labelledby="hs-t"><div class="pv-p pv-fx hs-p" data-a="hsN"><h2 id="hs-t">${o ? "Mes histoires" : "Ses histoires"}</h2>${e}<div class="pv-ac2"><button class="pt-wh" data-a="hsX">Fermer</button>${o ? `<button class="pt-gal pt-gal2" data-a="hsGo">${2 === etat(x) ? "Voir les histoires" : x.k ? "Continuer" : "Commencer"}</button>` : ""}</div></div></div>`;
+  }
+  Object.assign(act, {
+    hsOpen: (u) => ((SO.hsO = u), socRefresh()),
+    hsX: () => ((SO.hsO = ""), socRefresh()),
+    hsN: () => {},
+    hsGo: () => ((SO.hsO = ""), act.tab("daily")),
+  });
+  return { moi, lis, fus, carte, feuille };
+})();
+</script><script id="portj">/* Social, refonte « Le port des amis » (maquettes E3 développé, déc. 2026) — étape 1 : accueil du port.
    - Scène : ciel selon l'heure (aube 5–8 h, jour 8–18 h, couchant 18–20 h, nuit 20–5 h ; réglage « Jour et nuit »
      = prefs().sky lu par skyP()), eau en dégradé doux, fond marin peint (outils AQPEINT), plancton et bulles.
    - Bande de bateaux : moi, amis en ligne, favoris (étoile = cvFv), les autres (plus récents d'abord), Zeni,
@@ -276977,7 +277239,7 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
     h += `</div>`;
     /* statistiques */
     h += g
-      ? `<div class="pt-st"><div class="pt-btn ora pt-st2"><b>${g.n}</b><small>niveaux terminés</small></div><div class="pt-btn ver pt-st2"><b>${g.p}<span>/${"undefined" != typeof SMX ? SMX : 100}</span></b><small>étapes du conte</small></div></div>`
+      ? `<div class="pt-st"><div class="pt-btn ora pt-st2"><b>${g.n}</b><small>niveaux terminés</small></div>${HISTO.carte(g, e)}</div>`
       : `<p class="pt-vide">Pas encore de progression : ${moi ? "elle apparaîtra dans un instant." : "ton ami doit ouvrir Calmos avec la dernière version."}</p>`;
     /* actions */
     if (moi) h += `<button class="pt-wh pt-mod" data-a="pfEd">${ci(IC2.crayon, 34)}Modifier mon profil</button><button class="pt-wh pt-mod pv-bt" data-a="pvOpen">${ci(IC.cadenas, 34)}Confidentialité</button>`;
@@ -277382,7 +277644,7 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
       if (!me || !(SO.pf === SO.uid || me.fr[SO.pf] > 0)) return _body.apply(this, arguments);
       SO.pfVu !== SO.pf && ((SO.pfVu = SO.pf), (SO.pm = ""), (SO.ptop = !1), (SO.ped = 0), (SO.pe = null));
       if (SO.ped && SO.pf === SO.uid) return scene(m, modifier(me), " v-pf v-mod");
-      return scene(m, profil(SO.pf, me, SO.pf === SO.uid ? socSelf(me) : SO.P[SO.pf]) + (SO.pf === SO.uid ? pvSheet(me) : ""), " v-pf");
+      return scene(m, profil(SO.pf, me, SO.pf === SO.uid ? socSelf(me) : SO.P[SO.pf]) + (SO.pf === SO.uid ? pvSheet(me) : "") + HISTO.feuille(), " v-pf");
     }
     const me = st.get("soc:me", null),
       pret = "na" !== SO.st && (SO.can || (me && me.code)) && SO.got && me && me.code && me.nt > 0;
@@ -337512,7 +337774,7 @@ const Finesse = {
 
 /* Aventure, la page d'accueil des histoires : l'histoire en cours en grand, les autres en bandes, dans l'ordre. Une histoire
    fermée est grise sous un gros cadenas, avec ce qu'il reste à faire ; une histoire finie garde une étoile allumée et se
-   rejoue. Les histoires à part (Noël) glissent dans une rangée, tout en bas. Ici, seulement les textes et les petites images :
+   rejoue. La rangée « Histoires à part » (Noël) est retirée (v2195). Ici, seulement les textes et les petites images :
    ce qui se passe quand on touche est dans ecran.js. */
 const CADENAS =
   '<svg class="avcad" viewBox="0 0 48 56" aria-hidden="true"><path d="M13 27V17a11 11 0 0 1 22 0v10" fill="none" stroke="#4a2210" stroke-width="10.5" stroke-linecap="round"/><path d="M13 27V17a11 11 0 0 1 22 0v10" fill="none" stroke="#f4f1ff" stroke-width="5.6" stroke-linecap="round"/><rect x="4" y="24" width="40" height="29" rx="8.5" fill="#ffc64f" stroke="#4a2210" stroke-width="2.8"/><path d="M8.5 31.5q0-3.6 3.6-3.6h23.8q3.6 0 3.6 3.6" fill="none" stroke="#ffe9ac" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="36.6" r="4.3" fill="#4a2210"/><path d="M24 38v7" stroke="#4a2210" stroke-width="4" stroke-linecap="round"/></svg>';
@@ -337556,8 +337818,7 @@ function pageAccueil(n, vu, loin) {
 ${av || noel ? `<div class="avfe">${av ? `<button type="button" class="avcal" data-a="adv">${CADEAU}<span>${T("Calendrier")}</span>${advWait() ? '<i aria-hidden="true">!</i>' : ""}</button>` : ""}${noel ? `<button type="button" class="avmn" data-a="xmTog"><span aria-hidden="true">🎄</span>${T("Mode Noël")}</button>` : ""}</div>` : ""}${aquaRemind()}
 <div class="avliste"><button type="button" class="avg" id="avgr" data-a="avOuvre" aria-label="${voyage}, ${b}"><span class="avgt"><i>${T("Histoire {n}", { n: 1 })}</i><b>${voyage}</b><small>${sous}</small></span><span class="avj">${b}</span></button>
 <button type="button" class="avrec" data-a="avDem"${n || vu ? "" : ' style="display:none"'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 12a6.8 6.8 0 1 0 2.2-5"/><path d="M7.6 2.9v4.4H12"/></svg><span>${T("Recommencer l’histoire")}</span></button>
-<button type="button" class="avb clos" data-a="avClos" data-v="0" aria-label="${T("{h}, fermée. Finis {a}, {k} niveaux sur {n}", { h: monde, a: voyage, k: loin, n: TOTAL })}"><canvas data-im="raccommode"></canvas>${CADENAS}<span class="tx"><b>${monde}</b><small>${T("Finis {a}", { a: voyage })}</small><span class="avn"><span class="jauge"><u style="width:${jauge}"></u></span><em>${reste}</em></span></span></button></div>
-<section class="avcote"><h3>${T("Histoires à part")}</h3><div class="avpart"><button type="button" class="avp" data-a="${noel ? "xmTog" : "avNoel"}"><canvas data-im="noel"></canvas><span class="tx"><b>${T("Un Noël pour Zeni")}</b><small>${noel ? T("L’histoire des fêtes") : T("Revient en décembre")}</small></span></button></div></section><p class="m shm" id="m" role="status" aria-live="polite"></p>`;
+<button type="button" class="avb clos" data-a="avClos" data-v="0" aria-label="${T("{h}, fermée. Finis {a}, {k} niveaux sur {n}", { h: monde, a: voyage, k: loin, n: TOTAL })}"><canvas data-im="raccommode"></canvas>${CADENAS}<span class="tx"><b>${monde}</b><small>${T("Finis {a}", { a: voyage })}</small><span class="avn"><span class="jauge"><u style="width:${jauge}"></u></span><em>${reste}</em></span></span></button></div><p class="m shm" id="m" role="status" aria-live="polite"></p>`;
 }
 
 /* ---------- les petites images, peintes une fois ; H = la hauteur de la carte, B pareil (repère du dessin) ---------- */
@@ -338879,7 +339140,6 @@ Object.assign(act, {
     void b.offsetWidth;
     b.classList.add("non");
   },
-  avNoel: () => montre(el("avmot"), T("Un Noël pour Zeni revient en décembre."), 2800),
   avGo() {
     if (!S || !S.va) return;
     const s = S,

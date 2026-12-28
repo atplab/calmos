@@ -146,6 +146,8 @@ Object.assign(LANGUES.en.mots, {
   "t'a ajouté avec ton code": "added you with your code",
   "Pas encore d'amis au port. Donne ton code à quelqu'un, ou saisis le sien ci-dessous.": "No friends at the harbor yet. Give your code to someone, or enter theirs below.",
   "Mon code :": "My code:", "Code ami ·": "Friend code ·", "niveaux terminés": "levels finished", "étapes du conte": "story steps",
+  "Mes histoires": "My stories", "Ses histoires": "Their stories", "Terminée": "Finished", "Pas commencée": "Not started", "Voir les histoires": "See the stories", "Chapitre {c}": "Chapter {c}", "{n} / {t} niveaux": "{n} / {t} levels", "Fermée": "Closed", "Encore {n} niveaux": "{n} more levels", "Encore {n} niveau": "{n} more level",
+  "Profil : ta progression dans chaque histoire, avec un livre aux couleurs de chacune. Touche la carte pour les voir toutes.": "Profile: your progress in every story, with a book in each one’s colors. Tap the card to see them all.",
   "Pas encore de progression": "No progress yet", "Modifier mon profil": "Edit my profile", "Jouer ensemble": "Play together", "Défier": "Challenge",
   "Bouteille · bientôt": "Bottle · soon", "jeux préférés": "favorite games", "garde ses jeux préférés pour lui.": "keeps their favorite games private.",
   "Le port est calme pour l'instant": "The harbor is quiet for now",
