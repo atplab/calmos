@@ -4,6 +4,7 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-29", "n", "🌙", "Escale, pour dormir : cinq nouvelles musiques écrites pour s’endormir, et plusieurs sons à mélanger (les vagues avec le bruit blanc, par exemple).", "Jeux"],
     ["2026-12-28", "n", "🫧", "Protéger Zeni est ouvert à tous, dès le début : choisis-le dans la catégorie Arcade.", "Arcade"],
     ["2026-12-28", "n", "🎨", "La page Jeux est repeinte : chaque jeu a son petit décor, et les catégories sont des piles de cartes.", "Jeux"],
     ["2026-12-28", "n", "🐚", "Profil : ta progression dans chaque histoire, avec un livre aux couleurs de chacune. Touche la carte pour les voir toutes.", "Social"],

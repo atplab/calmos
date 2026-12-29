@@ -306,7 +306,7 @@ const ONDE = '<svg class="esOn1" viewBox="0 0 412 26" preserveAspectRatio="none"
 const puce = (a, v, t, o) => `<button data-a="${a}" data-v="${v}" aria-pressed="${!!o}">${t}</button>`, vig = (a, v, im, t, o) => `<button class="esVg" data-a="${a}" data-v="${v}" aria-pressed="${!!o}"><img src="escale/img/v/${im}.webp" alt="" width="120" height="98" loading="lazy"><span>${t}</span></button>`;
 const case_ = (k, t, d, o) => `<label class="esCa"><span>${t}${d ? `<small>${d}</small>` : ""}</span><input type="checkbox" data-r="${k}"${o ? " checked" : ""}></label>`, regle = (k, t, d, v, a = 0, b = 1) => `<label class="esCa"><span>${t}${d ? `<small>${d}</small>` : ""}</span><input type="range" data-r="${k}" min="${a}" max="${b}" step=".01" value="${v}"></label>`;
 const Mo = o => Langue.code === "fr" ? (o / 1e6).toFixed(1).replace(".", ",") + " Mo" : (o / 1e6).toFixed(1) + " MB";
-const listeMus = v => `<div class="esLi" data-mus>${`<button data-a="esMu" data-v="" aria-pressed="${!v}"><b>Sans musique</b></button>` + Object.entries(MUSIQUES).map(([k, m]) => { const c = MUS.cours[k]; return `<button data-a="esMu" data-v="${k}" aria-pressed="${k === v}"><b>${m.nom}</b><span>${MUS.la[k] ? "" : c ? Math.round(c * 100) + " %" : MUS.rate === k ? "Réessayer" : T("Télécharger, {o}", { o: Mo(m.o) })}</span><small>${m.d}</small></button>`; }).join("")}</div>`;
+const listeMus = (v, F = () => true, sans = true) => `<div class="esLi" data-mus>${(sans ? `<button data-a="esMu" data-v="" aria-pressed="${!v}"><b>Sans musique</b></button>` : "") + Object.entries(MUSIQUES).filter(([k, m]) => F(m, k)).map(([k, m]) => { const c = MUS.cours[k]; return `<button data-a="esMu" data-v="${k}" aria-pressed="${k === v}"><b>${m.nom}</b><span>${MUS.la[k] ? "" : c ? Math.round(c * 100) + " %" : MUS.rate === k ? "Réessayer" : T("Télécharger, {o}", { o: Mo(m.o) })}</span><small>${m.d}</small></button>`; }).join("")}</div>`;
 const CATS = [["Tous"], ["Eau", "Au bord de l’eau"], ["Forêt", "Forêt et montagne"], ["Neige", "Neige et hiver"], ["Nuit", "Ciel de nuit"], ["Abri", "À l’abri"]];
 const SOURCES = `<details class="esSo"><summary>Photos, sons et musiques : les sources</summary><p>Photos en CC0, WordPress Photo Directory. Elles ont été recadrées et animées ; l’aurore, la lune, la pluie, les flocons, les lucioles et les oiseaux sont dessinés par le code.</p><p>Sons en CC0 de Joseph Sardin, BigSoundBank. La pluie contient « Rain » d’alex36917 (Freesound, CC BY 4.0), éditée par Porrumentzio pour Blanket, puis adoucie. Le bruit blanc doux est fabriqué par le code.</p><p>Musiques écrites pour Calmos et assemblées note à note à partir de vrais instruments : VSCO 2 Community Edition et VCSL, de Versilian Studios, en CC0.</p></details>`;
 const ouverts = {}, plus = (k, t, c) => `<details class="esSo esPl" data-p="${k}"${ouverts[k] ? " open" : ""}><summary>${t}</summary><div>${c}</div></details>`; // le facultatif est replié : on voit d'abord l'essentiel
@@ -319,13 +319,16 @@ ${s.br !== "soupir" && s.br[1] ? "<p>Ce rythme demande de retenir son souffle. C
 ${case_("gui", "Me guider avec des notes", "Pour les yeux fermés : elles montent, inspire ; elles descendent, expire.", resp.gui)}<div class="esEc"${resp.gui ? "" : " hidden"}><button data-a="esEc" data-v="Inspire">Écouter inspire</button><button data-a="esEc" data-v="Expire">Écouter expire</button></div>
 ${plus("souffle", "Plus de réglages", `${resp.gui ? regle("gf", "Force des notes", "", resp.gf, .2, 1.4) : ""}${case_("son", "Le vent respire aussi", "", resp.son)}${prefs().vib && navigator.vibrate ? case_("vib", "Vibration à chaque temps", "", resp.vib) : ""}${case_("mots", "Garder les mots à l’écran", "Sinon, ils s’effacent après quelques souffles.", resp.mots)}`)}
 <p>Si la tête te tourne, arrête et respire normalement.</p>`, '<button class="esGo" data-a="esCo">Commencer</button>']; },
-  dodo: () => ["Dormir", `<p>L’écran devient noir, le son continue, puis il s’arrête tout seul.</p><h3>Quel son ?</h3><div class="esGr">${Object.entries(NUITS).filter(([k]) => k !== "aucun").map(([k, n]) => vig("esDs", k, n.img, n.nom, k === nuit.k)).join("")}</div><h3>Pendant combien de temps ?</h3><div class="esPu c3">${DUREES.map(([m, t]) => puce("esDm", m, t, m === nuit.m)).join("")}</div>
-${plus("dodo", "Ajouter une musique, régler le son", `${listeMus(nuit.mu)}<div class="esPu c1">${puce("esDs", "aucun", "La musique seule, sans le son du lieu", nuit.k === "aucun")}</div>${regle("d:v", "Volume", "", nuit.v, .1, 1)}${nuit.k === "aucun" ? "" : regle("d:cl", "Couleur du son", "À gauche plus doux, à droite plus clair.", nuit.cl)}${nuit.mu && nuit.k !== "aucun" ? regle("d:eq", "Dosage", "À gauche la nature, à droite la musique.", nuit.eq, .1, .9) : ""}`)}`,
-    `<button class="esGo" data-a="esDo"${nuit.k === "aucun" && !nuit.mu ? " disabled" : ""}>${nuit.k === "aucun" && !nuit.mu ? "Choisis une musique" : "Commencer"}</button>`]
+  dodo: () => { const K = Object.keys(nuit.ks), mu = nuit.mu && MUSIQUES[nuit.mu]; return ["Dormir", `<p>L’écran devient noir, le son continue, puis il s’arrête tout seul.</p><h3>Quels sons ?</h3><p>Choisis-en un ou plusieurs : ils se mélangent.</p><div class="esGr">${Object.entries(NUITS).map(([k, n]) => vig("esDs", k, n.img, n.nom, k in nuit.ks)).join("")}</div>
+${K.length > 1 ? `<div class="esDo">${K.map(k => regle("d:n:" + k, NUITS[k].nom, "", nuit.ks[k], .1, 1)).join("")}</div>` : ""}<h3>Avec une musique ?</h3>${listeMus(nuit.mu, (m, k) => m.nuit || k === nuit.mu)}
+${plus("dodoM", "D’autres musiques", listeMus(nuit.mu, (m, k) => !m.nuit && k !== nuit.mu, false))}<h3>Pendant combien de temps ?</h3><div class="esPu c3">${DUREES.map(([m, t]) => puce("esDm", m, t, m === nuit.m)).join("")}</div>
+${plus("dodo", "Régler le son", `${regle("d:v", "Volume", "", nuit.v, .1, 1)}${mu && K.length ? regle("d:eq", "Dosage", "À gauche la nature, à droite la musique.", nuit.eq, .1, .9) : ""}${K.length ? regle("d:cl", "Couleur du son", "À gauche plus doux, à droite plus clair.", nuit.cl) : ""}${mu && K.length && nuit.m > 60 ? case_("d:ef", "La musique s’efface", "Après 45 minutes, seuls les sons restent.", nuit.ef) : ""}`)}`,
+    `<button class="esGo" data-a="esDo"${K.length || mu ? "" : " disabled"}>${K.length || mu ? "Commencer" : "Choisis un son ou une musique"}</button>`]; }
 };
 function panneau(k) {
-  const e = q("#esPa"); if (!e) return; const neuf = pan !== k, y = neuf ? 0 : (q(".esCo") || {}).scrollTop || 0; pan = k; e.hidden = q("#esVo").hidden = !k; esc().classList.toggle("esPn", !!k);
+  const e = q("#esPa"); if (!e) return; const neuf = pan !== k, av = pan, y = neuf ? 0 : (q(".esCo") || {}).scrollTop || 0; pan = k; e.hidden = q("#esVo").hidden = !k; esc().classList.toggle("esPn", !!k);
   if (k) { const [t, c, p] = VUES[k](); e.className = "esPa" + (neuf ? " mont" : ""); e.setAttribute("aria-label", t); e.innerHTML = `${ONDE}<header><h2>${t}</h2><button class="esFe" data-a="esPan" data-v="">${ic(I.x)}<span>Fermer</span></button></header><div class="esCo">${c}</div>${p ? `<div class="esPi">${p}</div>` : ""}`; q(".esCo").scrollTop = y; }
+  if (neuf && !resp.on && (k === "dodo" || av === "dodo")) essayer(k === "dodo");
   onglets(); montrer();
 }
 MUS.vue = () => { if (la() && (pan === "ajout" || pan === "dodo")) panneau(pan); };
@@ -338,7 +341,12 @@ function ajouter(k) {
 
 // ---------- dormir : écran noir, son seul, arrêt tout seul ----------
 const DUREES = [[15, "15 min"], [30, "30 min"], [45, "45 min"], [60, "1 h"], [120, "2 h"], [480, "8 h"]];
-const nuit = { k: NUITS[lire("d:k", null)] ? lire("d:k", null) : null, m: lire("d:m", 30), v: lire("d:v", .6), mu: lire("d:mu", null), eq: lire("d:eq", .5), cl: lire("d:cl", .5) }; let tn = 0;
+const nuit = { ks: null, m: lire("d:m", 30), v: lire("d:v", .6), mu: lire("d:mu", null), eq: lire("d:eq", .65), cl: lire("d:cl", .5), ef: lire("d:ef", false) }; let tn = 0;
+{ const v = lire("d:ks", null), k = lire("d:k", null); if (v && typeof v === "object") nuit.ks = Object.fromEntries(Object.entries(v).filter(([k, x]) => NUITS[k] && x > 0)); else if (k) nuit.ks = NUITS[k] ? { [k]: .7 } : {}; } // d:k : avant la v2205, un seul son
+// Pendant qu'on choisit, on entend le vrai mélange : les mêmes sons, aux mêmes dosages que la nuit.
+const couches = () => Object.keys(nuit.ks).flatMap(k => NUITS[k].son.map(([n, g, f, O = {}]) => ({ id: "n:" + k + ":" + n, n, f: Math.min(11000, f * 4 ** (2 * nuit.cl - 1)), g: () => g * (NUITS[k].e || 1) * (nuit.ks[k] || 0) * (O.h ? .2 + .8 * Math.sin(performance.now() / 4000) ** 2 : 1) })));
+function fort(t = .4) { const V = Object.values(nuit.ks), K = V.length, c = SON.coupe; SON.regler(t, nuit.v / Math.max(.3, Math.hypot(...V)) * (nuit.mu ? Math.min(1, 2 * (1 - nuit.eq)) : 1) / Math.max(.01, SON.vol)); MUS.fondre(t, c ? 0 : nuit.v * (K ? Math.min(1, 2 * nuit.eq) : 1) / .62); }
+function essayer(o) { if (o) { SON.scene(couches()); MUS.choisir(nuit.mu); fort(1.2); } else { SON.scene(sons(S0)); MUS.choisir(lire("mus", null)); SON.regler(1.2); } }
 const hm = d => d.toLocaleTimeString(Langue.code, { hour: "2-digit", minute: "2-digit" }).replace(/^(\d+):(\d+)$/, "$1 h $2");
 function lueur(ms = 7000, aide) { // ce qu'on voit quand on touche l'écran noir, puis tout redevient noir
   const d = DODO, n = q("#esNoir"); if (!n) return; q("#esH").textContent = hm(new Date()); q("#esQ").textContent = d.fini ? T("Le son s’est arrêté à {h}", { h: d.a_ }) : d.titre() + (d.pause ? ", " + T("en pause") : " " + T("jusqu’à {h}", { h: hm(new Date(d.stop)) }));
@@ -346,7 +354,7 @@ function lueur(ms = 7000, aide) { // ce qu'on voit quand on touche l'écran noir
 }
 async function dormir() {
   const b = q(".esGo"); if (!b || b.disabled) return; b.disabled = true; b.textContent = "Un instant…"; await new Promise(r => setTimeout(r, 40));
-  try { await DODO.lancer(nuit.k, nuit.m, nuit.v, nuit.mu, nuit.eq, nuit.cl); } catch (e) { console.warn("escale", e); b.textContent = "Le son n’a pas pu démarrer. Réessayer"; b.disabled = false; return; }
+  try { await DODO.lancer(nuit.ks, nuit.m, nuit.v, nuit.mu, nuit.eq, nuit.cl, nuit.ef && nuit.m > 60); } catch (e) { console.warn("escale", e); b.textContent = "Le son n’a pas pu démarrer. Réessayer"; b.disabled = false; return; }
   if (!la()) { DODO.finir(); return; } arreter(false); panneau(null); clearTimeout(tm); esc().classList.remove("vu"); SON.regler(1.5, 0); setTimeout(() => { if (noir && SON.ac) SON.ac.suspend(); }, 2500);
   q("#esNoir").hidden = false; noir = true; SB() && montrerBarres(false); eveil(garder()); lueur(9000, garder() ? "Laisse ton téléphone ouvert ici : l’écran reste noir." : "Tu peux verrouiller ton téléphone. Touche l’écran noir pour revoir ceci.");
 }
@@ -377,7 +385,7 @@ const leve = e => { if (!G || e.pointerId !== G.id) return; const dx = e.clientX
 cv.addEventListener("pointerup", leve); cv.addEventListener("pointercancel", leve);
 cv.addEventListener("webglcontextlost", e => { e.preventDefault(); E = null; if (la()) { fermer(); home(); } });
 document.addEventListener("input", e => { const k = la() && e.target.dataset && e.target.dataset.r; if (!k || !q("#esPa").contains(e.target)) return; const t = e.target, v = t.type === "checkbox" ? t.checked : +t.value;
-  if (k === "vol") { SON.vol = v; noter("vol", v); SON.regler(.2); } else if (k.startsWith("d:")) { nuit[k.slice(2)] = v; noter(k, v); } else { resp[k] = v; noter("r:" + k, v); if (k === "gui") panneau("souffle"); if (k === "gf" && REPERE.out) REPERE.out.gain.setTargetAtTime(v, SON.ac.currentTime, .05); } });
+  if (k === "vol") { SON.vol = v; noter("vol", v); SON.regler(.2); } else if (k.startsWith("d:n:")) { nuit.ks[k.slice(4)] = v; noter("d:ks", nuit.ks); SON.suivre(); fort(.2); } else if (k.startsWith("d:")) { nuit[k.slice(2)] = v; noter(k, v); k === "d:cl" ? SON.scene(couches()) : fort(.2); } else { resp[k] = v; noter("r:" + k, v); if (k === "gui") panneau("souffle"); if (k === "gf" && REPERE.out) REPERE.out.gain.setTargetAtTime(v, SON.ac.currentTime, .05); } });
 addEventListener("resize", () => la() && nommer());
 addEventListener("keydown", e => { if (e.key === "Tab" && la() && !noir && !resp.on && !esc().classList.contains("vu")) plein ? grand(false) : montrer(); }); // au clavier
 
@@ -385,13 +393,13 @@ const prendre = async k => !k || MUS.la[k] || await MUS.telecharger(k); // pas e
 Object.assign(act, {
   esSon: () => { SON.coupe = !SON.coupe; noter("muet", SON.coupe); SON.regler(.6); nommer(); montrer(); },
   esGd: () => grand(true),
-  esOng: v => { if (resp.on && v === "voir") return arreter(false); if (v === "dodo") { nuit.k = nuit.k || NUIT_DE[S0.id]; if (!MUS.la[nuit.mu]) nuit.mu = null; } panneau(v === "voir" || pan === v ? null : v); },
+  esOng: v => { if (resp.on && v === "voir") return arreter(false); if (v === "dodo") { nuit.ks = nuit.ks || { [NUIT_DE[S0.id]]: .7 }; if (!MUS.la[nuit.mu]) nuit.mu = null; } panneau(v === "voir" || pan === v ? null : v); },
   esPan: v => panneau(v || null), esCat: v => { filtre = v; panneau("lieux"); }, esVa: v => { panneau(null); aller(+v); }, esAj: v => ajouter(v),
-  esMu: async v => { const k = v || null, d = pan; if (!await prendre(k) || !la()) return; if (d === "dodo") { nuit.mu = k; noter("d:mu", k); } else { noter("mus", k); MUS.choisir(k); nommer(); } if (pan === d) panneau(d); },
+  esMu: async v => { const k = v || null, d = pan; if (!await prendre(k) || !la()) return; if (d === "dodo") { nuit.mu = k; noter("d:mu", k); if (pan === d) { MUS.choisir(k); fort(1.5); } } else { noter("mus", k); MUS.choisir(k); nommer(); } if (pan === d) panneau(d); },
   esReti: () => { MUS.retirer(); noter("mus", null); nuit.mu = null; noter("d:mu", null); nommer(); },
   esRy: v => { resp.i = +v; noter("r:i", resp.i); panneau("souffle"); }, esRm: v => { resp.m = +v; noter("r:m", resp.m); panneau("souffle"); }, esCo: () => commencer(), esFin: () => arreter(false),
   esEc: v => { REPERE.debut(resp.gf).then(() => { REPERE.temps(v, 5); const t = performance.now(), i = setInterval(() => { const u = (performance.now() - t) / 5000; if (u >= 1 || resp.on) { clearInterval(i); resp.on || REPERE.arret(1.2); } else REPERE.suivre(v === "Inspire" ? doux(u) : 1 - doux(u)); }, 60); }).catch(() => {}); },
-  esDs: v => { nuit.k = v; noter("d:k", v); if (v === "aucun" && !nuit.mu) nuit.mu = Object.keys(MUS.la)[0] || null; panneau("dodo"); }, esDm: v => { nuit.m = +v; noter("d:m", nuit.m); panneau("dodo"); }, esDo: () => dormir(),
+  esDs: v => { if (v in nuit.ks) delete nuit.ks[v]; else nuit.ks[v] = .7; noter("d:ks", nuit.ks); SON.scene(couches()); fort(); panneau("dodo"); }, esDm: v => { nuit.m = +v; noter("d:m", nuit.m); panneau("dodo"); }, esDo: () => dormir(),
   esPz: () => { if (!q("#esNoir.on")) return lueur(); DODO.pause ? DODO.reprendre() : DODO.pauser(); lueur(); }, es15: () => { if (q("#esNoir.on")) DODO.plus(15); lueur(); }, esLv: () => q("#esNoir.on") ? reveil() : lueur(),
 });
 document.addEventListener("click", e => { if (!la()) return; const n = q("#esNoir"); if (noir && n.contains(e.target) && !e.target.closest("button")) lueur(); else if (e.target.id === "esVo") panneau(null); }); // le premier toucher ne fait qu'éclairer

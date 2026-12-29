@@ -14,6 +14,7 @@
     ],
     aides: [
       { id: "son", si: () => E() && ESCALE.pan === "souffle" && !!vis(".esEc"), t: "Les notes <b>montent</b> : inspire. Elles <b>descendent</b> : expire. Tu peux fermer les yeux.", halo: ".esEc" },
+      { id: "mel", si: () => E() && ESCALE.pan === "dodo" && !!vis(".esGr"), t: "Touche <b>plusieurs sons</b> : ils se mélangent, et tu les entends tout de suite.", halo: ".esGr" },
     ],
   });
 })();

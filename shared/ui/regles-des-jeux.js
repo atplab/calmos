@@ -658,7 +658,7 @@
       s: [
         ["calm", "Regarde", "Choisis un lieu et glisse doucement ton doigt : l’eau, la brume ou la flamme répondent. Un toucher met en plein écran."],
         ["star", "Respire", "Suis la lumière du lieu ou, les yeux fermés, les notes qui montent et qui descendent."],
-        ["clock", "Dors", "Choisis un son et une durée : l’écran devient noir et le son s’arrête tout seul."],
+        ["clock", "Dors", "Mélange des sons, ajoute une musique et choisis une durée : l’écran devient noir et tout s’arrête tout seul."],
       ],
       t: "Des écouteurs rendent l’ambiance encore plus douce.",
     },

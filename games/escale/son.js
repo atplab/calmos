@@ -51,10 +51,16 @@ c.att = true; this.lancer(c, no);
 
 // Les musiques de fond : facultatives, donc téléchargées seulement si on le demande, puis gardées dans le téléphone.
 // Écrites pour Calmos, jouées avec de vraies notes enregistrées (voir « Sources »). 8 minutes chacune, puis elles recommencent.
+// nuit : écrites pour s'endormir (outils/musiques-nuit/composer.py), 12 minutes, dont seule la 2e moitié, la plus calme, revient toute la nuit.
 const MUSIQUES = {
   piano: { f: "piano-1", nom: "Piano", d: "Très lent et feutré, il ralentit peu à peu", o: 6600844, v: "3", calme: 240 },
   nappe: { f: "cordes-1", nom: "Cordes", d: "Violons et violoncelles, très lents", o: 6442979, v: "2" },
-  harpe: { f: "harpe-1", nom: "Harpe", d: "Une berceuse grave qui ralentit peu à peu", o: 6693936, v: "3", calme: 240 }
+  harpe: { f: "harpe-1", nom: "Harpe", d: "Une berceuse grave qui ralentit peu à peu", o: 6693936, v: "3", calme: 240 },
+  velours: { f: "velours-1", nom: "Velours", d: "Un seul accord, très doux, qui ne change jamais", o: 4951238, v: "1", calme: 360, nuit: 1 },
+  flute: { f: "flute-1", nom: "Flûte grave", d: "Une note à la fois, de plus en plus lente", o: 5202023, v: "1", calme: 360, nuit: 1 },
+  lointain: { f: "lointain-1", nom: "Piano lointain", d: "Quelques notes étouffées, comme d’une autre pièce", o: 4988894, v: "1", calme: 360, nuit: 1 },
+  maree: { f: "maree-1", nom: "Marée", d: "Elle monte et se retire, comme un souffle lent", o: 4944108, v: "1", calme: 360, nuit: 1 },
+  abysse: { f: "abysse-1", nom: "Abysse", d: "Le plus grave et le plus sombre", o: 5040197, v: "1", calme: 360, nuit: 1 }
 };
 const MUS = {
   // app Android : hors de l’app et de ses mises à jour, à l’adresse de son contenu (ESC_MUS, écrit par scripts/build-www.js), comme les musiques d’aquarium

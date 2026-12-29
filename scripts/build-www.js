@@ -12,7 +12,7 @@ for (const f of fs.readdirSync(root)) if ((/\.png$/.test(f) && used.includes(f))
 const AQ = path.join(root, 'musiques', 'aquarium');
 const mus = {};
 for (const f of fs.readdirSync(AQ)) if (/\.ogg$/.test(f)) mus[f.slice(0, -4)] = crypto.createHash('sha256').update(fs.readFileSync(path.join(AQ, f))).digest('hex');
-// escale/musiques/ : pareil pour les 3 musiques facultatives d'Escale (≈ 20 Mo), téléchargées si le joueur les demande : window.ESC_MUS
+// escale/musiques/ : pareil pour les 8 musiques facultatives d'Escale (≈ 45 Mo), téléchargées si le joueur les demande : window.ESC_MUS
 const ESC = path.join(root, 'escale', 'musiques');
 for (const f of fs.readdirSync(ESC)) mus['escale:' + f.slice(0, -5)] = crypto.createHash('sha256').update(fs.readFileSync(path.join(ESC, f))).digest('hex');
 // cartes/img/ = images des cartes à collectionner, chargées à la demande (shared/cartes/images.js)
