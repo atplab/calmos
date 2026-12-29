@@ -204,6 +204,7 @@
     ["2026-12-26", "c", "🎯", "Déco de la semaine : l’objectif passe à 800 niveaux au total."],
     ["2026-12-26", "n", "🕛", "Déco de la semaine : l’horloge de minuit."],
     ["2026-12-26", "f", "☁️", "Sauvegarde du compte : tous les poissons de la Mer de nuages te suivent d’un appareil à l’autre, comme tes niveaux et records d’arcade, de Ricochets et de Cuisine."],
+    ["2026-12-28", "n", "🐳", "Nouveau jeu : plonge du lagon jusqu’aux abysses, 120 niveaux pour retrouver la perle géante.", "Matchalot"],
     ["2027-01-02", "n", "💎", "Nouvelle collection de cartes : Les trésors des abysses.", "Bouteilles à la mer"],
     ["2027-01-02", "n", "🪨", "Déco de la semaine : les galets 2027."],
     ["2027-01-09", "n", "🕹️", "Nouvelle collection de cartes : La salle d’arcade.", "Bouteilles à la mer"],

@@ -6,9 +6,8 @@ const GAV = {
   planetes: [2026, 10, 1],
   neige: [2026, 11, 1],
   ricochets: [2026, 11, 3],
-  /* Matchalot : pas de date encore (caché aux joueurs, visible en mode illimité). À remplacer par le samedi choisi, 10 h de l'Est,
-     donc 15 h UTC l'hiver : "2027-01-09T15:00:00Z". Aqua-match (match3) reste à côté, sans changement. */
-  matchalot: "2099-01-03T15:00:00Z",
+  /* Matchalot : sorti le 28 déc. 2026 au soir (« Push sur les 2! »). Aqua-match (match3) reste à côté, sans changement. */
+  matchalot: "2026-12-28T15:00:00Z",
 };
 const gOpenAt = (e) => {
   const t = GAV[e];

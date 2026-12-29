@@ -318,6 +318,11 @@ window.FICHES = (() => {
     const f = S[k];
     S[k] = () => { PET = v; const r = f(); PET = 1; return r; };
   });
+  /* Matchalot : le cachalot du logo au-dessus de trois pièces posées sur le sable */
+  S.matchalot = () => {
+    const M = seul(GIL.matchalot).replace(/^<ellipse[^>]*>/, ""), i = M.lastIndexOf('<g stroke-linejoin="round">'), pose = (s, x, y, w) => `<svg x="${x}" y="${y}" width="${w}" height="${w}" viewBox="0 0 64 64" overflow="visible">${s}</svg>`;
+    return mer({ ciel: ["#0f6f96", "#2fa3bd", "#9fe6dc"], sol: ["#1b5f86", "#f0dca6"], nuit: "#083a5c", fond: "#1f7c9e", alg: "#1f7a8e", y: 150, heros: ombre(212, 191, 52, 6, 0.4) + pose(M.slice(0, i), 138, 66, 144) + `<g fill="none" stroke="#e4fcff" stroke-width="2"><circle cx="134" cy="88" r="5"/><circle cx="144" cy="72" r="3"/></g>`, devant: pose(M.slice(i), 158, 88, 110) });
+  };
   S._large = (v) => (LARGE = v);
   return S;
 })();
