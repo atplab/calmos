@@ -65,12 +65,12 @@
       return Object.keys(o).filter((k) => +o[k] > 0).length + Object.values(f).reduce((a, b) => a + n0(b), 0);
     },
     wordle: () => n0(st.get("wd:fin", 0)),
-    matchalot: () => mlFaits().n + (MLDUR ? mlFaits().d : 0), // normal, et difficile quand il est ouvert
+    matchalot: () => mlFaits().n + (mlFaits().n >= 120 ? mlFaits().d : 0), // le chemin en normal ; les nuits, un bonus, s'ajoutent quand il est fini
     quiz: () => arr("qz:ok").length, // questions différentes réussies (bonne réponse), une fois chacune
   };
   /* jeux comptés seulement par SPEC (pas les vieilles clés c:<id>:<n>) */
   const SEUL = { quiz: 1 };
-  const TOT = { hoho: () => UNN, galac: () => 100, matchalot: () => (MLDUR && mlFaits().n >= 120 ? 240 : 120) };
+  const TOT = { hoho: () => UNN, galac: () => 100, matchalot: () => (mlFaits().n >= 120 && mlFaits().d ? 240 : 120) };
   function total(id, d) {
     let t = 0;
     if ("planetes" === id) return 60;

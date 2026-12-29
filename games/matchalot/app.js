@@ -3,19 +3,19 @@
    Sauvegarde : ml:niv = { clef du niveau : 1 normal réussi, 2 difficile aussi } (synchronisée, synchro-cles.js : le plus avancé gagne) ;
    ml:cours = la partie en route (sur l'appareil) ; ml:su:… = pièces spéciales déjà comprises.
    Règles de Naka : 1 bulle par coup restant, de 2 à 6, une fois par difficulté ; niveau raté = on recommence avec 1 coup de plus ;
-   le difficile s'ouvre quand les 120 niveaux sont réussis, et se refait dans l'ordre ; fanion, œuf, bébé tortue, pas d'étoiles, pas de vies, pas d'aides à utiliser. */
+   un seul chemin et une seule progression, en normal ; la version difficile d'un niveau (de nuit, avec un changement à elle) s'ouvre dès que CE niveau est réussi, en bonus : elle ne bloque jamais la suite (Naka, 29 déc.) ; fanion, œuf, bébé tortue, pas d'étoiles, pas de vies, pas d'aides à utiliser. */
 {
   const ID = 'matchalot', $id = id => document.getElementById(id), INDEX = MCL.INDEX, POISSONS = MCL.commun.POISSONS, CACHALOT = MCL.commun.CACHALOT;
   const TOUS = INDEX.flatMap(M => M.clefs), rang = clef => TOUS.indexOf(clef), toile = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, h); return c; };
   const DOSSIER = 'matchalot/', charge1 = {}; let R = null, W = null, ecran = '', boucle = 0, attend = null;
 
   // ---------- la progression
-  const niv = () => st.get('ml:niv', {}) || {}, fait = clef => +niv()[clef] || 0, tout = () => UNL(), dur = () => MLDUR && (tout() || TOUS.every(c => fait(c) > 0));
-  // le prochain à faire : d'abord tout en normal, puis tout en difficile
-  const prochain = () => { for (const d of dur() ? [1, 2] : [1]) { const c = TOUS.find(c => fait(c) < d); if (c) return [c, d]; } return null; };
+  const niv = () => st.get('ml:niv', {}) || {}, fait = clef => +niv()[clef] || 0, tout = () => UNL(), denuit = clef => tout() || fait(clef) > 0, nuits = () => TOUS.reduce((a, c) => a + (fait(c) > 1), 0); // denuit : la version de nuit de ce niveau est ouverte
+  // le prochain à faire : le chemin, en normal ; une fois au bout, les nuits qui restent
+  const prochain = () => { for (const d of [1, 2]) { const c = TOUS.find(c => fait(c) < d); if (c) return [c, d]; } return null; };
   const mondeDe = clef => INDEX.findIndex(M => M.clefs.includes(clef)), numero = clef => rang(clef) + 1;
-  // combien de niveaux réussis à la suite depuis le premier (le chemin s'ouvre dans l'ordre) : d = 1 normal, 2 difficile
-  const suite = d => { const o = niv(), i = TOUS.findIndex(c => !(+o[c] >= d)); return i < 0 ? TOUS.length : i; };
+  // combien de niveaux réussis à la suite depuis le premier (le chemin s'ouvre dans l'ordre)
+  const suite = () => { const o = niv(), i = TOUS.findIndex(c => !(+o[c] >= 1)); return i < 0 ? TOUS.length : i; };
   const cours = () => st.get('ml:cours', null);
 
   // ---------- réglages : ceux de l'app. Couper la musique ou les sons dans la pause change le réglage de l'app.
@@ -53,12 +53,14 @@
   const poissons = i => { const L = W.Lieux.LIEUX[i], im = W.images; return Promise.all([...[...new Set([...L.v.p, ...L.h.p].map(p => p[0]))].map(k => poisson(k).then(c => { im['p_' + k] = c; })), cachalot().then(c => { im.cachalot = c; }), W.ORDRE.some(id => W.NIV[id].lieu === i && W.NIV[id].etapes[0].buts[0].k === 'raie') && !im.raie ? peinte(POISSONS.zv_manta, 1260, 960).then(c => { im.raie = c; }) : 0]); };
 
   // ---------- ce qui suit un niveau réussi (N : le niveau, d : 1 normal, 2 difficile)
-  const DIFF = ['', 'difficile'], nomme = (clef, d) => 'Niveau ' + numero(clef) + (d > 1 ? ' · ' + DIFF[d - 1] : ''), vers = (clef, d) => ({ nom: nomme(clef, d), va: () => ouvrir(clef, { diff: d }) });
-  function suivantDe(N, d) {
+  const nomme = (clef, d) => 'Niveau ' + numero(clef) + (d > 1 ? ' · difficile' : ''), vers = (clef, d) => ({ nom: nomme(clef, d), va: () => ouvrir(clef, { diff: d }) });
+  function suivantDe(N, d) { const s = suite1(N, d); if (d === 1 && s.va && fait(N.clef) === 1) s.nuit = { nom: 'Essayer de nuit', va: () => ouvrir(N.clef, { diff: 2 }) }; return s; } // sa nuit vient de s'ouvrir : on peut l'essayer, ou continuer
+  function suite1(N, d) {
     const i = rang(N.clef), apres = TOUS[i + 1], M = INDEX[W.m], dernier = M.clefs[M.clefs.length - 1] === N.clef;
     if (d === 1) { if (dernier && apres) return { ...W.M.fin, nom: nomme(apres, 1), va: () => entrer(i + 2) }; /* un nouveau monde : on repasse par le chemin, avec son moment d'histoire */ if (apres) return vers(apres, 1); const p = prochain(); return { ...W.M.fin, ...(p ? vers(...p) : {}) }; }
-    const c = TOUS.find(c => fait(c) < d); if (c) return vers(c, d);
-    return { titre: `Les ${TOUS.length} tortues sont nées !`, mot: ['Tu as tout réussi, même le difficile.'] };
+    // après une nuit : la suite du chemin si le joueur y était arrivé, sinon la nuit suivante pas encore réussie
+    const f = suite(); if (f <= i + 1 && f < TOUS.length) return INDEX.some(M => M.clefs[0] === TOUS[f]) ? { nom: nomme(TOUS[f], 1), va: () => entrer(f + 1) } : vers(TOUS[f], 1); const c = TOUS.slice(i + 1).concat(TOUS).find(c => fait(c) === 1); if (c) return vers(c, 2); if (f < TOUS.length) return vers(TOUS[f], 1);
+    return { titre: `Les ${TOUS.length} tortues sont nées !`, mot: ['Tu as tout réussi, même de nuit.'] };
   }
   // niveau fini (et = 0 : plus de coups). Les bulles vont dans l'app, une fois par difficulté ; les bulles de temps en plus.
   function resultat(N, et, coups, bl) {
@@ -76,24 +78,24 @@
 <p id="mlvoix" class="mlcache" aria-live="polite"></p><p id="mlattente" role="status">Un instant…</p><i id="mlsonde"></i>`;
 
   // ---------- le chemin (matchalot/lobby.js) : V = l'écran peint, gardé pendant un niveau et rendu en quittant Matchalot
-  let V = null, chemin = null, tour = 0, arrivee = 0, dernier = [0, 0], mesure = '';
+  let V = null, chemin = null, tour = 0, arrivee = 0, dernier = [0, 0], faites = new Set(), mesure = ''; // dernier = [niveaux réussis à la suite, nuits réussies] ; faites : les numéros des nuits réussies
   const calque = () => $id('mlchemin'), polices = () => Promise.race([Promise.all(['700 20px Fraunces', '700 16px "Nunito Sans"', '800 16px "Nunito Sans"'].map(f => document.fonts.load(f))).catch(() => { }), new Promise(ok => setTimeout(ok, 2500))]);
   const charger = () => chemin || (chemin = script('lobby.js').then(() => { brancher(); return Promise.all([MCL.lobby.prete(), polices()]); }).catch(e => { chemin = null; throw e; }));
   const marges = () => { const s = getComputedStyle($id('mlsonde')); return { h: parseFloat(s.paddingTop) || 0, b: Math.max(parseFloat(s.paddingBottom) || 0, window.NBGARDE ? NBGARDE.nb() : 0) }; }; // en bas : la barre de navigation du téléphone
   function etat() {
     const e = new MCL.lobby.Etat({ expe: 'bientot' }), lit = (k, get, set) => Object.defineProperty(e, k, { get, set });
-    lit('faits', () => dernier[0]); lit('dur', () => dernier[1]); lit('bulles', () => FLX()); lit('musique', () => !!prefs().music, v => { prefs().music = !!v; savePrefs(); apply(); }); lit('sons', () => !sons.muet(), v => { if (sons.muet() === !!v) sons.couper(); }); return e;
+    lit('faits', () => dernier[0]); lit('dur', () => dernier[1]); lit('nuits', () => faites); lit('bulles', () => FLX()); lit('musique', () => !!prefs().music, v => { prefs().music = !!v; savePrefs(); apply(); }); lit('sons', () => !sons.muet(), v => { if (sons.muet() === !!v) sons.couper(); }); return e;
   }
   function tailler() { const A = innerWidth, H = innerHeight, d = Math.min(2.5, devicePixelRatio || 1), m = marges(), cle = [A, H, d, m.h, m.b].join(); if (!V || !A || !H || cle === mesure) return; mesure = cle; const c = calque(); c.width = Math.round(A * d); c.height = Math.round(H * d); V.marges = m; V.taille(A, H, d); }
   const dire = () => { const c = calque(); if (c) c.setAttribute('aria-label', `Le chemin : ${dernier[0]} niveaux réussis sur ${TOUS.length}` + (dernier[1] ? `, ${dernier[1]} en difficile` : '')); };
-  /* arriver sur le chemin. nuit : le joueur vient d'un niveau difficile. n : le niveau que le chemin doit montrer (sinon, le prochain) */
+  /* arriver sur le chemin. nuit : le joueur vient de ce niveau de nuit (son numéro), le chemin reste de nuit, là. n : le niveau que le chemin doit montrer (sinon, le prochain) */
   function arriver(nuit, n) {
     attente(V ? '' : 'Un instant…'); const tic = ++arrivee; return charger().then(() => {
-      if (!R || ecran !== 'menu' || tic !== arrivee) return; attente(''); const L = MCL.lobby, avant = dernier; dernier = [suite(1), suite(2)]; dire();
-      if (!V) { V = new L.Vue(etat(), { calme: calme() }); const dit = V.dit; V.dit = function (s) { if (!s) return; dit.call(this, s); const v = $id('mlvoix'); if (v) v.textContent = s; }; V.nuit = !!nuit && dur(); mesure = ''; tailler(); }
+      if (!R || ecran !== 'menu' || tic !== arrivee) return; attente(''); const L = MCL.lobby, avant = dernier; dernier = [suite(), nuits()]; faites = new Set(TOUS.flatMap((c, i) => (fait(c) > 1 ? [i + 1] : []))); nuit = nuit && denuit(TOUS[nuit - 1]) ? nuit : 0; dire();
+      if (!V) { V = new L.Vue(etat(), { calme: calme() }); const dit = V.dit; V.dit = function (s) { if (!s) return; dit.call(this, s); const v = $id('mlvoix'); if (v) v.textContent = s; }; V.nuit = !!nuit; if (nuit) V.mer.ici = nuit; mesure = ''; tailler(); }
       else {
         const bouge = V.anim.length; V.calme = calme(); V.gd = V.recit = V.fen = V.toast = null; V.anim = []; V.vy = 0; V.rideau = V.voileA = 0; V.doigt = V.sur = null; if (V.mode !== 'plongee') { V.mode = 'plongee'; V.mont = 0; }
-        if (V.nuit !== (!!nuit && dur())) { V.nuit = !!nuit && dur(); mesure = ''; } const m = mesure; tailler(); const p = n || V.mer.prochain(V.nuit); if (m === mesure && p && (n || avant[0] !== dernier[0] || avant[1] !== dernier[1])) ensuite = () => V.va(V.butNiveau(p)); /* après la première image : le temps a repris */ else if (bouge && p) V.sy = V.butNiveau(p);
+        if (nuit) V.mer.ici = nuit; if (V.nuit !== !!nuit) { V.nuit = !!nuit; mesure = ''; } const m = mesure; tailler(); const p = n || V.mer.prochain(V.nuit); if (m === mesure && p && (n || avant[0] !== dernier[0] || avant[1] !== dernier[1])) ensuite = () => V.va(V.butNiveau(p)); /* après la première image : le temps a repris */ else if (bouge && p) V.sy = V.butNiveau(p);
       }
       glisser(); if (!tiede) { tiede = 1; setTimeout(prevoir, 1500); }
     }, rate);
@@ -112,20 +114,20 @@
   const LECONS = new RegExp('^tj:((' + INDEX.map(M => M.k).join('|') + '):.+)');
   /* « Revoir les leçons » : celles déjà vues reviennent, dans tous les mondes */
   function revoir() { for (const k of Object.keys(localStorage)) { const m = LECONS.exec(k); if (m) { TJ.revoir(m[1]); st.set('tja:' + m[1], ''); } } for (const s of ['per', 'duo']) st.set('ml:su:' + s, 0); return TJ.coupe() ? 'Les tutoriels sont éteints dans Réglages.' : 'C’est prêt : ouvre un niveau.'; }
-  function brancher() { Object.assign(MCL.lobby.APP, { jouer: (n, d) => ouvrir(TOUS[n - 1], { diff: d }), sortir: partir, tout, revoir, difficile: MLDUR }); }
+  function brancher() { Object.assign(MCL.lobby.APP, { jouer: (n, d) => ouvrir(TOUS[n - 1], { diff: d }), sortir: partir, tout, revoir }); }
 
   // ---------- d'un écran à l'autre
   const attente = t => { const a = $id('mlattente'); if (a) { a.hidden = !t; a.textContent = t || ''; } };
   const rate = () => attente('Le jeu n’est pas arrivé. Vérifie ta connexion, puis rouvre Matchalot.');
   function montrer(e, n) {
     if (!R) return; ecran = e; $id('mllobby').hidden = e !== 'menu'; $id('mljeu').hidden = e !== 'jeu'; mlMu.on = e === 'jeu'; apply();
-    if (e === 'menu') { garder(); const nuit = !!W && W.J.diff === 2 && !!W.J.partie; if (W) { W.J.actif = false; W.musique.arreter(); } cancelAnimationFrame(boucle); boucle = 0; voiler(); attend = null; arriver(n ? false : nuit, n); } else { poser(); mesurer(); tourner(); $id('mlplateau').focus({ preventScroll: true }); }
+    if (e === 'menu') { garder(); const nuit = W && W.J.diff === 2 && W.J.partie ? numero(W.J.niv.clef) : 0; if (W) { W.J.actif = false; W.musique.arreter(); } cancelAnimationFrame(boucle); boucle = 0; voiler(); attend = null; arriver(n ? 0 : nuit, n); } else { poser(); mesurer(); tourner(); $id('mlplateau').focus({ preventScroll: true }); }
   }
   function ouvrir(clef, opt) {
     const m = mondeDe(clef); if (m < 0 || !R) return; opt = opt || {}; attend = clef; if (ecran !== 'jeu') attente('Un instant…');
     monde(m).then(() => { const N = Object.values(W.NIV).find(N => N.clef === clef); return poissons(N.lieu).catch(() => { }).then(() => {
-      if (attend !== clef || !R || !W || W.m !== m) return; attente(''); const J = W.J; mesurer(true); J.partie = null; let o = { diff: MLDUR ? opt.diff || 1 : 1 }; const q = cours();
-      if (q && q.clef === clef && (q.diff || 1) === o.diff) { if (q.neuf) o.essais = q.essais; else if (q.defis === 5 && q.id === N.id && q.sous === N.sous && !!q.temps === !!N.etapes[0].grilles.v.temps) o = q; }
+      if (attend !== clef || !R || !W || W.m !== m) return; attente(''); const J = W.J; mesurer(true); J.partie = null; let o = { diff: opt.diff === 2 && denuit(clef) ? 2 : 1 }; const Z = (o.diff > 1 && N.difficile) || N; /* le plateau de nuit est le sien */ const q = cours();
+      if (q && q.clef === clef && (q.diff || 1) === o.diff) { if (q.neuf) o.essais = q.essais; else if (q.defis === (Z === N ? 5 : 6) + (N.version || 0) * 10 && q.id === N.id && q.sous === N.sous && !!q.temps === !!Z.etapes[0].grilles.v.temps) o = q; }
       if (fait(clef) && TJ.vu(W.lecons.cle(N.n)) === 0) W.lecons.vue(N.n); if (o !== q && !o.essais && o.diff === 1 && W.lecons.active(N.n)) o.graine = N.graines[innerWidth > innerHeight ? 'h' : 'v'];
       J.lancer(N, o); J.decorSale = true; montrer('jeu'); sons.reveille(); sons.volume(volume()); if (!lecteur()) musique.jouer(N.musique); if (typeof rjAdd === 'function') rjAdd(ID);
       const s = W.NIV[W.ORDRE[W.ORDRE.indexOf(N.id) + 1]]; if (s) poissons(s.lieu).catch(() => { });
@@ -148,7 +150,7 @@
 
   function ouvrirApp(o) {
     if (R) return; R = document.createElement('section'); R.id = 'mla'; R.innerHTML = HTML; if (!$id('mlcss')) { const s = document.createElement('style'); s.id = 'mlcss'; s.textContent = MCL.CSS; document.head.append(s); } document.body.append(R); taille = mesure = ''; ecran = '';
-    const q = cours(), p = q && TOUS.includes(q.clef) && (MLDUR || q.diff !== 2) ? [q.clef, q.diff || 1] : prochain(); R.bk = window.__calmosBack; window.__calmosBack = retour;
+    const q = cours(), p = q && TOUS.includes(q.clef) && (q.diff !== 2 || denuit(q.clef)) ? [q.clef, q.diff || 1] : prochain(); R.bk = window.__calmosBack; window.__calmosBack = retour;
     document.addEventListener('visibilitychange', surVisible); addEventListener('resize', surTaille); for (const n of ['pointerdown', 'pointerup', 'keydown']) addEventListener(n, surToucher, true);
     // le chemin : un doigt, la molette, les flèches, et des boutons pour qui n'a pas de doigt
     { const C = $id('mlchemin'); let d = null; const fin = e => { if (e.pointerId !== d) return false; d = null; return !!V; };
@@ -156,7 +158,7 @@
       C.addEventListener('pointermove', e => { if (V && e.pointerId === d) V.glisse(e.clientX, e.clientY, e.timeStamp / 1000); }); C.addEventListener('pointerup', e => { if (fin(e)) V.lache(); });
       for (const n of ['pointercancel', 'lostpointercapture']) C.addEventListener(n, e => { if (fin(e)) V.doigt = V.sur = null; });
       C.addEventListener('wheel', e => { if (V) { e.preventDefault(); V.molette((e.deltaY || e.deltaX) / V.k); } }, { passive: false }); C.addEventListener('contextmenu', e => e.preventDefault());
-      const FAIS = { retour: () => retour(), jouer: () => { const n = V.mer.prochain(V.nuit); if (V.recit) V.fini(true); else V.jouer(n || 1, V.nuit ? 2 : 1); }, guide: () => (V.gd ? V.fermeGuide() : V.ouvreGuide()), reglages: () => V.reglages(), dur: () => (V.mer.unDur ? V.regler(!V.nuit) : V.dit(V.mer.motDur)) };
+      const FAIS = { retour: () => retour(), jouer: () => { const n = V.nuit && V.mer.prochain(true); if (V.recit) V.fini(true); else if (n) V.jouer(n, 2); else V.jouer(V.mer.prochain() || 1); }, guide: () => (V.gd ? V.fermeGuide() : V.ouvreGuide()), reglages: () => V.reglages(), dur: () => (V.mer.unDur ? V.regler(!V.nuit) : V.dit(V.mer.motDur)) };
       for (const b of R.querySelectorAll('[data-ml]')) b.onclick = () => { if (V || b.dataset.ml === 'retour') FAIS[b.dataset.ml](); }; }
     // un seul doigt à la fois, sur toute la surface
     const P = $id('mlplateau'); let doigt = null; const J = () => W && W.J;
@@ -169,7 +171,7 @@
     R.stop = Input.sur(Object.keys(GESTES), (a, i) => { if (ecran === 'menu' && V && (a === 'monter' || a === 'descendre')) return V.molette(a === 'monter' ? -90 : 90); if (ecran !== 'jeu' || !W) return; if (i && i.evt && i.evt.preventDefault) i.evt.preventDefault(); W.J.action(GESTES[a]); }, { sources: ['clavier'] });
     // ▶ de « Derniers jeux » : tout de suite dans le niveau ; le chemin attendra le retour
     if (sons.muet() === !!prefs().sfx) sons.couper(!prefs().sfx, true); // coupés ou remis dans les Réglages de l'app entre-temps
-    sons.prepare(); if (o && o.jouer) { const s = p || [TOUS[0], 1]; $id('mllobby').hidden = true; polices().then(() => { if (R && !ecran) ouvrir(s[0], { diff: s[1] }); }); } else { ecran = 'menu'; mlMu.on = false; arriver(!!q && q.diff === 2); }
+    sons.prepare(); if (o && o.jouer) { const s = p || [TOUS[0], 1]; $id('mllobby').hidden = true; polices().then(() => { if (R && !ecran) ouvrir(s[0], { diff: s[1] }); }); } else { ecran = 'menu'; mlMu.on = false; arriver(q && q.diff === 2 ? numero(q.clef) : 0); }
   }
   function fermer() {
     if (!R) return; garder(); poser(); if (V) { V.arrete(); V = null; } if (chemin && MCL.lobby) MCL.lobby.oublie(); chemin = null; cancelAnimationFrame(boucle); boucle = 0; attend = null; ecran = ''; voiler(); quitterMonde(); mlMu.on = false; apply(); sons.dort(); if (R.stop) R.stop(); if (window.__calmosBack === retour) window.__calmosBack = R.bk; R.remove(); R = null;

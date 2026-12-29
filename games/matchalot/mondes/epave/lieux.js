@@ -196,5 +196,6 @@
     /* l'eau remplit tout : un voile turquoise très léger, plus clair en haut */
     g.fillStyle = t.deg(0, t.H, [rgb('#c8fff8', .1), rgb('#5cc4d0', .06), rgb('#2f8fae', .1)]); g.fillRect(0, 0, t.W, t.H); g.restore(); return t;
   }
+  P.luisant(1, 'lanterne'); // la nuit du difficile : les lanternes restent allumées
   return { LIEUX: L, peindre };
 });

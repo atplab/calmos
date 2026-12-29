@@ -99,5 +99,8 @@
     for (const [o, x, y, ...a] of f.d) if (!(sans && sans.includes(o))) t[o](x, y, ...a);
     g.restore(); return t;
   }
+  /* la nuit du difficile : déjà tout au fond, donc ni lune ni rayons ; l'eau devient presque noire, et tout ce qui vit s'allume bien plus fort */
+  P.luisant(1, 'brillant', 'versg', 'medusel', 'lys', 'vase', 'perles', 'luisant'); P.luisant(0, 'lucioles');
+  L.nuit = { teinte: '#5a68b8', eau: '#0f1444', voile: .42, lune: 0, net: 1 };
   return { LIEUX: L, peindre };
 });

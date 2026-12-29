@@ -25,7 +25,7 @@ ${dans('peintre', 'aqm', 'gestes', 'table')}};
 /* après un monde : le jeu, avec les données de ce monde */
 MCL.apres = function (self, st) {
 const AquaMonde = self.AquaMonde;
-${dans('moteur', 'niveaux', 'dessin', 'habits', 'jeu', 'musique')}const AquaNiveaux = self.AquaNiveaux;
+${dans('pilotis', 'moteur', 'niveaux', 'dessin', 'habits', 'mangrove', 'village', 'jeu', 'musique')}const AquaNiveaux = self.AquaNiveaux;
 ${dans('lecons')}return self;
 };
 MCL.CSS = ${JSON.stringify(lire('apparence.css'))};

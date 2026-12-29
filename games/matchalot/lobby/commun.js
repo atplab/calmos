@@ -14,7 +14,7 @@ const oublie = () => { pretes = null; for (const k in IMAGES) { jette(IMAGES[k])
 
 /* ---------- où en est le joueur ---------- */
 class Etat {
-  constructor(o) { Object.assign(this, { faits: 0, dur: 0, p2: false, expe: 'bientot', ile: 3, bulles: 128, plongee: 0 }, o); this.musique = this.sons = true; const p = this.p2 && this.faits >= 120 ? 1 : 0; this.plongee = p; }
+  constructor(o) { Object.assign(this, { faits: 0, dur: 0, nuits: new Set(), p2: false, expe: 'bientot', ile: 3, bulles: 128, plongee: 0 }, o); this.musique = this.sons = true; const p = this.p2 && this.faits >= 120 ? 1 : 0; this.plongee = p; }
   get P() { return DONNEES.plongees[this.plongee]; }
   get debut() { return this.plongee ? 120 : 0; }
   mondes() { let n = this.debut; return this.P.mondes.map((m, j) => { const de = n + 1; n += m.niveaux.length; const f = borne(this.faits - de + 1, 0, m.niveaux.length); return { ...m, j, de, a: n, faits: f, ouvert: this.faits >= de - 1, fini: f === m.niveaux.length }; }); }

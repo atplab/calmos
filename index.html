@@ -120830,7 +120830,7 @@ function netUI() {
   ));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2209 · gs1462";
+const APPV = "v2210 · gs1463";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -205604,12 +205604,9 @@ body.calm #gd .gdz > div {
 </script><script>// Matchalot (id « matchalot ») : la porte d'entrée, seule partie du jeu dans index.html. Le jeu lui-même (dossier matchalot/, fait par
 // scripts/build-matchalot.js à partir de games/matchalot/) n'est chargé qu'à la première ouverture ; chaque monde seulement quand on y va.
 // Un jeu de plus, à côté d'Aqua-match (id « match3 »), qui ne change pas : deux cartes, deux sauvegardes, rien n'est copié de l'un à l'autre.
-/* LE DIFFICILE : fermé à la sortie (Naka, 28 déc. : « normal d'abord »), la lanterne dit « bientôt ». Mettre true pour l'ouvrir à ceux qui ont fini les 120 niveaux :
-   c'est le seul réglage à changer (d'abord les plateaux difficiles de l'épave, de la grotte et des abysses). */
-const MLDUR = !1;
 const mlMu = { on: !1 }; // vrai pendant un niveau : la musique de fond de l'app se tait (preferences.js)
 let mlCharge = null;
-/* niveaux finis : { n : en normal, d : en difficile } */
+/* niveaux finis : { n : en normal, d : en difficile (de nuit, un bonus ouvert niveau par niveau) } */
 const mlFaits = () => {
   const v = Object.values(st.get("ml:niv", {}) || {});
   return { n: v.filter((x) => +x > 0).length, d: v.filter((x) => +x > 1).length };
@@ -273994,12 +273991,12 @@ body:has(.aqsh.open) #aqnm .aqadtk * {
       return Object.keys(o).filter((k) => +o[k] > 0).length + Object.values(f).reduce((a, b) => a + n0(b), 0);
     },
     wordle: () => n0(st.get("wd:fin", 0)),
-    matchalot: () => mlFaits().n + (MLDUR ? mlFaits().d : 0), // normal, et difficile quand il est ouvert
+    matchalot: () => mlFaits().n + (mlFaits().n >= 120 ? mlFaits().d : 0), // le chemin en normal ; les nuits, un bonus, s'ajoutent quand il est fini
     quiz: () => arr("qz:ok").length, // questions différentes réussies (bonne réponse), une fois chacune
   };
   /* jeux comptés seulement par SPEC (pas les vieilles clés c:<id>:<n>) */
   const SEUL = { quiz: 1 };
-  const TOT = { hoho: () => UNN, galac: () => 100, matchalot: () => (MLDUR && mlFaits().n >= 120 ? 240 : 120) };
+  const TOT = { hoho: () => UNN, galac: () => 100, matchalot: () => (mlFaits().n >= 120 && mlFaits().d ? 240 : 120) };
   function total(id, d) {
     let t = 0;
     if ("planetes" === id) return 60;

@@ -4,7 +4,8 @@
 (function (racine, f) { if (typeof module === 'object' && module.exports) module.exports = f(); else racine.AquaLecons = f(); })(typeof self !== 'undefined' ? self : this, function () {
   const SPE = { dauphin: 'dau', tortue: 'tor', globe: 'glo', perle: 'per' };
   // l'événement du moteur que chaque nouveauté de la forêt doit déclencher
-  const EVE = { ver: 'obstacle', encre: 'obstacle', bulle: 'obstacle', pousse: 'obstacle', clown: 'clown', eponge: 'maille', ermite: 'pas', perroquet: 'croque', guirlande: 'fleurit', emmele: 'verrou', tige: 'grandit', dragon: 'obstacle', rideau: 'rideau', pelote: 'roule', loutre: 'nage', vieux: 'servi', lampe: 'eclaire', geante: 'ouvre' };
+  const EVE = { ver: 'obstacle', encre: 'obstacle', bulle: 'obstacle', pousse: 'obstacle', clown: 'clown', eponge: 'maille', ermite: 'pas', perroquet: 'croque', guirlande: 'fleurit', emmele: ['verrou', 'desserre'], tige: 'grandit', dragon: 'obstacle', rideau: 'rideau', pelote: 'roule', loutre: 'nage', vieux: 'servi', lampe: 'eclaire', geante: 'ouvre', archer: ['graine', 'arrose'], racine: 'recule', sauteur: 'saute', benitier: 'benitier', panier: 'panier', moulin: 'moulinet', planche: 'planche', linge: 'detache', amarre: 'largue', balance: 'elan' };
+  const est = (e, t) => (Array.isArray(t) ? t.includes(e.type) : e.type === t);
   function chercher(p, quoi) {
     let m = null, best = 0; const but = p.buts[0], spec = i => p.p[i] && p.p[i].t === 's';
     for (const [a, b] of p.coupsPossibles()) {
@@ -18,8 +19,10 @@
         else if (SPE[quoi]) s = ev.some(e => e.type === 'nait' && e.o.s === SPE[quoi]) ? 1 : 0;
         else if (quoi === 'nacre') s = ev.filter(e => e.type === 'nacre').length;
         else if (quoi === 'objet') s = ev.filter(e => e.type === 'obstacle' && e.but != null).length; // seulement le sable posé sur l'ancre
+        else if (quoi === 'tresor') s = ev.filter(e => e.type === 'obstacle' && p.cache[e.i]).length; // le sable posé sur un objet
         else if (quoi === 'loutre') s = ev.some(e => e.type === 'nage' && e.reste_ < but.reste) ? 1 : 0; // seulement ce qui la rapproche
-        else if (EVE[quoi]) s = ev.filter(e => e.type === EVE[quoi]).length;
+        else if (quoi === 'balance') s = r.phases.some(f => f.t === 'lieu' && f.ev.some(e => e.fait === 'elan')) ? 1 : 0; // un coup joué du bon côté
+        else if (EVE[quoi]) s = ev.filter(e => est(e, EVE[quoi])).length;
         else if (quoi === 'huitre' || quoi === 'corail') s = ev.filter(e => e.type === 'obstacle').reduce((t, e) => t + (e.reste ? 1 : 1.5), 0);
         else if (quoi === 'ouvrir') s = ev.filter(e => e.type === 'obstacle' && !e.reste).length;
         else if (quoi === 'bebe') { // seulement ce qui tombe grâce à ce coup : on regarde les cases vidées sous un bébé
@@ -43,7 +46,7 @@
     const cases = f => { const L = []; const vus = new Set(); J.partie.p.forEach((o, i) => { if (!f(o, i) || (o && vus.has(o.id))) return; if (o) vus.add(o.id); const gros = o && o.t === 'g', j = gros ? o.i : i, n = gros ? o.W || 2 : 1, m = gros ? o.H || 2 : 1; L.push(boite(J.bx + J.partie.x(j) * J.c, J.by + J.partie.y(j) * J.c, n * J.c, m * J.c)); }); return L; }; // un gros objet (éponge) : le tour de ses quatre cases
     let c0 = 0, y0 = 0, r0 = 0; const debut = () => { c0 = J.partie.coups; }, ou = (...f) => () => f.some(x => x());
     // un geste compte où qu'il soit fait. On attend que les pièces se posent ; si le joueur enchaîne sans pause, la leçon passe au coup suivant.
-    const des = f => { let c = -1; return () => { if (!f()) { c = -1; return false; } if (c < 0) c = J.partie.coups; return calme() || J.partie.coups > c; }; }, fait = (k, n) => des(() => (J.vu[k] || 0) >= (n || 1)), joues = n => des(() => J.partie.coups - c0 >= n), descendu = des(() => haut() > y0);
+    const des = f => { let c = -1; return () => { if (!f()) { c = -1; return false; } if (c < 0) c = J.partie.coups; return calme() || J.partie.coups > c; }; }, fait = (k, n) => des(() => (Array.isArray(k) ? k : [k]).reduce((s, q) => s + (J.vu[q] || 0), 0) >= (n || 1)), joues = n => des(() => J.partie.coups - c0 >= n), descendu = des(() => haut() > y0);
     // le joueur est parti ailleurs : après 3 coups si celui qu'on montre n'existe plus, après 5 dans tous les cas
     const trois = joues(3), cinq = joues(5), parti = quoi => () => cinq() || (trois() && calme() && !coup(quoi));
     const lecon = (n, d) => TJ.ajouter(cle_(n), Object.assign({ ecran: () => enJeu() && J.niv.n === n && J.diff === 1 && calme() && !J.fin && !J.pause, garde: () => enJeu() && J.niv.n === n && J.diff === 1, evite: () => [ardoise(), cadran(), ...(J.large ? [boite(J.bx - 12, J.by - 12, J.partie.w * J.c + 24, J.partie.h * J.c + 24)] : [])],
@@ -52,7 +55,7 @@
     // ce que le coup montré va toucher : on l'entoure
     // le bébé que le coup montré fait descendre
     const sous = quoi => { const m = coup(quoi); if (!m) return []; const P = J.partie, q = P.copie(); q.jouer(...m); return cases((o, i) => o && o.t === 'b' && !q.p.some((z, j) => z && z.id === o.id && q.y(j) <= P.y(i))); };
-    const touche = (quoi, type) => { const m = coup(quoi); if (!m) return []; const q = J.partie.copie(), F = q.jouer(...m).phases.find(f => f.t === 'efface'); return F ? F.ev.filter(e => e.type === type).map(e => e.i) : []; }, entoure = (quoi, type) => () => { const L = touche(quoi, type); return cases((o, i) => L.includes(i) || (quoi === 'rideau' && o && o.o === 'rideau' && L.some(j => J.partie.p[j] && J.partie.p[j].l === o.l) && J.partie.voisins4(i).some(k => J.partie.p[k] && J.partie.p[k].t === "n"))).slice(0, 13); };
+    const touche = (quoi, type) => { const m = coup(quoi); if (!m) return []; const q = J.partie.copie(), F = q.jouer(...m).phases.find(f => f.t === 'efface'); return F ? F.ev.filter(e => est(e, type)).map(e => e.i) : []; }, entoure = (quoi, type) => () => { const L = touche(quoi, type); return cases((o, i) => L.includes(i) || (quoi === 'rideau' && o && o.o === 'rideau' && L.some(j => J.partie.p[j] && J.partie.p[j].l === o.l) && J.partie.voisins4(i).some(k => J.partie.p[k] && J.partie.p[k].t === "n"))).slice(0, 13); };
     // la perle irisée et le duo de spéciales : Zeni les montre la première fois qu'ils sont sur le plateau
     const su = (cle, vu) => { if (J.vu[vu] && !st.get('su:' + cle, 0)) st.set('su:' + cle, 1); return !!st.get('su:' + cle, 0); }, tranquille = () => calme() && !J.fin && !J.pause;
     const perle = () => { const P = J.partie, i = trouver(P, 'per'); if (i < 0 || J.bloque) return null; const V = P.voisins4(i).filter(j => P.mobile(j) && P.p[j].t === 'n'), j = V[0]; return j == null ? null : [pt(i), pt(j)]; };
@@ -65,12 +68,14 @@
     for (const id of AquaNiveaux.ORDRE) { const N = AquaNiveaux.NIVEAUX[id], q = N.lecon, dit = N.rappel || (N.zeni && N.zeni[0]); if (!q || !dit) continue; const type = EVE[q] || { nacre: 'nacre', but: 'part' }[q] || 'obstacle', fin = N.zeni && N.zeni[1] ? { fin: N.zeni[1] } : { bref: 1 };
       const veut = () => { const i = touche(q, type)[0], o = q === 'vieux' ? J.partie.p.find(o => o && o.g === 'crabe') : i != null && J.partie.p[i]; return PIECE[o && (o.veut || o.k)] || 'pièces'; }, t = dit.includes('{piece}') ? () => dit.replace('{piece}', veut()) : dit;
       if (q === 'bebe') lecon(N.n, { etapes: [{ t, avant() { debut(); y0 = haut(); }, trajet: va('bebe'), halo: () => sous('bebe'), jusqua: ou(descendu, joues(3)) }], ...fin, aides: AIDES() });
-      else lecon(N.n, { etapes: [{ t, avant: debut, trajet: va(q), halo: q === 'pousse' ? () => { const m = coup(q); return m ? cases((o, i) => i === m[1]) : []; } : entoure(q, type), jusqua: ou(q === 'objet' ? des(() => J.partie.buts[0].reste < J.partie.buts[0].n) : fait(q === 'pousse' ? 'pousse' : type), parti(q)) }], ...fin, aides: AIDES() }); }
+      else lecon(N.n, { etapes: [{ t, avant: debut, trajet: va(q), halo: q === 'pousse' ? () => { const m = coup(q); return m ? cases((o, i) => i === m[1]) : []; }  : q === 'archer' ? () => touche(q, type).slice(0, 2).map(i => { const x = J.partie.x(i), y0 = J._hautGraine(x), n = J.partie.h; let y = J.partie.y(i); while (y < n && J.partie.a(x, y) >= 0) y++; return boite(J.bx + x * J.c, J.by + (y0 - .05) * J.c, J.c, (y - y0 + .05) * J.c); }) /* la graine et toute sa colonne */ : entoure(q, type), jusqua: ou(q === 'objet' ? des(() => J.partie.buts[0].reste < J.partie.buts[0].n) : fait(q === 'pousse' ? 'pousse' : type), parti(q)) }], ...fin, aides: AIDES() }); }
+    // le difficile : une seule phrase dit ce qui change (« mot » dans monde.js), la première fois ; elle s'efface au premier coup
+    for (const id of AquaNiveaux.ORDRE) { const N = AquaNiveaux.NIVEAUX[id], Z = N.difficile; if (!Z || !Z.mot) continue; const la = () => enJeu() && J.niv.n === N.n && J.diff > 1; TJ.ajouter(N.clef + '-difficile', { ecran: () => la() && calme() && !J.fin && !J.pause, garde: la, evite: () => [ardoise(), cadran(), ...(J.large ? [boite(J.bx - 12, J.by - 12, J.partie.w * J.c + 24, J.partie.h * J.c + 24)] : [])], bref: 1, etapes: [{ t: Z.mot, avant: debut, jusqua: () => J.partie.coups > c0 }], aides: AIDES() }); }
     // un monde peut avoir ses propres leçons, écrites dans monde.js (« lecons ») : le lagon, où l'on apprend les pièces spéciales
     if (AquaMonde.lecons) AquaMonde.lecons({ J, st, SPE, lecon, trouver, va, fait, parti, joues, debut, descendu, ou, des, cases, cadran, calme, coup, pt, AIDES, note: () => { y0 = haut(); }, bouge: () => haut() > y0, num: nom => AquaNiveaux.ORDRE.map(id => AquaNiveaux.NIVEAUX[id]).find(N => N.sous === nom).n });
     // somme des hauteurs des bébés ; un bébé sauvé compte comme arrivé tout en bas
     function haut() { const P = J.partie; let s = (P.buts[0].n - P.buts[0].reste) * P.h; P.p.forEach((o, i) => { if (o && o.t === 'b') s += P.y(i); }); return s; }
-    return { cle: cle_, active: n => TJ.vu(cle_(n)) <= 0 && !TJ.coupe(), vue: n => { if (TJ.vu(cle_(n)) <= 0) st.set('tj:' + cle_(n), 1); }, revoir() { for (const id of AquaNiveaux.ORDRE) { const n = AquaNiveaux.NIVEAUX[id].n; TJ.revoir(cle_(n)); st.set('tja:' + cle_(n), ''); } for (const s of ['per', 'duo']) st.set('su:' + s, 0); } };
+    return { cle: cle_, active: n => TJ.vu(cle_(n)) <= 0 && !TJ.coupe(), vue: n => { if (TJ.vu(cle_(n)) <= 0) st.set('tj:' + cle_(n), 1); }, revoir() { for (const id of AquaNiveaux.ORDRE) { const n = AquaNiveaux.NIVEAUX[id].n; TJ.revoir(cle_(n)); st.set('tja:' + cle_(n), ''); if (AquaNiveaux.NIVEAUX[id].difficile) TJ.revoir(AquaNiveaux.NIVEAUX[id].clef + '-difficile'); } for (const s of ['per', 'duo']) st.set('su:' + s, 0); } };
   }
   return { chercher, installer };
 });

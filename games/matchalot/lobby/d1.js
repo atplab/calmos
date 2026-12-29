@@ -2,13 +2,16 @@
    Aucun choix de plongée : tout se suit. Un seul bouton Normal / Difficile change toute la mer. Beaucoup de mondes : on attrape le cachalot, au bord, et il plonge. */
 class Mer {
   constructor(e) { this.e = e; const L = [...DONNEES.plongees.map(p => [p.nom, p.mondes.map(m => ({ k: m.k, nom: m.nom, n: m.niveaux.length }))])]; const nb = e.p2 ? 2 : 1; let a = 0; this.M = []; this.P = []; L.slice(0, nb).forEach(([nom, M], p) => { const de = a + 1; M.forEach((m, i) => { this.M.push({ ...m, p, j: this.M.length, tete: !i && p ? nom : '', de: a + 1, a: a + m.n }); a += m.n; }); this.P.push({ nom, de, a }); }); this.total = a; }
-  /* une plongée s'ouvre en difficile quand elle est toute réussie en normal */
-  durOuvert(m) { return APP.difficile && (APP.tout() || this.e.faits >= this.P[m.p].a); }
-  get unDur() { return APP.difficile && (APP.tout() || this.e.faits >= this.P[0].a); }
-  get motDur() { return APP.difficile ? 'Finis la première plongée pour ouvrir le difficile.' : 'Le difficile arrive bientôt.'; }
-  prochain(nuit) { const e = this.e; if (!nuit) return e.faits < this.total ? e.faits + 1 : 0; const n = e.dur + 1, m = this.M.find(q => n >= q.de && n <= q.a); return m && this.durOuvert(m) ? n : 0; }
+  /* la nuit est un bonus : la version difficile d'un niveau s'ouvre dès que ce niveau est réussi en normal, dans l'ordre qu'on veut */
+  get nuits() { return APP.tout() ? this.total : Math.min(this.e.faits, this.total); }
+  nuitOuverte(n) { return n <= this.nuits; }
+  nuitFaite(n) { return this.e.nuits.has(n); }
+  durOuvert(m) { return this.nuits >= m.de; }
+  get unDur() { return this.nuits > 0; }
+  get motDur() { return 'Réussis le niveau 1 : il s’ouvrira aussi en difficile.'; }
+  prochain(nuit) { const e = this.e; if (!nuit) return e.faits < this.total ? e.faits + 1 : 0; /* de nuit : le premier pas encore réussi à partir d'où est le joueur (ici), sinon le premier de tous */ let p = 0; for (let n = 1; n <= this.nuits; n++) if (!this.nuitFaite(n)) { if (n >= (this.ici || 1)) return n; p = p || n; } return p; }
   ouvert(m, nuit) { return nuit ? this.durOuvert(m) : this.e.faits >= m.de - 1; }
-  faits(m, nuit) { return borne((nuit ? this.e.dur : this.e.faits) - m.de + 1, 0, m.n); }
+  faits(m, nuit) { if (!nuit) return borne(this.e.faits - m.de + 1, 0, m.n); let f = 0; for (let n = m.de; n <= m.a; n++) f += this.nuitFaite(n); return f; }
   monde(n) { return this.M.find(m => n >= m.de && n <= m.a) || this.M[0]; }
 }
 function nuitSur(g, w, h) { g.save(); g.globalCompositeOperation = 'source-atop'; g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = '#8b9ee6'; g.fillRect(0, 0, w, h); g.restore(); g.fillStyle = 'rgba(40,56,150,.36)'; g.fillRect(0, 0, w, h); g.restore(); }
