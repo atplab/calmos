@@ -162,11 +162,18 @@ const relief = (c, V, y, amp, g, col, a, bas = 260) => {
 const voileA = (c, a, fn) => {
   c.save();
   c.globalAlpha *= a;
+  PIEDS = 0; /* au loin, ni socle ni mousse */
+  NUE = 1;
   fn(c);
+  PIEDS = 1;
+  NUE = 0;
   c.restore();
 };
 /* une longue algue couchée dans le courant : elle se dresse, puis plie et file avec lui. l = longueur, s = vers où il va */
 function lame(c, x, y, l, w, col, t, g, s = 1, pli = 1) {
+  planter(c, x, y, w * 0.5, col, (c) => lame0(c, 0, 0, l, w, col, t, g, s, pli), { n: 0.3 });
+}
+function lame0(c, x, y, l, w, col, t, g, s = 1, pli = 1) {
   const n = 11,
     P1 = [],
     P2 = [],
@@ -185,14 +192,20 @@ function lame(c, x, y, l, w, col, t, g, s = 1, pli = 1) {
     px += (dx * l) / n;
     py += (dy * l) / n;
   }
+  /* une seule courbe, sans angle : les points tirent le trait, il passe entre eux */
+  const file = (Q, suite) => {
+    c[suite ? "lineTo" : "moveTo"](Q[0][0], Q[0][1]);
+    for (let i = 1; i < Q.length - 1; i++) c.quadraticCurveTo(Q[i][0], Q[i][1], (Q[i][0] + Q[i + 1][0]) / 2, (Q[i][1] + Q[i + 1][1]) / 2);
+    c.lineTo(Q[Q.length - 1][0], Q[Q.length - 1][1]);
+  };
   c.beginPath();
-  P1.forEach((p, i) => c[i ? "lineTo" : "moveTo"](p[0], p[1]));
-  P2.reverse().forEach((p) => c.lineTo(p[0], p[1]));
+  file(P1);
+  file(P2.reverse(), 1);
   c.closePath();
   c.fillStyle = teinter(col);
   c.fill();
   c.beginPath();
-  M.slice(0, -1).forEach((p, i) => c[i ? "lineTo" : "moveTo"](p[0], p[1]));
+  file(M.slice(0, -1));
   c.lineWidth = 1.2;
   c.strokeStyle = al(clair(teinter(col), 0.55), 0.6);
   c.stroke();
@@ -228,6 +241,9 @@ function glacon(c, x, y, h, w, col) {
 }
 /* une colonne cannelée. casse = son haut est brisé */
 function ruine(c, x, y, h, w, col, casse) {
+  planter(c, x, y, w * 0.5, col, (c) => ruine0(c, 0, 0, h, w, col, casse), { n: 0 });
+}
+function ruine0(c, x, y, h, w, col, casse) {
   c.beginPath();
   c.moveTo(x - w / 2, y + 8);
   c.lineTo(x - w / 2, y - h + (casse ? 9 : 0));
@@ -301,6 +317,11 @@ const GARNIT = [
   /* méduses : des gorgones et des tubes qui luisent */
   (c, S, X, l, i, p, h) => {
     const n = i % 3;
+    /* de petites lumières, à demi cachées dans la mousse qui viendra devant */
+    for (const [j, u] of [0.16, 0.45, 0.58, 0.86].entries()) {
+      const q = S.pose(X(u), 3);
+      if (l > 56 || j % 3) lueur(c, q.x, q.y - 4, 2.2, j % 2 ? "#ffc8f4" : "#a8e4ff", 0.9);
+    }
     if (n === 0) {
       pousse1(c, S, gorgone, X(0.28), Math.min(h, 72), p.a, i);
       if (l > 56) tubes(c, S, X(0.7), 32, "#8fb0ff", i);
@@ -310,10 +331,6 @@ const GARNIT = [
     } else {
       tubes(c, S, X(0.28), 42, "#d79fff", i);
       if (l > 56) pousse1(c, S, gorgone, X(0.7), 44, "#8fb0ff", i + 2);
-    }
-    for (let j = 0; j < 4; j++) {
-      const q = S.pose(X(0.12 + j * 0.24), 3);
-      lueur(c, q.x, q.y - 3, 2.6, j % 2 ? "#ffc8f4" : "#a8e4ff", 0.9);
     }
   },
   /* glace : des cristaux dessus, des glaçons dessous */
@@ -346,6 +363,9 @@ const GARNIT = [
 ];
 /* un grand nénuphar vu d'en dessous : une longue tige et sa feuille ouverte comme un parasol */
 function lotus(c, x, y, h, col, s = 1) {
+  planter(c, x, y, 3 + h * 0.012, col, (c) => lotus0(c, 0, 0, h, col, s), { n: 0 });
+}
+function lotus0(c, x, y, h, col, s = 1) {
   const p = (rnd(s) - 0.5) * 26,
     X = x + p,
     Y = y - h,
@@ -376,6 +396,9 @@ function lotus(c, x, y, h, col, s = 1) {
 }
 /* une fleur de nénuphar */
 function nymphea(c, x, y, r, col) {
+  planter(c, x, y, r * 0.5, col, (c) => nymphea0(c, 0, 0, r, col), { n: 0.9 });
+}
+function nymphea0(c, x, y, r, col) {
   for (const [n, k, e] of [
     [7, 1, 0.12],
     [5, 0.68, 0],
@@ -444,7 +467,7 @@ GARNIT.push(
   (c, S, X, l, i, p, h) => {
     const tige = (u, H1, col, k) => {
       const q = S.pose(X(u), 8);
-      algue(c, q.x, q.y + 3, H1, col, i + k, i * 3 + k, 8);
+      planter(c, q.x, q.y + 3, 4, col, (c) => algue(c, 0, 0, H1, col, i + k, i * 3 + k, 8), { n: 0 });
       lueur(c, q.x + Math.sin(i + k) * 3, q.y - H1 - 2, 3.4, "#ffe98a", 0.9);
     };
     tige(0.24, Math.min(h, 74), p.v, 1);
@@ -467,7 +490,12 @@ function* corniches(c, V, ch, p, col, dessous) {
   for (const q of placesDe(ch, V).cor) {
     i++;
     if (dessous) dessous(q, i);
+    NUE = q.ami || ch === 3 ? 1 : 0; /* sur la glace, rien que des cristaux */
+    COTE = -q.d;
+    q.col = col;
     rocher(c, ...q.r.slice(0, 4), col, q.r[4]);
+    if (q.ami && q.ami.racine) mousser(c);
+    NUE = COTE = 0;
     yield;
     const X = (u) => q.x0 + q.d * q.l * u,
       A = q.ami;
@@ -485,7 +513,9 @@ const BASSES = ({ L, R, H }) => [
 function* basses(c, V, p, col) {
   const Q = BASSES(V).flatMap((r) => [r, PETIT(r)]);
   for (const [i, r] of Q.entries()) {
+    NUE = 1; /* elles portent déjà les plantes du lieu */
     rocher(c, ...r.slice(0, 4), i % 2 ? mix(col, p.t, 0.18) : col, r[4]);
+    NUE = 0;
     yield;
   }
   const x0 = V.L - 60;
@@ -1005,7 +1035,7 @@ const VIES = [
     for (const q of placesDe(ch, V).cor)
       if (!q.ami && voit(q.y, 80)) {
         const u = q.S.pose(q.x0 + q.d * q.l * (q.d > 0 ? 0.3 : 0.9), 5);
-        lame(c, u.x, u.y + 4, Math.min(q.l, 124), 10, mix(p.v, "#e2ff9a", 0.34), t, q.y);
+        planter(c, u.x, u.y + 2, 5, p.v, (c) => lame0(c, 0, 0, Math.min(q.l, 124), 10, mix(p.v, "#e2ff9a", 0.34), t, q.y), { roche: [...q.r.slice(0, 4), q.col || p.r, q.r[4]], n: 0 });
       }
   },
   (c, V, p, t, voit, ch) => {
@@ -1212,6 +1242,8 @@ const poulpeC = (c, t) => {
     col = mix(C[i], C[(i + 1) % 5], Math.round(doux(cl((u - i - 0.6) / 0.4)) * 12) / 12);
   a1(c, 0, -25, 1.02, (c) => BETES.poulpe(c, 1, t, col));
 };
+/* la corniche d'un ami, vue de lui : ce qui y pousse sort de son tapis de mousse */
+const rocheAmi = (m, p) => m && m.b && [m.b.r[0] - m.x, m.b.r[1] - m.y, m.b.r[2], m.b.r[3], m.b.col || p.r, m.b.r[4]];
 const AMIS = {
   /* le jardin de corail */
   3: { l: 92, h: 46, f: (c, t) => (a1(c, -20, -12, 0.78, (c) => BETES.crabe(c, 1, t)), a1(c, 25, -20, 0.62, (c) => BETES.oursin(c, 1, t))) },
@@ -1236,7 +1268,7 @@ const AMIS = {
   7: { loin: 1, l: 96, h: 50, f: (c, t) => raie(c, Math.sin(t * 0.2) * 8, Math.sin(t * 0.5) * 5, 0.42, Math.cos(t * 0.2) * 0.08, t * 0.7, "#8f9fe8") },
   8: { l: 84, h: 62, trou: maisonA(30), f: (c, t) => a1(c, 0, -22, 0.8, (c) => BETES.poulpe(c, 1, t)) },
   /* la mer de courant */
-  10: { l: 66, h: 80, f: (c) => corail(c, 0, 3, 74, "#ff9f7a", 11) },
+  10: { l: 66, h: 80, racine: 1, f: (c, t, m) => planter(c, 0, 3, 7, "#ff9f7a", (c) => corail0(c, 0, 0, 74, "#ff9f7a", 11), { roche: rocheAmi(m, PALC[1]) }) },
   15: { l: 88, h: 44, f: (c, t) => (a1(c, -20, -17, 0.7, (c) => BETES.huitre(c, 1, t)), a1(c, 24, -20, 0.66, (c) => BETES.poulpe(c, 1, t + 2))) },
   16: { l: 60, h: 46, f: (c) => conque(c, 0, -17, 25, "#ffd0a8", 0.1, 1) },
   17: { l: 64, h: 34, f: (c, t) => a1(c, 0, -14, 0.95, (c) => BETES.crabe(c, 1, t)) },
@@ -1371,8 +1403,9 @@ const AMIS = {
   61: {
     l: 66,
     h: 80,
-    f: (c, t) => (
-      corail(c, 0, 3, 74, "#ff9fb0", 7),
+    racine: 1,
+    f: (c, t, m) => (
+      planter(c, 0, 3, 7, "#ff9fb0", (c) => corail0(c, 0, 0, 74, "#ff9fb0", 7), { roche: rocheAmi(m, PALC[6]) }),
       [-16, 2, 17].forEach((x, i) => lueur(c, x, -40 - 18 * (i % 2), 3.4, "#ffe9a6", 0.7 + 0.3 * Math.sin(t * 1.2 + i)))
     ),
   },
@@ -1397,7 +1430,7 @@ const AMIS = {
       }
     },
   },
-  66: { l: 72, h: 58, f: (c, t) => (nymphea(c, 0, 3 + Math.sin(t * 0.8), 40, "#ffa8d2"), lueur(c, 0, -10, 5, "#ffe39a", 0.8 + 0.2 * Math.sin(t * 2))) },
+  66: { l: 72, h: 58, f: (c, t) => (nymphea0(c, 0, 3 + Math.sin(t * 0.8), 40, "#ffa8d2"), lueur(c, 0, -10, 5, "#ffe39a", 0.8 + 0.2 * Math.sin(t * 2))) },
   67: {
     loin: 1,
     l: 90,
@@ -1476,8 +1509,8 @@ const AMIS = {
     l: 96,
     h: 56,
     f: (c, t) => {
-      nymphea(c, -22, 3 + Math.sin(t * 0.8), 27, "#a9acf6");
-      nymphea(c, 23, 3 + Math.sin(t * 0.8 + 1), 23, "#ffa8d2");
+      nymphea0(c, -22, 3 + Math.sin(t * 0.8), 27, "#a9acf6");
+      nymphea0(c, 23, 3 + Math.sin(t * 0.8 + 1), 23, "#ffa8d2");
       for (let i = 0; i < 4; i++) lueur(c, lerp(-20, 22, i / 3), -14 - Math.sin((i / 3) * PI) * 12 + Math.sin(t + i) * 2, 2, "#ffe39a", 0.8);
     },
   },
@@ -1646,7 +1679,7 @@ Object.assign(AMIS, {
     h: 50,
     f: (c, t) => {
       halo(c, 0, -14, 58, "#e6ecff", 0.7 + 0.1 * Math.sin(t * 1.1));
-      nymphea(c, 0, 3, 40, "#e9edff");
+      nymphea0(c, 0, 3, 40, "#e9edff");
       lueur(c, 0, -13, 6, "#fff8dc", 0.85 + 0.15 * Math.sin(t * 1.7));
     },
   },

@@ -700,12 +700,12 @@ class Carte extends Vue {
         const n = seul === undefined ? this.entre(ch, "a" + m.k, (c) => this.vit(c, ch, V, T, -1e4, 1e4, m), 1.03) : 1;
         if (!n) return;
         const s = m.s * rebond(o),
-          b = CALME || A.loin ? 0 : Math.sin(T * 1.6 + m.k) * 0.018;
+          b = CALME || A.loin || A.racine ? 0 : Math.sin(T * 1.6 + m.k) * 0.018;
         c.save();
         c.globalAlpha *= (A.loin ? cl(o) * 0.8 : cl(o * 2)) * n;
         c.translate(m.x, m.y - Math.sin(cl(this.pul[m.k]) * PI) * 9);
         c.scale(s * (1 - b), s * (1 + b));
-        A.f(c, T + m.k);
+        A.f(c, T + m.k, m);
         c.restore();
       };
     for (const m of Q) if (AMIS[m.k].loin) ami(m);

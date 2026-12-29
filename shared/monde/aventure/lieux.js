@@ -297,7 +297,7 @@ const BUTTES = {
 function releve(rocs, Y, x0, PAS) {
   const m = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
   for (const r of rocs) {
-    const Q = contour(...r),
+    const Q = contour(...r, 9, 0.085),
       N = Q.length;
     for (let i = 0; i < N; i++) {
       const a = m(Q[(i + N - 1) % N], Q[i]),
@@ -398,6 +398,9 @@ const colle = (c, V, d, y, s, r, col, rot) => {
 };
 /* une plume de mer : une tige qui se penche, et ses barbes de chaque côté, comme une plume plantée dans un encrier */
 function plumeMer(c, x, y, h, col, s = 1) {
+  planter(c, x, y, Math.max(3, h * 0.045), col, (c) => plumeMer0(c, 0, 0, h, col, s), { n: 0.4 });
+}
+function plumeMer0(c, x, y, h, col, s = 1) {
   const p = (rnd(s) - 0.5) * 0.9,
     en = (u) => ({ x: x + p * h * u * u * 0.6, y: y - h * u }),
     n = Math.max(6, Math.round(h / 7));
@@ -418,7 +421,7 @@ function plumeMer(c, x, y, h, col, s = 1) {
     P(c, m > 0 ? col : fonce(col, 0.16), y - h, y, { o: 1 });
   }
   c.beginPath();
-  c.moveTo(x, y + 4);
+  c.moveTo(x, y + (PIEDS ? 4 : -2));
   c.quadraticCurveTo(x, y - h * 0.5, en(0.97).x, en(0.97).y);
   c.lineWidth = Math.max(2.4, h * 0.045);
   c.strokeStyle = teinter(clair(col, 0.45));
@@ -437,8 +440,10 @@ const LIEUX = {
   *roches(c, V, p, lieu) {
     for (const r of ROCHERS[lieu](V)) {
       const q = PETIT(r);
+      NUE = 1; /* ces roches portent déjà les coraux du lieu */
       rocher(c, r[0], r[1], r[2], r[3], p.r, r[4]);
       rocher(c, q[0], q[1], q[2], q[3], mix(p.r, p.t, 0.18), q[4]);
+      NUE = 0;
       yield;
     }
   },

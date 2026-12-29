@@ -313,11 +313,12 @@ function rocher(c, x, y, a, b, col, seed = 1) {
         q = rgb(col).map((v) => Math.min(255, Math.round(v / 6) * 6)),
         e = `rgb(${q[0]},${q[1]},${q[2]})`;
       c.scale(a / A, b / B);
-      peau(c, `roche${A}|${B}|${seed}|`, e, [-A * 1.2, -B * 1.2, A * 2.4, B * 2.4], (k) => Pierre.peins(k, A, B, e, seed));
+      retiens(c, A, B, seed, e);
+      peau(c, `roche${A}|${B}|${seed}|${NUE}`, e, [-A * 1.2, -B * 1.2, A * 2.4, B * 2.4], (k) => Pierre.peins(k, A, B, e, seed));
     }
     return c.restore();
   }
-  blob(c, x, y, a, b, seed);
+  galet(c, x, y, a, b, seed);
   P(c, col, y - b, y + b, {
     b: [x - a, y - b, a * 2, b * 2],
     o: 3,
@@ -368,12 +369,20 @@ function brins(c, S, B, col) {
 }
 /* ce qui pousse s'accroche : un petit socle, dans la même matière que la tige. w = l'épaisseur de la tige */
 const pied = (S, x, y, w, pench) => {
+  /* enracinée (planter, texture.js), la tige s'évase en entrant dans la roche */
+  if (!PIEDS) {
+    for (let i = 0; i < 6; i++) S.push([x, y - w * (2.1 - i * 0.32), x, y - w * 0.3, w * (1.04 + 0.42 * (i / 5) ** 1.6)]);
+    return;
+  }
   const a = Math.cos(pench),
     b = Math.sin(pench);
   S.push([x + b * w * 0.5, y - a * w * 0.5, x, y, w * 1.2]);
   S.push([x - a * w * 0.62, y - b * w * 0.62, x + a * w * 0.62, y + b * w * 0.62, w * 0.72]);
 };
 function corail(c, x, y, h, col, seed = 1, w = h * 0.13, pench = 0) {
+  planter(c, x, y, w * 0.75, col, (c) => corail0(c, 0, 0, h, col, seed, w, pench));
+}
+function corail0(c, x, y, h, col, seed = 1, w = h * 0.13, pench = 0) {
   const S = [],
     B = [];
   let k = 0;
@@ -390,6 +399,9 @@ function corail(c, x, y, h, col, seed = 1, w = h * 0.13, pench = 0) {
   brins(c, S, B, col);
 }
 function gorgone(c, x, y, h, col, seed = 1) {
+  planter(c, x, y, h * 0.085, col, (c) => gorgone0(c, 0, 0, h, col, seed));
+}
+function gorgone0(c, x, y, h, col, seed = 1) {
   const S = [],
     B = [];
   for (let i = 0; i < 13; i++) {
@@ -417,12 +429,19 @@ function gorgone(c, x, y, h, col, seed = 1) {
 }
 /* sol(x) = la hauteur du sol à cet endroit : chaque tube part du sien */
 function eponges(c, x, y0, h, col, seed = 1, sol = null) {
-  for (let i = 0; i < 4; i++) {
+  /* chaque tube a son pied : ceux du milieu d'abord, les petits devant */
+  x = centreT(c, x, y0, h * 0.46);
+  for (const i of [1, 2, 0, 3]) {
     const k = [0.62, 1, 0.78, 0.45][i],
       px = x + (i - 1.5) * h * 0.27,
       w = h * 0.24,
-      y = sol ? sol(px) : y0,
-      H = h * k + (y - y0) * 0.5;
+      y1 = sol ? sol(px) : y0,
+      H = h * k + (y1 - y0) * 0.5;
+    planter(c, px, y1, w * 0.42, col, (c) => tube(c, 0, 0, w, H, col, i), { n: 0.35, mousse: i % 3 ? 0 : 1 });
+  }
+}
+function tube(c, px, y, w, H, col, i) {
+  {
     c.beginPath();
     c.moveTo(px - w * 0.36, y);
     c.quadraticCurveTo(px - w * 0.62, y - H * 0.6, px - w * 0.5, y - H);
@@ -524,6 +543,9 @@ function kelp(c, x, y, h, col, t = 0, seed = 1) {
   c.fill();
 }
 function anemone(c, x, y, r, col, t = 0, seed = 1) {
+  planter(c, x, y, r * 0.42, col, (c) => anemone0(c, 0, 0, r, col, t, seed), { n: 0.9 });
+}
+function anemone0(c, x, y, r, col, t = 0, seed = 1) {
   c.lineCap = "round";
   const e = teinter(col);
   /* une rangée = un seul tracé : en laine, deux ombres au lieu de trente-six */
@@ -553,6 +575,7 @@ function anemone(c, x, y, r, col, t = 0, seed = 1) {
     c.fillStyle = clair(e, 0.6);
     c.fill();
   }
+  if (!PIEDS) return; /* son pied est dans la mousse */
   sansOmbre(c);
   ell(c, x, y + r * 0.1, r * 0.55, r * 0.28);
   c.fillStyle = fonce(e, 0.35);

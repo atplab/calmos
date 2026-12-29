@@ -4,6 +4,7 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-29", "c", "🪨", "Le voyage de Zeni : les roches sont toutes rondes et lumineuses, et les coraux sortent d’un tapis de mousse.", "Histoire"],
     ["2026-12-29", "c", "🌙", "Chaque niveau réussi s’ouvre aussi de nuit : il change, il est plus long, et un œuf y attend. Touche un niveau réussi, ou la lanterne.", "Matchalot"],
     ["2026-12-29", "f", "📱", "Les jeux tiennent mieux sur les petits téléphones et avec un affichage agrandi : boutons, titres et niveaux ne se cachent plus. Au billard, à l’air hockey et en mode Noël, les textes se lisent bien en plein jour.", "Jeux"],
     ["2026-12-29", "f", "⚫", "Dames en ligne : tes parties en cours s’affichent bien dans tes conversations et tes défis, au lieu de « terminée ».", "Dames"],

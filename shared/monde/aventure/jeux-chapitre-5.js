@@ -718,7 +718,7 @@ JEUX.balance = (V, o = {}) => {
     c.beginPath();
     c.roundRect(-LO - 8, -5, LO * 2 + 16, 13, 6);
     P(c, "#e0a878", -5, 8, { b: [-LO - 8, -5, LO * 2 + 16, 13] });
-    if (!BU) rocher(c, F0.d, -F0.r * 0.86 - 4, F0.r, F0.r * 0.9, "#8fa9c4", 3);
+    if (!BU) nue(c, F0.d, -F0.r * 0.86 - 4, F0.r, F0.r * 0.9, "#8fa9c4", 3);
     c.restore();
     if (BU) {
       /* l'ancre pend au bout de sa chaîne, toujours droite */
@@ -763,10 +763,10 @@ JEUX.balance = (V, o = {}) => {
         halo(c, e.x, e.y + e.r * 0.1, e.r * 0.7, "#fff2b8", 0.75);
         for (let i = 0; i < e.w; i++) lueur(c, e.x + (i - (e.w - 1) / 2) * 11 * q, e.y + e.r * 0.12, 2.6 * q, "#fff6cc", 0.95);
       }
-    else for (const e of G) if (e !== pris) rocher(c, e.x, e.y, e.r, e.r * 0.9, e.col, e.i * 3 + 5);
+    else for (const e of G) if (e !== pris) nue(c, e.x, e.y, e.r, e.r * 0.9, e.col, e.i * 3 + 5);
     if (pris && !BU) {
       halo(c, pris.x, pris.y, 70, "#fff", 0.55);
-      rocher(c, pris.x, pris.y, pris.r * 1.06, pris.r * 0.96, pris.col, pris.i * 3 + 5);
+      nue(c, pris.x, pris.y, pris.r * 1.06, pris.r * 0.96, pris.col, pris.i * 3 + 5);
     }
     fx.dessin(c);
   };

@@ -313,6 +313,7 @@ class Mer {
    Un décor, c'est quelques centaines de coups de pinceau : peints d'un coup, l'image se fige. Ici on les note, puis on en donne
    quelques-uns à chaque image, pendant que rien ne presse. Le résultat est le même. */
 const GRAD = /^(create|measure|isPoint|getTransform|getLineDash)/;
+const BOUGE = /^(translate|scale|rotate|transform)$/;
 class Lent {
   /* peins(c) = un dessin par étapes (yield), sur un faux pinceau : les vrais coups viendront ; regle() remet les réglages du
      dessin avant chaque étape, et rend de quoi les défaire */
@@ -328,6 +329,8 @@ class Lent {
       new Proxy(c, {
         get(_, k) {
           const e = etat[etat.length - 1];
+          /* où en est le dessin noté, avec ses déplacements : planter (texture.js) s'en sert */
+          if (k === "repere") return () => (e.repM ? c.getTransform().multiply(e.repM) : c.getTransform());
           if (k in e) return e[k];
           if (typeof c[k] !== "function") return c[k];
           return (
@@ -337,6 +340,18 @@ class Lent {
               : (...a) => {
                   if (k === "save") etat.push({ ...etat[etat.length - 1] });
                   if (k === "restore" && etat.length > 1) etat.pop();
+                  if (BOUGE.test(k)) {
+                    const e = etat[etat.length - 1],
+                      m = e.repM || new DOMMatrix();
+                    e.repM =
+                      k === "translate"
+                        ? m.translate(a[0], a[1])
+                        : k === "scale"
+                          ? m.scale(a[0], a[1])
+                          : k === "rotate"
+                            ? m.rotate((a[0] * 180) / PI)
+                            : m.multiply(typeof a[0] === "object" ? a[0] : new DOMMatrix(a));
+                  }
                   L.push(k, a);
                 })
           );
