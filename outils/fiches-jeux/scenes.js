@@ -27,7 +27,7 @@ window.FICHES = (() => {
     <filter id="gr" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".035 .11" numOctaves="3" seed="${o.g || 4}"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 1" result="z"/><feTurbulence type="fractalNoise" baseFrequency=".035 .11" numOctaves="3" seed="${o.g || 4}"/><feColorMatrix values="1.6 0 0 0 -.3  1.6 0 0 0 -.3  1.6 0 0 0 -.3  0 0 0 0 1"/></filter>${o.defs || ""}</defs>
     <rect width="292" height="203" fill="url(#ci)"/>${o.loin || ""}
     ${o.horizon || `<path d="M0 ${o.y - 3}Q90 ${o.y - 9} 170 ${o.y}T292 ${o.y + 2}V203H0Z" fill="url(#so)"/>`}<clipPath id="cf"><rect width="292" height="203"/></clipPath><g transform="scale(-1 1)"><g id="fo" clip-path="url(#cf)">${sansU(`<rect width="292" height="203" fill="CIEL"/>${o.loin || ""}
-    ${o.horizon || `<path d="M0 ${o.y - 3}Q90 ${o.y - 9} 170 ${o.y}T292 ${o.y + 2}V203H0Z" fill="SOL"/>`}`).replace(/url\(#f\d+_so\)/g, "url(#so)").replace("CIEL", "url(#ci)").replace(/"SOL"/g, '"url(#so)"')}</g></g><use href="#fo" transform="translate(-584 0)"/><rect x="-348" width="640" height="203" filter="url(#gr)" opacity="${(o.grain || 0.4) * 0.42}" style="mix-blend-mode:soft-light"/>
+    ${o.horizon || `<path d="M0 ${o.y - 3}Q90 ${o.y - 9} 170 ${o.y}T292 ${o.y + 2}V203H0Z" fill="SOL"/>`}`).replace(/url\(#f\d+_(so|eu)\)/g, "url(#$1)").replace("CIEL", "url(#ci)").replace(/"SOL"/g, '"url(#so)"')}</g></g><use href="#fo" transform="translate(-584 0)"/><rect x="-348" width="640" height="203" filter="url(#gr)" opacity="${(o.grain || 0.4) * 0.42}" style="mix-blend-mode:soft-light"/>
     ${o.milieu || ""}<rect width="292" height="203" fill="url(#jr)" style="mix-blend-mode:screen"/><linearGradient id="nl"><stop offset="0" stop-color="${o.nuit}" stop-opacity=".88"/><stop offset=".45" stop-color="${o.nuit}" stop-opacity=".55"/><stop offset=".78" stop-color="${o.nuit}" stop-opacity="0"/></linearGradient><rect x="-348" width="640" height="203" fill="url(#nl)"/>${PET < 1 ? `<g transform="translate(291 194) scale(${PET}) translate(-291 -194)">` : "<g>"}${o.heros}${o.devant || ""}</g></svg>`;
   const fiche = (o) => LARGE ? large(o) : `<svg xmlns="http://www.w3.org/2000/svg" width="292" height="203" viewBox="0 0 292 203"><defs>
     ${G("ci", [[0, o.ciel[0]], [0.55, o.ciel[1]], [1, o.ciel[2]]])}${G("so", [[0, o.sol[0]], [0.5, o.sol[0]], [1, o.sol[1]]], 'x1="0" y1="0" x2="1" y2="0"')}
@@ -319,9 +319,25 @@ window.FICHES = (() => {
     S[k] = () => { PET = v; const r = f(); PET = 1; return r; };
   });
   /* Matchalot : le cachalot du logo au-dessus de trois pièces posées sur le sable */
+  /* Matchalot : le bateau à la surface, le cachalot, et le vrai plateau du lagon (pièces de matchalot/lobby/guide-pieces.webp, 13 cases de 156) */
   S.matchalot = () => {
-    const M = seul(GIL.matchalot).replace(/^<ellipse[^>]*>/, ""), i = M.lastIndexOf('<g stroke-linejoin="round">'), pose = (s, x, y, w) => `<svg x="${x}" y="${y}" width="${w}" height="${w}" viewBox="0 0 64 64" overflow="visible">${s}</svg>`;
-    return mer({ ciel: ["#0f6f96", "#2fa3bd", "#9fe6dc"], sol: ["#1b5f86", "#f0dca6"], nuit: "#083a5c", fond: "#1f7c9e", alg: "#1f7a8e", y: 150, heros: ombre(212, 191, 52, 6, 0.4) + pose(M.slice(0, i), 138, 66, 144) + `<g fill="none" stroke="#e4fcff" stroke-width="2"><circle cx="134" cy="88" r="5"/><circle cx="144" cy="72" r="3"/></g>`, devant: pose(M.slice(i), 158, 88, 110) });
+    const M = seul(GIL.matchalot).replace(/^<ellipse[^>]*>/, ""), baleine = M.slice(0, M.lastIndexOf('<g stroke-linejoin="round">')), z = 29.5, X = 161, Y = 102;
+    const p = (n, x, y, w) => `<svg x="${x}" y="${y}" width="${w}" height="${w}" viewBox="${n * 156} 0 156 156"><image href="matchalot/lobby/guide-pieces.webp" width="2028" height="156"/></svg>`;
+    const G2 = [[3, 2, 4, 0], [0, 2, 1, 3], [4, 2, 3, 1]];
+    let g = `<rect x="${X - 8}" y="${Y - 4}" width="${4 * z + 16}" height="${3 * z + 14}" rx="11" fill="#062c44" opacity=".45"/><rect x="${X - 8}" y="${Y - 8}" width="${4 * z + 16}" height="${3 * z + 16}" rx="11" fill="#8a5c34"/><rect x="${X - 6.6}" y="${Y - 6.6}" width="${4 * z + 13.2}" height="${3 * z + 13.2}" rx="9.600" fill="#f0d6a0"/><rect x="${X - 2}" y="${Y - 2}" width="${4 * z + 4}" height="${3 * z + 4}" rx="5" fill="#8a5c34"/><rect x="${X - 0.8}" y="${Y - 0.8}" width="${4 * z + 1.6}" height="${3 * z + 1.6}" rx="4" fill="#1f6f88"/>`;
+    for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) g += `<rect x="${X + i * z + 0.7}" y="${Y + j * z + 0.7}" width="${z - 1.4}" height="${z - 1.4}" rx="4" fill="${(i + j) & 1 ? "#2f8aa2" : "#2a8098"}"/>`;
+    g += halo(X + 1.5 * z, Y + 1.5 * z, 30, "#fff6b8", 0.9, 62) + `<rect x="${X + z + 0.5}" y="${Y + 0.5}" width="${z - 1}" height="${3 * z - 1}" rx="7" fill="#fff6c8" opacity=".5"/><rect x="${X + z + 0.5}" y="${Y + 0.5}" width="${z - 1}" height="${3 * z - 1}" rx="7" fill="none" stroke="#fffbe0" stroke-width="2"/>`;
+    G2.forEach((l, j) => l.forEach((n, i) => (g += p(n, X + i * z + (n === 2 ? -0.5 : 1.5), Y + j * z + (n === 2 ? -0.5 : 1.5), z - (n === 2 ? -1 : 3)))));
+    const bateau = `<g transform="translate(92 48)"><path d="M0 -4V-40" stroke="#7a4a2a" stroke-width="2.400" stroke-linecap="round"/><path d="M1 -40Q8 -43 13 -39Q9 -37 13 -34Q7 -36 1 -34Z" fill="#f07058"/><path d="M-15 -33H16Q21 -22 13 -9H-17Q-10 -20 -15 -33Z" fill="#fbf0d2" stroke="#a8784a" stroke-width="1"/><path d="M-9 -26Q-3 -26 1 -21Q5 -26 11 -26Q8 -20 3 -19L1.500 -13L-1 -19Q-6 -20 -9 -26Z" fill="#4a62b4"/><path d="M-27 -10Q0 -3 28 -11Q26 1 18 7H-18Q-26 1 -27 -10Z" fill="#a86a3a" stroke="#6b3f22" stroke-width="1.200"/><path d="M-26 -7Q0 0 27 -8L26.500 -5Q0 3 -25.500 -4Z" fill="#2f8c9c"/><rect x="12" y="-16" width="13" height="8" rx="1.500" fill="#c98a52"/><rect x="10.500" y="-18" width="16" height="3.200" rx="1.600" fill="#2f7c92"/><circle cx="18.500" cy="-11.500" r="1.900" fill="#ffe9a0"/></g>`;
+    return fiche({
+      ciel: ["#8cc4ee", "#c9dcec", "#ffe6c8"], sol: ["#2c7a92", "#f2dfae"], y: 176, nuit: "#0a4660", jour: "#e8fff4", grain: 0.35,
+      defs: G("eu", [[0, "#8fe8e0"], [0.35, "#4fc4cc"], [1, "#1f7f9c"]]),
+      loin: `<g fill="#fff" opacity=".85"><path d="M150 34q4-9 13-8q7-10 17-2q12-2 12 10z"/><path d="M12 30q3-7 10-6q6-7 13-1q9-1 9 7z"/></g>` + U(bateau),
+      horizon: `<path d="M0 49Q36 46 73 49T146 49T219 49T292 49V203H0Z" fill="url(#eu)"/><path d="M0 49Q36 46 73 49T146 49T219 49T292 49" fill="none" stroke="#fff" stroke-width="2.200"/><g fill="#fff" opacity=".16"><path d="M30 52L4 190H44L62 52ZM120 52L104 190H146L148 52ZM214 52L226 190H270L244 52Z"/></g><path d="M0 178Q70 160 146 174T292 168V203H0Z" fill="url(#so)"/>`,
+      milieu: `<g fill="none" stroke="#f0fffc" stroke-width="1.600" opacity=".85"><circle cx="139" cy="92" r="4.500"/><circle cx="131" cy="78" r="2.800"/><circle cx="141" cy="70" r="1.800"/></g>`,
+      heros: ombre(220, 199, 66, 5, 0.35) + g + `<svg x="146" y="39" width="140" height="140" viewBox="0 0 64 64" overflow="visible">${baleine}</svg>`,
+      devant: `<g fill="#fffbe0">${[[186, 104, 1], [224, 126, 0.8], [188, 168, 0.7], [226, 176, 0.9]].map(([x, y, k]) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 -7L1.800 -1.800 7 0 1.800 1.800 0 7 -1.800 1.800 -7 0 -1.800 -1.800Z"/>`).join("")}</g>`,
+    });
   };
   S._large = (v) => (LARGE = v);
   return S;
