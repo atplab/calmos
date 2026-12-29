@@ -113,9 +113,9 @@
       E: 0.4167,
       tick() {
         const e = this.L,
-          A = typeof AC !== "undefined" ? AC : null;
+          A = typeof AM !== "undefined" ? AM : null;
         if (!e || !A) return;
-        for (this.t < A.currentTime && (this.t = A.currentTime + 0.12); this.t < A.currentTime + 0.5;) {
+        for (this.t < A.currentTime && (this.t = A.currentTime + 0.2); this.t < A.currentTime + 0.9;) {
           const p = this.s,
             bar = p >> 3,
             k = p & 7,

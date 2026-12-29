@@ -153,7 +153,7 @@
         nv: 1.29,
         E: 0.3125,
         pz(e, t, a, s, n) {
-          const o = AC,
+          const o = AM,
             i = o.createOscillator(),
             r = o.createGain(),
             l = o.createBiquadFilter();
@@ -171,7 +171,7 @@
           i.stop(t + a + 0.05);
         },
         gl(e, t, a, s, n) {
-          const o = AC;
+          const o = AM;
           [
             [1, 1, a + 0.5],
             [2.76, 0.08, 0.3],
@@ -191,8 +191,8 @@
         },
         tok() {},
         kk(t, v, d) {
-          const o = AC.createOscillator(),
-            g = AC.createGain();
+          const o = AM.createOscillator(),
+            g = AM.createGain();
           o.type = "sine";
           o.frequency.setValueAtTime(95, t);
           o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
@@ -205,15 +205,15 @@
           o.stop(t + 0.4);
         },
         build() {
-          const A = typeof AC !== "undefined" ? AC : null;
-          if (!A || typeof mg === "undefined" || !mg || this.L) return;
+          const A = typeof AM !== "undefined" ? AM : null;
+          if (!A || typeof mgm === "undefined" || !mgm || this.L) return;
           const out = A.createGain();
           out.gain.value = 0;
           const lp = A.createBiquadFilter();
           lp.type = "lowpass";
           lp.frequency.value = 4500;
           lp.connect(out);
-          out.connect(mg);
+          out.connect(mgm);
           const bus = A.createGain();
           bus.connect(lp);
           [
@@ -274,7 +274,7 @@
           this.L = { out, bus, dry, M: {} };
         },
         hh(t, v, d) {
-          const A = AC;
+          const A = AM;
           if (!this.NB) {
             const n = A.createBuffer(1, A.sampleRate * 0.3, A.sampleRate),
               c = n.getChannelData(0);
@@ -297,7 +297,7 @@
           o.stop(t + 0.1);
         },
         ep(fq, t, d, v, dst) {
-          const A = AC,
+          const A = AM,
             f = A.createBiquadFilter(),
             g = A.createGain();
           f.type = "lowpass";
@@ -393,9 +393,9 @@
         MO: ["a1", "a2", "a3", "a4", "a1", "a2", "a3", "a5", "b1", "b2", "b3", "b4", "a1", "a2", "a3", "a6"],
         tick() {
           const e = this.L,
-            A = typeof AC !== "undefined" ? AC : null;
+            A = typeof AM !== "undefined" ? AM : null;
           if (!e || !A) return;
-          for (this.t < A.currentTime && (this.t = A.currentTime + 0.12); this.t < A.currentTime + 0.5;) {
+          for (this.t < A.currentTime && (this.t = A.currentTime + 0.2); this.t < A.currentTime + 0.9;) {
             const p = this.s,
               bar = p >> 3,
               k = p & 7,

@@ -113,10 +113,10 @@ var aqMT = {
   },
   peut() {
     return (
-      typeof AC !== "undefined" &&
-      !!AC &&
-      typeof mg !== "undefined" &&
-      !!mg &&
+      typeof AM !== "undefined" &&
+      !!AM &&
+      typeof mgm !== "undefined" &&
+      !!mgm &&
       prefs().music &&
       !window.ZNON &&
       !(typeof PLK !== "undefined" && PLK && !PLPA) &&
@@ -134,7 +134,7 @@ var aqMT = {
       let ab = this.Z[id];
       if (!ab) ab = await this.octets(id);
       if (!ab) throw 0;
-      const buf = await new Promise((ok, ko) => AC.decodeAudioData(ab.slice(0), ok, ko));
+      const buf = await new Promise((ok, ko) => AM.decodeAudioData(ab.slice(0), ok, ko));
       /* un seul morceau en mémoire : on garde celui qui joue */
       Object.keys(this.B).forEach((k) => k !== id && this.B[k] && k !== this.cur && delete this.B[k]);
       this.B[id] = buf;
@@ -240,14 +240,14 @@ var aqMT = {
   },
   sortie() {
     if (!this.out) {
-      this.out = AC.createGain();
+      this.out = AM.createGain();
       this.out.gain.value = 0;
-      this.out.connect(mg);
+      this.out.connect(mgm);
     }
     return this.out;
   },
   jouer(id, buf) {
-    const A = AC,
+    const A = AM,
       o = this.sortie(),
       m = this.monde(),
       av = this.src,
@@ -276,7 +276,7 @@ var aqMT = {
     if (!x) return;
     this.src = null;
     try {
-      const t = AC.currentTime;
+      const t = AM.currentTime;
       this.P[x.id] = { p: Math.max(0, t - x.t0) % x.d, t: Date.now() };
       x.g.gain.cancelScheduledValues(t);
       x.g.gain.setValueAtTime(x.g.gain.value, t);
@@ -287,7 +287,7 @@ var aqMT = {
   /* où en est la musique qu'on entend : [nom, seconde], ou null (les pétales de Sakura tombent sur ses notes) */
   ou() {
     const x = this.src;
-    return x && this.on && AC.currentTime > x.t0 ? [x.id, (AC.currentTime - x.t0) % x.d] : null;
+    return x && this.on && AM.currentTime > x.t0 ? [x.id, (AM.currentTime - x.t0) % x.d] : null;
   },
   /* appelée à l'ouverture et au changement d'aquarium, en sortant, et toutes les secondes */
   maj() {
@@ -310,7 +310,7 @@ var aqMT = {
     clearTimeout(this.libre);
     this.libre = 0;
     const id = this.theme();
-    if (typeof AC === "undefined" || !AC) return;
+    if (typeof AM === "undefined" || !AM) return;
     if ((this.ko[id] || 0) > 2) return this.etat(!1);
     const
       buf = this.B[id];
@@ -327,7 +327,7 @@ var aqMT = {
   etat(veut) {
     const on = !!(veut && this.src && this.peut());
     if (this.out) {
-      const t = AC.currentTime;
+      const t = AM.currentTime;
       this.out.gain.cancelScheduledValues(t);
       this.out.gain.setTargetAtTime(on ? 0.9 : 0, t, on ? 0.5 : 0.35);
     }
@@ -341,7 +341,7 @@ var aqMT = {
       !on && !this.bloqueNoel() && this.dedans() && typeof xmMu === "object" && xmMu.want && !xmMu.on && xmMus(!0);
     } catch (e) {}
     try {
-      typeof apply === "function" && typeof AC !== "undefined" && AC && apply();
+      typeof apply === "function" && typeof AM !== "undefined" && AM && apply();
     } catch (e) {}
   },
   /* en mode Noël, la musique de Noël ne joue pas dans l'aquarium (sauf si notre fichier ne se lit pas) */

@@ -3,7 +3,7 @@ var bsMu = {
   L: null,
   T: 0,
   build() {
-    const a = typeof AC !== "undefined" ? AC : null;
+    const a = typeof AM !== "undefined" ? AM : null;
     if (!a || typeof music === "undefined" || !music || this.L) return;
     const out = a.createGain();
     out.gain.value = 0;

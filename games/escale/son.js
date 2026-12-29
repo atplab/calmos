@@ -6,7 +6,7 @@ const SON = {
   demarrer() {
     if (this.ac) { this.ac.resume(); return; }
     const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
-    this.ac = new A(); this.gros = this.ac.createGain(); this.gros.gain.value = 0; this.gros.connect(this.ac.destination); this.regler(2);
+    this.ac = new A({ latencyHint: SONLAT.mus }); this.gros = this.ac.createGain(); this.gros.gain.value = 0; this.gros.connect(this.ac.destination); this.regler(2);
   },
   regler(t = .6, k = 1) {
     MUS.fondre(t, this.coupe ? 0 : this.vol * k); if (!this.ac) return; const n = this.ac.currentTime, g = this.gros.gain;

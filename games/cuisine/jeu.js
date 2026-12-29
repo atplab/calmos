@@ -1379,12 +1379,12 @@ var kzMu = {
   },
   mf: (e) => 440 * Math.pow(2, (e - 69) / 12),
   build() {
-    const e = void 0 !== AC ? AC : null;
-    if (!e || void 0 === mg || !mg || this.L) return;
+    const e = void 0 !== AM ? AM : null;
+    if (!e || void 0 === mgm || !mgm || this.L) return;
     const t = e.createGain();
     t.gain.value = 0;
     const a = e.createBiquadFilter();
-    ((a.type = "lowpass"), (a.frequency.value = 5200), (a.Q.value = 0.3), a.connect(t), t.connect(mg));
+    ((a.type = "lowpass"), (a.frequency.value = 5200), (a.Q.value = 0.3), a.connect(t), t.connect(mgm));
     const s = e.createDelay(1),
       n = e.createGain(),
       o = e.createBiquadFilter(),
@@ -1423,7 +1423,7 @@ var kzMu = {
       e.gain.exponentialRampToValueAtTime(1e-4, t + n));
   },
   vib(e, t, a, s, n) {
-    const o = AC;
+    const o = AM;
     [
       [1, 1],
       [1.004, 0.6],
@@ -1441,7 +1441,7 @@ var kzMu = {
     });
   },
   ep(e, t, a, s, n) {
-    const o = AC;
+    const o = AM;
     [
       [1, 1],
       [2, 0.25],
@@ -1459,7 +1459,7 @@ var kzMu = {
     });
   },
   bass(e, t, a, s, n) {
-    const o = AC,
+    const o = AM,
       i = o.createOscillator(),
       r = o.createGain(),
       l = o.createBiquadFilter();
@@ -1475,7 +1475,7 @@ var kzMu = {
       i.stop(t + a + 0.05));
   },
   fl(e, t, a, s, n) {
-    const o = AC,
+    const o = AM,
       i = o.createOscillator(),
       r = o.createGain(),
       l = o.createOscillator(),
@@ -1498,7 +1498,7 @@ var kzMu = {
       l.stop(t + a + 0.3));
   },
   talk(e, t) {
-    const a = AC,
+    const a = AM,
       s = 2 + Math.floor(4 * Math.random()),
       n = 150 + 120 * Math.random(),
       o = a.createStereoPanner ? a.createStereoPanner() : null;
@@ -1528,7 +1528,7 @@ var kzMu = {
     }
   },
   clink(e, t, a = 0.012) {
-    const s = AC,
+    const s = AM,
       n = 2300 + 1500 * Math.random();
     [
       [1, 1],
@@ -1547,7 +1547,7 @@ var kzMu = {
   },
   ding(e, t) {
     [1318.5, 1760].forEach((a, s) => {
-      const n = AC,
+      const n = AM,
         o = n.createOscillator(),
         i = n.createGain();
       ((o.type = "sine"),
@@ -1576,7 +1576,7 @@ var kzMu = {
         (this.clink(e, a.amb, 0.02), this.clink(e + 0.09, a.amb, 0.02)));
   },
   clav(e, t, a, s, n) {
-    const o = AC,
+    const o = AM,
       i = o.createOscillator(),
       r = o.createGain(),
       l = o.createBiquadFilter();
@@ -1593,7 +1593,7 @@ var kzMu = {
       i.stop(t + a + 0.05));
   },
   brass(e, t, a, s, n) {
-    const o = AC,
+    const o = AM,
       i = o.createBiquadFilter(),
       r = o.createGain();
     ((i.type = "lowpass"),
@@ -1612,7 +1612,7 @@ var kzMu = {
       }));
   },
   sax(e, t, a, s, n) {
-    const o = AC,
+    const o = AM,
       i = o.createBiquadFilter(),
       r = o.createGain(),
       l = o.createOscillator(),
@@ -1629,7 +1629,7 @@ var kzMu = {
       l.connect(c),
       r.gain.setValueAtTime(1e-4, t),
       r.gain.exponentialRampToValueAtTime(s, t + 0.035),
-      r.gain.setValueAtTime(0.85 * s, t + Math.max(0.05, a - 0.05)),
+      r.gain.linearRampToValueAtTime(0.85 * s, t + Math.max(0.05, a - 0.05)),
       r.gain.exponentialRampToValueAtTime(1e-4, t + a + 0.1),
       [
         ["sawtooth", 1, 1],
@@ -1650,7 +1650,7 @@ var kzMu = {
       l.stop(t + a + 0.15));
   },
   koto(e, t, a, s) {
-    const n = AC;
+    const n = AM;
     [
       [1, 1, 0.6],
       [2, 0.35, 0.3],
@@ -1669,7 +1669,7 @@ var kzMu = {
     });
   },
   kick(e, t) {
-    const a = AC,
+    const a = AM,
       s = a.createOscillator(),
       n = a.createGain();
     ((s.type = "sine"),
@@ -1682,7 +1682,7 @@ var kzMu = {
       s.stop(e + 0.25));
   },
   plop(e, t) {
-    const a = AC,
+    const a = AM,
       s = a.createOscillator(),
       n = a.createGain(),
       o = 500 + 400 * Math.random();
@@ -1697,7 +1697,7 @@ var kzMu = {
   },
   owl(e, t) {
     [0, 0.5, 0.75].forEach((a, s) => {
-      const n = AC,
+      const n = AM,
         o = n.createOscillator(),
         i = n.createGain(),
         r = s ? 360 : 380;
@@ -1714,7 +1714,7 @@ var kzMu = {
     });
   },
   tok(e, t, a, s = 1100) {
-    const n = AC,
+    const n = AM,
       o = n.createOscillator(),
       i = n.createGain();
     ((o.type = "sine"),
@@ -1728,11 +1728,11 @@ var kzMu = {
   },
   style(e) {
     const t = "fe" === e ? "fe" : "p2" === e ? "p2" : "pe" === e ? "pe" : 2 === e ? "su" : e ? "hd" : "bu";
-    t !== this.k && ((this.k = t), (this.s = 0), (this.t = 0), this.vol(prefs().music));
+    t !== this.k && ((this.k = t), (this.s = 0), this.vol(prefs().music));
   },
   nb() {
     if (!this._nb) {
-      const A = AC,
+      const A = AM,
         b = A.createBuffer(1, A.sampleRate, A.sampleRate),
         x = b.getChannelData(0);
       for (let i = 0; i < x.length; i++) x[i] = 2 * Math.random() - 1;
@@ -1741,7 +1741,7 @@ var kzMu = {
     return this._nb;
   },
   xiao(f, t, d, g, out) {
-    const A = AC,
+    const A = AM,
       o = A.createOscillator(),
       o3 = A.createOscillator(),
       m3 = A.createGain(),
@@ -1776,7 +1776,7 @@ var kzMu = {
     });
   },
   erhu(f, t, d, g, out) {
-    const A = AC,
+    const A = AM,
       G = A.createGain(),
       lp = A.createBiquadFilter(),
       v = A.createOscillator(),
@@ -1814,7 +1814,7 @@ var kzMu = {
     v.stop(t + d + 0.5);
   },
   zheng(f, t, a, out, rs = 1) {
-    const A = AC,
+    const A = AM,
       lp = A.createBiquadFilter();
     lp.type = "lowpass";
     lp.frequency.value = 2600;
@@ -1840,7 +1840,7 @@ var kzMu = {
     for (let k = 0; k < 7; k++) this.zheng(f, t + 0.075 * k, a * (1 - 0.1 * k), out, 0.3);
   },
   guqin(f, t, g, out) {
-    const A = AC,
+    const A = AM,
       lp = A.createBiquadFilter();
     lp.type = "lowpass";
     lp.frequency.value = 700;
@@ -1862,7 +1862,7 @@ var kzMu = {
     });
   },
   yq(f, t, g, out) {
-    const A = AC;
+    const A = AM;
     [1, 2.01].forEach((m, k) => {
       const o = A.createOscillator(),
         c = A.createGain();
@@ -1876,7 +1876,7 @@ var kzMu = {
     });
   },
   drum(t, g, out) {
-    const A = AC,
+    const A = AM,
       o = A.createOscillator(),
       G = A.createGain(),
       lp = A.createBiquadFilter();
@@ -1893,7 +1893,7 @@ var kzMu = {
     o.stop(t + 0.7);
   },
   bell(f, t, g, out) {
-    const A = AC;
+    const A = AM;
     [
       [1, 1],
       [2.4, 0.4],
@@ -1912,13 +1912,13 @@ var kzMu = {
   },
   tick() {
     const e = this.L,
-      t = void 0 !== AC ? AC : null;
+      t = void 0 !== AM ? AM : null;
     if (!e || !t) return;
-    this.t < t.currentTime && (this.t = t.currentTime + 0.12);
+    this.t < t.currentTime && (this.t = t.currentTime + 0.2);
     const a = this.SG[this.k],
       s = a.E,
       n = a.n || 8;
-    for (; this.t < t.currentTime + 0.5;) {
+    for (; this.t < t.currentTime + 0.9;) {
       const t = this.s,
         o = Math.floor(t / n) % 8,
         i = t % n,
@@ -2022,15 +2022,15 @@ var kzMu = {
   loop() {
     (clearTimeout(this.T),
       this.on &&
-        (!this.L && void 0 !== AC && AC && (this.build(), apply()),
+        (!this.L && void 0 !== AM && AM && (this.build(), apply()),
         this.L && !document.hidden && prefs().music && this.tick(),
         (this.T = setTimeout(() => this.loop(), 110))));
   },
   vol(e) {
     this.L &&
-      void 0 !== AC &&
-      AC &&
-      this.L.out.gain.setTargetAtTime(e && this.on ? { bu: 0.96, hd: 0.7, su: 0.8, pe: 1.03, p2: 1.21, fe: 1.9 }[this.k] || 0.9 : 0, AC.currentTime, 0.6);
+      void 0 !== AM &&
+      AM &&
+      this.L.out.gain.setTargetAtTime(e && this.on ? { bu: 0.96, hd: 0.7, su: 0.8, pe: 1.03, p2: 1.21, fe: 1.9 }[this.k] || 0.9 : 0, AM.currentTime, 0.6);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -2038,7 +2038,7 @@ var kzMu = {
       e
         ? (Date.now() - (this.off || 0) > 45e3 && ((this.s = 0), (this.t = 0)), this.build(), this.loop())
         : (clearTimeout(this.T), (this.off = Date.now())),
-      void 0 !== AC && AC && void 0 !== music && music && apply());
+      void 0 !== AM && AM && void 0 !== music && music && apply());
   },
 };
 function kzMus(e) {

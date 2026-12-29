@@ -2,7 +2,7 @@
   if (typeof aqMu !== "object") return;
   Object.assign(aqMu, {
     kk(t, v) {
-      const A = AC,
+      const A = AM,
         o = A.createOscillator(),
         g = A.createGain();
       o.type = "sine";
@@ -18,7 +18,7 @@
     },
     nzb() {
       if (!this.NB2) {
-        const A = AC,
+        const A = AM,
           n = A.createBuffer(1, A.sampleRate * 0.4, A.sampleRate),
           c = n.getChannelData(0);
         for (let k = 0; k < c.length; k++) c[k] = Math.random() * 2 - 1;
@@ -27,7 +27,7 @@
       return this.NB2;
     },
     hx(t, v, f, d, q) {
-      const A = AC,
+      const A = AM,
         o = A.createBufferSource(),
         fl = A.createBiquadFilter(),
         g = A.createGain();
@@ -45,7 +45,7 @@
       o.stop(t + d + 0.03);
     },
     sb(f, t, d, v) {
-      const A = AC,
+      const A = AM,
         o = A.createOscillator(),
         o2 = A.createOscillator(),
         lp = A.createBiquadFilter(),
@@ -58,7 +58,7 @@
       lp.frequency.value = 420;
       g.gain.setValueAtTime(1e-4, t);
       g.gain.linearRampToValueAtTime(v, t + 0.02);
-      g.gain.setValueAtTime(v * 0.8, t + d * 0.6);
+      g.gain.linearRampToValueAtTime(v * 0.8, t + d * 0.6);
       g.gain.exponentialRampToValueAtTime(1e-4, t + d);
       const g2 = A.createGain();
       g2.gain.value = 0.25;
@@ -74,9 +74,9 @@
     },
     tick() {
       const e = this.L,
-        A = typeof AC !== "undefined" ? AC : null;
+        A = typeof AM !== "undefined" ? AM : null;
       if (!e || !A) return;
-      for (this.t < A.currentTime && (this.t = A.currentTime + 0.12); this.t < A.currentTime + 0.5;) {
+      for (this.t < A.currentTime && (this.t = A.currentTime + 0.2); this.t < A.currentTime + 0.9;) {
         const s = this.s,
           b = s >> 3,
           k = 7 & s,

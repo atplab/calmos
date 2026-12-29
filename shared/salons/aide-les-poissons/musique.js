@@ -248,7 +248,7 @@ window.APLM = (() => {
             .then(
               (b) =>
                 new Promise((ok, ko) => {
-                  const q = AC.decodeAudioData(b, ok, ko);
+                  const q = AM.decodeAudioData(b, ok, ko);
                   q && q.catch && q.catch(() => {});
                 }),
             )
@@ -282,7 +282,7 @@ window.APLM = (() => {
       fin: 0, // arrêt en attente
       file: [],
       build() {
-        const a = AC,
+        const a = AM,
           out = a.createGain(),
           bus = a.createGain(),
           cv = a.createConvolver(),
@@ -297,17 +297,17 @@ window.APLM = (() => {
         bus.connect(cv);
         cv.connect(wet);
         wet.connect(out);
-        out.connect(mg);
+        out.connect(mgm);
         this.L = { out, bus };
       },
       /* une séance d'écoute = un gain à elle : à l'arrêt elle s'éteint d'un bloc, jamais deux séances mêlées */
       seance() {
-        const g = AC.createGain(),
+        const g = AM.createGain(),
           Z = { g, src: new Set(), cotes: new Map(), neuf: 1 };
         g.connect(this.L.bus);
         for (const i of ["cordes", "souffle"]) {
-          const f = AC.createBiquadFilter(),
-            v = AC.createGain();
+          const f = AM.createBiquadFilter(),
+            v = AM.createGain();
           f.type = "lowpass";
           f.Q.value = -3;
           f.frequency.value = 1900;
@@ -323,13 +323,13 @@ window.APLM = (() => {
         this.S = null;
         this.file = [];
         if (!Z) return;
-        const n = AC.currentTime;
+        const n = AM.currentTime;
         Z.g.gain.setTargetAtTime(0, n, 0.16);
         Z.src.forEach((s) => s.stop(n + 0.7));
         setTimeout(() => Z.g.disconnect(), 1500);
       },
       pan(c, vers) {
-        const p = AC.createStereoPanner ? AC.createStereoPanner() : AC.createGain();
+        const p = AM.createStereoPanner ? AM.createStereoPanner() : AM.createGain();
         p.pan && (p.pan.value = c);
         p.connect(vers);
         return p;
@@ -341,7 +341,7 @@ window.APLM = (() => {
         return Z.cotes.get(k);
       },
       source(i, x, cents) {
-        const s = AC.createBufferSource(),
+        const s = AM.createBufferSource(),
           G = choisir(i, x);
         s.buffer = SONS[OU[i]];
         s.playbackRate.value = 2 ** ((x - G[0] + cents / 100) / 12);
@@ -351,11 +351,11 @@ window.APLM = (() => {
       /* une note de devant */
       jouer(e) {
         const Z = this.S,
-          t = Math.max(e.T, AC.currentTime),
+          t = Math.max(e.T, AM.currentTime),
           [s, G] = this.source(e.i, e.n, 0),
           ta = s.playbackRate.value,
-          g = AC.createGain(),
-          f = AC.createBiquadFilter(),
+          g = AM.createGain(),
+          f = AM.createBiquadFilter(),
           v = e.v * NI[e.i],
           lie = CHANTE[e.i] && e.l,
           saut = lie ? 0.09 : 0,
@@ -386,9 +386,9 @@ window.APLM = (() => {
       tenir(e, i) {
         const Z = this.S,
           fin = e.T + e.d,
-          t = Math.max(e.T - 0.12, AC.currentTime),
+          t = Math.max(e.T - 0.12, AM.currentTime),
           [s, G] = this.source(i, e.n, (((e.n * 7 + e.k * 5) % 7) - 3) * 1.1),
-          g = AC.createGain(),
+          g = AM.createGain(),
           l = G[2] - G[1],
           v = NI[i] * (e.k ? 1 : 1.15) * (e.n > 64 ? 0.8 : 1),
           a = i === "cordes" ? 0.55 : 0.85;
@@ -405,7 +405,7 @@ window.APLM = (() => {
         s.onended = () => (Z.src.delete(s), g.disconnect());
       },
       tick() {
-        const n = AC.currentTime,
+        const n = AM.currentTime,
           loin = document.hidden ? 2.4 : 0.8; // appli en arrière-plan : les minuteries sont ralenties, on prévoit plus loin
         /* première mesure, ou retour après une pause : nouvelle séance à la mesure prévue, sans rattraper les notes manquées */
         if (!this.S || this.nx < n + 0.02) {
@@ -446,7 +446,7 @@ window.APLM = (() => {
         clearTimeout(this.T);
         if (!this.on) return;
         /* le contexte audio n'existe qu'après un premier toucher ; les sons ne sont lus que si la musique est permise */
-        if (void 0 !== AC && AC && void 0 !== mg && mg && prefs().music) {
+        if (void 0 !== AM && AM && void 0 !== mgm && mgm && prefs().music) {
           if (!pret(id)) this.lire();
           else if (!document.hidden || bgOn()) {
             this.L || (this.build(), this.vol(!0));
@@ -464,8 +464,8 @@ window.APLM = (() => {
         );
       },
       vol(e) {
-        if (!this.L || void 0 === AC || !AC || (e && this.fin)) return;
-        this.L.out.gain.setTargetAtTime(e && this.on ? NV[id] : 0, AC.currentTime, e ? (this.on ? 0.02 : 0.25) : 0.08);
+        if (!this.L || void 0 === AM || !AM || (e && this.fin)) return;
+        this.L.out.gain.setTargetAtTime(e && this.on ? NV[id] : 0, AM.currentTime, e ? (this.on ? 0.02 : 0.25) : 0.08);
       },
       set(e) {
         if ((e = !!e) === this.on) return;

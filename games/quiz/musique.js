@@ -113,7 +113,7 @@ var qzMu = {
     lp.frequency.exponentialRampToValueAtTime(f * (mute ? 2 : 3.5), t + d);
     g.gain.setValueAtTime(1e-4, t);
     g.gain.exponentialRampToValueAtTime(v, t + 0.035);
-    g.gain.setValueAtTime(v * 0.8, t + Math.max(0.05, d - 0.06));
+    g.gain.linearRampToValueAtTime(v * 0.8, t + Math.max(0.05, d - 0.06));
     g.gain.exponentialRampToValueAtTime(1e-4, t + d + 0.12);
     lp.connect(g);
     g.connect(o);
@@ -318,8 +318,8 @@ var qzMu = {
     this.osc(a, o, t + 0.21, "sine", this.mf(F[3] + 24), 0.9, 0.018, 0.004);
   },
   build() {
-    const a = void 0 !== AC ? AC : null;
-    if (!a || void 0 === mg || !mg || this.L) return;
+    const a = void 0 !== AM ? AM : null;
+    if (!a || void 0 === mgm || !mgm || this.L) return;
     const out = a.createGain(),
       cp = a.createDynamicsCompressor(),
       bus = a.createGain(),
@@ -347,14 +347,14 @@ var qzMu = {
     lp.frequency.value = 3800;
     cp.connect(lp);
     lp.connect(out);
-    out.connect(mg);
+    out.connect(mgm);
     this.L = { out, bus };
   },
   joue() {
-    return !!(this.on && this.L && void 0 !== AC && AC && prefs().music && (!document.hidden || bgOn()));
+    return !!(this.on && this.L && void 0 !== AM && AM && prefs().music && (!document.hidden || bgOn()));
   },
   tick() {
-    const a = AC,
+    const a = AM,
       n = a.currentTime;
     if (n < this.pz) return;
     this.nx < n + 0.05 && (this.nx = n + 0.12);
@@ -364,15 +364,25 @@ var qzMu = {
   rep(ok) {
     this.lv = ok ? Math.min(3, this.lv + 1) : 0;
     if (!this.joue()) return !1;
+    /* la réponse suit le doigt : sortie des effets, avec la même douceur que la musique */
     const a = AC;
-    ok ? this.bonne(a, this.L.bus, a.currentTime + 0.02) : this.faux(a, this.L.bus, a.currentTime + 0.02);
+    if (!this.R) {
+      const lp = a.createBiquadFilter();
+      this.R = a.createGain();
+      this.R.gain.value = 0.79;
+      lp.type = "lowpass";
+      lp.frequency.value = 3800;
+      this.R.connect(lp);
+      lp.connect(mg);
+    }
+    ok ? this.bonne(a, this.R, a.currentTime + 0.02) : this.faux(a, this.R, a.currentTime + 0.02);
     return !0;
   },
   /* écran de bravo : final, puis la boucle reprend doucement au niveau de base */
   fin() {
     this.lv = 0;
     if (!this.joue()) return;
-    const a = AC,
+    const a = AM,
       t = Math.max(a.currentTime + 0.05, this.nx);
     /* final plus discret que la boucle d'avant, pour rester calme */
     const g = a.createGain();
@@ -386,12 +396,12 @@ var qzMu = {
   loop() {
     (clearTimeout(this.T),
       this.on &&
-        (!this.L && void 0 !== AC && AC && (this.build(), apply()),
+        (!this.L && void 0 !== AM && AM && (this.build(), apply()),
         this.joue() && this.tick(),
         (this.T = setTimeout(() => this.loop(), 110))));
   },
   vol(e) {
-    this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(e && this.on ? 0.79 : 0, AC.currentTime, e && this.on ? 0.6 : 0.08);
+    this.L && void 0 !== AM && AM && this.L.out.gain.setTargetAtTime(e && this.on ? 0.79 : 0, AM.currentTime, e && this.on ? 0.6 : 0.08);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -400,7 +410,7 @@ var qzMu = {
         ? /* on garde nx : au retour au salon (arrêt puis reprise aussitôt), la boucle repart après les notes déjà prévues, sans les jouer en double */
           (Date.now() - (this.off || 0) > 45e3 && ((this.k = 0), (this.lv = 0), (this.nx = 0)), this.build(), this.loop())
         : (clearTimeout(this.T), (this.off = Date.now())),
-      void 0 !== AC && AC && void 0 !== music && music && apply());
+      void 0 !== AM && AM && void 0 !== music && music && apply());
   },
 };
 function qzMus(e) {

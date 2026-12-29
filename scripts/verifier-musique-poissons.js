@@ -11,7 +11,7 @@ const AC = { get currentTime() { return now; }, sampleRate: 48000, createGain: n
   decodeAudioData: (b, o, k) => (b.ok ? o({ duration: 60, nom: b.nom }) : k(Error("illisible"))),
   createBufferSource: () => Object.assign(node(), { start(t, o) { this.t = t; this.o = o; J.push(this); }, stop(t) { this.fin = t; Q.push({ t: Math.max(t, now), f: () => this.onended && this.onended(), id: ++id }); } }) };
 const pf = { music: true }, doc = { hidden: false }, boite = new Map();
-const ctx = { PLK: null, PLPA: false, AC: undefined, mg: undefined, prefs: () => pf, bgOn: () => false, apply: () => applis++, document: doc, Math, Date: { now: () => now * 1000 }, console, Promise, Map, Set, Float32Array, Error,
+const ctx = { PLK: null, PLPA: false, AM: undefined, mgm: undefined, prefs: () => pf, bgOn: () => false, apply: () => applis++, document: doc, Math, Date: { now: () => now * 1000 }, console, Promise, Map, Set, Float32Array, Error,
   setTimeout: (f, ms) => (Q.push({ t: now + ms / 1000, f, id: ++id }), id), clearTimeout: (i) => (Q = Q.filter((q) => q.id !== i)),
   fetch: async (u) => { lus.push(u); if (panne) throw Error("hors ligne"); const f = u.split("?")[0]; ok(fs.existsSync(path.join(R, f)), "fichier présent : " + f); const r = { ok: true, arrayBuffer: async () => ({ ok: 1, nom: f }), clone: () => r }; return r; },
   caches: { open: async (n) => (ok(n === "apl-sons-1", "bon cache"), { match: async (u) => boite.get(u), put: async (u, r) => boite.set(u, r), keys: async () => [...boite.keys()].map((url) => ({ url: "https://x/" + url, k: url })), delete: async (k) => boite.delete(k.k) }) } };
@@ -46,7 +46,7 @@ const vivantes = () => J.filter((s) => s.t <= now && s.fin > now);
   const [t, tM] = M.tuyaux;
   /* avant le premier toucher : pas de contexte audio, rien ne casse, rien n'est lu */
   tM(true); await avance(1); ok(!lus.length && !J.length, "rien avant le premier toucher");
-  ctx.AC = AC; ctx.mg = node();
+  ctx.AM = AC; ctx.mgm = node();
   pf.music = false; await avance(1); ok(!lus.length, "musique coupée : aucun son lu");
   pf.music = true; await avance(1);
   ok(lus.length === 3 && ["fond", "vents", "tuyaux"].every((f) => lus.some((u) => u.includes("/" + f + ".ogg"))), "seulement les sons du jeu : " + lus);

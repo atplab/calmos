@@ -119,7 +119,7 @@ var aqMu = {
   ],
   mf: (e) => 440 * Math.pow(2, (e - 69) / 12),
   gl(e, t, a, s, n) {
-    const o = AC;
+    const o = AM;
     [
       [1, 1, a + 0.6],
       [2.76, 0.12, 0.3],
@@ -140,7 +140,7 @@ var aqMu = {
   },
   pad(i, pd, bs, len, P) {
     const e = this.L,
-      t = AC,
+      t = AM,
       f = t.createBiquadFilter();
     ((f.type = "lowpass"), (f.frequency.value = 1100), (f.Q.value = 0.4));
     const g = t.createGain();
@@ -175,7 +175,7 @@ var aqMu = {
       o.stop(i + len + 0.4));
   },
   pulse(i) {
-    const t = AC,
+    const t = AM,
       o = t.createOscillator(),
       g = t.createGain();
     ((o.type = "sine"),
@@ -191,9 +191,9 @@ var aqMu = {
   },
   tick() {
     const e = this.L,
-      t = void 0 !== AC ? AC : null;
+      t = void 0 !== AM ? AM : null;
     if (e && t)
-      for (this.t < t.currentTime && (this.t = t.currentTime + 0.12); this.t < t.currentTime + 0.5;) {
+      for (this.t < t.currentTime && (this.t = t.currentTime + 0.2); this.t < t.currentTime + 0.9;) {
         const s = this.s,
           b = s >> 3,
           k = 7 & s,
@@ -226,10 +226,10 @@ var aqMu = {
       }
   },
   build() {
-    const e = void 0 !== AC ? AC : null;
-    if (!e || void 0 === mg || !mg || this.L) return;
+    const e = void 0 !== AM ? AM : null;
+    if (!e || void 0 === mgm || !mgm || this.L) return;
     const t = e.createGain();
-    ((t.gain.value = 0), t.connect(mg));
+    ((t.gain.value = 0), t.connect(mgm));
     const a = e.createDelay(1.5);
     a.delayTime.value = 0.45;
     const s = e.createGain();
@@ -297,7 +297,7 @@ var aqMu = {
   },
   pip() {
     const e = this.L,
-      t = void 0 !== AC ? AC : null;
+      t = void 0 !== AM ? AM : null;
     if (!e || !t) return;
     const a = t.currentTime,
       s = t.createOscillator(),
@@ -439,15 +439,15 @@ var aqMu = {
   loop() {
     (clearTimeout(this.T),
       this.on &&
-        (!this.L && void 0 !== AC && AC && (this.build(), apply()),
+        (!this.L && void 0 !== AM && AM && (this.build(), apply()),
         this.L && (!document.hidden || bgOn()) && prefs().music && this.tick(),
         (this.T = setTimeout(() => this.loop(), 160))));
   },
   vol(e) {
     this.L &&
-      void 0 !== AC &&
-      AC &&
-      this.L.out.gain.setTargetAtTime(e && this.on ? 0.52 : 0, AC.currentTime, 1.4);
+      void 0 !== AM &&
+      AM &&
+      this.L.out.gain.setTargetAtTime(e && this.on ? 0.52 : 0, AM.currentTime, 1.4);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -455,17 +455,17 @@ var aqMu = {
       e
         ? (Date.now() - (this.off || 0) > 45e3 && ((this.s = 0), (this.t = 0)), this.build(), this.loop())
         : (clearTimeout(this.T), (this.off = Date.now())),
-      void 0 !== AC && AC && void 0 !== music && music && apply());
+      void 0 !== AM && AM && void 0 !== music && music && apply());
   },
 };
 /* retour dans l'app : repartir proprement (pas de notes en retard jouées d'un coup, volume remis net) */
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden || !aqMu.L || !AC) return;
+  if (document.hidden || !aqMu.L || !AM) return;
   try {
     aqMu.t = 0;
     const g = aqMu.L.out.gain;
-    g.cancelScheduledValues(AC.currentTime);
-    g.setValueAtTime(0, AC.currentTime);
-    g.setTargetAtTime(prefs().music && aqMu.on ? 0.9 : 0, AC.currentTime + 0.05, 0.6);
+    g.cancelScheduledValues(AM.currentTime);
+    g.setValueAtTime(0, AM.currentTime);
+    g.setTargetAtTime(prefs().music && aqMu.on ? 0.9 : 0, AM.currentTime + 0.05, 0.6);
   } catch (e) {}
 });

@@ -1,5 +1,7 @@
-let AC;
+let AC; // les effets : sortie rapide (mg)
 let mg;
+let AM; // les musiques : sortie à longs tampons (mgm), voir garde-son.js
+let mgm;
 let music;
 let PLK = null;
 let PLPA = !1;
@@ -35,12 +37,16 @@ function acFree() {
         if (bgOn()) return;
         (mg.gain.cancelScheduledValues(AC.currentTime),
           mg.gain.setTargetAtTime(0, AC.currentTime, 0.025),
+          mgm.gain.cancelScheduledValues(AM.currentTime),
+          mgm.gain.setTargetAtTime(0, AM.currentTime, 0.025),
           clearTimeout(window.__acT),
           (window.__acT = setTimeout(() => {
-            document.hidden && !bgOn() && AC.suspend();
-          }, 200)));
+            document.hidden && !bgOn() && (AC.suspend(), AM.suspend());
+          }, 400)));
       } else
-        (clearTimeout(window.__acT), "suspended" === AC.state ? AC.resume().then(apply, apply) : apply());
+        (clearTimeout(window.__acT),
+          "suspended" === AM.state && AM.resume().then(apply, apply),
+          "suspended" === AC.state ? AC.resume().then(apply, apply) : apply());
     } catch (e) {}
   }));
 const stMus = (k) => (on) => {

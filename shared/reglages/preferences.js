@@ -19,20 +19,28 @@ const prefs = () =>
   })());
 const savePrefs = () => st.set("set", prefs());
 function audio() {
-  if (AC) "suspended" === AC.state && AC.resume();
+  if (AC) ("suspended" === AC.state && AC.resume(), "suspended" === AM.state && AM.resume());
   else
     try {
-      ((AC = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "playback" })),
+      ((AC = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: SONLAT.fx })),
         (mg = AC.createGain()),
+        (mg.gain.value = prefs().vol / 100),
         mg.connect(AC.destination),
-        (music = AC.createGain()),
+        (AM = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: SONLAT.mus })),
+        (AM.__mus = 1),
+        (mgm = AM.createGain()),
+        (mgm.gain.value = prefs().vol / 100),
+        mgm.connect(AM.destination),
+        SONLAT.suivre(AC, "fx"),
+        SONLAT.suivre(AM, "mus"),
+        (music = AM.createGain()),
         (music.gain.value = 0),
-        music.connect(mg),
+        music.connect(mgm),
         [110, 165, 220, 277.2, 330].forEach((e, t) => {
-          const a = AC.createOscillator(),
-            s = AC.createGain(),
-            n = AC.createOscillator(),
-            o = AC.createGain();
+          const a = AM.createOscillator(),
+            s = AM.createGain(),
+            n = AM.createOscillator(),
+            o = AM.createGain();
           ((a.frequency.value = e),
             (s.gain.value = 0.05),
             (n.frequency.value = 0.06 + 0.03 * t),
@@ -53,8 +61,9 @@ function apply() {
     bgOn() && document.hidden ? acHold() : acFree();
   } catch (e) {}
   const e = prefs(),
-    t = AC.currentTime;
-  (mg.gain.setTargetAtTime(e.vol / 100, t, 0.1),
+    t = AM.currentTime;
+  (mg.gain.setTargetAtTime(e.vol / 100, AC.currentTime, 0.1),
+    mgm.gain.setTargetAtTime(e.vol / 100, t, 0.1),
     music.gain.setTargetAtTime(
       window.ZNON
         ? 0

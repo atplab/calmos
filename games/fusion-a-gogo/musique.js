@@ -51,12 +51,12 @@ var fgMu = {
   },
   mf: (e) => 440 * Math.pow(2, (e - 69) / 12),
   build() {
-    const A = void 0 !== AC ? AC : null;
-    if (!A || void 0 === mg || !mg || this.L) return;
+    const A = void 0 !== AM ? AM : null;
+    if (!A || void 0 === mgm || !mgm || this.L) return;
     const out = A.createGain();
     out.gain.value = 0;
     const lp = A.createBiquadFilter();
-    ((lp.type = "lowpass"), (lp.frequency.value = 4e3), lp.connect(out), out.connect(mg));
+    ((lp.type = "lowpass"), (lp.frequency.value = 4e3), lp.connect(out), out.connect(mgm));
     const echo = (t, fb) => {
         const d = A.createDelay(2),
           g = A.createGain(),
@@ -90,7 +90,7 @@ var fgMu = {
   },
   tone(f, t, a, dst, P) {
     /* P = [[multiple, gain relatif, durée, type], ...] */
-    const A = AC;
+    const A = AM;
     P.forEach(([m, g, d, ty]) => {
       const o = A.createOscillator(),
         G = A.createGain();
@@ -122,7 +122,7 @@ var fgMu = {
         : this.tone(f, t, a, b, [[1, 1, 0.6], [2, 0.35, 0.3], [4, 0.12, 0.1]]);
   },
   pad(f, t, d, a) {
-    const A = AC;
+    const A = AM;
     [-7, 7].forEach((dt) => {
       const o = A.createOscillator(),
         g = A.createGain();
@@ -139,7 +139,7 @@ var fgMu = {
     });
   },
   bass(f, t, d, a) {
-    const A = AC,
+    const A = AM,
       o = A.createOscillator(),
       g = A.createGain();
     ((o.type = "sine"),
@@ -153,7 +153,7 @@ var fgMu = {
       o.stop(t + d + 0.05));
   },
   shk(t, a) {
-    const A = AC,
+    const A = AM,
       s = A.createBufferSource(),
       f = A.createBiquadFilter(),
       g = A.createGain();
@@ -169,7 +169,7 @@ var fgMu = {
       s.stop(t + 0.1));
   },
   blip(t) {
-    const A = AC,
+    const A = AM,
       o = A.createOscillator(),
       g = A.createGain(),
       f = 500 + 500 * Math.random();
@@ -186,7 +186,7 @@ var fgMu = {
   },
   tick() {
     const L = this.L,
-      A = void 0 !== AC ? AC : null;
+      A = void 0 !== AM ? AM : null;
     if (!L || !A) return;
     const k = this.md(),
       V = this.V[k],
@@ -195,7 +195,7 @@ var fgMu = {
     (L.lp.frequency.setTargetAtTime(V.lp, A.currentTime, 0.5), L.snd.gain.setTargetAtTime(V.dl, A.currentTime, 0.5));
     /* échos calés sur le tempo (sinon les répétitions tombent à côté du temps) */
     this.ed && (this.ed[0].delayTime.setTargetAtTime(2 * E, A.currentTime, 0.2), this.ed[1].delayTime.setTargetAtTime(3 * E, A.currentTime, 0.2));
-    for (this.t < A.currentTime && (this.t = A.currentTime + 0.12); this.t < A.currentTime + 0.6; ) {
+    for (this.t < A.currentTime && (this.t = A.currentTime + 0.2); this.t < A.currentTime + 0.9; ) {
       const st = this.s,
         s = st % 16,
         [r, ch] = this.CH[(st >> 4) % 8],
@@ -219,13 +219,13 @@ var fgMu = {
   loop() {
     (clearTimeout(this.T),
       this.on &&
-        (!this.L && void 0 !== AC && AC && (this.build(), apply()),
+        (!this.L && void 0 !== AM && AM && (this.build(), apply()),
         this.nvm !== this.md() && ((this.nvm = this.md()), this.vol(prefs().music)),
         this.L && (!document.hidden || bgOn()) && prefs().music && this.tick(),
         (this.T = setTimeout(() => this.loop(), 120))));
   },
   vol(e) {
-    this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(e && this.on ? { e: 2, o: 1.55 }[this.md()] || 1.7 : 0, AC.currentTime, 1);
+    this.L && void 0 !== AM && AM && this.L.out.gain.setTargetAtTime(e && this.on ? { e: 2, o: 1.55 }[this.md()] || 1.7 : 0, AM.currentTime, 1);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -233,7 +233,7 @@ var fgMu = {
       e
         ? (Date.now() - (this.off || 0) > 45e3 && ((this.s = 0), (this.t = 0)), this.build(), this.loop())
         : (clearTimeout(this.T), (this.off = Date.now())),
-      void 0 !== AC && AC && void 0 !== music && music && apply());
+      void 0 !== AM && AM && void 0 !== music && music && apply());
   },
 };
 function fgMus(e) {

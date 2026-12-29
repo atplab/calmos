@@ -45,14 +45,14 @@ var cnlMu = {
     this.mu = Object.assign({}, this.mu, mu);
     this.rs = (graine | 0) || 1;
     this.mel = [];
-    this.N && this.N.os.forEach((o, i) => o.frequency.setValueAtTime(this.mf(this.base() + [-12, -5, 4][i]), AC.currentTime));
+    this.N && this.N.os.forEach((o, i) => o.frequency.setValueAtTime(this.mf(this.base() + [-12, -5, 4][i]), AM.currentTime));
   },
   build() {
-    const a = void 0 !== AC ? AC : null;
-    if (!a || void 0 === mg || !mg || this.L) return;
+    const a = void 0 !== AM ? AM : null;
+    if (!a || void 0 === mgm || !mgm || this.L) return;
     const out = a.createGain();
     out.gain.value = 0;
-    out.connect(mg);
+    out.connect(mgm);
     const bus = a.createGain(),
       lp = a.createBiquadFilter(),
       dl = a.createDelay(1),
@@ -70,11 +70,11 @@ var cnlMu = {
     dl.connect(wet);
     wet.connect(lp);
     lp.connect(out);
-    // effets du jeu : directement vers mg (ne dépendent pas du réglage « musique »)
-    const fx = a.createGain(),
-      d2 = a.createDelay(1),
-      f2 = a.createGain(),
-      w2 = a.createGain();
+    // effets du jeu : directement vers mgm (ne dépendent pas du réglage « musique »)
+    const fx = AC.createGain(),
+      d2 = AC.createDelay(1),
+      f2 = AC.createGain(),
+      w2 = AC.createGain();
     d2.delayTime.value = 0.3;
     f2.gain.value = 0.3;
     w2.gain.value = 0.22;
@@ -98,7 +98,7 @@ var cnlMu = {
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   },
   osc(type, f, t, dur, vol, to, atk) {
-    const a = AC,
+    const a = AM,
       o = a.createOscillator(),
       g = a.createGain();
     o.type = type;
@@ -118,7 +118,7 @@ var cnlMu = {
   },
   piano(f, t, v, d) {
     const L = this.L,
-      a = AC,
+      a = AM,
       lp = a.createBiquadFilter(),
       g = a.createGain();
     lp.type = "lowpass";
@@ -141,7 +141,7 @@ var cnlMu = {
   },
   cordes(f, t, dur, v) {
     const L = this.L,
-      a = AC,
+      a = AM,
       lp = a.createBiquadFilter(),
       g = a.createGain();
     lp.type = "lowpass";
@@ -163,7 +163,7 @@ var cnlMu = {
     });
   },
   eau(t, dur, f0, f1, q, v, to) {
-    const a = AC,
+    const a = (to || this.L.fx).context,
       s = a.createBufferSource(),
       bp = a.createBiquadFilter(),
       g = a.createGain();
@@ -183,7 +183,7 @@ var cnlMu = {
   // ---------- nappe continue : accord tenu + eau qui coule ----------
   nappeOn() {
     return; // nappe retirée à la demande de l'utilisateur (v1471)
-    const a = AC,
+    const a = AM,
       L = this.L;
     if (!L || this.N) return;
     const g = a.createGain(),
@@ -236,8 +236,8 @@ var cnlMu = {
   },
   nappeOff() {
     const N = this.N;
-    if (!N || void 0 === AC || !AC) return void (this.N = null);
-    const a = AC;
+    if (!N || void 0 === AM || !AM) return void (this.N = null);
+    const a = AM;
     this.N = null;
     N.g.gain.setTargetAtTime(0, a.currentTime, 0.5);
     N.gw.gain.setTargetAtTime(0, a.currentTime, 0.5);
@@ -302,9 +302,9 @@ var cnlMu = {
     return 32;
   },
   tick() {
-    const a = void 0 !== AC ? AC : null;
+    const a = void 0 !== AM ? AM : null;
     if (!this.L || !a) return;
-    for (this.t < a.currentTime && (this.t = a.currentTime + 0.12); this.t < a.currentTime + 0.4; ) {
+    for (this.t < a.currentTime && (this.t = a.currentTime + 0.2); this.t < a.currentTime + 0.9; ) {
       if (this.t < this.hold) {
         this.t = this.hold;
         continue;
@@ -317,7 +317,7 @@ var cnlMu = {
   loop() {
     clearTimeout(this.T);
     if (!this.on) return;
-    !this.L && void 0 !== AC && AC && (this.build(), "function" == typeof apply && apply());
+    !this.L && void 0 !== AM && AM && (this.build(), "function" == typeof apply && apply());
     if (this.L && (!document.hidden || bgOn()) && prefs().music) {
       this.nappeOn();
       this.tick();
@@ -325,7 +325,7 @@ var cnlMu = {
     this.T = setTimeout(() => this.loop(), 100);
   },
   vol(e) {
-    this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(e && this.on ? 1.16 : 0, AC.currentTime, 0.6);
+    this.L && void 0 !== AM && AM && this.L.out.gain.setTargetAtTime(e && this.on ? 1.16 : 0, AM.currentTime, 0.6);
   },
   set(e) {
     if ((e = !!e) === this.on) return;
@@ -342,9 +342,9 @@ var cnlMu = {
       clearTimeout(this.T);
       this.off = Date.now();
       this.nappeOff();
-      this.L && AC && this.L.out.gain.setTargetAtTime(0, AC.currentTime, 0.3);
+      this.L && AM && this.L.out.gain.setTargetAtTime(0, AM.currentTime, 0.3);
     }
-    void 0 !== AC && AC && void 0 !== music && music && "function" == typeof apply && apply();
+    void 0 !== AM && AM && void 0 !== music && music && "function" == typeof apply && apply();
   },
   // ---------- sons du jeu : clapotis et notes (suivent le réglage « effets », pas « musique ») ----------
   son(k, x) {
@@ -395,14 +395,14 @@ var cnlMu = {
         o.start(t + d);
         o.stop(t + d + 0.3);
       }
-      this.resoudre(t + 0.25);
+      this.resoudre(AM.currentTime + 0.26);
     } else if (k === "depart") {
       // Zeni quitte l'écluse : un clapotis long et doux (transition « Niveau suivant »)
       this.eau(t, 0.9, 650, 260, 3, 0.12);
     }
   },
   resoudre(t) {
-    const a = AC,
+    const a = AM,
       m = this.mu,
       r = this.base(),
       maj = m.mode === "maj",

@@ -34,15 +34,15 @@
     ph: null,
     seed: 1,
     build() {
-      const A = typeof AC !== "undefined" ? AC : null;
-      if (!A || typeof mg === "undefined" || !mg || this.L) return;
+      const A = typeof AM !== "undefined" ? AM : null;
+      if (!A || typeof mgm === "undefined" || !mgm || this.L) return;
       const out = A.createGain();
       out.gain.value = 0;
       const comp = A.createDynamicsCompressor();
       comp.threshold.value = -18;
       comp.ratio.value = 3;
       comp.connect(out);
-      out.connect(mg);
+      out.connect(mgm);
       const dl = A.createDelay(1),
         fb = A.createGain(),
         df = A.createBiquadFilter(),
@@ -74,9 +74,9 @@
     },
     vol(e) {
       this.L &&
-        typeof AC !== "undefined" &&
-        AC &&
-        this.L.out.gain.setTargetAtTime(e && this.on ? 0.5 : 0, AC.currentTime, 0.5);
+        typeof AM !== "undefined" &&
+        AM &&
+        this.L.out.gain.setTargetAtTime(e && this.on ? 0.5 : 0, AM.currentTime, 0.5);
     },
     env(g, t, v, a, d) {
       g.gain.setValueAtTime(1e-4, t);
@@ -84,7 +84,7 @@
       g.gain.exponentialRampToValueAtTime(1e-4, t + a + d);
     },
     osc(type, f, t, v, a, d, dest, det) {
-      const A = AC,
+      const A = AM,
         o = A.createOscillator(),
         g = A.createGain();
       o.type = type;
@@ -98,7 +98,7 @@
       return o;
     },
     kick(t, v) {
-      const A = AC,
+      const A = AM,
         o = A.createOscillator(),
         g = A.createGain();
       o.frequency.setValueAtTime(155, t);
@@ -110,7 +110,7 @@
       o.stop(t + 0.35);
     },
     noise(t, v, fq, typ, d, q) {
-      const A = AC,
+      const A = AM,
         s = A.createBufferSource(),
         f = A.createBiquadFilter(),
         g = A.createGain();
@@ -127,7 +127,7 @@
       s.stop(t + d + 0.05);
     },
     bass(t, n, v, E) {
-      const A = AC,
+      const A = AM,
         f = A.createBiquadFilter(),
         g = A.createGain();
       f.type = "lowpass";
@@ -148,7 +148,7 @@
       });
     },
     lead(t, n, v, len) {
-      const A = AC,
+      const A = AM,
         f = A.createBiquadFilter(),
         g = A.createGain(),
         lf = A.createOscillator(),
@@ -188,7 +188,7 @@
       lf.stop(t + len + 0.4);
     },
     pad(t, ns, dur, v) {
-      const A = AC,
+      const A = AM,
         f = A.createBiquadFilter(),
         g = A.createGain();
       f.type = "lowpass";
@@ -305,10 +305,10 @@
     rep: 0,
     loop() {
       if (!this.on || !this.L) return;
-      const A = AC;
+      const A = AM;
       const E = 60 / 118 / 4;
-      this.t < A.currentTime && (this.t = A.currentTime + 0.08);
-      while (this.t < A.currentTime + 0.3) {
+      this.t < A.currentTime && (this.t = A.currentTime + 0.2);
+      while (this.t < A.currentTime + 0.9) {
         try {
           this.step(this.s, this.t, E);
         } catch (e) {}
@@ -326,7 +326,7 @@
             this.build(),
             this.loop())
           : (clearTimeout(this.T), (this.off = Date.now())),
-        typeof AC !== "undefined" && AC && typeof music !== "undefined" && music && apply());
+        typeof AM !== "undefined" && AM && typeof music !== "undefined" && music && apply());
     },
   };
   window.bzMus = (e) => {

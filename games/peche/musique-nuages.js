@@ -27,17 +27,17 @@ var mnMu = {
     this.on = e;
     clearTimeout(this.T);
     e ? this.jouer() : (this.arreter(), (this.T = setTimeout(() => this.on || (this.B = null), 18e4)));
-    typeof AC !== "undefined" && AC && typeof music !== "undefined" && music && apply();
+    typeof AM !== "undefined" && AM && typeof music !== "undefined" && music && apply();
   },
   async jouer() {
-    if (typeof AC === "undefined" || !AC || typeof mg === "undefined" || !mg) return void (this.T = setTimeout(() => this.on && this.jouer(), 600));
+    if (typeof AM === "undefined" || !AM || typeof mgm === "undefined" || !mgm) return void (this.T = setTimeout(() => this.on && this.jouer(), 600));
     if (!prefs().music || this.L) return;
     this.L = 1;
     try {
       if (!this.B) {
         const ab = await aqMT.octets("nuages");
         if (!ab) throw 0;
-        const b = await new Promise((ok, non) => AC.decodeAudioData(ab.slice(0), ok, non));
+        const b = await new Promise((ok, non) => AM.decodeAudioData(ab.slice(0), ok, non));
         delete aqMT.Z.nuages;
         this.B = b;
       }
@@ -54,13 +54,13 @@ var mnMu = {
     }
     if (!this.on || this.src) return;
     if (!this.out) {
-      this.out = AC.createGain();
+      this.out = AM.createGain();
       this.out.gain.value = 0;
-      this.out.connect(mg);
+      this.out.connect(mgm);
     }
-    const s = AC.createBufferSource(),
-      g = AC.createGain(),
-      t = AC.currentTime,
+    const s = AM.createBufferSource(),
+      g = AM.createGain(),
+      t = AM.currentTime,
       /* revenue dans les 3 minutes : elle reprend où elle était */
       p = this.P && Date.now() - this.P.t < 18e4 ? this.P.p : 0;
     s.buffer = this.B;
@@ -80,7 +80,7 @@ var mnMu = {
     if (!x) return;
     this.src = null;
     try {
-      const t = AC.currentTime;
+      const t = AM.currentTime;
       this.P = { p: Math.max(0, t - x.t0) % this.D, t: Date.now() };
       x.g.gain.cancelScheduledValues(t);
       x.g.gain.setValueAtTime(x.g.gain.value, t);
@@ -91,7 +91,7 @@ var mnMu = {
   /* même force que les musiques d'aquarium (mesurée : 1,2 dB plus forte qu'elles) */
   vol(e) {
     if (e && this.on && !this.src && !this.L) this.jouer();
-    this.out && this.out.gain.setTargetAtTime(e && this.on && !document.hidden ? 0.47 : 0, AC.currentTime, 0.4);
+    this.out && this.out.gain.setTargetAtTime(e && this.on && !document.hidden ? 0.47 : 0, AM.currentTime, 0.4);
   },
 };
 function mnMus(e) {

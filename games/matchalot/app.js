@@ -39,7 +39,7 @@
     if (W && W.m === m) return Promise.resolve(W); const k = INDEX[m].k;
     return Promise.all([script(k + '.js'), charge(DOSSIER + 'img/' + k + '.webp')]).then(([, pieces]) => {
       const X = {}; MCL.avant(X); MCL.mondes[k](X); const local = { get: (c, d) => st.get(c.startsWith('su:') ? 'ml:' + c : c, d), set: (c, v) => st.set(c.startsWith('su:') ? 'ml:' + c : c, v) }; MCL.apres(X, local);
-      if (W) quitterMonde(); const images = { pieces }, NIV = X.AquaNiveaux.NIVEAUX; musique = X.AquaMusique.creer({ ctx: () => sons.ctx(), sortie: () => sons.sortie(), chemin: 'musiques/matchalot/', muette: !prefs().music, force: force('musique'), garde: garde('musique'), change: v => { prefs().music = !v; savePrefs(); apply(); } });
+      if (W) quitterMonde(); const images = { pieces }, NIV = X.AquaNiveaux.NIVEAUX; musique = X.AquaMusique.creer({ ctx: () => (audio(), AM), sortie: () => mgm, chemin: 'musiques/matchalot/', muette: !prefs().music, force: force('musique'), garde: garde('musique'), change: v => { prefs().music = !v; savePrefs(); apply(); } });
       W = { m, k, X, images, NIV, ORDRE: X.AquaNiveaux.ORDRE, musique, D: X.AquaDessin, ATLAS: X.AquaAtlas, Lieux: X.Lieux, M: X.AquaMonde };
       const J = W.J = new X.AquaJeu.Jeu({
         toiles: { jeu: $id('mlplateau'), decor: $id('mldecor'), vie: $id('mlvie') }, creer: toile, images, sons, musique, sortir: () => montrer('menu'), suivant: suivantDe, reglages: {},
@@ -49,7 +49,7 @@
       J.reg = reg; W.lecons = X.AquaLecons.installer(J, () => !!W && W.J === J && ecran === 'jeu' && !!J.partie); return W;
     });
   }
-  function quitterMonde() { if (!W) return; W.musique.arreter(); W.J.actif = false; W = null; musique = null; }
+  function quitterMonde() { if (!W) return; W.musique.debrancher(); W.J.actif = false; W = null; musique = null; }
   const poissons = i => { const L = W.Lieux.LIEUX[i], im = W.images; return Promise.all([...[...new Set([...L.v.p, ...L.h.p].map(p => p[0]))].map(k => poisson(k).then(c => { im['p_' + k] = c; })), cachalot().then(c => { im.cachalot = c; }), W.ORDRE.some(id => W.NIV[id].lieu === i && W.NIV[id].etapes[0].buts[0].k === 'raie') && !im.raie ? peinte(POISSONS.zv_manta, 1260, 960).then(c => { im.raie = c; }) : 0]); };
 
   // ---------- ce qui suit un niveau réussi (N : le niveau, d : 1 normal, 2 difficile)

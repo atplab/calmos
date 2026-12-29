@@ -138,10 +138,10 @@ var prMu = {
   th: null,
   mf: (e) => 440 * Math.pow(2, (e - 69) / 12),
   build() {
-    const a = void 0 !== AC ? AC : null;
-    if (!a || void 0 === mg || !mg || this.L) return;
+    const a = void 0 !== AM ? AM : null;
+    if (!a || void 0 === mgm || !mgm || this.L) return;
     const o = a.createGain();
-    ((o.gain.value = 0), o.connect(mg));
+    ((o.gain.value = 0), o.connect(mgm));
     const b = a.createGain(),
       s = a.createGain(),
       l = a.createBiquadFilter(),
@@ -171,7 +171,7 @@ var prMu = {
       (this.L = { out: o, bus: b, sl: f }));
   },
   harp(e, t, v) {
-    const a = AC,
+    const a = AM,
       o = this.L.bus;
     [
       [1, 1, "triangle"],
@@ -191,7 +191,7 @@ var prMu = {
     });
   },
   str(e, t, d, v) {
-    const a = AC,
+    const a = AM,
       o = this.L.sl;
     [-7, 7].forEach((r) => {
       const s = a.createOscillator(),
@@ -210,7 +210,7 @@ var prMu = {
     });
   },
   bass(e, t, d, v) {
-    const a = AC,
+    const a = AM,
       s = a.createOscillator(),
       n = a.createGain();
     ((s.type = "sine"),
@@ -225,7 +225,7 @@ var prMu = {
       s.stop(t + d + 0.6));
   },
   flute(e, t, d, v) {
-    const a = AC,
+    const a = AM,
       o = a.createOscillator(),
       o2 = a.createOscillator(),
       g = a.createGain(),
@@ -255,7 +255,7 @@ var prMu = {
     });
   },
   lead(e, t, d, v, l) {
-    const a = AC;
+    const a = AM;
     "bell" === l
       ? this.bell(e, t, Math.min(2.8, 1.3 * d + 0.6), 1.5 * v)
       : "glass" === l
@@ -306,7 +306,7 @@ var prMu = {
           : this.flute(e, t, d, v);
   },
   bell(e, t, d, v) {
-    const a = AC,
+    const a = AM,
       o = this.L.bus;
     [
       [1, 1, d],
@@ -332,7 +332,7 @@ var prMu = {
   /* niveau de chaque chapitre (0 = prologue) : ils s'entendent tous pareil */
   NV: [0.6, 0.81, 0.56, 0.56, 0.84, 0.51, 0.9, 0.86, 0.86, 0.62, 0.52],
   nv() {
-    this.L && AC && this.L.out.gain.setTargetAtTime(this.NV[this.nk] || 0.7, AC.currentTime, 1.2);
+    this.L && AM && this.L.out.gain.setTargetAtTime(this.NV[this.nk] || 0.7, AM.currentTime, 1.2);
   },
   bar(t) {
     (null !== this.ck && this.ck === this.nk) ||
@@ -375,8 +375,8 @@ var prMu = {
     clearTimeout(this.T);
     if (!this.on) return;
     if (!this.__pl && !this.__pg && !$("#sfr .prb")) return this.set(!1);
-    if (this.L && void 0 !== AC && AC && (!document.hidden || bgOn()) && prefs().music) {
-      const e = AC.currentTime;
+    if (this.L && void 0 !== AM && AM && (!document.hidden || bgOn()) && prefs().music) {
+      const e = AM.currentTime;
       for (this.t < e && (this.t = e + 0.2); this.t < e + 1.4;) (this.bar(this.t), (this.t += 4 * this.th.B));
     }
     this.T = setTimeout(() => this.loop(), 200);
@@ -389,11 +389,11 @@ var prMu = {
           (this.n = 0),
           (this.ck = null),
           this.build(),
-          this.L && void 0 !== AC && AC && this.nv(),
+          this.L && void 0 !== AM && AM && this.nv(),
           this.loop())
         : (clearTimeout(this.T),
-          this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(0, AC.currentTime, 0.6)),
-      void 0 !== AC && AC && void 0 !== music && music && apply());
+          this.L && void 0 !== AM && AM && this.L.out.gain.setTargetAtTime(0, AM.currentTime, 0.6)),
+      void 0 !== AM && AM && void 0 !== music && music && apply());
   },
 };
 function prMus(e, k) {

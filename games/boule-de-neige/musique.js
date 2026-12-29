@@ -74,15 +74,15 @@ var nbMu = {
   ],
   mf: (e) => 440 * Math.pow(2, (e - 69) / 12),
   chanson(c) {
-    c !== this.ch && ((this.ch = c), (this.s = 0), (this.t = 0), this.vol(prefs().music));
+    c !== this.ch && ((this.ch = c), (this.s = 0), this.vol(prefs().music));
   },
   build() {
-    const e = void 0 !== AC ? AC : null;
-    if (!e || void 0 === mg || !mg || this.L) return;
+    const e = void 0 !== AM ? AM : null;
+    if (!e || void 0 === mgm || !mgm || this.L) return;
     const out = e.createGain();
     out.gain.value = 0;
     const lp = e.createBiquadFilter();
-    ((lp.type = "lowpass"), (lp.frequency.value = 6500), lp.connect(out), out.connect(mg));
+    ((lp.type = "lowpass"), (lp.frequency.value = 6500), lp.connect(out), out.connect(mgm));
     const dl = e.createDelay(1),
       fb = e.createGain(),
       wet = e.createGain();
@@ -99,7 +99,7 @@ var nbMu = {
     this.vol(prefs().music);
   },
   bell(f, t, g, d, to) {
-    const a = AC;
+    const a = AM;
     [
       [1, 1],
       [2.76, 0.3],
@@ -113,7 +113,7 @@ var nbMu = {
     });
   },
   osc(type, f, t, g, d, to, att = 0.008, lp = 0) {
-    const a = AC,
+    const a = AM,
       o = a.createOscillator(),
       v = a.createGain();
     ((o.type = type), (o.frequency.value = f));
@@ -127,7 +127,7 @@ var nbMu = {
     return o;
   },
   pad(f, t, g, d) {
-    const a = AC,
+    const a = AM,
       o = a.createOscillator(),
       v = a.createGain();
     ((o.type = "triangle"), (o.frequency.value = f));
@@ -135,7 +135,7 @@ var nbMu = {
     (o.connect(v), v.connect(this.L.out), o.start(t), o.stop(t + d + 0.1));
   },
   nz(t, f, q, g, d, type = "bandpass") {
-    const a = AC,
+    const a = AM,
       s = a.createBufferSource(),
       fi = a.createBiquadFilter(),
       v = a.createGain();
@@ -213,9 +213,9 @@ var nbMu = {
     return 128;
   },
   tick() {
-    const a = void 0 !== AC ? AC : null;
+    const a = void 0 !== AM ? AM : null;
     if (!this.L || !a) return;
-    for (this.t < a.currentTime && (this.t = a.currentTime + 0.12); this.t < a.currentTime + 0.4; ) {
+    for (this.t < a.currentTime && (this.t = a.currentTime + 0.2); this.t < a.currentTime + 0.9; ) {
       // tempo vif : de 150 à ~180 bpm selon la pression des attaques
       const r = this.ch === "vif" ? this.E.vif * (1 - 0.17 * Math.min(1, this.int)) : this.E[this.ch];
       const n = this.ch !== "calme" ? this.stepVif(this.s, this.t, r) : this.stepCalme(this.s, this.t, r);
@@ -225,12 +225,12 @@ var nbMu = {
   loop() {
     (clearTimeout(this.T),
       this.on &&
-        (!this.L && void 0 !== AC && AC && (this.build(), apply()),
+        (!this.L && void 0 !== AM && AM && (this.build(), apply()),
         this.L && (!document.hidden || bgOn()) && prefs().music && this.tick(),
         (this.T = setTimeout(() => this.loop(), 100))));
   },
   vol(e) {
-    this.L && void 0 !== AC && AC && this.L.out.gain.setTargetAtTime(e && this.on ? { calme: 1.2, vif: 1, classique: 1.21 }[this.ch] || 1 : 0, AC.currentTime, 0.6);
+    this.L && void 0 !== AM && AM && this.L.out.gain.setTargetAtTime(e && this.on ? { calme: 1.2, vif: 1, classique: 1.21 }[this.ch] || 1 : 0, AM.currentTime, 0.6);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -238,7 +238,7 @@ var nbMu = {
       e
         ? (Date.now() - (this.off || 0) > 45e3 && ((this.s = 0), (this.t = 0)), this.build(), this.loop())
         : (clearTimeout(this.T), (this.off = Date.now())),
-      void 0 !== AC && AC && void 0 !== music && music && apply());
+      void 0 !== AM && AM && void 0 !== music && music && apply());
   },
 };
 function nbMus(e) {

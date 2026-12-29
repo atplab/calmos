@@ -115,12 +115,12 @@ var unMu = {
   ],
   mf: (e) => 440 * Math.pow(2, (e - 69) / 12),
   build() {
-    const e = void 0 !== AC ? AC : null;
-    if (!e || void 0 === mg || !mg || this.L) return;
+    const e = void 0 !== AM ? AM : null;
+    if (!e || void 0 === mgm || !mgm || this.L) return;
     const t = e.createGain();
     t.gain.value = 0;
     const a = e.createBiquadFilter();
-    ((a.type = "lowpass"), (a.frequency.value = 5200), a.connect(t), t.connect(mg));
+    ((a.type = "lowpass"), (a.frequency.value = 5200), a.connect(t), t.connect(mgm));
     const s = e.createDelay(1),
       n = e.createGain(),
       o = e.createBiquadFilter(),
@@ -162,7 +162,7 @@ var unMu = {
       (this.L = { out: t, bus: r, dry: l, vb: c, nb: h, M: m }));
   },
   vib(e, t, a, s, n) {
-    const o = AC;
+    const o = AM;
     [
       [1, 1, a],
       [4, 0.06, 0.25],
@@ -182,7 +182,7 @@ var unMu = {
     });
   },
   ep(e, t, a, s, n) {
-    const o = AC;
+    const o = AM;
     [
       [1, 1, s],
       [2, 0.2, 0.6 * s],
@@ -202,7 +202,7 @@ var unMu = {
     });
   },
   bass(e, t, a, s) {
-    const n = AC,
+    const n = AM,
       o = n.createOscillator(),
       i = n.createOscillator(),
       r = n.createGain(),
@@ -228,7 +228,7 @@ var unMu = {
       i.stop(t + 0.66));
   },
   nz(e, t, a, s, n, o, i, r) {
-    const l = AC,
+    const l = AM,
       c = l.createBufferSource(),
       d = l.createBiquadFilter(),
       f = l.createGain();
@@ -248,7 +248,7 @@ var unMu = {
   },
   ride(e, t, a) {
     this.nz(e, t, 8200, 1.2, 0.003, 0.32, a);
-    const s = AC,
+    const s = AM,
       n = s.createOscillator(),
       o = s.createGain();
     ((n.type = "sine"),
@@ -266,9 +266,9 @@ var unMu = {
   },
   tick() {
     const e = this.L,
-      t = void 0 !== AC ? AC : null;
+      t = void 0 !== AM ? AM : null;
     if (e && t)
-      for (this.t < t.currentTime && (this.t = t.currentTime + 0.12); this.t < t.currentTime + 0.5;) {
+      for (this.t < t.currentTime && (this.t = t.currentTime + 0.2); this.t < t.currentTime + 0.9;) {
         const t = this.s,
           a = (t >> 3) % 16,
           s = t % 8,
@@ -306,15 +306,15 @@ var unMu = {
   loop() {
     (clearTimeout(this.T),
       this.on &&
-        (!this.L && void 0 !== AC && AC && (this.build(), apply()),
+        (!this.L && void 0 !== AM && AM && (this.build(), apply()),
         this.L && (!document.hidden || bgOn()) && prefs().music && this.tick(),
         (this.T = setTimeout(() => this.loop(), 110))));
   },
   vol(e) {
     this.L &&
-      void 0 !== AC &&
-      AC &&
-      this.L.out.gain.setTargetAtTime(e && this.on ? 0.76 : 0, AC.currentTime, 0.8);
+      void 0 !== AM &&
+      AM &&
+      this.L.out.gain.setTargetAtTime(e && this.on ? 0.76 : 0, AM.currentTime, 0.8);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -324,7 +324,7 @@ var unMu = {
           this.build(),
           this.loop())
         : (clearTimeout(this.T), (this.off = Date.now())),
-      void 0 !== AC && AC && void 0 !== music && music && apply());
+      void 0 !== AM && AM && void 0 !== music && music && apply());
   },
 };
 function unMus(e) {

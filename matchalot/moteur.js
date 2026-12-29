@@ -70,7 +70,7 @@ MCL.commun = (function (self) {
   function creer(o) {
     o = o || {}; let ctx = null, sortie = null, vol = null, fx = null, force = o.force == null ? 1 : o.force, essai = force, coupe = !!o.coupe; const memo = new Map(), dernier = {}; let voix = 0;
     const L = {
-      reveille() { try { if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; ctx = new C({ latencyHint: 'interactive' }); const c = ctx.createDynamicsCompressor(); c.threshold.value = -14; c.ratio.value = 5; c.attack.value = .004; c.release.value = .18; sortie = ctx.createGain(); sortie.gain.value = .75; sortie.connect(c); vol = ctx.createGain(); vol.gain.value = o.volume ? o.volume() : 1; fx = ctx.createGain(); fx.gain.value = Math.pow(force, 1.5); c.connect(fx); fx.connect(vol); vol.connect(ctx.destination); } if (ctx.state !== 'running') ctx.resume(); } catch (e) { /* pas de son ici : le jeu continue */ } },
+      reveille() { try { if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; ctx = new C({ latencyHint: (window.SONLAT || { fx: .04 }).fx }); const c = ctx.createDynamicsCompressor(); c.threshold.value = -14; c.ratio.value = 5; c.attack.value = .004; c.release.value = .18; sortie = ctx.createGain(); sortie.gain.value = .75; sortie.connect(c); vol = ctx.createGain(); vol.gain.value = o.volume ? o.volume() : 1; fx = ctx.createGain(); fx.gain.value = Math.pow(force, 1.5); c.connect(fx); fx.connect(vol); vol.connect(ctx.destination); } if (ctx.state !== 'running') ctx.resume(); } catch (e) { /* pas de son ici : le jeu continue */ } },
       sortie: () => vol, volume(v) { if (vol) vol.gain.setTargetAtTime(v, ctx.currentTime, .1); }, // dans l'app : le volume des réglages, pour les sons et la musique
       /* la force des sons, sans la musique : de 0 à 1 (le curseur de Paramètres). 0 se tait sans oublier l'ancienne ; garder() : on a lâché le curseur */
       force(v) { if (v == null) return force; if (v > 0) essai = v; if (fx) fx.gain.setTargetAtTime(Math.pow(v, 1.5), ctx.currentTime, .03); }, garder() { force = essai; if (o.garde) o.garde(force); },
@@ -3676,7 +3676,7 @@ _fondEncre(g, V) { const p = this.partie, c = this.c, L = V.filter(v => v.o.o ==
     }
     const taire = () => { demande++; if (L && L.etat.on) L.arreter(); };
     return {
-      jouer(k) { veut = true; id = k; lancer(); }, arreter() { veut = false; taire(); }, reveil() { if (veut && !(L && L.etat.on && L.etat.id === id)) lancer(); },
+      jouer(k) { veut = true; id = k; lancer(); }, arreter() { veut = false; taire(); }, debrancher() { this.arreter(); const v = V; L = V = null; if (v) setTimeout(() => v.disconnect(), 1500); } /* on quitte le monde : plus aucun calcul */, reveil() { if (veut && !(L && L.etat.on && L.etat.id === id)) lancer(); },
       muette: () => muette, /* la force de la musique, de 0 à 1 (le curseur de Paramètres), toujours en glissant : aucun tic. 0 se tait sans oublier l'ancienne */
       force(v) { if (v == null) return force; if (v > 0) essai = v; if (V) V.gain.setTargetAtTime(Math.pow(v, 1.5), V.context.currentTime, .05); }, garder() { force = essai; if (o.garde) o.garde(force); },
       couper(v, silence) { muette = v == null ? !muette : !!v; if (muette) taire(); else { if (!silence) this.force(force); lancer(); } if (o.change) o.change(muette); },
@@ -3811,7 +3811,7 @@ MCL.CSS = "/* Matchalot dans l'app : le chemin et le plateau. Chargé avec le je
     if (W && W.m === m) return Promise.resolve(W); const k = INDEX[m].k;
     return Promise.all([script(k + '.js'), charge(DOSSIER + 'img/' + k + '.webp')]).then(([, pieces]) => {
       const X = {}; MCL.avant(X); MCL.mondes[k](X); const local = { get: (c, d) => st.get(c.startsWith('su:') ? 'ml:' + c : c, d), set: (c, v) => st.set(c.startsWith('su:') ? 'ml:' + c : c, v) }; MCL.apres(X, local);
-      if (W) quitterMonde(); const images = { pieces }, NIV = X.AquaNiveaux.NIVEAUX; musique = X.AquaMusique.creer({ ctx: () => sons.ctx(), sortie: () => sons.sortie(), chemin: 'musiques/matchalot/', muette: !prefs().music, force: force('musique'), garde: garde('musique'), change: v => { prefs().music = !v; savePrefs(); apply(); } });
+      if (W) quitterMonde(); const images = { pieces }, NIV = X.AquaNiveaux.NIVEAUX; musique = X.AquaMusique.creer({ ctx: () => (audio(), AM), sortie: () => mgm, chemin: 'musiques/matchalot/', muette: !prefs().music, force: force('musique'), garde: garde('musique'), change: v => { prefs().music = !v; savePrefs(); apply(); } });
       W = { m, k, X, images, NIV, ORDRE: X.AquaNiveaux.ORDRE, musique, D: X.AquaDessin, ATLAS: X.AquaAtlas, Lieux: X.Lieux, M: X.AquaMonde };
       const J = W.J = new X.AquaJeu.Jeu({
         toiles: { jeu: $id('mlplateau'), decor: $id('mldecor'), vie: $id('mlvie') }, creer: toile, images, sons, musique, sortir: () => montrer('menu'), suivant: suivantDe, reglages: {},
@@ -3821,7 +3821,7 @@ MCL.CSS = "/* Matchalot dans l'app : le chemin et le plateau. Chargé avec le je
       J.reg = reg; W.lecons = X.AquaLecons.installer(J, () => !!W && W.J === J && ecran === 'jeu' && !!J.partie); return W;
     });
   }
-  function quitterMonde() { if (!W) return; W.musique.arreter(); W.J.actif = false; W = null; musique = null; }
+  function quitterMonde() { if (!W) return; W.musique.debrancher(); W.J.actif = false; W = null; musique = null; }
   const poissons = i => { const L = W.Lieux.LIEUX[i], im = W.images; return Promise.all([...[...new Set([...L.v.p, ...L.h.p].map(p => p[0]))].map(k => poisson(k).then(c => { im['p_' + k] = c; })), cachalot().then(c => { im.cachalot = c; }), W.ORDRE.some(id => W.NIV[id].lieu === i && W.NIV[id].etapes[0].buts[0].k === 'raie') && !im.raie ? peinte(POISSONS.zv_manta, 1260, 960).then(c => { im.raie = c; }) : 0]); };
 
   // ---------- ce qui suit un niveau réussi (N : le niveau, d : 1 normal, 2 difficile)

@@ -41,12 +41,12 @@ var mtMu = {
   ],
   mf: (e) => 440 * Math.pow(2, (e - 69) / 12),
   build() {
-    const e = void 0 !== AC ? AC : null;
-    if (!e || void 0 === mg || !mg || this.L) return;
+    const e = void 0 !== AM ? AM : null;
+    if (!e || void 0 === mgm || !mgm || this.L) return;
     const t = e.createGain();
     t.gain.value = 0;
     const a = e.createBiquadFilter();
-    ((a.type = "lowpass"), (a.frequency.value = 2200), (a.Q.value = 0.3), a.connect(t), t.connect(mg));
+    ((a.type = "lowpass"), (a.frequency.value = 2200), (a.Q.value = 0.3), a.connect(t), t.connect(mgm));
     const s = (t, s, n) => {
         const o = e.createDelay(3),
           i = e.createGain(),
@@ -79,7 +79,7 @@ var mtMu = {
       (this.L = { out: t, bus: i, dry: r, M: l }));
   },
   pno(e, t, a, s, n) {
-    const o = AC;
+    const o = AM;
     [
       [1, 1, "triangle"],
       [2, 0.18, "sine"],
@@ -101,7 +101,7 @@ var mtMu = {
     });
   },
   vln(e, t, a, s, n) {
-    const o = AC,
+    const o = AM,
       i = o.createOscillator(),
       r = o.createOscillator(),
       l = o.createGain(),
@@ -133,7 +133,7 @@ var mtMu = {
       }));
   },
   bass(e, t, a, s, n) {
-    const o = AC,
+    const o = AM,
       i = o.createOscillator(),
       r = o.createGain(),
       l = o.createBiquadFilter();
@@ -153,9 +153,9 @@ var mtMu = {
   },
   tick() {
     const e = this.L,
-      t = void 0 !== AC ? AC : null;
+      t = void 0 !== AM ? AM : null;
     if (e && t)
-      for (this.t < t.currentTime && (this.t = t.currentTime + 0.12); this.t < t.currentTime + 0.8;) {
+      for (this.t < t.currentTime && (this.t = t.currentTime + 0.2); this.t < t.currentTime + 0.9;) {
         const t = this.s,
           a = (t >> 3) % 16,
           s = t % 8,
@@ -175,15 +175,15 @@ var mtMu = {
   loop() {
     (clearTimeout(this.T),
       this.on &&
-        (!this.L && void 0 !== AC && AC && (this.build(), apply()),
+        (!this.L && void 0 !== AM && AM && (this.build(), apply()),
         this.L && (!document.hidden || bgOn()) && prefs().music && this.tick(),
         (this.T = setTimeout(() => this.loop(), 120))));
   },
   vol(e) {
     this.L &&
-      void 0 !== AC &&
-      AC &&
-      this.L.out.gain.setTargetAtTime(e && this.on ? 1.54 : 0, AC.currentTime, 1);
+      void 0 !== AM &&
+      AM &&
+      this.L.out.gain.setTargetAtTime(e && this.on ? 1.54 : 0, AM.currentTime, 1);
   },
   set(e) {
     (e = !!e) !== this.on &&
@@ -193,7 +193,7 @@ var mtMu = {
           this.build(),
           this.loop())
         : (clearTimeout(this.T), (this.off = Date.now())),
-      void 0 !== AC && AC && void 0 !== music && music && apply());
+      void 0 !== AM && AM && void 0 !== music && music && apply());
   },
 };
 function mtMus(e) {

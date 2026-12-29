@@ -62,8 +62,9 @@ function caSeg() {
         window.scrollTo(0, 0));
     }
   }),
-  setTimeout(() => {
-    Object.keys(window)
+  /* au chargement complet aussi : les musiques des jeux déclarés plus loin dans la page dorment comme les autres */
+  [0, 1].forEach((fin) => {
+    const f = () => Object.keys(window)
       .filter((e) => /Mu$/.test(e))
       .forEach((e) => {
         const t = window[e];
@@ -81,9 +82,9 @@ function caSeg() {
                     o.set(!1);
                   } catch (e) {}
               });
-          if (e && this.L && this.L.out && this._dc && void 0 !== mg && mg) {
+          if (e && this.L && this.L.out && this._dc && void 0 !== mgm && mgm) {
             try {
-              this.L.out.connect(mg);
+              this.L.out.connect(this.L.vers || mgm);
             } catch (e) {}
             this._dc = !1;
           }
@@ -97,8 +98,8 @@ function caSeg() {
               (this._dz = setTimeout(() => {
                 if (!this.on && this.L && !this._dc) {
                   try {
-                    (this.L.out.gain.cancelScheduledValues(AC.currentTime),
-                      this.L.out.gain.setTargetAtTime(0, AC.currentTime, 0.02));
+                    (this.L.out.gain.cancelScheduledValues(AM.currentTime),
+                      this.L.out.gain.setTargetAtTime(0, AM.currentTime, 0.02));
                   } catch (e) {}
                   this._dz = setTimeout(() => {
                     if (!this.on && this.L && !this._dc) {
@@ -114,4 +115,5 @@ function caSeg() {
           );
         };
       });
-  }, 0));
+    fin ? window.addEventListener("load", f) : setTimeout(f, 0);
+  }));

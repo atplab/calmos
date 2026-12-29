@@ -113,12 +113,12 @@ var xmMu = {
   E: 0.34,
   mf: (e) => 440 * Math.pow(2, (e - 69) / 12),
   build() {
-    const e = void 0 !== AC ? AC : null;
-    if (!e || void 0 === mg || !mg || this.L) return;
+    const e = void 0 !== AM ? AM : null;
+    if (!e || void 0 === mgm || !mgm || this.L) return;
     const t = e.createGain(),
       uw = e.createBiquadFilter();
     /* filtre « sous l’eau » : ouvert d’habitude, fermé dans le Bassin (variante aquatique) */
-    ((uw.type = "lowpass"), (uw.frequency.value = 2e4), (uw.Q.value = 2.2), (t.gain.value = 0), t.connect(uw), uw.connect(mg));
+    ((uw.type = "lowpass"), (uw.frequency.value = 2e4), (uw.Q.value = 2.2), (t.gain.value = 0), t.connect(uw), uw.connect(mgm));
     const a = e.createDelay(1.2),
       s = e.createGain(),
       n = e.createBiquadFilter(),
@@ -146,11 +146,11 @@ var xmMu = {
         (e && (d[f] = [e, t]), (f += t));
       }),
     ),
-      (this.L = { out: t, bus: i, nb: l, M: d, uw }),
+      (this.L = { out: t, vers: uw, bus: i, nb: l, M: d, uw }),
       this.aq(this.AQ));
   },
   cel(e, t, a, s, n) {
-    const o = AC;
+    const o = n.context;
     [
       [1, 1],
       [2, 0.3],
@@ -170,7 +170,7 @@ var xmMu = {
     });
   },
   kal(e, t, a, s, n = 0.5) {
-    const o = AC;
+    const o = s.context;
     [
       [1, 1, n],
       [5.4, 0.07, 0.07],
@@ -189,7 +189,7 @@ var xmMu = {
     });
   },
   harp(e, t, a, s) {
-    const n = AC,
+    const n = AM,
       o = n.createOscillator(),
       i = n.createGain(),
       r = n.createBiquadFilter();
@@ -207,7 +207,7 @@ var xmMu = {
       o.stop(t + 1.2));
   },
   pad(e, t, a, s, n) {
-    const o = AC,
+    const o = AM,
       i = o.createOscillator(),
       r = o.createGain();
     ((i.type = "sine"),
@@ -221,7 +221,7 @@ var xmMu = {
       i.stop(t + 1.3 * a));
   },
   jing(e, t, a, s) {
-    const n = AC,
+    const n = a.context,
       o = n.createBufferSource(),
       i = n.createBiquadFilter(),
       r = n.createGain();
@@ -241,9 +241,9 @@ var xmMu = {
   },
   tick() {
     const e = this.L,
-      t = void 0 !== AC ? AC : null;
+      t = void 0 !== AM ? AM : null;
     if (e && t)
-      for (this.t < t.currentTime && (this.t = t.currentTime + 0.12); this.t < t.currentTime + 0.4;) {
+      for (this.t < t.currentTime && (this.t = t.currentTime + 0.2); this.t < t.currentTime + 0.9;) {
         const t = this.s,
           a = (t >> 3) % 16,
           s = t % 8,
@@ -270,7 +270,7 @@ var xmMu = {
   aq(on) {
     this.AQ = !!on;
     const L = this.L,
-      A = void 0 !== AC ? AC : null;
+      A = void 0 !== AM ? AM : null;
     if (!L || !A) return;
     const f = L.uw.frequency;
     (f.cancelScheduledValues(A.currentTime), f.setTargetAtTime(on ? 1100 : 2e4, A.currentTime, 0.6));
@@ -283,7 +283,7 @@ var xmMu = {
     this.vol(prefs().music);
   },
   bub(t, e) {
-    const A = AC,
+    const A = AM,
       o = A.createOscillator(),
       g = A.createGain(),
       f = 280 + 260 * Math.random();
@@ -351,20 +351,20 @@ var xmMu = {
   loop() {
     (clearTimeout(this.T),
       this.on &&
-        (!this.L && void 0 !== AC && AC && (this.build(), apply()),
+        (!this.L && void 0 !== AM && AM && (this.build(), apply()),
         this.L && (!document.hidden || bgOn()) && prefs().music && this.tick(),
         (this.T = setTimeout(() => this.loop(), 120))));
   },
   vol(e) {
     this.L &&
-      void 0 !== AC &&
-      AC &&
-      this.L.out.gain.setTargetAtTime(e && this.on ? (this.AQ ? 0.5 : 0.59) : 0, AC.currentTime, 0.8);
+      void 0 !== AM &&
+      AM &&
+      this.L.out.gain.setTargetAtTime(e && this.on ? (this.AQ ? 0.5 : 0.59) : 0, AM.currentTime, 0.8);
   },
   set(e) {
     (e = !!e) !== this.on &&
       ((this.on = e),
-      e ? ((this.t = 0), (this.s = 0), this.build(), this.loop()) : clearTimeout(this.T),
-      void 0 !== AC && AC && void 0 !== music && music && apply());
+      e ? ((this.s = 0), this.build(), this.loop()) : clearTimeout(this.T),
+      void 0 !== AM && AM && void 0 !== music && music && apply());
   },
 };

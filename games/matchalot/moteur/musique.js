@@ -12,7 +12,7 @@
     }
     const taire = () => { demande++; if (L && L.etat.on) L.arreter(); };
     return {
-      jouer(k) { veut = true; id = k; lancer(); }, arreter() { veut = false; taire(); }, reveil() { if (veut && !(L && L.etat.on && L.etat.id === id)) lancer(); },
+      jouer(k) { veut = true; id = k; lancer(); }, arreter() { veut = false; taire(); }, debrancher() { this.arreter(); const v = V; L = V = null; if (v) setTimeout(() => v.disconnect(), 1500); } /* on quitte le monde : plus aucun calcul */, reveil() { if (veut && !(L && L.etat.on && L.etat.id === id)) lancer(); },
       muette: () => muette, /* la force de la musique, de 0 à 1 (le curseur de Paramètres), toujours en glissant : aucun tic. 0 se tait sans oublier l'ancienne */
       force(v) { if (v == null) return force; if (v > 0) essai = v; if (V) V.gain.setTargetAtTime(Math.pow(v, 1.5), V.context.currentTime, .05); }, garder() { force = essai; if (o.garde) o.garde(force); },
       couper(v, silence) { muette = v == null ? !muette : !!v; if (muette) taire(); else { if (!silence) this.force(force); lancer(); } if (o.change) o.change(muette); },

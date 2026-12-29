@@ -47,7 +47,7 @@ function adsLoad() {
 }
 function adsMute(m) {
   try {
-    AC && (m ? AC.suspend() : AC.resume());
+    AC && [AC, AM].forEach((c) => (m ? c.suspend() : c.resume()));
   } catch (e) {}
 }
 function adsGrant() {

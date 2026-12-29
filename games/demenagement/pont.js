@@ -102,7 +102,7 @@ window.DMG = (() => {
       adresse: () => (DGIM.app() ? DGIM.SITE + M.empreinte : "demenage/valse.ogg?v=" + M.empreinte.slice(0, 8)),
       audio: () => {
         petit(audio);
-        return AC && mg ? [AC, mg] : null;
+        return AM && mgm ? [AM, mgm] : null;
       },
       permis: () => !!prefs().music && !("undefined" != typeof PLK && PLK && !PLPA),
       niveau: () => (prefs().vol > 0 ? 0.9 : 0),

@@ -7,7 +7,8 @@ const node = () => (nodes++, { gain: par(), frequency: par(), Q: par(), detune: 
 const AC = { currentTime: 0, sampleRate: 8000, state: "running", createGain: node, createOscillator: node, createBiquadFilter: node, createDelay: node, createBufferSource: node,
   createBuffer: (c, n) => ({ getChannelData: () => new Float32Array(n) }) };
 const pf = { music: true, sfx: true };
-const ctx = { AC, mg: node(), music: node(), prefs: () => pf, bgOn: () => false, apply() {}, document: { hidden: false }, window: {}, Math, Date, console, setTimeout, clearTimeout };
+for (const f of ["Gain", "Oscillator", "BiquadFilter", "Delay", "BufferSource"]) AC["create" + f] = () => Object.assign(node(), { context: AC });
+const ctx = { AC, AM: AC, mg: node(), mgm: node(), music: node(), prefs: () => pf, bgOn: () => false, apply() {}, document: { hidden: false }, window: {}, Math, Date, console, setTimeout, clearTimeout };
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(__dirname, "../games/canal/musique.js"), "utf8") + "\n;globalThis.M = cnlMu; globalThis.S = window.cnlSon;", ctx);
 const M = ctx.M, S = ctx.window.cnlSon;
