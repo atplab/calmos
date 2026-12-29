@@ -690,6 +690,8 @@ body.sghall #app{overflow:visible}
     const _h = home;
     home = function () {
       ON = 0;
+      const f = document.querySelector(".sgsht");
+      f && f.remove(); // la fenêtre « Nouvelle partie » ne suit pas dans un autre jeu (notification, invitation)
       return _h.apply(this, arguments);
     };
     try {

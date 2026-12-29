@@ -366,6 +366,9 @@
     return `<svg class="chp ${w ? "w" : "b"}${sk !== "f" ? " sk-" + sk : ""}" viewBox="0 0 45 45" aria-hidden="true"><circle cx="22.5" cy="25" r="17" style="fill:rgba(0,0,0,.25);stroke:none"/><circle cx="22.5" cy="22.5" r="17"/><circle class="cx" cx="22.5" cy="22.5" r="11.5"/>${sk !== "f" && !king ? '<circle class="x2" cx="22.5" cy="22.5" r="3.4" style="stroke:none"/>' : ""}${king ? '<path d="M14 29l2-11 6.5 5 6.5-5 2 11z" style="fill:#f4c542;stroke:#7a5410;stroke-width:1.3"/><circle cx="16" cy="17.5" r="1.6" style="fill:#f4c542;stroke:#7a5410;stroke-width:1"/><circle cx="22.5" cy="14.5" r="1.6" style="fill:#f4c542;stroke:#7a5410;stroke-width:1"/><circle cx="29" cy="17.5" r="1.6" style="fill:#f4c542;stroke:#7a5410;stroke-width:1"/>' : ""}</svg>`;
   };
   window.dmPc = dmPc;
+  /* lus par les Conversations et les défis entre amis : sans eux, un défi de dames y paraissait toujours fini (v2206) */
+  window.dmWatch = dmWatch;
+  window.dmRes = dmRes;
   /* ---------- écrans ---------- */
   function dmHub() {
     CH.sk = chSkin().cur;

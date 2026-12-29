@@ -36,7 +36,7 @@
 }
 .cnlb {
   position: relative;
-  width: min(100%, calc(100dvh - 170px));
+  width: min(100%, calc(100dvh - 192px - env(safe-area-inset-top, 0px) - var(--nb1, 0px))); /* barre du haut, « Annuler / Recommencer » et barres du téléphone (tablette couchée) */
   aspect-ratio: 1;
 }
 #cnlc {

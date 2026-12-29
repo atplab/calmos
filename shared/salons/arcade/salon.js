@@ -1075,6 +1075,21 @@
         vv = Math.max(0.5, vv * f);
         g.style.scale = vv.toFixed(3);
       }
+    /* téléphone court (v2206) : la borne monte dans la place libre au lieu de se cacher derrière « Jouer », et les flèches passent au-dessus de la colonne de boutons */
+    if (innerWidth < 700) {
+      const m = M(),
+        J = document.querySelector(".arw .vzbig"),
+        col = document.querySelector(".arw .vzhl"),
+        fl = st.querySelector(".arnv.l"),
+        trop = J ? m.bot - (J.getBoundingClientRect().top + 60) : 0,
+        place = m.top - (m.cb + 14);
+      if (m.cb && trop > 4 && place > 4) g.style.translate = "0px " + -Math.min(trop, place).toFixed(1) + "px";
+      if (col && fl) {
+        const f = fl.getBoundingClientRect(),
+          y = Math.min(0, col.getBoundingClientRect().top - 8 - f.bottom + (st.__fy || 0));
+        Math.abs(y - (st.__fy || 0)) > 1 && ((st.__fy = y), st.style.setProperty("--arfy", y.toFixed(0) + "px"));
+      }
+    }
     Date.now() - (+g.dataset.t0 || 0) > 2200 && (g.__fz = { k: key, s: g.style.scale, t: g.style.translate });
   };
   try {

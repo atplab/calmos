@@ -229,6 +229,7 @@ function biStep(dt) {
   let moving = !1;
   for (const b of B) {
     if (b.in) continue;
+    if (!b.vx && !b.vy && !b.sx && !b.sy && !b.w) continue; // au repos
     const v = Math.hypot(b.vx, b.vy),
       ux = b.vx - b.sx,
       uy = b.vy - b.sy,
@@ -252,7 +253,7 @@ function biStep(dt) {
     b.w *= Math.exp(-dt * 0.9);
     if (Math.abs(b.w) < 0.05) b.w = 0;
     const sp = Math.hypot(b.sx, b.sy);
-    if (sp > 0) {
+    if (sp > 0 && !BG.sec) {
       b.q = biRot(b.q, -b.sy / sp, b.sx / sp, (sp * dt) / R);
     }
     ((b.x += b.vx * dt), (b.y += b.vy * dt));
@@ -300,6 +301,10 @@ function biStep(dt) {
   }
   for (const b of B) {
     if (b.in) continue;
+    // Immobile, au même endroit qu'au pas d'avant : poches et bandes déjà vérifiées (résultat identique, calcul plus court)
+    if (b.x === b.rx && b.y === b.ry && !b.vx && !b.vy) continue;
+    const x0 = b.x,
+      y0 = b.y;
     for (const p of BI.PK) {
       const dx = b.x - p[0],
         dy = b.y - p[1];
@@ -359,6 +364,8 @@ function biStep(dt) {
       }
       biCush(sp);
     }
+    b.rx = b.x === x0 && b.y === y0 ? x0 : NaN;
+    b.ry = y0;
   }
   return moving;
 }
@@ -504,6 +511,54 @@ function biShoot(pow, aim, sp) {
   BG.pow = 0;
   biTock(pow);
   vib(12);
+  BG.mode === "online" && !BG.rp && biPrevoir();
+}
+/* En ligne (v2208) : le résultat du coup est calculé dès la frappe, sur une copie de la table (même physique, même pas),
+   et publié tout de suite : coup + état final, en une seule écriture comme avant. L'adversaire rejoue donc le coup
+   presque en même temps, avec ou sans lien direct, et le coup compte même si le tireur part pendant que ça roule.
+   BG.rp = ce résultat : la table du tireur s'y cale quand ses billes s'arrêtent. BG.sec = copie : ni son, ni écran.
+   Calcul par morceaux de 5 ms entre les images (rien ne saccade) ; BG.pv(0) le finit d'un coup : départ, arrière-plan. */
+function biPrevoir() {
+  const g = BG,
+    c = {
+      ...g,
+      b: g.b.map((b) => ({ ...b, drop: null })),
+      pk: g.pk.slice(),
+      grp: g.grp.slice(),
+      shot: { ...g.shot, pot: [], rb: new Set() },
+      sec: 1,
+    };
+  let n = 0;
+  const pas = (ms) => {
+    if (g.pv !== pas) return;
+    const t = performance.now(),
+      av = BG;
+    let e = null,
+      mv = !0;
+    BG = c;
+    biMute = 1;
+    try {
+      // 60 s de jeu au plus ; au pire (jamais arrêté, erreur), comme avant : publié à l'arrêt des billes
+      while (mv && n < 48e3 && !(ms && ++n % 32 === 0 && performance.now() - t > ms)) {
+        ms || n++;
+        mv = biStep(BI.h);
+      }
+      if (!mv) {
+        biEval();
+        e = biEtat();
+      }
+    } catch (x) {
+      n = 48e3;
+    } finally {
+      BG = av;
+      biMute = 0;
+    }
+    if (mv && n < 48e3) return void setTimeout(() => pas(ms), 0);
+    g.pv = null;
+    e && av === g && (g.rp = biPub(e));
+  };
+  g.pv = pas;
+  pas(5);
 }
 function biLeft(t) {
   return BG.b.filter((b) => !b.in && biType(b.n) === t).length;
@@ -601,7 +656,7 @@ function biCap(t) {
   return t ? t[0].toUpperCase() + t.slice(1) : "";
 }
 function biVib() {
-  vib([20, 40, 20]);
+  BG.sec || vib([20, 40, 20]);
 }
 function biRespot() {
   const c = biCue();
@@ -677,6 +732,7 @@ function biEnd(w, txt) {
   BG.over = w;
   BG.st = "over";
   BG.msg = txt;
+  if (BG.sec) return;
   BG.mode === "online" && !BG.nopub && biPub();
   let rw = 0;
   if (BG.mode === "online" && biSelf(w) && st.get("bi:paid") !== BG.on.id) {
@@ -698,7 +754,7 @@ function biEnd(w, txt) {
   biUI();
   setTimeout(() => {
     const o = $("#biov");
-    if (!o) return;
+    if (!o || !BG || BG.over < 0) return;
     o.hidden = !1;
     o.innerHTML = `<div><b>${BG.mode === "ai" || BG.mode === "online" ? (biSelf(w) ? "Victoire !" : "Défaite") : biNm(w) + " gagne !"}</b><p>${esc(biCap(txt))}${rw ? " +" + rw + " 🫧" : ""}</p><div class="chrow"><button class="btn" data-a="biAgain">Rejouer</button><button class="btn alt" data-a="biBk">Menu</button></div></div>`;
     [523, 659, 784].forEach((e, t) =>
@@ -710,6 +766,7 @@ function biEnd(w, txt) {
   }, 900);
 }
 function biAfter() {
+  if (BG.sec) return;
   BG.mode === "libre" && (BG.turn = 0);
   biUI();
   biDraw();
@@ -1514,7 +1571,7 @@ function biClean(r) {
       2 === r.grp.length &&
       r.grp.every((e) => I(e, 0, 2)) &&
       Array.isArray(r.pk) &&
-      r.pk.length <= 16 &&
+      r.pk.length <= 99 && // parties d'avant la correction de biEtat : la blanche y était comptée à chaque faute
       r.pk.every((e) => I(e, 0, 15))
     ))
       return null;
@@ -1547,7 +1604,7 @@ function biClean(r) {
       brk: r.brk ? 1 : 0,
       msg: String(r.msg || "").slice(0, 200),
       over: r.over,
-      pk: r.pk.slice(),
+      pk: [...new Set(r.pk)],
       sh,
       rc: "string" == typeof r.rc && /^[a-z0-9]{8,16}$/.test(r.rc) ? r.rc : "",
       l:
@@ -1627,7 +1684,10 @@ function biApply(r) {
   o.seq = r.seq;
   o.id = r.id;
   o.bk = r.bk;
-  r.rc && (o.rc = r.rc);
+  if (r.rc && r.rc !== o.rc) {
+    o.rc = r.rc;
+    biRelier(o); // l'attente du lien direct visait l'ancienne table
+  }
   o.l = r.l ? r.l.slice() : [0, 0];
   BG.pow = 0;
   if (BG.brk && BG.st !== "over") BG.aim = biAimAt(500, 1500);
@@ -1651,8 +1711,10 @@ function biRecv(r) {
   if (r.id === o.id && r.seq <= o.seq) return;
   if (BG.st === "moving" || BG.st === "strike") {
     if (r.by !== o.me) {
-      if (BG.rp && BG.rp.fin) return void biApply(r); // coup rejoué, on attendait l'état final
-      BG.rp = r;
+      const q = BG.rp;
+      if (q && q.fin) return void biApply(r); // coup rejoué, on attendait l'état final
+      if (!q || q.att) BG.rp = r;
+      else if (r.id !== q.id || r.seq > q.seq) BG.suite = r; // coup suivant déjà là : rejoué après celui-ci
     }
     return;
   }
@@ -1679,9 +1741,22 @@ function biRecv(r) {
   }
   biApply(r);
 }
-async function biPub() {
+const biEtat = () => ({
+  b: BG.b.map(biArr),
+  turn: BG.turn,
+  grp: BG.grp.slice(),
+  st: BG.st,
+  hand: BG.hand ? 1 : 0,
+  head: BG.head ? 1 : 0,
+  brk: BG.brk ? 1 : 0,
+  msg: BG.msg || "",
+  over: BG.over,
+  pk: [...new Set(BG.pk)], // une fois chacune : plus de 16 entrées, l'autre refusait le coup et la partie se figeait
+});
+// e : état à publier (résultat prévu du coup), sinon la table telle qu'elle est
+function biPub(e) {
   const o = BG.on;
-  if (!o) return;
+  if (!o) return null;
   const r = {
     v: 1,
     id: o.id,
@@ -1689,16 +1764,7 @@ async function biPub() {
     seq: o.seq + 1,
     by: o.me,
     bk: o.bk,
-    b: BG.b.map(biArr),
-    turn: BG.turn,
-    grp: BG.grp,
-    st: BG.st,
-    hand: BG.hand ? 1 : 0,
-    head: BG.head ? 1 : 0,
-    brk: BG.brk ? 1 : 0,
-    msg: BG.msg || "",
-    over: BG.over,
-    pk: BG.pk,
+    ...(e || biEtat()),
     sh: o.sh || null,
     at: Date.now(),
     rc:
@@ -1717,12 +1783,13 @@ async function biPub() {
     o.ns = r;
     o.nt = (o.nt || 0) + 1;
     (r.over >= 0 || r.id !== o.sid || o.nt >= BI_SAUVE) && biSauve(o);
-    return;
+    return r;
   }
   o.ns = null;
   o.nt = 0;
   o.sid = r.id;
   biSend(r, 0);
+  return r;
 }
 async function biSend(r, n) {
   const o = BG && BG.on;
@@ -1756,6 +1823,7 @@ async function biWatch() {
 function biOff(garder) {
   const o = BG && BG.on;
   if (o && !garder) {
+    BG.pv && BG.pv(0); // parti juste après la frappe : le coup compte
     o.ns && biSauve(o);
     clearTimeout(o.ltm);
     const k = o.lk;
@@ -1915,13 +1983,23 @@ function biRun() {
     biDraw();
     if (mv || BG.b.some((b) => b.drop)) biRaf = requestAnimationFrame(f);
     else if (BG.st === "moving") {
+      BG.pv && BG.pv(0);
       if (BG.rp && BG.rp.att) {
         BG.rp.fin = 1; // coup de l'adversaire rejoué : on attend son état final, qui fait foi
         biDraw();
       } else if (BG.rp) {
-        const r = BG.rp;
-        BG.rp = null;
+        const r = BG.rp,
+          s = BG.suite,
+          o = BG.on;
+        BG.rp = BG.suite = null;
         biApply(r);
+        r.by === o.me && r.hand && biVib(); // ma faute
+        // Coup suivant arrivé pendant que ça roulait ici (après une fin de partie : le temps de voir le résultat)
+        s &&
+          setTimeout(
+            () => BG && BG.on === o && o.id === r.id && o.seq === r.seq && biRecv(s),
+            r.over >= 0 ? 3000 : 250,
+          );
       } else biEval();
     }
   };
@@ -2044,7 +2122,7 @@ function biBind() {
   Input.sur(
     ["glisser", "survoler"],
     (q, { evt: e }) => {
-      if (!drag) return;
+      if (!drag || BG.st === "moving" || BG.st === "strike") return;
       const p = biPt(e),
         c = biCue();
       if (drag === 2) {

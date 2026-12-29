@@ -4,7 +4,14 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-29", "f", "📱", "Les jeux tiennent mieux sur les petits téléphones et avec un affichage agrandi : boutons, titres et niveaux ne se cachent plus. Au billard, à l’air hockey et en mode Noël, les textes se lisent bien en plein jour.", "Jeux"],
+    ["2026-12-29", "f", "⚫", "Dames en ligne : tes parties en cours s’affichent bien dans tes conversations et tes défis, au lieu de « terminée ».", "Dames"],
+    ["2026-12-29", "c", "🎱", "Billard en ligne : le coup de ton ami part presque tout de suite chez toi, et la partie ne se bloque plus quand la bille blanche est tombée plusieurs fois.", "Billard"],
     ["2026-12-29", "n", "🌙", "Escale, pour dormir : cinq nouvelles musiques écrites pour s’endormir, et plusieurs sons à mélanger (les vagues avec le bruit blanc, par exemple).", "Jeux"],
+    ["2026-12-29", "c", "🪨", "Ricochets, Empilement : plus de limite de pierres. Ta pile monte aussi haut que tu réussis à l’empiler, et la caméra monte avec elle.", "Jeux"],
+    ["2026-12-29", "f", "🃏", "Carcaché : une carte retournée reste à sa place, au lieu de filer en haut à droite.", "Jeux"],
+    ["2026-12-29", "f", "🏘️", "Port-Calmos : les carrelages, les pavés et les mosaïques sont dans le bon sens, dans les maisons, sur les grandes places et chez Zeni.", "Port-Calmos"],
+    ["2026-12-29", "f", "♟️", "Échecs et Dames : le plateau garde sa taille quand tu le retournes.", "Jeux"],
     ["2026-12-28", "n", "🫧", "Protéger Zeni est ouvert à tous, dès le début : choisis-le dans la catégorie Arcade.", "Arcade"],
     ["2026-12-28", "n", "🎨", "La page Jeux est repeinte : chaque jeu a son petit décor, et les catégories sont des piles de cartes.", "Jeux"],
     ["2026-12-28", "n", "🐚", "Profil : ta progression dans chaque histoire, avec un livre aux couleurs de chacune. Touche la carte pour les voir toutes.", "Social"],

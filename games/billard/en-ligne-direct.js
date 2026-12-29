@@ -2,11 +2,12 @@
    direct avec le module AHNET du air hockey (games/air-hockey/reseau.js, o.libre : n'interrompt pas le air hockey).
    Firestore = signalisation seulement (ahr/<rc>/p/h|g, écrits une fois puis effacés).
    - canal « etat » (non fiable) : la visée de celui qui joue (angle, puissance, effet, blanche en main), 20 i/s au plus ;
-   - canal « ctl » (fiable) : « tir » au moment de la frappe (l'autre rejoue la même frappe en même temps), puis « r » =
-     l'état final calculé par le tireur, qui fait foi (même enregistrement que sc/<gid>), puis « ok » après sauvegarde.
+   - canal « ctl » (fiable) : « tir » au moment de la frappe (l'autre rejoue la même frappe en même temps), aussitôt suivi de
+     « r » (v2208, biPrevoir) = l'état final calculé par le tireur, qui fait foi (même enregistrement que sc/<gid>), puis
+     « ok » après sauvegarde.
    En direct, sc/<gid> n'est écrit qu'au début d'une partie, à la fin, tous les BI_SAUVE coups, en quittant la table,
    quand l'appli passe en arrière-plan et quand le lien tombe. Sans lien (réseau strict en 4G, ancienne version,
-   adversaire absent) : comme avant, une écriture par coup (coup + état final du tireur), que l'autre rejoue.
+   adversaire absent) : une écriture par coup (coup + état final du tireur), envoyée dès la frappe, que l'autre rejoue.
    rc = code secret du salon direct, rangé dans la partie (seuls les deux joueurs lisent sc/<gid>) ; l = [0|1, 0|1] :
    chaque joueur a une version qui sait faire le direct. Hôte WebRTC = p[0] (2 offres au plus tant que l[1] = 0) ; p[1] écoute. */
 const BI_SAUVE = 8;
@@ -52,7 +53,17 @@ function biLien(force) {
     () => o.lk === p && (o.lk = null),
   );
 }
+// Lien encore en attente (jamais ouvert) devenu inutile : on repart sur la bonne table, sans compter un essai de plus.
+function biRelier(o) {
+  const k = o.lk;
+  if (!k || biDirect() || o.fini) return;
+  o.lk = null;
+  k.fermer && k.fermer();
+  o.essais = Math.max(0, (o.essais || 0) - 1);
+  setTimeout(() => BG && BG.on === o && cur === "billard" && biLien(1), 0);
+}
 function biLienOk(o) {
+  o.ot = Date.now();
   o.ve = 0;
   o.vj = "";
   if (BG && BG.on === o) {
@@ -64,6 +75,9 @@ function biLienFin(o, r) {
   o.lk = null;
   o.vt = 0;
   if (o.fini) return;
+  // Un lien qui a tenu plus d'une minute prouve que le réseau passe : on oublie les essais et les échecs d'avant.
+  if (o.ot && Date.now() - o.ot > 6e4) o.essais = o.echec = 0;
+  o.ot = 0;
   if (r === "reseau") {
     // Connexion directe impossible (souvent 4G ou réseau strict, sans serveur relais) : 2 échecs = secours seul.
     o.echec = (o.echec || 0) + 1;
@@ -216,6 +230,13 @@ function biCtl(o, m) {
 document.addEventListener("visibilitychange", () => {
   const o = typeof BG !== "undefined" && BG && BG.mode === "online" && BG.on;
   if (!o || o.fini || cur !== "billard") return;
-  if (document.hidden) o.ns && biSauve(o);
-  else biLien(1);
+  if (document.hidden) {
+    o.ht = Date.now();
+    BG.pv && BG.pv(0);
+    o.ns && biSauve(o);
+    return;
+  }
+  // L'hôte endormi a pu rater la réponse à son offre, et l'invité n'essaie pas deux fois la même : nouvelle offre.
+  if (o.me === 0 && o.lk && o.ht && Date.now() - o.ht > 8000) biRelier(o);
+  biLien(1);
 });

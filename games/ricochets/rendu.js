@@ -18,7 +18,7 @@
 // lieu (entrée de RC_LIEUX), jeu {o: Float32Array 48 (x, z, rayon, type), s: Float32Array 48 (état, instant touché,
 // angle, 0), n} : type 1 bouée, 2 cible, 3 nénuphar, 4 rocher ; état 0 normal, 1 prochain, 2 fait.
 // pile {n, e: Float32Array (8 vec4 par pierre)} : pierres de l'Empilement (empilement.js), dessinées par une troisième
-// passe à part (FSE, compilée à la demande par R.pilePrete(), au plus R.pileMax pierres selon la carte graphique) ;
+// passe à part (FSE, compilée à la demande par R.pilePrete() ; autant de pierres qu'on veut, dessinées par carreaux) ;
 // le shader des lieux (FS) n'en sait rien.
 // Cabane (cabane.js) : E.cadre = [x, y, l, h] limite le calcul du lac à la fenêtre (scissor) ; R.vignette(d, l, h, o) =
 // une pierre seule rendue par le programme des pierres dans une image à part (canvas 2D) pour les étagères.
@@ -2588,7 +2588,7 @@ void main(){
 #endif
   if (tp < 3000. && length(hp.xz) < rivLoin(atan(hp.x, hp.z))) {
     tmin = tp; k = 1.;
-    if (tp < 12. && hp.z < rive(hp.x) + 1. && hp.z > -2.) {
+    if (tp < 12. && hp.z < rive(hp.x) + 1. && hp.z > -60.) {
       float tb = marcheBerge(ro, rd, tp);
       if (tb > 0.) { tmin = tb; sol = true; }
     }
@@ -2614,7 +2614,7 @@ void main(){
 #endif
   else if (k < 1.5) {
     if (sol) col = berge(ro + rd * tmin, rd, tmin, n1, n2);
-    else if (hp.z < rive(hp.x) - .3 && hp.z > -2.) col = berge(hp, rd, tp, n1, n2);
+    else if (hp.z < rive(hp.x) - .3 && hp.z > -60.) col = berge(hp, rd, tp, n1, n2);
     else col = eau(hp, rd, tp, n1, n2) * mix(1., ombreObj(hp), .8);
     col = mix(col, uFog, (1. - exp(-tmin * .0009)) * .4);
   } else if (k < 2.5) {
@@ -2912,7 +2912,8 @@ void main(){
     if (float(i) >= uNE) break;
     vec4 e0 = uE[i * 8], e1 = uE[i * 8 + 1], e2 = uE[i * 8 + 2];
     if (e2.w < .01) continue;
-    if (uSun.y > .03) om = min(om, eOmb(g, L, e0, e1, e2));
+    // une ombre portée de très loin (haut d'une grande pile, soleil bas) s'efface : OMB_L dans carreaux()
+    if (uSun.y > .03) om = min(om, mix(eOmb(g, L, e0, e1, e2), 1., smoothstep(6., 9., distance(g, e0.xyz))));
     vec3 lo = qrot(vec4(-e1.xyz, e1.w), g - e0.xyz) / (e2.xyz * vec3(1.3, 1.6, 1.3));
     float bas = smoothstep(.06, .0, e0.y - e2.y - sol(e0.xz));
     ao *= mix(1., mix(.45, 1., smoothstep(.7, 1.25, length(lo))), bas * e2.w);
@@ -3544,7 +3545,8 @@ void main(){
       }
     };
     // ---------- pierres de l'Empilement (programme à part, compilé à la demande, sans figer la page) ----------
-    // NE = pierres dessinées en même temps, selon la place pour les uniformes de la carte graphique (8 vec4 par pierre)
+    // NE = pierres reçues par le programme à chaque carreau (voir carreaux()), selon la place pour les uniformes de la
+    // carte graphique (8 vec4 par pierre) ; ce n'est pas une limite pour la pile
     const NE = Math.max(
       4,
       Math.min(24, Math.floor(((gl.getParameter(gl.MAX_FRAGMENT_UNIFORM_VECTORS) || 64) - 32) / 8)),
@@ -3581,61 +3583,273 @@ void main(){
       }
       return !0;
     };
-    R.pileMax = NE;
-    // cadre (pixels du canvas, origine en bas) qui contient les pierres et leurs ombres
-    function cadrePile(E, so, W, H) {
-      const m = E.cam.m,
-        c = E.cam.pos,
-        tn = E.cam.tan,
-        b = [1e9, 1e9, -1e9, -1e9];
-      const pt = (p, r) => {
-        const d = [p[0] - c[0], p[1] - c[1], p[2] - c[2]],
-          x = d[0] * m[0] + d[1] * m[1] + d[2] * m[2],
-          y = d[0] * m[3] + d[1] * m[4] + d[2] * m[5],
-          z = d[0] * m[6] + d[1] * m[7] + d[2] * m[8];
-        if (z < r + 0.05) return b.splice(0, 4, 0, 0, W, H);
-        const k = H / 2 / (z * tn),
-          X = W / 2 + x * k,
-          Y = H / 2 + y * k,
-          R = r * k * 1.15 + 2;
-        b[0] = Math.min(b[0], X - R);
-        b[1] = Math.min(b[1], Y - R);
-        b[2] = Math.max(b[2], X + R);
-        b[3] = Math.max(b[3], Y + R);
-      };
+    // ---------- carreaux : une pile sans plafond ----------
+    // Le programme ne reçoit que NE pierres à la fois. L'image des pierres est donc découpée en carreaux (scissor) et
+    // chaque carreau ne reçoit que les pierres qui y comptent : celles qu'on y voit (V), celles qui leur font de l'ombre
+    // ou les touchent (liste de chaque pierre), celles dont l'ombre tombe sur le sol du carreau (S). Le résultat est le
+    // même qu'avec toutes les pierres, et le temps de dessin dépend de ce qu'on voit, pas de la hauteur de la pile.
+    const OMB_L = 9, // longueur au bout de laquelle une ombre portée sur le sol a disparu (m, voir FSE)
+      CIBLE = Math.min(NE, 5), // au-dessous, un carreau n'est plus redécoupé
+      TB = new Float32Array(NE * 32);
+    // boîte à l'écran (pixels, origine en bas) d'un ellipsoïde (centre c, demi-axes ax, ay, az en mètres) ;
+    // null = derrière la caméra ou hors du cadre
+    function boite(cam, W, H, c, A) {
+      const m = cam.m,
+        x = c[0] - cam.pos[0],
+        y = c[1] - cam.pos[1],
+        z = c[2] - cam.pos[2],
+        d = [0, 1, 2].map((k) => x * m[k * 3] + y * m[k * 3 + 1] + z * m[k * 3 + 2]),
+        // demi-axes dans le repère de la caméra : a[k][i] = composante k (droite, haut, avant) de l'axe i
+        a = [0, 1, 2].map((k) => A.map((v) => v[0] * m[k * 3] + v[1] * m[k * 3 + 1] + v[2] * m[k * 3 + 2])),
+        F = a[2],
+        ff = F[0] * F[0] + F[1] * F[1] + F[2] * F[2],
+        rz = Math.sqrt(ff);
+      if (d[2] + rz < 0.02) return null;
+      if (d[2] - rz < 0.02) return [0, 0, W, H];
+      const k = H / 2 / cam.tan,
+        q = d[2] * d[2] - ff,
+        b = [];
+      for (let i = 0; i < 2; i++) {
+        const s = a[i],
+          B = d[i] * d[2] - (s[0] * F[0] + s[1] * F[1] + s[2] * F[2]),
+          C = d[i] * d[i] - (s[0] * s[0] + s[1] * s[1] + s[2] * s[2]),
+          D = Math.sqrt(Math.max(0, B * B - q * C)),
+          o = i ? H / 2 : W / 2;
+        b[i] = Math.max(0, Math.floor(o + (k * (B - D)) / q - 1));
+        b[i + 2] = Math.min(i ? H : W, Math.ceil(o + (k * (B + D)) / q + 1));
+      }
+      return b[2] > b[0] && b[3] > b[1] ? b : null;
+    }
+    // demi-étendue de la pierre dans la direction u
+    const etendue = (p, u) => {
+      const a = p.A;
+      let s = 0;
+      for (let i = 0; i < 3; i++) {
+        const v = a[i][0] * u[0] + a[i][1] * u[1] + a[i][2] * u[2];
+        s += v * v;
+      }
+      return Math.sqrt(s);
+    };
+    // so = direction du soleil ; renvoie [{ x, y, l, h, ids }]
+    function carreaux(E, L, so, W, H) {
       const e = E.pile.e,
-        L = Math.hypot(so[0], so[1], so[2]) || 1,
-        sy = so[1] / L;
+        cam = E.cam,
+        f = L.rive.forme,
+        pt = L.pente,
+        ls = Math.hypot(so[0], so[1], so[2]) || 1,
+        S = [so[0] / ls, so[1] / ls, so[2] / ls],
+        ombre = so[1] > 0.03,
+        P = [],
+        BT = []; // boîtes : [x0, y0, x1, y1, pierre, sorte (0 vue, 1 sol)]
+      // sol de la berge : même formule que sol() du shader
+      const sol = (x, z) => {
+        const c = (x - f[9]) / f[10],
+          s =
+            f[0] +
+            f[1] * Math.sin(x * f[2] + f[3]) +
+            f[4] * Math.sin(x * f[5] + f[6]) +
+            f[7] * x * x +
+            f[8] * Math.exp(-c * c) -
+            z;
+        return s > 0 ? Math.min(s, pt[1]) * pt[0] : s * pt[2] - s * s * pt[3];
+      };
+      const ech = (A, a, b) => [A[0].map((v) => v * a), A[1].map((v) => v * b), A[2].map((v) => v * a)];
       for (let i = 0; i < E.pile.n; i++) {
-        const o = i * 32,
-          p = [e[o], e[o + 1], e[o + 2]],
-          r = Math.max(e[o + 8], e[o + 9], e[o + 10]) * 1.3;
+        const o = i * 32;
         if (e[o + 11] < 0.01) continue;
-        pt(p, r);
-        // ombre de contact et ombre portée sur le sol (longueur bornée)
-        pt([p[0], p[1] - r, p[2]], r * 1.4);
-        if (sy > 0.03) {
-          const k = Math.min(2.5, Math.max(0, p[1] + 0.3) / sy) / L;
-          pt([p[0] - so[0] * k, p[1] - so[1] * k, p[2] - so[2] * k], r * 1.6);
+        const x = e[o + 4],
+          y = e[o + 5],
+          z = e[o + 6],
+          w = e[o + 7],
+          r = [e[o + 8], e[o + 9], e[o + 10]],
+          p = {
+            i,
+            c: [e[o], e[o + 1], e[o + 2]],
+            // demi-axes de la pierre dans le monde
+            A: [
+              [(1 - 2 * (y * y + z * z)) * r[0], 2 * (x * y + z * w) * r[0], 2 * (x * z - y * w) * r[0]],
+              [2 * (x * y - z * w) * r[1], (1 - 2 * (x * x + z * z)) * r[1], 2 * (y * z + x * w) * r[1]],
+              [2 * (x * z + y * w) * r[2], 2 * (y * z - x * w) * r[2], (1 - 2 * (x * x + y * y)) * r[2]],
+            ],
+            R: Math.max(r[0], r[1], r[2]),
+            mi: Math.min(r[0], r[1], r[2]),
+            v: 0,
+            l: null,
+          };
+        P.push(p);
+        const j = P.length - 1,
+          b = boite(cam, W, H, p.c, ech(p.A, 1.18, 1.18));
+        if (b) ((p.v = 1), BT.push([b[0], b[1], b[2], b[3], j, 0]));
+        // ombre de contact, sous une pierre posée sur le sol
+        const g0 = sol(p.c[0], p.c[2]);
+        if (p.c[1] - r[1] - g0 < 0.07) {
+          const c = boite(cam, W, H, p.c, ech(p.A, 1.64, 2.02));
+          c && BT.push([c[0], c[1], c[2], c[3], j, 1]);
+        }
+        // ombre portée sur le sol : la pierre glisse le long du rayon jusqu'au sol (qui n'est pas plat)
+        if (ombre) {
+          let t = Math.max(0, p.c[1] - g0) / S[1],
+            t0 = 1e9,
+            t1 = 0;
+          const R = p.R * 1.1;
+          for (let k = 0; k < 5; k++) {
+            const gx = p.c[0] - S[0] * t,
+              gz = p.c[2] - S[2] * t;
+            t = Math.max(0, p.c[1] - sol(gx, gz)) / S[1];
+            if (k < 2) continue;
+            for (const [dx, dz] of [
+              [0, 0],
+              [R, 0],
+              [-R, 0],
+              [0, R],
+              [0, -R],
+            ]) {
+              const h = Math.max(0, p.c[1] - sol(p.c[0] - S[0] * t + dx, p.c[2] - S[2] * t + dz)) / S[1];
+              t0 = Math.min(t0, h);
+              t1 = Math.max(t1, h);
+            }
+          }
+          t0 = Math.max(0, t0 - R / S[1]);
+          t1 = Math.min(OMB_L + R, t1 + R / S[1]);
+          // la traînée de t0 à t1, par petits bouts
+          if (t0 < OMB_L) {
+            const n = Math.min(8, Math.max(1, Math.ceil((t1 - t0) / (4 * R)))),
+              d = (t1 - t0) / n / 2;
+            for (let k = 0; k < n; k++) {
+              const t2 = t0 + (2 * k + 1) * d,
+                q = 1.05,
+                l = Math.SQRT2; // ellipsoïde qui contient la pierre étirée de ±d le long du rayon
+              const D = p.R * q + d,
+                // repère : S, puis deux directions perpendiculaires
+                u = Math.abs(S[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0],
+                n1 = [S[1] * u[2] - S[2] * u[1], S[2] * u[0] - S[0] * u[2], S[0] * u[1] - S[1] * u[0]],
+                h = Math.hypot(n1[0], n1[1], n1[2]),
+                n2 = [
+                  (S[1] * n1[2] - S[2] * n1[1]) / h,
+                  (S[2] * n1[0] - S[0] * n1[2]) / h,
+                  (S[0] * n1[1] - S[1] * n1[0]) / h,
+                ],
+                c = boite(
+                  cam,
+                  W,
+                  H,
+                  [p.c[0] - S[0] * t2, p.c[1] - S[1] * t2, p.c[2] - S[2] * t2],
+                  [S.map((v) => v * D * l), n1.map((v) => (v / h) * p.R * q * l), n2.map((v) => v * p.R * q * l)],
+                );
+              c && BT.push([c[0], c[1], c[2], c[3], j, 1]);
+            }
+          }
         }
       }
-      const x0 = Math.max(0, Math.floor(b[0])),
-        y0 = Math.max(0, Math.floor(b[1])),
-        x1 = Math.min(W, Math.ceil(b[2])),
-        y1 = Math.min(H, Math.ceil(b[3]));
-      return x1 > x0 && y1 > y0 ? [x0, y0, x1 - x0, y1 - y0] : null;
+      // pierres qui comptent pour l'éclairage de la pierre p : voisines (creux aux contacts) et ombres, la plus proche d'abord
+      const voisines = (p) => {
+        const o = [];
+        for (let j = 0; j < P.length; j++) {
+          const q = P[j];
+          if (q === p) continue;
+          const d = [q.c[0] - p.c[0], q.c[1] - p.c[1], q.c[2] - p.c[2]],
+            D = Math.hypot(d[0], d[1], d[2]) || 1e-6,
+            kc = 1 + 0.0225 / q.mi;
+          let ok = D < p.R * 1.18 + q.R * kc;
+          if (ok) {
+            const u = d.map((v) => v / D);
+            ok = D < etendue(p, u) * 1.18 + etendue(q, u) * kc;
+          }
+          if (!ok && ombre) {
+            const t = d[0] * S[0] + d[1] * S[1] + d[2] * S[2];
+            if (t > -(p.R + q.R) * 1.2) {
+              const v = [d[0] - S[0] * t, d[1] - S[1] * t, d[2] - S[2] * t],
+                h = Math.hypot(v[0], v[1], v[2]);
+              ok = h < p.R * 1.18 + q.R * 1.06 + 0.005;
+              if (ok && h > 1e-4) {
+                const u = v.map((x) => x / h);
+                ok = h < etendue(p, u) * 1.18 + etendue(q, u) * 1.06 + 0.005;
+              }
+            }
+          }
+          ok && o.push([D, j]);
+        }
+        return o.sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+      };
+      // pierres d'un carreau (indices dans P), les plus importantes d'abord : vues, puis leurs voisines, puis les ombres
+      const marque = new Int32Array(P.length);
+      let tour = 0;
+      const liste = (B) => {
+        const o = [];
+        tour++;
+        const met = (j) => marque[j] !== tour && ((marque[j] = tour), o.push(j));
+        for (const b of B) b[5] || met(b[4]);
+        const nv = o.length,
+          vues = o.map((j) => P[j].l || (P[j].l = voisines(P[j])));
+        for (let k = 0, encore = 1; encore; k++) {
+          encore = 0;
+          for (const l of vues) k < l.length && ((encore = 1), met(l[k]));
+        }
+        for (const b of B) b[5] && met(b[4]);
+        o.nv = nv;
+        return o;
+      };
+      const sortie = [];
+      // redécoupe tant que cela fait gagner du temps (surface × pierres) ; 900 ≈ le prix d'un carreau de plus
+      const couper = (B, x0, y0, x1, y1, prof) => {
+        // serrer le cadre autour de ce qu'il contient
+        let a = 1e9,
+          b = 1e9,
+          c = -1e9,
+          d = -1e9;
+        for (const q of B)
+          ((a = Math.min(a, q[0])), (b = Math.min(b, q[1])), (c = Math.max(c, q[2])), (d = Math.max(d, q[3])));
+        x0 = Math.max(x0, a);
+        y0 = Math.max(y0, b);
+        x1 = Math.min(x1, c);
+        y1 = Math.min(y1, d);
+        if (x1 <= x0 || y1 <= y0) return;
+        const ids = liste(B),
+          l = x1 - x0,
+          h = y1 - y0;
+        const force = ids.length > NE;
+        // petite carte graphique : dans un petit carreau, on laisse tomber les ombres les moins importantes
+        const assez = NE < 12 && force && ids.nv < NE && l * h < 2500,
+          mini = force ? 4 : 12;
+        if (ids.length > CIBLE && !assez && prof < 16 && (l > mini || h > mini)) {
+          let mieux = null,
+            prix = force ? 1e18 : l * h * (3 + ids.length) - 900;
+          for (let ax = 0; ax < 2; ax++) {
+            const lo = ax ? y0 : x0,
+              t = ax ? h : l;
+            if (t <= mini) continue;
+            for (const fr of [0.25, 0.5, 0.75]) {
+              const m = Math.round(lo + t * fr),
+                B1 = B.filter((q) => q[ax] < m),
+                B2 = B.filter((q) => q[ax + 2] > m),
+                p =
+                  l * h * 3 + (l * h) * (fr * liste(B1).length + (1 - fr) * liste(B2).length);
+              if (p < prix) ((prix = p), (mieux = [ax, m, B1, B2]));
+            }
+          }
+          if (mieux) {
+            const [ax, m, B1, B2] = mieux;
+            B1.length && couper(B1, x0, y0, ax ? x1 : m, ax ? m : y1, prof + 1);
+            B2.length && couper(B2, ax ? x0 : m, ax ? m : y0, x1, y1, prof + 1);
+            return;
+          }
+        }
+        sortie.push({ x: x0, y: y0, l, h, ids: ids.slice(0, NE).map((j) => P[j].i), trop: Math.max(0, ids.length - NE) });
+      };
+      BT.length && couper(BT, 0, 0, W, H, 0);
+      return sortie;
     }
     function dessinerPile(E, L, lum, W, H) {
       if (!R.pilePrete()) return;
-      const cd = cadrePile(E, lum.so, W, H);
-      if (!cd) return;
+      const cx = carreaux(E, L, lum.so, W, H);
+      R.carreaux = cx; // tests
+      if (!cx.length) return;
       const u = PE.u,
         C = E.ciel,
         f = L.rive.forme,
         rt = L.peint ? RET[L.decor] || [1, 1, 1] : null;
       gl.useProgram(PE.p);
       gl.enable(gl.SCISSOR_TEST);
-      gl.scissor(cd[0], cd[1], cd[2], cd[3]);
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.bindBuffer(gl.ARRAY_BUFFER, quad);
@@ -3659,10 +3873,14 @@ void main(){
       gl.uniform4f(u.uRv3, f[8], f[9], f[10], 0);
       gl.uniform4f(u.uPente, L.pente[0], L.pente[1], L.pente[2], L.pente[3]);
       gl.uniform4f(u.uRet, rt ? 1 : 0, rt ? rt[0] : 1, rt ? rt[1] : 1, rt ? rt[2] : 1);
-      const n = Math.min(NE, E.pile.n);
-      gl.uniform1f(u.uNE, n);
-      gl.uniform4fv(u.uE, E.pile.e.subarray(0, NE * 32));
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      for (const c of cx) {
+        const n = c.ids.length;
+        for (let i = 0; i < n; i++) TB.set(E.pile.e.subarray(c.ids[i] * 32, c.ids[i] * 32 + 32), i * 32);
+        gl.scissor(c.x, c.y, c.l, c.h);
+        gl.uniform1f(u.uNE, n);
+        gl.uniform4fv(u.uE, TB.subarray(0, n * 32));
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      }
       gl.disableVertexAttribArray(la);
       gl.disable(gl.SCISSOR_TEST);
       gl.disable(gl.BLEND);

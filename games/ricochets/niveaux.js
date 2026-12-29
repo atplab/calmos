@@ -604,6 +604,12 @@
     const p = $id("rcPan");
     if (!p || RICO.etat.mode !== "niveaux") return;
     p.innerHTML = E.panneau();
+    // petit écran : la carte défile, le lieu où il est rendu se voit
+    requestAnimationFrame(() => {
+      const ici = document.querySelector("#rcMap .rcIci"),
+        cad = ici && ici.closest("#rcMap");
+      if (cad && cad.scrollHeight > cad.clientHeight + 2) cad.scrollTop = ici.offsetTop - cad.clientHeight / 2;
+    });
     p.classList.toggle("on", !!p.innerHTML);
     p.classList.toggle("rcPanH", N.vue === "carte");
     document.body.classList.toggle("rcNivJeu", N.vue === "jeu");

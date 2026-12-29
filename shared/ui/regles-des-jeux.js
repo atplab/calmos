@@ -697,12 +697,15 @@
   window.rulesOpen = (id, from) => {
     const r = R[id];
     if (!r) return false;
+    // Bouchons au ponton n'a pas d'icône dans GIL : le rond restait vide (v2206)
+    const PENICHE =
+      '<path d="M6 38h52l-6 13a4 4 0 0 1-4 3H16a4 4 0 0 1-4-3z" fill="#e4685d"/><path d="M8 42h48l-1.5 4h-45z" fill="#fff6e4"/><path d="M27 24h21a3 3 0 0 1 3 3v11H24V27a3 3 0 0 1 3-3z" fill="#f6dfae"/><path d="M30 28.5h6v5h-6zM40 28.5h6v5h-6z" fill="#4aa3b8"/><path d="M15 38V14" stroke="#8a5a34" stroke-width="3" stroke-linecap="round"/><path d="M17 14l13 4.5-13 4.5z" fill="#ffc94d"/>';
     const g = r.n ? { n: r.n } : ALL.find((x) => x.id === id) || { n: id };
     const old = document.querySelector(".rlo");
     old && old.remove();
     const o = document.createElement("div");
     o.className = "rlo";
-    o.innerHTML = `<div class="rlp" role="dialog" aria-label="Règles : ${esc(g.n)}"><div class="rlh"><div class="rll">${window.GIL && GIL[r.i || id] ? `<svg viewBox="0 0 64 64">${GIL[r.i || id]}</svg>` : ""}</div><div><h2>${esc(g.n)}</h2><small>Les règles</small></div><button class="rlx" aria-label="Fermer">✕</button></div>
+    o.innerHTML = `<div class="rlp" role="dialog" aria-label="Règles : ${esc(g.n)}"><div class="rlh"><div class="rll" data-g="${id}">${window.GIL && GIL[r.i || id] ? `<svg viewBox="0 0 64 64">${GIL[r.i || id]}</svg>` : "canal" === id ? `<svg viewBox="0 0 64 64">${PENICHE}</svg>` : ""}</div><div><h2>${esc(g.n)}</h2><small>Les règles</small></div><button class="rlx" aria-label="Fermer">✕</button></div>
  <div class="rlg"><b>But du jeu</b><span>${r.g}</span></div>${r.s.map(([k, ti, d], i) => `<div class="rls"><div class="rli">${P[k] || ""}</div><div><b><em>${i + 1}</em>${ti}</b><p>${d}</p></div></div>`).join("")}${r.t ? `<div class="rlt"><b>Astuce : </b>${r.t}</div>` : ""}</div>`;
     document.body.appendChild(o);
     const p = o.firstChild;

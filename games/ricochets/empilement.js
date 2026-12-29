@@ -20,9 +20,13 @@
  * montre la zone d'appui. Couleur : clair = elle tiendra, ambré = elle va vaciller, corail = elle va tomber.
  * Record : rc:emp = la plus haute pile qui a tenu (nombre de pierres, sans le socle) ; nouveau record : toast et
  * bulles (2 par pierre de plus, à partir de 3).
- * Rendu : RICO.pile = { n, e } (8 vec4 par pierre, voir FSE dans rendu.js), au plus RICO.pileMax() pierres.
- * Caméra : accroupie face à la pile, elle recule et monte quand la pile grandit ; au retour vers un autre mode, elle
- * revient doucement à sa place.
+ * Rendu : RICO.pile = { n, e } (8 vec4 par pierre, voir FSE dans rendu.js). La pile n'a pas de plafond : rendu.js dessine
+ * par carreaux et ne regarde, dans chacun, que les pierres qui y comptent. Seules les pierres couchées sur la plage sont
+ * limitées (MAXSOL : les plus anciennes s'effacent doucement).
+ * Caméra : accroupie face à la pile, elle recule et monte quand la pile grandit. Au-delà de HPRES (≈ 19 pierres), elle
+ * monte près du sommet quand on tient une pierre (même cadrage qu'à HPRES), puis redescend et recule pour montrer la pile
+ * et la plage. Au-delà de HLOIN, elle ne recule plus : la vue du bas garde la plage, le haut sort du cadre. Au retour vers
+ * un autre mode, elle revient doucement à sa place.
  * Sons : RCA.evenement("prendre" | "poser" (force, note qui monte avec la pile) | "vacille" | "tombe" | "rendre" |
  * "plouf" | "record").
  * Tutoriels (tuto.js) : window.RCEMP = repères à l'écran et état.
@@ -178,6 +182,11 @@
     lieu: 0,
     anim: null, // { k: "descend" | "vacille" | "bascule", … }
     hs: 0, // hauteur de la pile (lissée, pour la caméra)
+    vue: 0, // grande pile : 0 = vue d'ensemble, 1 = près du sommet
+    tPres: 0, // la caméra reste près du sommet jusqu'à cet instant (pierre qui vient de se poser)
+    tHaut: 0, // grande pile qui tombe : la vue d'ensemble reste haute jusqu'à cet instant
+    tSon: 0, // dernier son de pierre tombée
+    tPlouf: 0,
     tombees: 0, // pierres tombées depuis l'ouverture
     retour: 0, // caméra qui revient (autre mode)
     camP: [0, 1.6, 0],
@@ -191,8 +200,9 @@
       EM.tenue ? [EM.tenue] : [],
       EM.anim && EM.anim.k === "descend" ? [EM.anim.s] : [],
     );
-  const maxPierres = () => Math.max(6, Math.min(24, RICO.pileMax() || 24));
-  const maxPile = () => maxPierres() - 5;
+  const MAXSOL = 22, // pierres couchées sur la plage, au plus
+    HPRES = 1.2, // hauteur de pile (m) au-delà de laquelle la caméra monte près du sommet
+    HLOIN = 6.5; // hauteur de pile (m) au-delà de laquelle la vue du bas ne recule plus
   const record = () => +RICO.sauve.get("empilement") || 0;
 
   // places de la plage (x le long de e, z vers le lac ; négatif = devant, vers la caméra) : choisies d'après ce que
@@ -301,16 +311,15 @@
     EM.libres.push(s);
     return s;
   }
-  // toujours au moins 3 pierres libres sur la plage, et pas plus de pierres que le rendu n'en dessine
+  // toujours au moins 3 pierres libres sur la plage, et pas plus de MAXSOL (grande pile tombée : les plus anciennes
+  // s'effacent doucement)
   function reserve() {
-    const n = EM.libres.filter((s) => s.etat === "sol" && s.va >= 0).length;
-    if (n < 3 && toutes().length < maxPierres()) nouvelleLibre(0);
-    const trop = toutes().length - maxPierres();
-    if (trop > 0) {
-      // la pierre libre la plus loin des places s'efface doucement
-      const c = EM.libres.filter((s) => s.etat === "sol" && s.va >= 0).sort((a, b) => b.id - a.id);
-      c.slice(-trop).forEach((s) => (s.va = -1.2));
-    }
+    const c = EM.libres.filter((s) => s.etat === "sol" && s.va >= 0);
+    if (c.length < 3) nouvelleLibre(0);
+    else if (c.length > MAXSOL)
+      c.sort((a, b) => b.id - a.id)
+        .slice(MAXSOL)
+        .forEach((s) => (s.va = -1.2));
   }
 
   // ---------- la pile : appui, hauteur, équilibre ----------
@@ -382,11 +391,39 @@
       pitch: Math.atan2(ty - hc, D) + (pay ? 0.1 : 0.07),
     };
   }
+  // vue d'ensemble (rien en main) : comme camRepos, mais les pierres de la plage, devant, restent dans le cadre (surtout
+  // en paysage) : la caméra se penche, et recule si le sommet ne tient plus
+  function camLoin(h) {
+    const [W, H] = RICO.taille(),
+      demi = ((W / H < 1 ? 58 : 44) * Math.PI) / 360,
+      C = camRepos(h),
+      hc = C.pos[1] - R.S[1];
+    let D = Math.hypot(C.pos[0] - R.S[0], C.pos[2] - R.S[2]);
+    for (let i = 0; i < 40; i++, D *= 1.04) {
+      const bas = demi * 0.9 - Math.atan2(hc, D - 0.7); // au-dessus, la plage sort du cadre
+      if (C.pitch > bas) C.pitch = bas;
+      if (Math.atan2(h + 0.1 - hc, D) - demi * 0.85 <= C.pitch) break;
+    }
+    C.pos[0] = R.S[0] - R.n[0] * D;
+    C.pos[2] = R.S[2] - R.n[2] * D;
+    return C;
+  }
   function camCible(dt) {
     const top = sommet() + (EM.tenue ? 0.09 : 0),
-      hs = Math.max(0, top - R.S[1] - 0.1);
+      hs = Math.max(0, top - R.S[1] - 0.1, EM.t < EM.tHaut ? EM.hs : 0);
     EM.hs += (hs - EM.hs) * (1 - Math.exp(-dt * 1.5));
-    const C = camRepos(EM.hs);
+    // grande pile : près du sommet tant qu'une pierre est en main, descend ou vient de se poser
+    const h = EM.hs,
+      pres = EM.tenue || (EM.anim && EM.anim.k === "descend") || EM.t < EM.tPres;
+    EM.vue = sat(EM.vue + (pres ? dt : -dt) / 0.45);
+    const C = camLoin(Math.min(h, HLOIN));
+    if (EM.vue > 0) {
+      const S = camRepos(Math.min(h, HPRES)),
+        k = lisse(0, 1, EM.vue);
+      S.pos[1] += Math.max(0, h - HPRES);
+      for (let i = 0; i < 3; i++) C.pos[i] = lerp(C.pos[i], S.pos[i], k);
+      C.pitch = lerp(C.pitch, S.pitch, k);
+    }
     E.cam.yaw = C.yaw;
     E.cam.pitch = C.pitch;
     return C.pos;
@@ -492,11 +529,6 @@
     if (bas) {
       rendre(s);
       son("rendre", 0.4);
-      return;
-    }
-    if (EM.pile.length > maxPile()) {
-      RICO.toast("Ta pile est si haute qu’elle touche les nuages ☁️");
-      rendre(s);
       return;
     }
     poser(s, s.x);
@@ -631,6 +663,8 @@
       t: 0,
     };
     EM.tombees += grp.length;
+    EM.tPres = 0;
+    EM.tHaut = EM.hs > HPRES ? EM.t + Math.min(2, 0.6 + 0.25 * EM.hs) : 0;
     son("vacille", 0.5);
   }
   // position et rotation d'une pierre de la pile tournée de a autour du pivot (px, py)
@@ -658,13 +692,14 @@
       s.va = -0.9;
       s.v = [s.v[0] * 0.2, -0.35, s.v[2] * 0.2];
       RICO.onde(s.p[0], s.p[2], 0.7);
-      son("plouf", 0.5);
+      if (EM.t < EM.tPlouf || EM.t - EM.tPlouf > 0.09) ((EM.tPlouf = EM.t), son("plouf", 0.5));
       return;
     }
     if (s.p[1] - h < g) {
       s.p[1] = g + h;
       if (s.v[1] < -0.5) {
-        son("tombe", sat(-s.v[1] / 3));
+        // une grande pile qui tombe reste douce : pas plus d'un choc toutes les 60 ms
+        if (EM.t < EM.tSon || EM.t - EM.tSon > 0.06) ((EM.tSon = EM.t), son("tombe", sat(-s.v[1] / 3)));
         s.bond++;
       }
       s.v[1] = Math.max(0, -s.v[1] * (s.bond > 2 ? 0.1 : 0.24));
@@ -709,11 +744,14 @@
       if (u >= 1) {
         d.etat = "pile";
         d.lueur = 1;
+        d.fixe = 0;
+        EM.tPres = EM.t + 0.35;
         P.push(d);
         const eq = equilibre(P);
         son("poser", 0.45 + 0.4 * sat(1 - eq.r));
         if (eq.f) basculer(eq.f, eq.r);
         else if (eq.r > 0.72) {
+          EM.tPres = EM.t + 0.8;
           EM.anim = { k: "vacille", j: eq.j, a: 0.035 + (0.06 * (eq.r - 0.72)) / 0.28, t: 0, n: 0 };
           son("vacille", 0.4);
         } else ((EM.anim = null), compter());
@@ -762,9 +800,12 @@
         const r = pivoter(d, px, py, a);
         d.p = r.p;
         d.q = r.q;
-      } else {
+        d.fixe = 0;
+      } else if (!d.fixe) {
+        // une pierre posée ne bouge plus : calculée une seule fois
         d.p = monde(d.x, d.y, d.z);
         d.q = qPile(d);
+        d.fixe = 1;
       }
       d.lueur = Math.max(0, d.lueur - dt * 1.4);
     }
@@ -866,21 +907,26 @@
 
   // ---------- données pour le rendu ----------
   function remplir() {
-    const L = toutes().filter((s) => s.a > 0.004),
-      e = PILE.e,
-      n = Math.min(L.length, maxPierres());
+    const L = toutes().filter((s) => s.a > 0.004);
+    if (PILE.e.length < L.length * 32) PILE.e = new Float32Array(Math.ceil(L.length * 1.5) * 32);
+    const e = PILE.e,
+      n = L.length;
     for (let i = 0; i < n; i++) {
       const s = L[i],
         o = i * 32,
         A = s.asp;
-      e.set([s.p[0], s.p[1], s.p[2], s.graine], o);
+      e.set(s.p, o);
+      e[o + 3] = s.graine;
       e.set(s.q, o + 4);
-      e.set([s.rad[0], s.rad[1], s.rad[2], s.a], o + 8);
+      e.set(s.rad, o + 8);
+      e[o + 11] = s.a;
       e.set(A[0], o + 12);
       e.set(A[1], o + 16);
       e.set(A[2], o + 20);
-      e.set([s.col[0], s.col[1], s.col[2], s.mouil], o + 24);
-      e.set([A[3][0], A[3][1], A[3][2], s.lueur * 0.35], o + 28);
+      e.set(s.col, o + 24);
+      e[o + 27] = s.mouil;
+      e.set(A[3], o + 28);
+      e[o + 31] = s.lueur * 0.35;
     }
     PILE.n = n;
   }
@@ -962,6 +1008,8 @@
     EM.pile.push(so);
     for (let i = 0; i < 3; i++) nouvelleLibre(1);
     EM.hs = 0;
+    EM.vue = 0;
+    EM.tPres = EM.tHaut = 0;
   }
   E.nom = "Empilement";
   E.pret = 1;
@@ -977,6 +1025,8 @@
     EM.cam0 = RICO.cam.pos.slice();
     EM.k = 0;
     EM.t = 0;
+    EM.tPres = EM.tHaut = 0;
+    EM.vue = 0;
     document.body.classList.add("rcEmp");
     dom();
     hud();
@@ -1015,7 +1065,7 @@
     EM.k = Math.min(1, (EM.k || 0) + dt / 1.6);
     const k = EM.k < 1 ? lisse(0, 1, EM.k) : 1;
     if (EM.k < 1) for (let i = 0; i < 3; i++) cam.pos[i] = lerp(EM.cam0[i], c[i], k);
-    else for (let i = 0; i < 3; i++) cam.pos[i] += (c[i] - cam.pos[i]) * (1 - Math.exp(-dt * 2.2));
+    else for (let i = 0; i < 3; i++) cam.pos[i] += (c[i] - cam.pos[i]) * (1 - Math.exp(-dt * (EM.hs > HPRES ? 3.6 : 2.2)));
     RICO.matCam();
     remplir();
     fil();
@@ -1037,7 +1087,8 @@
   act.rcEmpDefaire = () => {
     if (EM.anim || RICO.etat.mode !== "empilement") return;
     const P = EM.pile.splice(1);
-    P.reverse().forEach((s, i) => rendre(s, i * 0.14));
+    const pas = Math.min(0.14, 2.6 / P.length);
+    P.reverse().forEach((s, i) => rendre(s, i * pas));
     son("rendre", 0.5);
     hud();
   };
@@ -1084,6 +1135,7 @@
       return !0;
     },
     etat: () => EM,
+    essai: (x) => (EM.tenue ? essai(EM.tenue, x).r : null),
     vues: VUES,
     places: () => places(),
     refaire: () => {

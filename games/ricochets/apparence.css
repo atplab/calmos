@@ -953,6 +953,37 @@ body.calm .rcEtG i.on {
     padding-top: calc(118px + env(safe-area-inset-top, 0px));
   }
 }
+/* téléphone court ou affichage agrandi : la carte des lieux garde sa taille et défile dans son cadre (les lieux se chevauchaient, noms cachés) */
+@media (max-height: 780px) and (orientation: portrait) {
+  .rcPan.rcPanH {
+    align-items: flex-start;
+    padding-top: calc(148px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+  .rcMap,
+  .rcChem {
+    max-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+  }
+  .rcMapZ {
+    width: min(100%, 290px) !important;
+  }
+  .rcMapZ .rcVg {
+    width: 50px;
+    height: 50px;
+  }
+  .rcIle.rcFerme small {
+    display: none;
+  }
+}
+@media (max-width: 345px) {
+  .rcModes button {
+    padding-inline: 7px;
+    font-size: 11.5px;
+  }
+}
 /* fiche d'une pierre (doigt maintenu sur son rond) */
 .rcFiche {
   position: fixed;

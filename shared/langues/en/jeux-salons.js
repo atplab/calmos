@@ -277,4 +277,6 @@ Object.assign(LANGUES.en.mots, {
   "Boutons": "Buttons",
   "Commandes de Tèconta": "Tèconta controls",
   "Tu peux changer ici à tout moment.": "You can change this here at any time.",
+  "Billard en ligne : le coup de ton ami part presque tout de suite chez toi, et la partie ne se bloque plus quand la bille blanche est tombée plusieurs fois.":
+    "Online pool: your friend’s shot now starts on your screen almost right away, and the game no longer gets stuck when the cue ball has been pocketed several times.",
 });

@@ -211,8 +211,8 @@ const RC_NIVEAUX = [];
     OBJ = 0, // shader avec les objets des niveaux
     FADE = 0;
   const JEU = { o: new Float32Array(48), s: new Float32Array(48), n: 0 };
-  // pierres de l'Empilement (remplies par empilement.js, 8 vec4 par pierre, voir FSE dans rendu.js)
-  const PILE = { n: 0, e: new Float32Array(24 * 32) };
+  // pierres de l'Empilement (remplies par empilement.js, 8 vec4 par pierre, voir FSE dans rendu.js ; e s'agrandit au besoin)
+  const PILE = { n: 0, e: new Float32Array(32 * 32) };
   const a_ = (k) => (LIEU.elements || []).includes(k);
 
   // ---------- état ----------
@@ -1439,6 +1439,7 @@ const RC_NIVEAUX = [];
     const p = $id("rcPan");
     if (p) {
       p.innerHTML = E.panneau ? E.panneau() : "";
+      p.classList.toggle("rcPanH", !!p.querySelector("#rcMap")); // sans elle, la carte des lieux passait sous les onglets à la première ouverture
       p.classList.toggle("on", !!(E.panneau && p.innerHTML));
     }
     if (P.s === "main") P.g = null;
@@ -1775,9 +1776,8 @@ const RC_NIVEAUX = [];
     rive: (x) => rive(x),
     rivLoin: (az) => rivLoin(az),
     jeu: JEU,
-    // Empilement : pierres à dessiner, nombre maximal selon la carte graphique, programme prêt (compile à la demande)
+    // Empilement : pierres à dessiner, programme prêt (compile à la demande)
     pile: PILE,
-    pileMax: () => (R && R.pileMax) || 0,
     pilePrete: () => !!(R && R.ok && R.pilePrete && R.pilePrete()),
     // Cabane : vignette d'une pierre (canvas, ou null tant que le programme des pierres n'est pas prêt) ; cadre du lac
     vignette: (d, w, h, o) => (R && R.ok && R.vignette ? R.vignette(d, w, h, o) : null),

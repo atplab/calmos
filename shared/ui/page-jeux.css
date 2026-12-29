@@ -180,8 +180,9 @@ body:not(#zz):not(#zy):not(#zx) #app .ouv.pret {
 body:not(#zz):not(#zy):not(#zx) #app #rjpn {
   min-height: 148px;
 }
-/* étoile légère, dans le coin : petite à voir, large à toucher (50 x 46) */
-body:not(#zz):not(#zy):not(#zx) #app .fl {
+/* étoile légère, dans le coin : petite à voir, large à toucher (50 x 46). Toujours « button.fl[data-a="fav"] » : « .fl » tout court sert
+   aussi à la carte retournée de Carcaché, au plateau retourné des échecs et des dames, et à d'autres jeux de #app */
+body:not(#zz):not(#zy):not(#zx) #app button.fl[data-a="fav"] {
   position: absolute;
   right: 0;
   top: 0;
@@ -195,7 +196,7 @@ body:not(#zz):not(#zy):not(#zx) #app .fl {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
-body:not(#zz):not(#zy):not(#zx) #app .fl svg {
+body:not(#zz):not(#zy):not(#zx) #app button.fl[data-a="fav"] svg {
   position: absolute;
   right: 11px;
   top: 10px;
@@ -203,10 +204,10 @@ body:not(#zz):not(#zy):not(#zx) #app .fl svg {
   height: 23px;
   overflow: visible;
 }
-body:not(#zz):not(#zy):not(#zx) #app .fl:active svg {
+body:not(#zz):not(#zy):not(#zx) #app button.fl[data-a="fav"]:active svg {
   transform: scale(0.9);
 }
-body:not(#zz):not(#zy):not(#zx) #app .fl:focus-visible {
+body:not(#zz):not(#zy):not(#zx) #app button.fl[data-a="fav"]:focus-visible {
   outline: 2.5px solid #ffd86b;
   outline-offset: -5px;
   border-radius: 14px;
@@ -216,7 +217,7 @@ body:not(#zz):not(#zy):not(#zx) #app .fl:focus-visible {
     transform: scale(1.35);
   }
 }
-body:not(#zz):not(#zy):not(#zx) #app .fl.vient svg {
+body:not(#zz):not(#zy):not(#zx) #app button.fl[data-a="fav"].vient svg {
   animation: pjSaute 0.28s ease-out;
 }
 /* petits dessins à la place des émojis */
@@ -231,13 +232,13 @@ body:not(#zz):not(#zy):not(#zx) #app .rjtb {
   font-size: 15.5px;
 }
 /* favori qui est une catégorie : l'étoile prend la place de ▶ */
-body:not(#zz):not(#zy):not(#zx) #app .rjw .fl {
+body:not(#zz):not(#zy):not(#zx) #app .rjw button.fl[data-a="fav"] {
   right: 0;
   top: 0;
   width: 46px;
   height: 44px;
 }
-body:not(#zz):not(#zy):not(#zx) #app .rjw .fl svg {
+body:not(#zz):not(#zy):not(#zx) #app .rjw button.fl[data-a="fav"] svg {
   right: 8px;
   top: 8px;
 }
@@ -305,11 +306,11 @@ body:not(#zz):not(#zy):not(#zx) #app .gordb {
     grid-column: auto;
   }
 }
-body.calm #app .fl.vient svg {
+body.calm #app button.fl[data-a="fav"].vient svg {
   animation: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  body:not(#zz):not(#zy):not(#zx) #app .fl.vient svg {
+  body:not(#zz):not(#zy):not(#zx) #app button.fl[data-a="fav"].vient svg {
     animation: none;
   }
 }

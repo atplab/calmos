@@ -33578,8 +33578,9 @@ body:not(#zz):not(#zy):not(#zx) #app .ouv.pret {
 body:not(#zz):not(#zy):not(#zx) #app #rjpn {
   min-height: 148px;
 }
-/* étoile légère, dans le coin : petite à voir, large à toucher (50 x 46) */
-body:not(#zz):not(#zy):not(#zx) #app .fl {
+/* étoile légère, dans le coin : petite à voir, large à toucher (50 x 46). Toujours « button.fl[data-a="fav"] » : « .fl » tout court sert
+   aussi à la carte retournée de Carcaché, au plateau retourné des échecs et des dames, et à d'autres jeux de #app */
+body:not(#zz):not(#zy):not(#zx) #app button.fl[data-a="fav"] {
   position: absolute;
   right: 0;
   top: 0;
@@ -33593,7 +33594,7 @@ body:not(#zz):not(#zy):not(#zx) #app .fl {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
-body:not(#zz):not(#zy):not(#zx) #app .fl svg {
+body:not(#zz):not(#zy):not(#zx) #app button.fl[data-a="fav"] svg {
   position: absolute;
   right: 11px;
   top: 10px;
@@ -33601,10 +33602,10 @@ body:not(#zz):not(#zy):not(#zx) #app .fl svg {
   height: 23px;
   overflow: visible;
 }
-body:not(#zz):not(#zy):not(#zx) #app .fl:active svg {
+body:not(#zz):not(#zy):not(#zx) #app button.fl[data-a="fav"]:active svg {
   transform: scale(0.9);
 }
-body:not(#zz):not(#zy):not(#zx) #app .fl:focus-visible {
+body:not(#zz):not(#zy):not(#zx) #app button.fl[data-a="fav"]:focus-visible {
   outline: 2.5px solid #ffd86b;
   outline-offset: -5px;
   border-radius: 14px;
@@ -33614,7 +33615,7 @@ body:not(#zz):not(#zy):not(#zx) #app .fl:focus-visible {
     transform: scale(1.35);
   }
 }
-body:not(#zz):not(#zy):not(#zx) #app .fl.vient svg {
+body:not(#zz):not(#zy):not(#zx) #app button.fl[data-a="fav"].vient svg {
   animation: pjSaute 0.28s ease-out;
 }
 /* petits dessins à la place des émojis */
@@ -33629,13 +33630,13 @@ body:not(#zz):not(#zy):not(#zx) #app .rjtb {
   font-size: 15.5px;
 }
 /* favori qui est une catégorie : l'étoile prend la place de ▶ */
-body:not(#zz):not(#zy):not(#zx) #app .rjw .fl {
+body:not(#zz):not(#zy):not(#zx) #app .rjw button.fl[data-a="fav"] {
   right: 0;
   top: 0;
   width: 46px;
   height: 44px;
 }
-body:not(#zz):not(#zy):not(#zx) #app .rjw .fl svg {
+body:not(#zz):not(#zy):not(#zx) #app .rjw button.fl[data-a="fav"] svg {
   right: 8px;
   top: 8px;
 }
@@ -33703,11 +33704,11 @@ body:not(#zz):not(#zy):not(#zx) #app .gordb {
     grid-column: auto;
   }
 }
-body.calm #app .fl.vient svg {
+body.calm #app button.fl[data-a="fav"].vient svg {
   animation: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  body:not(#zz):not(#zy):not(#zx) #app .fl.vient svg {
+  body:not(#zz):not(#zy):not(#zx) #app button.fl[data-a="fav"].vient svg {
     animation: none;
   }
 }
@@ -36991,6 +36992,8 @@ Object.assign(LANGUES.en.mots, {
   "Boutons": "Buttons",
   "Commandes de Tèconta": "Tèconta controls",
   "Tu peux changer ici à tout moment.": "You can change this here at any time.",
+  "Billard en ligne : le coup de ton ami part presque tout de suite chez toi, et la partie ne se bloque plus quand la bille blanche est tombée plusieurs fois.":
+    "Online pool: your friend’s shot now starts on your screen almost right away, and the game no longer gets stuck when the cue ball has been pocketed several times.",
 });
 
 /* Anglais : quiz « La Grande Bulle » (salon des catégories et plateau). */
@@ -37574,6 +37577,8 @@ Object.assign(LANGUES.en.mots, {
   "Atlantide : un décor caché derrière la grande arche revient bien en vue, et l’arche passe derrière lui pendant que tu le places. Les algues du paysage tiennent maintenant à leurs colonnes.": "Atlantis: a decoration hidden behind the big arch comes back into plain sight, and the arch stays behind it while you place it. The seaweed in the scenery now clings to its columns.",
   "Atlantide : un décor qu’on vient de poser n’est plus caché derrière la grande arche. Ceux qui étaient restés cachés sont maintenant bien en vue.": "Atlantis: a decoration you just placed is no longer hidden behind the big arch. Those that had stayed hidden are now in plain sight.",
   "Carcaché : les cartes des adversaires ont retrouvé leur taille et leur place, sans cacher la pioche ni la défausse.": "Cardhide: your opponents’ cards are back to their proper size and place, and no longer hide the draw and discard piles.",
+  "Carcaché : une carte retournée reste à sa place, au lieu de filer en haut à droite.": "Cardhide: a flipped card stays in its place instead of flying to the top right.",
+  "Échecs et Dames : le plateau garde sa taille quand tu le retournes.": "Chess and Checkers: the board keeps its size when you flip it.",
   "Un achat payé qui tarde à arriver est maintenant livré tout seul, et Calmos te dit pourquoi il attend.": "A paid purchase that takes a while is now delivered on its own, and Calmos tells you why it’s waiting.",
   // achat payé, pas encore livré (boutique/livraison.js)
   "Achat en attente": "Purchase pending",
@@ -40964,7 +40969,7 @@ Object.assign(LANGUES.en.mots, {
   "Galet blanc": "White pebble", "Corail poli par la mer, plat : plus de rebonds.": "Coral polished by the sea, flat: more bounces.", "Calcédoine": "Chalcedony", "Translucide et dense : il rebondit bien et va loin.": "Translucent and dense: it bounces well and goes far.",
   "Pierre de givre": "Frost stone", "Plate comme une vitre de glace : beaucoup de rebonds.": "Flat as a pane of ice: lots of bounces.", "Lourde, aux reflets bleus : elle va loin.": "Heavy, with blue glints: it goes far.", "Étang aux nénuphars": "Water lily pond", "Étang": "Pond",
   "Lac de montagne": "Mountain lake", "Crique méditerranéenne": "Mediterranean cove", "Lac d’automne": "Autumn lake", "Rivière lente": "Slow river", "Rivière": "River", "Lac volcanique": "Volcanic lake", "Lac gelé au crépuscule": "Frozen lake at dusk", "Gelé": "Frozen",
-  "Ta pile est si haute qu’elle touche les nuages ☁️": "Your stack is so tall it touches the clouds ☁️", "Des défis au fil du lac, à ton rythme.": "Challenges along the lake, at your own pace.", "Empile des galets sur le ponton, tout doucement.": "Stack pebbles on the dock, very gently.",
+  "Ricochets, Empilement : plus de limite de pierres. Ta pile monte aussi haut que tu réussis à l’empiler, et la caméra monte avec elle.": "Stone Skipping, Stacking: no more stone limit. Your stack goes as high as you can build it, and the camera rises with it.", "Des défis au fil du lac, à ton rythme.": "Challenges along the lake, at your own pace.", "Empile des galets sur le ponton, tout doucement.": "Stack pebbles on the dock, very gently.",
   "Journal des pierres": "Stone journal", "Heure réelle": "Real time", "Moment de la journée :": "Time of day:", "Le lac, vu depuis la berge": "The lake, seen from the shore", "Moment de la journée": "Time of day", "Replier le menu": "Fold the menu",
   "Ton appareil n’arrive pas à afficher le lac en 3D.": "Your device can’t display the lake in 3D.", "Revenir aux ricochets": "Back to skipping", "Glisse vers le lac pour lancer": "Slide toward the lake to throw",
 });
@@ -47374,6 +47379,9 @@ Object.assign(LANGUES.en.mots, {
   "Planches miel": "Honey planks", "Planches du ponton": "Dock planks", "Damier": "Checkerboard", "Galets": "Pebbles", "Carreaux menthe": "Mint tiles", "Planches acajou": "Mahogany planks", "La nuit": "Night", "La ville": "The town",
   "Maison jarre": "Jar house", "Maison lanterne": "Lantern house", "Maison casque": "Helmet house", "Maison barque": "Rowboat house", "Maison château": "Castle house", "Maison huître": "Oyster house", "Maison sous-marin": "Submarine house",
   "Les jeux tiennent en entier à l’écran, même sur un petit téléphone. Dans Port-Calmos, les consignes et les boutons ne se cachent plus derrière les barres du téléphone.": "Games now fit fully on screen, even on a small phone. In Port-Calmos, hints and buttons no longer hide behind the phone’s bars.",
+  "Les jeux tiennent mieux sur les petits téléphones et avec un affichage agrandi : boutons, titres et niveaux ne se cachent plus. Au billard, à l’air hockey et en mode Noël, les textes se lisent bien en plein jour.": "Games fit better on small phones and with a larger display size: buttons, titles and levels no longer hide. In pool, air hockey and Christmas mode, text is easy to read in daylight.",
+  "Dames en ligne : tes parties en cours s’affichent bien dans tes conversations et tes défis, au lieu de « terminée ».": "Online checkers: your ongoing games now show properly in your chats and challenges, instead of “finished”.",
+  "Port-Calmos : les carrelages, les pavés et les mosaïques sont dans le bon sens, dans les maisons, sur les grandes places et chez Zeni.": "Port-Calmos: tiles, cobblestones and mosaics now face the right way, in the houses, on the main squares and at Zeni’s.",
   "Port-Calmos est tout nouveau : tu aides les poissons à s’installer dans quatre villes, Anse-aux-Bulles, Corail-sur-Mer, Val-Atlante et Belle-Étoile. Il est ouvert à tous, dès le début.": "Port-Calmos is brand new: you help the fish settle into four towns, Anse-aux-Bulles, Corail-sur-Mer, Val-Atlante, and Belle-Étoile. It’s open to everyone, right from the start.",
   "Chez Zeni : décore sa maison. Tes décors de l’aquarium y sont déjà, et des quêtes de tous les jeux donnent des meubles, des murs et des sols.": "Zeni’s Place: decorate its home. Your aquarium decorations are already there, and quests from every game give furniture, walls and floors.",
   "Ta ville : une maison à tes couleurs, avec les habitants que tu as aidés comme voisins.": "Your town: a house in your colors, with the residents you helped as neighbors.",
@@ -84367,6 +84375,7 @@ function biStep(dt) {
   let moving = !1;
   for (const b of B) {
     if (b.in) continue;
+    if (!b.vx && !b.vy && !b.sx && !b.sy && !b.w) continue; // au repos
     const v = Math.hypot(b.vx, b.vy),
       ux = b.vx - b.sx,
       uy = b.vy - b.sy,
@@ -84390,7 +84399,7 @@ function biStep(dt) {
     b.w *= Math.exp(-dt * 0.9);
     if (Math.abs(b.w) < 0.05) b.w = 0;
     const sp = Math.hypot(b.sx, b.sy);
-    if (sp > 0) {
+    if (sp > 0 && !BG.sec) {
       b.q = biRot(b.q, -b.sy / sp, b.sx / sp, (sp * dt) / R);
     }
     ((b.x += b.vx * dt), (b.y += b.vy * dt));
@@ -84438,6 +84447,10 @@ function biStep(dt) {
   }
   for (const b of B) {
     if (b.in) continue;
+    // Immobile, au même endroit qu'au pas d'avant : poches et bandes déjà vérifiées (résultat identique, calcul plus court)
+    if (b.x === b.rx && b.y === b.ry && !b.vx && !b.vy) continue;
+    const x0 = b.x,
+      y0 = b.y;
     for (const p of BI.PK) {
       const dx = b.x - p[0],
         dy = b.y - p[1];
@@ -84497,6 +84510,8 @@ function biStep(dt) {
       }
       biCush(sp);
     }
+    b.rx = b.x === x0 && b.y === y0 ? x0 : NaN;
+    b.ry = y0;
   }
   return moving;
 }
@@ -84642,6 +84657,54 @@ function biShoot(pow, aim, sp) {
   BG.pow = 0;
   biTock(pow);
   vib(12);
+  BG.mode === "online" && !BG.rp && biPrevoir();
+}
+/* En ligne (v2208) : le résultat du coup est calculé dès la frappe, sur une copie de la table (même physique, même pas),
+   et publié tout de suite : coup + état final, en une seule écriture comme avant. L'adversaire rejoue donc le coup
+   presque en même temps, avec ou sans lien direct, et le coup compte même si le tireur part pendant que ça roule.
+   BG.rp = ce résultat : la table du tireur s'y cale quand ses billes s'arrêtent. BG.sec = copie : ni son, ni écran.
+   Calcul par morceaux de 5 ms entre les images (rien ne saccade) ; BG.pv(0) le finit d'un coup : départ, arrière-plan. */
+function biPrevoir() {
+  const g = BG,
+    c = {
+      ...g,
+      b: g.b.map((b) => ({ ...b, drop: null })),
+      pk: g.pk.slice(),
+      grp: g.grp.slice(),
+      shot: { ...g.shot, pot: [], rb: new Set() },
+      sec: 1,
+    };
+  let n = 0;
+  const pas = (ms) => {
+    if (g.pv !== pas) return;
+    const t = performance.now(),
+      av = BG;
+    let e = null,
+      mv = !0;
+    BG = c;
+    biMute = 1;
+    try {
+      // 60 s de jeu au plus ; au pire (jamais arrêté, erreur), comme avant : publié à l'arrêt des billes
+      while (mv && n < 48e3 && !(ms && ++n % 32 === 0 && performance.now() - t > ms)) {
+        ms || n++;
+        mv = biStep(BI.h);
+      }
+      if (!mv) {
+        biEval();
+        e = biEtat();
+      }
+    } catch (x) {
+      n = 48e3;
+    } finally {
+      BG = av;
+      biMute = 0;
+    }
+    if (mv && n < 48e3) return void setTimeout(() => pas(ms), 0);
+    g.pv = null;
+    e && av === g && (g.rp = biPub(e));
+  };
+  g.pv = pas;
+  pas(5);
 }
 function biLeft(t) {
   return BG.b.filter((b) => !b.in && biType(b.n) === t).length;
@@ -84739,7 +84802,7 @@ function biCap(t) {
   return t ? t[0].toUpperCase() + t.slice(1) : "";
 }
 function biVib() {
-  vib([20, 40, 20]);
+  BG.sec || vib([20, 40, 20]);
 }
 function biRespot() {
   const c = biCue();
@@ -84815,6 +84878,7 @@ function biEnd(w, txt) {
   BG.over = w;
   BG.st = "over";
   BG.msg = txt;
+  if (BG.sec) return;
   BG.mode === "online" && !BG.nopub && biPub();
   let rw = 0;
   if (BG.mode === "online" && biSelf(w) && st.get("bi:paid") !== BG.on.id) {
@@ -84836,7 +84900,7 @@ function biEnd(w, txt) {
   biUI();
   setTimeout(() => {
     const o = $("#biov");
-    if (!o) return;
+    if (!o || !BG || BG.over < 0) return;
     o.hidden = !1;
     o.innerHTML = `<div><b>${BG.mode === "ai" || BG.mode === "online" ? (biSelf(w) ? "Victoire !" : "Défaite") : biNm(w) + " gagne !"}</b><p>${esc(biCap(txt))}${rw ? " +" + rw + " 🫧" : ""}</p><div class="chrow"><button class="btn" data-a="biAgain">Rejouer</button><button class="btn alt" data-a="biBk">Menu</button></div></div>`;
     [523, 659, 784].forEach((e, t) =>
@@ -84848,6 +84912,7 @@ function biEnd(w, txt) {
   }, 900);
 }
 function biAfter() {
+  if (BG.sec) return;
   BG.mode === "libre" && (BG.turn = 0);
   biUI();
   biDraw();
@@ -85652,7 +85717,7 @@ function biClean(r) {
       2 === r.grp.length &&
       r.grp.every((e) => I(e, 0, 2)) &&
       Array.isArray(r.pk) &&
-      r.pk.length <= 16 &&
+      r.pk.length <= 99 && // parties d'avant la correction de biEtat : la blanche y était comptée à chaque faute
       r.pk.every((e) => I(e, 0, 15))
     ))
       return null;
@@ -85685,7 +85750,7 @@ function biClean(r) {
       brk: r.brk ? 1 : 0,
       msg: String(r.msg || "").slice(0, 200),
       over: r.over,
-      pk: r.pk.slice(),
+      pk: [...new Set(r.pk)],
       sh,
       rc: "string" == typeof r.rc && /^[a-z0-9]{8,16}$/.test(r.rc) ? r.rc : "",
       l:
@@ -85765,7 +85830,10 @@ function biApply(r) {
   o.seq = r.seq;
   o.id = r.id;
   o.bk = r.bk;
-  r.rc && (o.rc = r.rc);
+  if (r.rc && r.rc !== o.rc) {
+    o.rc = r.rc;
+    biRelier(o); // l'attente du lien direct visait l'ancienne table
+  }
   o.l = r.l ? r.l.slice() : [0, 0];
   BG.pow = 0;
   if (BG.brk && BG.st !== "over") BG.aim = biAimAt(500, 1500);
@@ -85789,8 +85857,10 @@ function biRecv(r) {
   if (r.id === o.id && r.seq <= o.seq) return;
   if (BG.st === "moving" || BG.st === "strike") {
     if (r.by !== o.me) {
-      if (BG.rp && BG.rp.fin) return void biApply(r); // coup rejoué, on attendait l'état final
-      BG.rp = r;
+      const q = BG.rp;
+      if (q && q.fin) return void biApply(r); // coup rejoué, on attendait l'état final
+      if (!q || q.att) BG.rp = r;
+      else if (r.id !== q.id || r.seq > q.seq) BG.suite = r; // coup suivant déjà là : rejoué après celui-ci
     }
     return;
   }
@@ -85817,9 +85887,22 @@ function biRecv(r) {
   }
   biApply(r);
 }
-async function biPub() {
+const biEtat = () => ({
+  b: BG.b.map(biArr),
+  turn: BG.turn,
+  grp: BG.grp.slice(),
+  st: BG.st,
+  hand: BG.hand ? 1 : 0,
+  head: BG.head ? 1 : 0,
+  brk: BG.brk ? 1 : 0,
+  msg: BG.msg || "",
+  over: BG.over,
+  pk: [...new Set(BG.pk)], // une fois chacune : plus de 16 entrées, l'autre refusait le coup et la partie se figeait
+});
+// e : état à publier (résultat prévu du coup), sinon la table telle qu'elle est
+function biPub(e) {
   const o = BG.on;
-  if (!o) return;
+  if (!o) return null;
   const r = {
     v: 1,
     id: o.id,
@@ -85827,16 +85910,7 @@ async function biPub() {
     seq: o.seq + 1,
     by: o.me,
     bk: o.bk,
-    b: BG.b.map(biArr),
-    turn: BG.turn,
-    grp: BG.grp,
-    st: BG.st,
-    hand: BG.hand ? 1 : 0,
-    head: BG.head ? 1 : 0,
-    brk: BG.brk ? 1 : 0,
-    msg: BG.msg || "",
-    over: BG.over,
-    pk: BG.pk,
+    ...(e || biEtat()),
     sh: o.sh || null,
     at: Date.now(),
     rc:
@@ -85855,12 +85929,13 @@ async function biPub() {
     o.ns = r;
     o.nt = (o.nt || 0) + 1;
     (r.over >= 0 || r.id !== o.sid || o.nt >= BI_SAUVE) && biSauve(o);
-    return;
+    return r;
   }
   o.ns = null;
   o.nt = 0;
   o.sid = r.id;
   biSend(r, 0);
+  return r;
 }
 async function biSend(r, n) {
   const o = BG && BG.on;
@@ -85894,6 +85969,7 @@ async function biWatch() {
 function biOff(garder) {
   const o = BG && BG.on;
   if (o && !garder) {
+    BG.pv && BG.pv(0); // parti juste après la frappe : le coup compte
     o.ns && biSauve(o);
     clearTimeout(o.ltm);
     const k = o.lk;
@@ -86053,13 +86129,23 @@ function biRun() {
     biDraw();
     if (mv || BG.b.some((b) => b.drop)) biRaf = requestAnimationFrame(f);
     else if (BG.st === "moving") {
+      BG.pv && BG.pv(0);
       if (BG.rp && BG.rp.att) {
         BG.rp.fin = 1; // coup de l'adversaire rejoué : on attend son état final, qui fait foi
         biDraw();
       } else if (BG.rp) {
-        const r = BG.rp;
-        BG.rp = null;
+        const r = BG.rp,
+          s = BG.suite,
+          o = BG.on;
+        BG.rp = BG.suite = null;
         biApply(r);
+        r.by === o.me && r.hand && biVib(); // ma faute
+        // Coup suivant arrivé pendant que ça roulait ici (après une fin de partie : le temps de voir le résultat)
+        s &&
+          setTimeout(
+            () => BG && BG.on === o && o.id === r.id && o.seq === r.seq && biRecv(s),
+            r.over >= 0 ? 3000 : 250,
+          );
       } else biEval();
     }
   };
@@ -86182,7 +86268,7 @@ function biBind() {
   Input.sur(
     ["glisser", "survoler"],
     (q, { evt: e }) => {
-      if (!drag) return;
+      if (!drag || BG.st === "moving" || BG.st === "strike") return;
       const p = biPt(e),
         c = biCue();
       if (drag === 2) {
@@ -86557,11 +86643,12 @@ function biHub() {
    direct avec le module AHNET du air hockey (games/air-hockey/reseau.js, o.libre : n'interrompt pas le air hockey).
    Firestore = signalisation seulement (ahr/<rc>/p/h|g, écrits une fois puis effacés).
    - canal « etat » (non fiable) : la visée de celui qui joue (angle, puissance, effet, blanche en main), 20 i/s au plus ;
-   - canal « ctl » (fiable) : « tir » au moment de la frappe (l'autre rejoue la même frappe en même temps), puis « r » =
-     l'état final calculé par le tireur, qui fait foi (même enregistrement que sc/<gid>), puis « ok » après sauvegarde.
+   - canal « ctl » (fiable) : « tir » au moment de la frappe (l'autre rejoue la même frappe en même temps), aussitôt suivi de
+     « r » (v2208, biPrevoir) = l'état final calculé par le tireur, qui fait foi (même enregistrement que sc/<gid>), puis
+     « ok » après sauvegarde.
    En direct, sc/<gid> n'est écrit qu'au début d'une partie, à la fin, tous les BI_SAUVE coups, en quittant la table,
    quand l'appli passe en arrière-plan et quand le lien tombe. Sans lien (réseau strict en 4G, ancienne version,
-   adversaire absent) : comme avant, une écriture par coup (coup + état final du tireur), que l'autre rejoue.
+   adversaire absent) : une écriture par coup (coup + état final du tireur), envoyée dès la frappe, que l'autre rejoue.
    rc = code secret du salon direct, rangé dans la partie (seuls les deux joueurs lisent sc/<gid>) ; l = [0|1, 0|1] :
    chaque joueur a une version qui sait faire le direct. Hôte WebRTC = p[0] (2 offres au plus tant que l[1] = 0) ; p[1] écoute. */
 const BI_SAUVE = 8;
@@ -86607,7 +86694,17 @@ function biLien(force) {
     () => o.lk === p && (o.lk = null),
   );
 }
+// Lien encore en attente (jamais ouvert) devenu inutile : on repart sur la bonne table, sans compter un essai de plus.
+function biRelier(o) {
+  const k = o.lk;
+  if (!k || biDirect() || o.fini) return;
+  o.lk = null;
+  k.fermer && k.fermer();
+  o.essais = Math.max(0, (o.essais || 0) - 1);
+  setTimeout(() => BG && BG.on === o && cur === "billard" && biLien(1), 0);
+}
 function biLienOk(o) {
+  o.ot = Date.now();
   o.ve = 0;
   o.vj = "";
   if (BG && BG.on === o) {
@@ -86619,6 +86716,9 @@ function biLienFin(o, r) {
   o.lk = null;
   o.vt = 0;
   if (o.fini) return;
+  // Un lien qui a tenu plus d'une minute prouve que le réseau passe : on oublie les essais et les échecs d'avant.
+  if (o.ot && Date.now() - o.ot > 6e4) o.essais = o.echec = 0;
+  o.ot = 0;
   if (r === "reseau") {
     // Connexion directe impossible (souvent 4G ou réseau strict, sans serveur relais) : 2 échecs = secours seul.
     o.echec = (o.echec || 0) + 1;
@@ -86771,8 +86871,15 @@ function biCtl(o, m) {
 document.addEventListener("visibilitychange", () => {
   const o = typeof BG !== "undefined" && BG && BG.mode === "online" && BG.on;
   if (!o || o.fini || cur !== "billard") return;
-  if (document.hidden) o.ns && biSauve(o);
-  else biLien(1);
+  if (document.hidden) {
+    o.ht = Date.now();
+    BG.pv && BG.pv(0);
+    o.ns && biSauve(o);
+    return;
+  }
+  // L'hôte endormi a pu rater la réponse à son offre, et l'invité n'essaie pas deux fois la même : nouvelle offre.
+  if (o.me === 0 && o.lk && o.ht && Date.now() - o.ht > 8000) biRelier(o);
+  biLien(1);
 });
 
 /* Air hockey en ligne : transport WebRTC (v1872).
@@ -120723,7 +120830,7 @@ function netUI() {
   ));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2205 · gs1458";
+const APPV = "v2209 · gs1462";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -144848,6 +144955,21 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
         vv = Math.max(0.5, vv * f);
         g.style.scale = vv.toFixed(3);
       }
+    /* téléphone court (v2206) : la borne monte dans la place libre au lieu de se cacher derrière « Jouer », et les flèches passent au-dessus de la colonne de boutons */
+    if (innerWidth < 700) {
+      const m = M(),
+        J = document.querySelector(".arw .vzbig"),
+        col = document.querySelector(".arw .vzhl"),
+        fl = st.querySelector(".arnv.l"),
+        trop = J ? m.bot - (J.getBoundingClientRect().top + 60) : 0,
+        place = m.top - (m.cb + 14);
+      if (m.cb && trop > 4 && place > 4) g.style.translate = "0px " + -Math.min(trop, place).toFixed(1) + "px";
+      if (col && fl) {
+        const f = fl.getBoundingClientRect(),
+          y = Math.min(0, col.getBoundingClientRect().top - 8 - f.bottom + (st.__fy || 0));
+        Math.abs(y - (st.__fy || 0)) > 1 && ((st.__fy = y), st.style.setProperty("--arfy", y.toFixed(0) + "px"));
+      }
+    }
     Date.now() - (+g.dataset.t0 || 0) > 2200 && (g.__fz = { k: key, s: g.style.scale, t: g.style.translate });
   };
   try {
@@ -147060,6 +147182,9 @@ body.arhall .arw::after {
     return `<svg class="chp ${w ? "w" : "b"}${sk !== "f" ? " sk-" + sk : ""}" viewBox="0 0 45 45" aria-hidden="true"><circle cx="22.5" cy="25" r="17" style="fill:rgba(0,0,0,.25);stroke:none"/><circle cx="22.5" cy="22.5" r="17"/><circle class="cx" cx="22.5" cy="22.5" r="11.5"/>${sk !== "f" && !king ? '<circle class="x2" cx="22.5" cy="22.5" r="3.4" style="stroke:none"/>' : ""}${king ? '<path d="M14 29l2-11 6.5 5 6.5-5 2 11z" style="fill:#f4c542;stroke:#7a5410;stroke-width:1.3"/><circle cx="16" cy="17.5" r="1.6" style="fill:#f4c542;stroke:#7a5410;stroke-width:1"/><circle cx="22.5" cy="14.5" r="1.6" style="fill:#f4c542;stroke:#7a5410;stroke-width:1"/><circle cx="29" cy="17.5" r="1.6" style="fill:#f4c542;stroke:#7a5410;stroke-width:1"/>' : ""}</svg>`;
   };
   window.dmPc = dmPc;
+  /* lus par les Conversations et les défis entre amis : sans eux, un défi de dames y paraissait toujours fini (v2206) */
+  window.dmWatch = dmWatch;
+  window.dmRes = dmRes;
   /* ---------- écrans ---------- */
   function dmHub() {
     CH.sk = chSkin().cur;
@@ -148746,6 +148871,8 @@ body.sghall #app{overflow:visible}
     const _h = home;
     home = function () {
       ON = 0;
+      const f = document.querySelector(".sgsht");
+      f && f.remove(); // la fenêtre « Nouvelle partie » ne suit pas dans un autre jeu (notification, invitation)
       return _h.apply(this, arguments);
     };
     try {
@@ -164478,12 +164605,15 @@ const coupsSet = (n) => {
   window.rulesOpen = (id, from) => {
     const r = R[id];
     if (!r) return false;
+    // Bouchons au ponton n'a pas d'icône dans GIL : le rond restait vide (v2206)
+    const PENICHE =
+      '<path d="M6 38h52l-6 13a4 4 0 0 1-4 3H16a4 4 0 0 1-4-3z" fill="#e4685d"/><path d="M8 42h48l-1.5 4h-45z" fill="#fff6e4"/><path d="M27 24h21a3 3 0 0 1 3 3v11H24V27a3 3 0 0 1 3-3z" fill="#f6dfae"/><path d="M30 28.5h6v5h-6zM40 28.5h6v5h-6z" fill="#4aa3b8"/><path d="M15 38V14" stroke="#8a5a34" stroke-width="3" stroke-linecap="round"/><path d="M17 14l13 4.5-13 4.5z" fill="#ffc94d"/>';
     const g = r.n ? { n: r.n } : ALL.find((x) => x.id === id) || { n: id };
     const old = document.querySelector(".rlo");
     old && old.remove();
     const o = document.createElement("div");
     o.className = "rlo";
-    o.innerHTML = `<div class="rlp" role="dialog" aria-label="Règles : ${esc(g.n)}"><div class="rlh"><div class="rll">${window.GIL && GIL[r.i || id] ? `<svg viewBox="0 0 64 64">${GIL[r.i || id]}</svg>` : ""}</div><div><h2>${esc(g.n)}</h2><small>Les règles</small></div><button class="rlx" aria-label="Fermer">✕</button></div>
+    o.innerHTML = `<div class="rlp" role="dialog" aria-label="Règles : ${esc(g.n)}"><div class="rlh"><div class="rll" data-g="${id}">${window.GIL && GIL[r.i || id] ? `<svg viewBox="0 0 64 64">${GIL[r.i || id]}</svg>` : "canal" === id ? `<svg viewBox="0 0 64 64">${PENICHE}</svg>` : ""}</div><div><h2>${esc(g.n)}</h2><small>Les règles</small></div><button class="rlx" aria-label="Fermer">✕</button></div>
  <div class="rlg"><b>But du jeu</b><span>${r.g}</span></div>${r.s.map(([k, ti, d], i) => `<div class="rls"><div class="rli">${P[k] || ""}</div><div><b><em>${i + 1}</em>${ti}</b><p>${d}</p></div></div>`).join("")}${r.t ? `<div class="rlt"><b>Astuce : </b>${r.t}</div>` : ""}</div>`;
     document.body.appendChild(o);
     const p = o.firstChild;
@@ -182623,7 +182753,7 @@ window.RCPeinture = RC_PEINTURE();
 // lieu (entrée de RC_LIEUX), jeu {o: Float32Array 48 (x, z, rayon, type), s: Float32Array 48 (état, instant touché,
 // angle, 0), n} : type 1 bouée, 2 cible, 3 nénuphar, 4 rocher ; état 0 normal, 1 prochain, 2 fait.
 // pile {n, e: Float32Array (8 vec4 par pierre)} : pierres de l'Empilement (empilement.js), dessinées par une troisième
-// passe à part (FSE, compilée à la demande par R.pilePrete(), au plus R.pileMax pierres selon la carte graphique) ;
+// passe à part (FSE, compilée à la demande par R.pilePrete() ; autant de pierres qu'on veut, dessinées par carreaux) ;
 // le shader des lieux (FS) n'en sait rien.
 // Cabane (cabane.js) : E.cadre = [x, y, l, h] limite le calcul du lac à la fenêtre (scissor) ; R.vignette(d, l, h, o) =
 // une pierre seule rendue par le programme des pierres dans une image à part (canvas 2D) pour les étagères.
@@ -185193,7 +185323,7 @@ void main(){
 #endif
   if (tp < 3000. && length(hp.xz) < rivLoin(atan(hp.x, hp.z))) {
     tmin = tp; k = 1.;
-    if (tp < 12. && hp.z < rive(hp.x) + 1. && hp.z > -2.) {
+    if (tp < 12. && hp.z < rive(hp.x) + 1. && hp.z > -60.) {
       float tb = marcheBerge(ro, rd, tp);
       if (tb > 0.) { tmin = tb; sol = true; }
     }
@@ -185219,7 +185349,7 @@ void main(){
 #endif
   else if (k < 1.5) {
     if (sol) col = berge(ro + rd * tmin, rd, tmin, n1, n2);
-    else if (hp.z < rive(hp.x) - .3 && hp.z > -2.) col = berge(hp, rd, tp, n1, n2);
+    else if (hp.z < rive(hp.x) - .3 && hp.z > -60.) col = berge(hp, rd, tp, n1, n2);
     else col = eau(hp, rd, tp, n1, n2) * mix(1., ombreObj(hp), .8);
     col = mix(col, uFog, (1. - exp(-tmin * .0009)) * .4);
   } else if (k < 2.5) {
@@ -185517,7 +185647,8 @@ void main(){
     if (float(i) >= uNE) break;
     vec4 e0 = uE[i * 8], e1 = uE[i * 8 + 1], e2 = uE[i * 8 + 2];
     if (e2.w < .01) continue;
-    if (uSun.y > .03) om = min(om, eOmb(g, L, e0, e1, e2));
+    // une ombre portée de très loin (haut d'une grande pile, soleil bas) s'efface : OMB_L dans carreaux()
+    if (uSun.y > .03) om = min(om, mix(eOmb(g, L, e0, e1, e2), 1., smoothstep(6., 9., distance(g, e0.xyz))));
     vec3 lo = qrot(vec4(-e1.xyz, e1.w), g - e0.xyz) / (e2.xyz * vec3(1.3, 1.6, 1.3));
     float bas = smoothstep(.06, .0, e0.y - e2.y - sol(e0.xz));
     ao *= mix(1., mix(.45, 1., smoothstep(.7, 1.25, length(lo))), bas * e2.w);
@@ -186149,7 +186280,8 @@ void main(){
       }
     };
     // ---------- pierres de l'Empilement (programme à part, compilé à la demande, sans figer la page) ----------
-    // NE = pierres dessinées en même temps, selon la place pour les uniformes de la carte graphique (8 vec4 par pierre)
+    // NE = pierres reçues par le programme à chaque carreau (voir carreaux()), selon la place pour les uniformes de la
+    // carte graphique (8 vec4 par pierre) ; ce n'est pas une limite pour la pile
     const NE = Math.max(
       4,
       Math.min(24, Math.floor(((gl.getParameter(gl.MAX_FRAGMENT_UNIFORM_VECTORS) || 64) - 32) / 8)),
@@ -186186,61 +186318,273 @@ void main(){
       }
       return !0;
     };
-    R.pileMax = NE;
-    // cadre (pixels du canvas, origine en bas) qui contient les pierres et leurs ombres
-    function cadrePile(E, so, W, H) {
-      const m = E.cam.m,
-        c = E.cam.pos,
-        tn = E.cam.tan,
-        b = [1e9, 1e9, -1e9, -1e9];
-      const pt = (p, r) => {
-        const d = [p[0] - c[0], p[1] - c[1], p[2] - c[2]],
-          x = d[0] * m[0] + d[1] * m[1] + d[2] * m[2],
-          y = d[0] * m[3] + d[1] * m[4] + d[2] * m[5],
-          z = d[0] * m[6] + d[1] * m[7] + d[2] * m[8];
-        if (z < r + 0.05) return b.splice(0, 4, 0, 0, W, H);
-        const k = H / 2 / (z * tn),
-          X = W / 2 + x * k,
-          Y = H / 2 + y * k,
-          R = r * k * 1.15 + 2;
-        b[0] = Math.min(b[0], X - R);
-        b[1] = Math.min(b[1], Y - R);
-        b[2] = Math.max(b[2], X + R);
-        b[3] = Math.max(b[3], Y + R);
-      };
+    // ---------- carreaux : une pile sans plafond ----------
+    // Le programme ne reçoit que NE pierres à la fois. L'image des pierres est donc découpée en carreaux (scissor) et
+    // chaque carreau ne reçoit que les pierres qui y comptent : celles qu'on y voit (V), celles qui leur font de l'ombre
+    // ou les touchent (liste de chaque pierre), celles dont l'ombre tombe sur le sol du carreau (S). Le résultat est le
+    // même qu'avec toutes les pierres, et le temps de dessin dépend de ce qu'on voit, pas de la hauteur de la pile.
+    const OMB_L = 9, // longueur au bout de laquelle une ombre portée sur le sol a disparu (m, voir FSE)
+      CIBLE = Math.min(NE, 5), // au-dessous, un carreau n'est plus redécoupé
+      TB = new Float32Array(NE * 32);
+    // boîte à l'écran (pixels, origine en bas) d'un ellipsoïde (centre c, demi-axes ax, ay, az en mètres) ;
+    // null = derrière la caméra ou hors du cadre
+    function boite(cam, W, H, c, A) {
+      const m = cam.m,
+        x = c[0] - cam.pos[0],
+        y = c[1] - cam.pos[1],
+        z = c[2] - cam.pos[2],
+        d = [0, 1, 2].map((k) => x * m[k * 3] + y * m[k * 3 + 1] + z * m[k * 3 + 2]),
+        // demi-axes dans le repère de la caméra : a[k][i] = composante k (droite, haut, avant) de l'axe i
+        a = [0, 1, 2].map((k) => A.map((v) => v[0] * m[k * 3] + v[1] * m[k * 3 + 1] + v[2] * m[k * 3 + 2])),
+        F = a[2],
+        ff = F[0] * F[0] + F[1] * F[1] + F[2] * F[2],
+        rz = Math.sqrt(ff);
+      if (d[2] + rz < 0.02) return null;
+      if (d[2] - rz < 0.02) return [0, 0, W, H];
+      const k = H / 2 / cam.tan,
+        q = d[2] * d[2] - ff,
+        b = [];
+      for (let i = 0; i < 2; i++) {
+        const s = a[i],
+          B = d[i] * d[2] - (s[0] * F[0] + s[1] * F[1] + s[2] * F[2]),
+          C = d[i] * d[i] - (s[0] * s[0] + s[1] * s[1] + s[2] * s[2]),
+          D = Math.sqrt(Math.max(0, B * B - q * C)),
+          o = i ? H / 2 : W / 2;
+        b[i] = Math.max(0, Math.floor(o + (k * (B - D)) / q - 1));
+        b[i + 2] = Math.min(i ? H : W, Math.ceil(o + (k * (B + D)) / q + 1));
+      }
+      return b[2] > b[0] && b[3] > b[1] ? b : null;
+    }
+    // demi-étendue de la pierre dans la direction u
+    const etendue = (p, u) => {
+      const a = p.A;
+      let s = 0;
+      for (let i = 0; i < 3; i++) {
+        const v = a[i][0] * u[0] + a[i][1] * u[1] + a[i][2] * u[2];
+        s += v * v;
+      }
+      return Math.sqrt(s);
+    };
+    // so = direction du soleil ; renvoie [{ x, y, l, h, ids }]
+    function carreaux(E, L, so, W, H) {
       const e = E.pile.e,
-        L = Math.hypot(so[0], so[1], so[2]) || 1,
-        sy = so[1] / L;
+        cam = E.cam,
+        f = L.rive.forme,
+        pt = L.pente,
+        ls = Math.hypot(so[0], so[1], so[2]) || 1,
+        S = [so[0] / ls, so[1] / ls, so[2] / ls],
+        ombre = so[1] > 0.03,
+        P = [],
+        BT = []; // boîtes : [x0, y0, x1, y1, pierre, sorte (0 vue, 1 sol)]
+      // sol de la berge : même formule que sol() du shader
+      const sol = (x, z) => {
+        const c = (x - f[9]) / f[10],
+          s =
+            f[0] +
+            f[1] * Math.sin(x * f[2] + f[3]) +
+            f[4] * Math.sin(x * f[5] + f[6]) +
+            f[7] * x * x +
+            f[8] * Math.exp(-c * c) -
+            z;
+        return s > 0 ? Math.min(s, pt[1]) * pt[0] : s * pt[2] - s * s * pt[3];
+      };
+      const ech = (A, a, b) => [A[0].map((v) => v * a), A[1].map((v) => v * b), A[2].map((v) => v * a)];
       for (let i = 0; i < E.pile.n; i++) {
-        const o = i * 32,
-          p = [e[o], e[o + 1], e[o + 2]],
-          r = Math.max(e[o + 8], e[o + 9], e[o + 10]) * 1.3;
+        const o = i * 32;
         if (e[o + 11] < 0.01) continue;
-        pt(p, r);
-        // ombre de contact et ombre portée sur le sol (longueur bornée)
-        pt([p[0], p[1] - r, p[2]], r * 1.4);
-        if (sy > 0.03) {
-          const k = Math.min(2.5, Math.max(0, p[1] + 0.3) / sy) / L;
-          pt([p[0] - so[0] * k, p[1] - so[1] * k, p[2] - so[2] * k], r * 1.6);
+        const x = e[o + 4],
+          y = e[o + 5],
+          z = e[o + 6],
+          w = e[o + 7],
+          r = [e[o + 8], e[o + 9], e[o + 10]],
+          p = {
+            i,
+            c: [e[o], e[o + 1], e[o + 2]],
+            // demi-axes de la pierre dans le monde
+            A: [
+              [(1 - 2 * (y * y + z * z)) * r[0], 2 * (x * y + z * w) * r[0], 2 * (x * z - y * w) * r[0]],
+              [2 * (x * y - z * w) * r[1], (1 - 2 * (x * x + z * z)) * r[1], 2 * (y * z + x * w) * r[1]],
+              [2 * (x * z + y * w) * r[2], 2 * (y * z - x * w) * r[2], (1 - 2 * (x * x + y * y)) * r[2]],
+            ],
+            R: Math.max(r[0], r[1], r[2]),
+            mi: Math.min(r[0], r[1], r[2]),
+            v: 0,
+            l: null,
+          };
+        P.push(p);
+        const j = P.length - 1,
+          b = boite(cam, W, H, p.c, ech(p.A, 1.18, 1.18));
+        if (b) ((p.v = 1), BT.push([b[0], b[1], b[2], b[3], j, 0]));
+        // ombre de contact, sous une pierre posée sur le sol
+        const g0 = sol(p.c[0], p.c[2]);
+        if (p.c[1] - r[1] - g0 < 0.07) {
+          const c = boite(cam, W, H, p.c, ech(p.A, 1.64, 2.02));
+          c && BT.push([c[0], c[1], c[2], c[3], j, 1]);
+        }
+        // ombre portée sur le sol : la pierre glisse le long du rayon jusqu'au sol (qui n'est pas plat)
+        if (ombre) {
+          let t = Math.max(0, p.c[1] - g0) / S[1],
+            t0 = 1e9,
+            t1 = 0;
+          const R = p.R * 1.1;
+          for (let k = 0; k < 5; k++) {
+            const gx = p.c[0] - S[0] * t,
+              gz = p.c[2] - S[2] * t;
+            t = Math.max(0, p.c[1] - sol(gx, gz)) / S[1];
+            if (k < 2) continue;
+            for (const [dx, dz] of [
+              [0, 0],
+              [R, 0],
+              [-R, 0],
+              [0, R],
+              [0, -R],
+            ]) {
+              const h = Math.max(0, p.c[1] - sol(p.c[0] - S[0] * t + dx, p.c[2] - S[2] * t + dz)) / S[1];
+              t0 = Math.min(t0, h);
+              t1 = Math.max(t1, h);
+            }
+          }
+          t0 = Math.max(0, t0 - R / S[1]);
+          t1 = Math.min(OMB_L + R, t1 + R / S[1]);
+          // la traînée de t0 à t1, par petits bouts
+          if (t0 < OMB_L) {
+            const n = Math.min(8, Math.max(1, Math.ceil((t1 - t0) / (4 * R)))),
+              d = (t1 - t0) / n / 2;
+            for (let k = 0; k < n; k++) {
+              const t2 = t0 + (2 * k + 1) * d,
+                q = 1.05,
+                l = Math.SQRT2; // ellipsoïde qui contient la pierre étirée de ±d le long du rayon
+              const D = p.R * q + d,
+                // repère : S, puis deux directions perpendiculaires
+                u = Math.abs(S[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0],
+                n1 = [S[1] * u[2] - S[2] * u[1], S[2] * u[0] - S[0] * u[2], S[0] * u[1] - S[1] * u[0]],
+                h = Math.hypot(n1[0], n1[1], n1[2]),
+                n2 = [
+                  (S[1] * n1[2] - S[2] * n1[1]) / h,
+                  (S[2] * n1[0] - S[0] * n1[2]) / h,
+                  (S[0] * n1[1] - S[1] * n1[0]) / h,
+                ],
+                c = boite(
+                  cam,
+                  W,
+                  H,
+                  [p.c[0] - S[0] * t2, p.c[1] - S[1] * t2, p.c[2] - S[2] * t2],
+                  [S.map((v) => v * D * l), n1.map((v) => (v / h) * p.R * q * l), n2.map((v) => v * p.R * q * l)],
+                );
+              c && BT.push([c[0], c[1], c[2], c[3], j, 1]);
+            }
+          }
         }
       }
-      const x0 = Math.max(0, Math.floor(b[0])),
-        y0 = Math.max(0, Math.floor(b[1])),
-        x1 = Math.min(W, Math.ceil(b[2])),
-        y1 = Math.min(H, Math.ceil(b[3]));
-      return x1 > x0 && y1 > y0 ? [x0, y0, x1 - x0, y1 - y0] : null;
+      // pierres qui comptent pour l'éclairage de la pierre p : voisines (creux aux contacts) et ombres, la plus proche d'abord
+      const voisines = (p) => {
+        const o = [];
+        for (let j = 0; j < P.length; j++) {
+          const q = P[j];
+          if (q === p) continue;
+          const d = [q.c[0] - p.c[0], q.c[1] - p.c[1], q.c[2] - p.c[2]],
+            D = Math.hypot(d[0], d[1], d[2]) || 1e-6,
+            kc = 1 + 0.0225 / q.mi;
+          let ok = D < p.R * 1.18 + q.R * kc;
+          if (ok) {
+            const u = d.map((v) => v / D);
+            ok = D < etendue(p, u) * 1.18 + etendue(q, u) * kc;
+          }
+          if (!ok && ombre) {
+            const t = d[0] * S[0] + d[1] * S[1] + d[2] * S[2];
+            if (t > -(p.R + q.R) * 1.2) {
+              const v = [d[0] - S[0] * t, d[1] - S[1] * t, d[2] - S[2] * t],
+                h = Math.hypot(v[0], v[1], v[2]);
+              ok = h < p.R * 1.18 + q.R * 1.06 + 0.005;
+              if (ok && h > 1e-4) {
+                const u = v.map((x) => x / h);
+                ok = h < etendue(p, u) * 1.18 + etendue(q, u) * 1.06 + 0.005;
+              }
+            }
+          }
+          ok && o.push([D, j]);
+        }
+        return o.sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+      };
+      // pierres d'un carreau (indices dans P), les plus importantes d'abord : vues, puis leurs voisines, puis les ombres
+      const marque = new Int32Array(P.length);
+      let tour = 0;
+      const liste = (B) => {
+        const o = [];
+        tour++;
+        const met = (j) => marque[j] !== tour && ((marque[j] = tour), o.push(j));
+        for (const b of B) b[5] || met(b[4]);
+        const nv = o.length,
+          vues = o.map((j) => P[j].l || (P[j].l = voisines(P[j])));
+        for (let k = 0, encore = 1; encore; k++) {
+          encore = 0;
+          for (const l of vues) k < l.length && ((encore = 1), met(l[k]));
+        }
+        for (const b of B) b[5] && met(b[4]);
+        o.nv = nv;
+        return o;
+      };
+      const sortie = [];
+      // redécoupe tant que cela fait gagner du temps (surface × pierres) ; 900 ≈ le prix d'un carreau de plus
+      const couper = (B, x0, y0, x1, y1, prof) => {
+        // serrer le cadre autour de ce qu'il contient
+        let a = 1e9,
+          b = 1e9,
+          c = -1e9,
+          d = -1e9;
+        for (const q of B)
+          ((a = Math.min(a, q[0])), (b = Math.min(b, q[1])), (c = Math.max(c, q[2])), (d = Math.max(d, q[3])));
+        x0 = Math.max(x0, a);
+        y0 = Math.max(y0, b);
+        x1 = Math.min(x1, c);
+        y1 = Math.min(y1, d);
+        if (x1 <= x0 || y1 <= y0) return;
+        const ids = liste(B),
+          l = x1 - x0,
+          h = y1 - y0;
+        const force = ids.length > NE;
+        // petite carte graphique : dans un petit carreau, on laisse tomber les ombres les moins importantes
+        const assez = NE < 12 && force && ids.nv < NE && l * h < 2500,
+          mini = force ? 4 : 12;
+        if (ids.length > CIBLE && !assez && prof < 16 && (l > mini || h > mini)) {
+          let mieux = null,
+            prix = force ? 1e18 : l * h * (3 + ids.length) - 900;
+          for (let ax = 0; ax < 2; ax++) {
+            const lo = ax ? y0 : x0,
+              t = ax ? h : l;
+            if (t <= mini) continue;
+            for (const fr of [0.25, 0.5, 0.75]) {
+              const m = Math.round(lo + t * fr),
+                B1 = B.filter((q) => q[ax] < m),
+                B2 = B.filter((q) => q[ax + 2] > m),
+                p =
+                  l * h * 3 + (l * h) * (fr * liste(B1).length + (1 - fr) * liste(B2).length);
+              if (p < prix) ((prix = p), (mieux = [ax, m, B1, B2]));
+            }
+          }
+          if (mieux) {
+            const [ax, m, B1, B2] = mieux;
+            B1.length && couper(B1, x0, y0, ax ? x1 : m, ax ? m : y1, prof + 1);
+            B2.length && couper(B2, ax ? x0 : m, ax ? m : y0, x1, y1, prof + 1);
+            return;
+          }
+        }
+        sortie.push({ x: x0, y: y0, l, h, ids: ids.slice(0, NE).map((j) => P[j].i), trop: Math.max(0, ids.length - NE) });
+      };
+      BT.length && couper(BT, 0, 0, W, H, 0);
+      return sortie;
     }
     function dessinerPile(E, L, lum, W, H) {
       if (!R.pilePrete()) return;
-      const cd = cadrePile(E, lum.so, W, H);
-      if (!cd) return;
+      const cx = carreaux(E, L, lum.so, W, H);
+      R.carreaux = cx; // tests
+      if (!cx.length) return;
       const u = PE.u,
         C = E.ciel,
         f = L.rive.forme,
         rt = L.peint ? RET[L.decor] || [1, 1, 1] : null;
       gl.useProgram(PE.p);
       gl.enable(gl.SCISSOR_TEST);
-      gl.scissor(cd[0], cd[1], cd[2], cd[3]);
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.bindBuffer(gl.ARRAY_BUFFER, quad);
@@ -186264,10 +186608,14 @@ void main(){
       gl.uniform4f(u.uRv3, f[8], f[9], f[10], 0);
       gl.uniform4f(u.uPente, L.pente[0], L.pente[1], L.pente[2], L.pente[3]);
       gl.uniform4f(u.uRet, rt ? 1 : 0, rt ? rt[0] : 1, rt ? rt[1] : 1, rt ? rt[2] : 1);
-      const n = Math.min(NE, E.pile.n);
-      gl.uniform1f(u.uNE, n);
-      gl.uniform4fv(u.uE, E.pile.e.subarray(0, NE * 32));
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      for (const c of cx) {
+        const n = c.ids.length;
+        for (let i = 0; i < n; i++) TB.set(E.pile.e.subarray(c.ids[i] * 32, c.ids[i] * 32 + 32), i * 32);
+        gl.scissor(c.x, c.y, c.l, c.h);
+        gl.uniform1f(u.uNE, n);
+        gl.uniform4fv(u.uE, TB.subarray(0, n * 32));
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      }
       gl.disableVertexAttribArray(la);
       gl.disable(gl.SCISSOR_TEST);
       gl.disable(gl.BLEND);
@@ -186588,8 +186936,8 @@ const RC_NIVEAUX = [];
     OBJ = 0, // shader avec les objets des niveaux
     FADE = 0;
   const JEU = { o: new Float32Array(48), s: new Float32Array(48), n: 0 };
-  // pierres de l'Empilement (remplies par empilement.js, 8 vec4 par pierre, voir FSE dans rendu.js)
-  const PILE = { n: 0, e: new Float32Array(24 * 32) };
+  // pierres de l'Empilement (remplies par empilement.js, 8 vec4 par pierre, voir FSE dans rendu.js ; e s'agrandit au besoin)
+  const PILE = { n: 0, e: new Float32Array(32 * 32) };
   const a_ = (k) => (LIEU.elements || []).includes(k);
 
   // ---------- état ----------
@@ -187816,6 +188164,7 @@ const RC_NIVEAUX = [];
     const p = $id("rcPan");
     if (p) {
       p.innerHTML = E.panneau ? E.panneau() : "";
+      p.classList.toggle("rcPanH", !!p.querySelector("#rcMap")); // sans elle, la carte des lieux passait sous les onglets à la première ouverture
       p.classList.toggle("on", !!(E.panneau && p.innerHTML));
     }
     if (P.s === "main") P.g = null;
@@ -188152,9 +188501,8 @@ const RC_NIVEAUX = [];
     rive: (x) => rive(x),
     rivLoin: (az) => rivLoin(az),
     jeu: JEU,
-    // Empilement : pierres à dessiner, nombre maximal selon la carte graphique, programme prêt (compile à la demande)
+    // Empilement : pierres à dessiner, programme prêt (compile à la demande)
     pile: PILE,
-    pileMax: () => (R && R.pileMax) || 0,
     pilePrete: () => !!(R && R.ok && R.pilePrete && R.pilePrete()),
     // Cabane : vignette d'une pierre (canvas, ou null tant que le programme des pierres n'est pas prêt) ; cadre du lac
     vignette: (d, w, h, o) => (R && R.ok && R.vignette ? R.vignette(d, w, h, o) : null),
@@ -188817,6 +189165,12 @@ const RC_NIVEAUX = [];
     const p = $id("rcPan");
     if (!p || RICO.etat.mode !== "niveaux") return;
     p.innerHTML = E.panneau();
+    // petit écran : la carte défile, le lieu où il est rendu se voit
+    requestAnimationFrame(() => {
+      const ici = document.querySelector("#rcMap .rcIci"),
+        cad = ici && ici.closest("#rcMap");
+      if (cad && cad.scrollHeight > cad.clientHeight + 2) cad.scrollTop = ici.offsetTop - cad.clientHeight / 2;
+    });
     p.classList.toggle("on", !!p.innerHTML);
     p.classList.toggle("rcPanH", N.vue === "carte");
     document.body.classList.toggle("rcNivJeu", N.vue === "jeu");
@@ -189386,9 +189740,13 @@ const RC_NIVEAUX = [];
  * montre la zone d'appui. Couleur : clair = elle tiendra, ambré = elle va vaciller, corail = elle va tomber.
  * Record : rc:emp = la plus haute pile qui a tenu (nombre de pierres, sans le socle) ; nouveau record : toast et
  * bulles (2 par pierre de plus, à partir de 3).
- * Rendu : RICO.pile = { n, e } (8 vec4 par pierre, voir FSE dans rendu.js), au plus RICO.pileMax() pierres.
- * Caméra : accroupie face à la pile, elle recule et monte quand la pile grandit ; au retour vers un autre mode, elle
- * revient doucement à sa place.
+ * Rendu : RICO.pile = { n, e } (8 vec4 par pierre, voir FSE dans rendu.js). La pile n'a pas de plafond : rendu.js dessine
+ * par carreaux et ne regarde, dans chacun, que les pierres qui y comptent. Seules les pierres couchées sur la plage sont
+ * limitées (MAXSOL : les plus anciennes s'effacent doucement).
+ * Caméra : accroupie face à la pile, elle recule et monte quand la pile grandit. Au-delà de HPRES (≈ 19 pierres), elle
+ * monte près du sommet quand on tient une pierre (même cadrage qu'à HPRES), puis redescend et recule pour montrer la pile
+ * et la plage. Au-delà de HLOIN, elle ne recule plus : la vue du bas garde la plage, le haut sort du cadre. Au retour vers
+ * un autre mode, elle revient doucement à sa place.
  * Sons : RCA.evenement("prendre" | "poser" (force, note qui monte avec la pile) | "vacille" | "tombe" | "rendre" |
  * "plouf" | "record").
  * Tutoriels (tuto.js) : window.RCEMP = repères à l'écran et état.
@@ -189544,6 +189902,11 @@ const RC_NIVEAUX = [];
     lieu: 0,
     anim: null, // { k: "descend" | "vacille" | "bascule", … }
     hs: 0, // hauteur de la pile (lissée, pour la caméra)
+    vue: 0, // grande pile : 0 = vue d'ensemble, 1 = près du sommet
+    tPres: 0, // la caméra reste près du sommet jusqu'à cet instant (pierre qui vient de se poser)
+    tHaut: 0, // grande pile qui tombe : la vue d'ensemble reste haute jusqu'à cet instant
+    tSon: 0, // dernier son de pierre tombée
+    tPlouf: 0,
     tombees: 0, // pierres tombées depuis l'ouverture
     retour: 0, // caméra qui revient (autre mode)
     camP: [0, 1.6, 0],
@@ -189557,8 +189920,9 @@ const RC_NIVEAUX = [];
       EM.tenue ? [EM.tenue] : [],
       EM.anim && EM.anim.k === "descend" ? [EM.anim.s] : [],
     );
-  const maxPierres = () => Math.max(6, Math.min(24, RICO.pileMax() || 24));
-  const maxPile = () => maxPierres() - 5;
+  const MAXSOL = 22, // pierres couchées sur la plage, au plus
+    HPRES = 1.2, // hauteur de pile (m) au-delà de laquelle la caméra monte près du sommet
+    HLOIN = 6.5; // hauteur de pile (m) au-delà de laquelle la vue du bas ne recule plus
   const record = () => +RICO.sauve.get("empilement") || 0;
 
   // places de la plage (x le long de e, z vers le lac ; négatif = devant, vers la caméra) : choisies d'après ce que
@@ -189667,16 +190031,15 @@ const RC_NIVEAUX = [];
     EM.libres.push(s);
     return s;
   }
-  // toujours au moins 3 pierres libres sur la plage, et pas plus de pierres que le rendu n'en dessine
+  // toujours au moins 3 pierres libres sur la plage, et pas plus de MAXSOL (grande pile tombée : les plus anciennes
+  // s'effacent doucement)
   function reserve() {
-    const n = EM.libres.filter((s) => s.etat === "sol" && s.va >= 0).length;
-    if (n < 3 && toutes().length < maxPierres()) nouvelleLibre(0);
-    const trop = toutes().length - maxPierres();
-    if (trop > 0) {
-      // la pierre libre la plus loin des places s'efface doucement
-      const c = EM.libres.filter((s) => s.etat === "sol" && s.va >= 0).sort((a, b) => b.id - a.id);
-      c.slice(-trop).forEach((s) => (s.va = -1.2));
-    }
+    const c = EM.libres.filter((s) => s.etat === "sol" && s.va >= 0);
+    if (c.length < 3) nouvelleLibre(0);
+    else if (c.length > MAXSOL)
+      c.sort((a, b) => b.id - a.id)
+        .slice(MAXSOL)
+        .forEach((s) => (s.va = -1.2));
   }
 
   // ---------- la pile : appui, hauteur, équilibre ----------
@@ -189748,11 +190111,39 @@ const RC_NIVEAUX = [];
       pitch: Math.atan2(ty - hc, D) + (pay ? 0.1 : 0.07),
     };
   }
+  // vue d'ensemble (rien en main) : comme camRepos, mais les pierres de la plage, devant, restent dans le cadre (surtout
+  // en paysage) : la caméra se penche, et recule si le sommet ne tient plus
+  function camLoin(h) {
+    const [W, H] = RICO.taille(),
+      demi = ((W / H < 1 ? 58 : 44) * Math.PI) / 360,
+      C = camRepos(h),
+      hc = C.pos[1] - R.S[1];
+    let D = Math.hypot(C.pos[0] - R.S[0], C.pos[2] - R.S[2]);
+    for (let i = 0; i < 40; i++, D *= 1.04) {
+      const bas = demi * 0.9 - Math.atan2(hc, D - 0.7); // au-dessus, la plage sort du cadre
+      if (C.pitch > bas) C.pitch = bas;
+      if (Math.atan2(h + 0.1 - hc, D) - demi * 0.85 <= C.pitch) break;
+    }
+    C.pos[0] = R.S[0] - R.n[0] * D;
+    C.pos[2] = R.S[2] - R.n[2] * D;
+    return C;
+  }
   function camCible(dt) {
     const top = sommet() + (EM.tenue ? 0.09 : 0),
-      hs = Math.max(0, top - R.S[1] - 0.1);
+      hs = Math.max(0, top - R.S[1] - 0.1, EM.t < EM.tHaut ? EM.hs : 0);
     EM.hs += (hs - EM.hs) * (1 - Math.exp(-dt * 1.5));
-    const C = camRepos(EM.hs);
+    // grande pile : près du sommet tant qu'une pierre est en main, descend ou vient de se poser
+    const h = EM.hs,
+      pres = EM.tenue || (EM.anim && EM.anim.k === "descend") || EM.t < EM.tPres;
+    EM.vue = sat(EM.vue + (pres ? dt : -dt) / 0.45);
+    const C = camLoin(Math.min(h, HLOIN));
+    if (EM.vue > 0) {
+      const S = camRepos(Math.min(h, HPRES)),
+        k = lisse(0, 1, EM.vue);
+      S.pos[1] += Math.max(0, h - HPRES);
+      for (let i = 0; i < 3; i++) C.pos[i] = lerp(C.pos[i], S.pos[i], k);
+      C.pitch = lerp(C.pitch, S.pitch, k);
+    }
     E.cam.yaw = C.yaw;
     E.cam.pitch = C.pitch;
     return C.pos;
@@ -189858,11 +190249,6 @@ const RC_NIVEAUX = [];
     if (bas) {
       rendre(s);
       son("rendre", 0.4);
-      return;
-    }
-    if (EM.pile.length > maxPile()) {
-      RICO.toast("Ta pile est si haute qu’elle touche les nuages ☁️");
-      rendre(s);
       return;
     }
     poser(s, s.x);
@@ -189997,6 +190383,8 @@ const RC_NIVEAUX = [];
       t: 0,
     };
     EM.tombees += grp.length;
+    EM.tPres = 0;
+    EM.tHaut = EM.hs > HPRES ? EM.t + Math.min(2, 0.6 + 0.25 * EM.hs) : 0;
     son("vacille", 0.5);
   }
   // position et rotation d'une pierre de la pile tournée de a autour du pivot (px, py)
@@ -190024,13 +190412,14 @@ const RC_NIVEAUX = [];
       s.va = -0.9;
       s.v = [s.v[0] * 0.2, -0.35, s.v[2] * 0.2];
       RICO.onde(s.p[0], s.p[2], 0.7);
-      son("plouf", 0.5);
+      if (EM.t < EM.tPlouf || EM.t - EM.tPlouf > 0.09) ((EM.tPlouf = EM.t), son("plouf", 0.5));
       return;
     }
     if (s.p[1] - h < g) {
       s.p[1] = g + h;
       if (s.v[1] < -0.5) {
-        son("tombe", sat(-s.v[1] / 3));
+        // une grande pile qui tombe reste douce : pas plus d'un choc toutes les 60 ms
+        if (EM.t < EM.tSon || EM.t - EM.tSon > 0.06) ((EM.tSon = EM.t), son("tombe", sat(-s.v[1] / 3)));
         s.bond++;
       }
       s.v[1] = Math.max(0, -s.v[1] * (s.bond > 2 ? 0.1 : 0.24));
@@ -190075,11 +190464,14 @@ const RC_NIVEAUX = [];
       if (u >= 1) {
         d.etat = "pile";
         d.lueur = 1;
+        d.fixe = 0;
+        EM.tPres = EM.t + 0.35;
         P.push(d);
         const eq = equilibre(P);
         son("poser", 0.45 + 0.4 * sat(1 - eq.r));
         if (eq.f) basculer(eq.f, eq.r);
         else if (eq.r > 0.72) {
+          EM.tPres = EM.t + 0.8;
           EM.anim = { k: "vacille", j: eq.j, a: 0.035 + (0.06 * (eq.r - 0.72)) / 0.28, t: 0, n: 0 };
           son("vacille", 0.4);
         } else ((EM.anim = null), compter());
@@ -190128,9 +190520,12 @@ const RC_NIVEAUX = [];
         const r = pivoter(d, px, py, a);
         d.p = r.p;
         d.q = r.q;
-      } else {
+        d.fixe = 0;
+      } else if (!d.fixe) {
+        // une pierre posée ne bouge plus : calculée une seule fois
         d.p = monde(d.x, d.y, d.z);
         d.q = qPile(d);
+        d.fixe = 1;
       }
       d.lueur = Math.max(0, d.lueur - dt * 1.4);
     }
@@ -190232,21 +190627,26 @@ const RC_NIVEAUX = [];
 
   // ---------- données pour le rendu ----------
   function remplir() {
-    const L = toutes().filter((s) => s.a > 0.004),
-      e = PILE.e,
-      n = Math.min(L.length, maxPierres());
+    const L = toutes().filter((s) => s.a > 0.004);
+    if (PILE.e.length < L.length * 32) PILE.e = new Float32Array(Math.ceil(L.length * 1.5) * 32);
+    const e = PILE.e,
+      n = L.length;
     for (let i = 0; i < n; i++) {
       const s = L[i],
         o = i * 32,
         A = s.asp;
-      e.set([s.p[0], s.p[1], s.p[2], s.graine], o);
+      e.set(s.p, o);
+      e[o + 3] = s.graine;
       e.set(s.q, o + 4);
-      e.set([s.rad[0], s.rad[1], s.rad[2], s.a], o + 8);
+      e.set(s.rad, o + 8);
+      e[o + 11] = s.a;
       e.set(A[0], o + 12);
       e.set(A[1], o + 16);
       e.set(A[2], o + 20);
-      e.set([s.col[0], s.col[1], s.col[2], s.mouil], o + 24);
-      e.set([A[3][0], A[3][1], A[3][2], s.lueur * 0.35], o + 28);
+      e.set(s.col, o + 24);
+      e[o + 27] = s.mouil;
+      e.set(A[3], o + 28);
+      e[o + 31] = s.lueur * 0.35;
     }
     PILE.n = n;
   }
@@ -190328,6 +190728,8 @@ const RC_NIVEAUX = [];
     EM.pile.push(so);
     for (let i = 0; i < 3; i++) nouvelleLibre(1);
     EM.hs = 0;
+    EM.vue = 0;
+    EM.tPres = EM.tHaut = 0;
   }
   E.nom = "Empilement";
   E.pret = 1;
@@ -190343,6 +190745,8 @@ const RC_NIVEAUX = [];
     EM.cam0 = RICO.cam.pos.slice();
     EM.k = 0;
     EM.t = 0;
+    EM.tPres = EM.tHaut = 0;
+    EM.vue = 0;
     document.body.classList.add("rcEmp");
     dom();
     hud();
@@ -190381,7 +190785,7 @@ const RC_NIVEAUX = [];
     EM.k = Math.min(1, (EM.k || 0) + dt / 1.6);
     const k = EM.k < 1 ? lisse(0, 1, EM.k) : 1;
     if (EM.k < 1) for (let i = 0; i < 3; i++) cam.pos[i] = lerp(EM.cam0[i], c[i], k);
-    else for (let i = 0; i < 3; i++) cam.pos[i] += (c[i] - cam.pos[i]) * (1 - Math.exp(-dt * 2.2));
+    else for (let i = 0; i < 3; i++) cam.pos[i] += (c[i] - cam.pos[i]) * (1 - Math.exp(-dt * (EM.hs > HPRES ? 3.6 : 2.2)));
     RICO.matCam();
     remplir();
     fil();
@@ -190403,7 +190807,8 @@ const RC_NIVEAUX = [];
   act.rcEmpDefaire = () => {
     if (EM.anim || RICO.etat.mode !== "empilement") return;
     const P = EM.pile.splice(1);
-    P.reverse().forEach((s, i) => rendre(s, i * 0.14));
+    const pas = Math.min(0.14, 2.6 / P.length);
+    P.reverse().forEach((s, i) => rendre(s, i * pas));
     son("rendre", 0.5);
     hud();
   };
@@ -190450,6 +190855,7 @@ const RC_NIVEAUX = [];
       return !0;
     },
     etat: () => EM,
+    essai: (x) => (EM.tenue ? essai(EM.tenue, x).r : null),
     vues: VUES,
     places: () => places(),
     refaire: () => {
@@ -192811,6 +193217,37 @@ body.calm .rcEtG i.on {
     padding-top: calc(118px + env(safe-area-inset-top, 0px));
   }
 }
+/* téléphone court ou affichage agrandi : la carte des lieux garde sa taille et défile dans son cadre (les lieux se chevauchaient, noms cachés) */
+@media (max-height: 780px) and (orientation: portrait) {
+  .rcPan.rcPanH {
+    align-items: flex-start;
+    padding-top: calc(148px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+  .rcMap,
+  .rcChem {
+    max-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+  }
+  .rcMapZ {
+    width: min(100%, 290px) !important;
+  }
+  .rcMapZ .rcVg {
+    width: 50px;
+    height: 50px;
+  }
+  .rcIle.rcFerme small {
+    display: none;
+  }
+}
+@media (max-width: 345px) {
+  .rcModes button {
+    padding-inline: 7px;
+    font-size: 11.5px;
+  }
+}
 /* fiche d'une pierre (doigt maintenu sur son rond) */
 .rcFiche {
   position: fixed;
@@ -193522,7 +193959,7 @@ body.rcRepli .rcHaut {
 }
 .cnlb {
   position: relative;
-  width: min(100%, calc(100dvh - 170px));
+  width: min(100%, calc(100dvh - 192px - env(safe-area-inset-top, 0px) - var(--nb1, 0px))); /* barre du haut, « Annuler / Recommencer » et barres du téléphone (tablette couchée) */
   aspect-ratio: 1;
 }
 #cnlc {
@@ -197377,7 +197814,14 @@ body.calm #snow {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-29", "f", "📱", "Les jeux tiennent mieux sur les petits téléphones et avec un affichage agrandi : boutons, titres et niveaux ne se cachent plus. Au billard, à l’air hockey et en mode Noël, les textes se lisent bien en plein jour.", "Jeux"],
+    ["2026-12-29", "f", "⚫", "Dames en ligne : tes parties en cours s’affichent bien dans tes conversations et tes défis, au lieu de « terminée ».", "Dames"],
+    ["2026-12-29", "c", "🎱", "Billard en ligne : le coup de ton ami part presque tout de suite chez toi, et la partie ne se bloque plus quand la bille blanche est tombée plusieurs fois.", "Billard"],
     ["2026-12-29", "n", "🌙", "Escale, pour dormir : cinq nouvelles musiques écrites pour s’endormir, et plusieurs sons à mélanger (les vagues avec le bruit blanc, par exemple).", "Jeux"],
+    ["2026-12-29", "c", "🪨", "Ricochets, Empilement : plus de limite de pierres. Ta pile monte aussi haut que tu réussis à l’empiler, et la caméra monte avec elle.", "Jeux"],
+    ["2026-12-29", "f", "🃏", "Carcaché : une carte retournée reste à sa place, au lieu de filer en haut à droite.", "Jeux"],
+    ["2026-12-29", "f", "🏘️", "Port-Calmos : les carrelages, les pavés et les mosaïques sont dans le bon sens, dans les maisons, sur les grandes places et chez Zeni.", "Port-Calmos"],
+    ["2026-12-29", "f", "♟️", "Échecs et Dames : le plateau garde sa taille quand tu le retournes.", "Jeux"],
     ["2026-12-28", "n", "🫧", "Protéger Zeni est ouvert à tous, dès le début : choisis-le dans la catégorie Arcade.", "Arcade"],
     ["2026-12-28", "n", "🎨", "La page Jeux est repeinte : chaque jeu a son petit décor, et les catégories sont des piles de cartes.", "Jeux"],
     ["2026-12-28", "n", "🐚", "Profil : ta progression dans chaque histoire, avec un livre aux couleurs de chacune. Touche la carte pour les voir toutes.", "Social"],
@@ -205320,7 +205764,7 @@ function mlMus(on) {
   TJ.ajouter("quiz", {
     ecran: () => cur === "quiz" && !q(".qzp.qzl") && !!q(".qz-ch .qz-b:not([disabled])") && !!Z() && !Z().fait,
     garde: () => cur === "quiz" && !!q(".qzp") && !!Z(),
-    evite: [".qz-ch", ".qz-h"],
+    evite: [".qz-ch", ".qz-ch", ".qz-h"], // deux fois : mieux vaut couvrir la bulle de Zeni que deux réponses (petit écran)
     etapes: [{ t: "Quelle est la bonne réponse ? Psst… <b>celle-ci</b> !", apres: 2600, cible: () => rep(Z().bon), jusqua: () => Z().fait }],
     fin: "Une bonne réponse, <b>une bulle</b> ! Je ne souffle plus.",
   });
@@ -205339,7 +205783,7 @@ function mlMus(on) {
   TJ.ajouter("quizlong", {
     ecran: () => cur === "quiz" && !!q(".qzp.qzl .x-rep .qzl-vu") && !!L() && L().ecran === "q" && L().e === "q" && L().rv === 4 && L().ch < 0,
     garde: () => cur === "quiz" && !!q(".qzp.qzl") && !!L() && !L().perdu,
-    evite: [".qz-ch", ".qzl-dm", ".qz-h"],
+    evite: [".qz-ch", ".qz-ch", ".qzl-dm", ".qz-h"],
     etapes: [
       { t: "Une réponse, puis ton dernier mot. Psst… <b>celle-ci</b> !", apres: 2600, cible: () => rep(L().bon), jusqua: () => L().ch === L().bon },
       { t: "C’est ton <b>dernier mot</b> ? Touche Oui !", sel: ".qzl-oui", jusqua: () => L().e !== "q" || !GUIDE.vis(".qzl-oui") },
@@ -221474,7 +221918,7 @@ window.HAUTJ = (cv) => {
     width: 20px;
   }
 }
-@media (max-height: 800px) and (max-width: 600px) {
+@media (max-height: 800px) {
   #sjwall .neon {
     display: none;
   }
@@ -221489,6 +221933,229 @@ window.HAUTJ = (cv) => {
 /* Fenêtres centrées avec un long contenu (v2192) : entre l'heure et la barre du téléphone, jamais dessous ; le contenu défile dedans */
 body :is(.pt-legc, .aqnc, .fam-card, .apmc, .gorc, .chdb, .ccbox) {
   max-height: min(88vh, calc(100dvh - 20px - 2 * max(env(safe-area-inset-top, 0px), var(--nb1, 0px))));
+}
+/* Petits téléphones et « Zoom de l'écran » d'Android poussé (v2206) : la page fait alors 320 à 345 px de large au lieu de 384.
+   Rien ne change au-dessus de 400 px, sauf « Classement », qui touchait déjà les bords de son bouton. */
+.arw .vzb span {
+  font-size: min(11px, 2.8vw);
+  letter-spacing: -0.015em;
+}
+.arw .arst > .arnv {
+  translate: 0 var(--arfy, 0px);
+}
+.nblc .nbl-i span {
+  font-size: min(10px, 2.55vw) !important;
+  letter-spacing: -0.02em;
+}
+@media (max-width: 400px) {
+  html body:not(#lob3x):not(#zz) .rfl > .rfsel button span {
+    font-size: 2.95vw !important;
+  }
+}
+/* Tèconta, premier lancement : le choix des commandes déborde sur les colonnes de côté plutôt que sous le plateau */
+@media (max-width: 430px), (max-height: 700px) {
+  .ttov:has(.ttch) {
+    inset: 0 -58px;
+    padding: 10px;
+    background: rgba(6, 41, 63, 0.95) !important;
+    overflow-y: auto;
+  }
+  .ttov:has(.ttch) b {
+    font-size: 18px;
+  }
+  .ttov:has(.ttch) p {
+    margin: 0;
+    line-height: 1.3;
+  }
+}
+/* Cuisine sur un écran court : la salle cède sa place avant que le comptoir devienne minuscule */
+@media (max-height: 700px) {
+  #app .kzg:not(.kzlb) > .kzsc {
+    min-height: 246px;
+  }
+}
+/* Noël, Labyrinthe et Sudoku : le réglage passe sous « Commencer » au lieu d'écraser la fiche et de sortir à droite */
+.rc.xm:has(> .sdseg) {
+  flex-wrap: wrap;
+}
+/* au-delà de 10 000 bulles, la barre du haut dépassait de l'écran */
+@media (max-width: 345px) {
+  #app header.top:has(.rmkb) h1 {
+    font-size: 21px;
+  }
+  #app header.top:has(.rmkb) > .hrt {
+    zoom: 0.86;
+  }
+  .ctb b {
+    font-size: 12.5px;
+  }
+  #app .top.stk,
+  #app .rfl .rftp,
+  #app .kzt {
+    zoom: 0.88;
+  }
+  .qzp .x-rep button {
+    gap: 5px !important;
+    padding: 6px 7px 6px 5px;
+  }
+  .qzp .x-rep button .x-tx {
+    font-size: 12.5px;
+  }
+  .qzp .x-rep i {
+    width: 27px !important;
+    height: 27px !important;
+  }
+  #app .top.stk > .tl.tlk[data-nom]::before {
+    font-size: 12.5px !important;
+  }
+}
+@media (max-width: 372px) {
+  /* page Jeux : le titre, la cloche, le code et les bulles sur une ligne */
+  #app .top.stk > .tl.tlk[data-nom]::before {
+    font-size: 13px !important;
+  }
+  #app header.top:has(.rmkb) h1 {
+    font-size: 25px;
+  }
+  #app header.top:has(.rmkb) > .ntb {
+    flex: none;
+    margin-left: 6px;
+    transform-origin: 0 50%;
+  }
+  #app header.top:has(.rmkb) > .hrt {
+    gap: 5px;
+  }
+  body:not(#zz):not(#zy):not(#zx) #app header.top .hrt > :is(.rmkb, .chip) {
+    padding-inline: 9px !important;
+  }
+  .ctb b {
+    font-size: 14px;
+  }
+  .ctb small {
+    font-size: 11px;
+    letter-spacing: -0.02em;
+  }
+  .qzm {
+    width: calc(100% - 8px);
+  }
+  .qzm button {
+    padding: 0 3px;
+    font-size: 11px;
+  }
+  .rfl .rftp .rfti b {
+    font-size: 15.5px !important;
+    white-space: nowrap;
+  }
+  .nbg .nblm button,
+  .nblm button {
+    padding: 8px 7px;
+    gap: 4px;
+    font-size: 12.5px;
+  }
+  .nblm .nbic {
+    width: 15px;
+    height: 15px;
+  }
+  .blcu .blj {
+    zoom: 0.92;
+  }
+  .cnlLp button {
+    padding: 8px 7px;
+    gap: 4px;
+    font-size: 12px;
+  }
+  .cnlLp .cnlLic {
+    width: 15px;
+    height: 15px;
+  }
+  .cnlL .cnlLgo {
+    padding: 10px 6px;
+    font-size: 15.5px;
+  }
+}
+@media (max-width: 335px) {
+  .blcu .blj {
+    zoom: 0.78;
+  }
+}
+/* Règles : icônes blanches (échecs, skins des bateaux), invisibles sur leur rond blanc (v2206) */
+body:not(#zz):not(#zy):not(#zx) .fw-regles .rlh .rll:is([data-g="chess"], :not([data-g])) {
+  background: linear-gradient(#24608f, #123a63);
+}
+/* HoHo, Voix du salon : le texte et « Télécharger » étaient collés, sans style */
+.zndl2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.zndl2 small {
+  display: block;
+  margin-top: 2px;
+  opacity: 0.85;
+  line-height: 1.3;
+}
+.zndl2 button {
+  flex: none;
+  min-height: 42px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffd59a, #e79a3c);
+  box-shadow: 0 3px 0 #9a5a1c;
+  color: #3d2107;
+  font: 800 14px "Nunito Sans", system-ui, sans-serif;
+  cursor: pointer;
+}
+@media (max-width: 345px) {
+  body:not(#zz):not(#zy):not(#zx) .fw-regles .rlh h2 {
+    font-size: 23px;
+  }
+  body:not(#zz) .sgw .vztp b,
+  .vztp .vzti b {
+    font-size: 15.5px;
+  }
+}
+/* Thème clair : textes blancs sur fond pâle, illisibles le jour (v2206). Billard : noms et consigne ; Air hockey : niveau et fin ; Cuisine : « Niveau 1 » dans l'assiette */
+body[data-tx="d"] .bis .bip {
+  background: rgba(16, 44, 66, 0.55);
+}
+body[data-tx="d"] .bis .bip.on {
+  background: rgba(16, 92, 78, 0.88);
+}
+body[data-tx="d"] .bis .bim:not(:empty) {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  padding: 5px 14px;
+  box-sizing: border-box;
+  border-radius: 14px;
+  background: rgba(16, 44, 66, 0.6);
+  color: #fff;
+}
+body[data-tx="d"] .ahs .top .sott {
+  padding: 6px 14px;
+  border-radius: 14px;
+  background: rgba(14, 22, 58, 0.5);
+  color: #fff;
+  opacity: 1;
+}
+body[data-tx="d"] .ahs .ahov > * {
+  background: rgba(14, 28, 58, 0.88);
+}
+.kzplate small {
+  color: #6b4a2a !important;
+  opacity: 1 !important;
+}
+/* Noël en plein jour : le ciel est si pâle que les textes blancs des jeux ne se lisaient presque plus (lettres, chiffres, consignes) ; verre plus profond */
+body.xmd[data-tx="d"] #app .glass.play {
+  --ngl: rgba(50, 46, 112, 0.64);
+}
+body.xmd[data-tx="d"] #app .albc {
+  background: rgba(50, 46, 112, 0.58);
+}
+body.xmd[data-tx="d"] #app .ttbx {
+  background: rgba(50, 46, 112, 0.72);
 }
 </style><script>/* Téléphone et tablette (v2189) : quand un jeu dépasse le bas de l'écran (petit écran, affichage agrandi dans les réglages du téléphone),
    il est réduit juste assez pour finir au-dessus de la barre de navigation. Un jeu ne défile pas : la dernière rangée était hors de portée.
@@ -222126,6 +222793,21 @@ html.nsl body {
 </style><script>(() => {
   const L = ".wlf,.arw,.rftp,.sjw,.sgw";
   let t;
+  /* un bouton du salon est sous le bas de l'écran (petit téléphone, affichage agrandi, longue liste de Noël) : la page doit défiler */
+  const cache = () => {
+    if (typeof playing !== "undefined" && playing) return !1;
+    if (!document.querySelector("#app .opts, " + L)) return !1;
+    const bas = (window.basLibre ? basLibre() : innerHeight) + 2 - scrollY;
+    return [...document.querySelectorAll("#app button, #app [data-a]")].some((e) => {
+      const r = e.getBoundingClientRect();
+      if (r.height < 8 || r.width < 8 || r.bottom <= bas) return !1;
+      for (let p = e; p && p.id !== "app"; p = p.parentElement) {
+        const s = getComputedStyle(p);
+        if ("fixed" === s.position || "hidden" === s.visibility || "0" === s.opacity || (p !== e && /auto|scroll|hidden|clip/.test(s.overflowY))) return !1;
+      }
+      return !0;
+    });
+  };
   const f = () => {
     const d = document.documentElement;
     d.classList.remove("nsl");
@@ -222133,7 +222815,7 @@ html.nsl body {
     if (document.getElementById("wdtir")) return;
     const g = document.body.classList.contains("g");
     if (!g && !document.querySelector(L)) return;
-    if (d.scrollHeight - innerHeight <= (document.querySelector(".rfl") ? 0 : g ? 220 : 70)) d.classList.add("nsl");
+    if (d.scrollHeight - innerHeight <= (document.querySelector(".rfl") ? 0 : g ? 220 : 70) && !cache()) d.classList.add("nsl");
   };
   const a = document.getElementById("app");
   a &&
@@ -352153,7 +352835,7 @@ window.ZQ = (() => {
   };
   return { NL, L, de, av, a, phrase, DECOS, deco, aDeco, villes, verifier, neufs, vu };
 })();
-</script><script id="dmgi">window.DGI={"algues":"d8f14e9d","ammonite":"94f8eb10","ancre":"8a8169d7","arbretoiles":"083da0ec","armoire":"ed8cbf3d","axolotl":"7ca4dff6","balancoire":"b4da8df4","banc":"0c168c48","bathysphere":"f2fd2f19","benitier":"cc75dd4f","bibliotheque":"0c128b0c","bocal":"7caf30b1","cadre-0":"36a09cba","cadre-1":"820b9c89","cadre-2":"3a74fce2","cadre-3":"2a2289e2","cadre-lettres":"c0374a03","cadre-mosaique":"3e5cfdee","cadre-peche":"8d61e25d","cadre-v11":"86a8dabe","cadre-v13":"24eff614","cadre-v14":"b809e9b3","cadre-v4":"3c3725c1","cadre-v8":"a03a4026","cafe":"b1201aeb","canard":"cdffb1da","carillon":"5d2ed8c4","cerfvolant":"9c4aaf05","champis":"59db3f68","chirurgien":"be3a772d","cinema":"b0f8c7c5","clown":"85e5f6ba","coffre":"d04cddeb","coquillage":"5d4c858c","corail":"12b93135","e-anneau":"54f1d2fc","e-astre":"2f2fded2","e-barque":"aa2d8619","e-bettagal":"31e6ba15","e-cachalot":"60ea2d31","e-cadre-53":"8184d690","e-cadre-56":"00689ee4","e-cadre-58":"f33366f7","e-cadre-61":"26b50b28","e-cadre-63":"04d80f52","e-cadre-65":"4cb45719","e-cadre-67":"cfb11367","e-cadre-69":"848750ce","e-cadre-70":"c0697861","e-cadre-72":"614e2cd8","e-cadre-73":"c8c26f21","e-cardinal":"2ab916df","e-cratere":"d60a1aa8","e-cristal":"8c5a9581","e-cristaux":"cb36cf24","e-fougerelune":"4923a0d8","e-galaxie":"e2d76d19","e-grandeourse":"c461ed74","e-lumignon":"d4a42c07","e-lune":"d260e9a3","e-luneglace":"9a1d2d8c","e-meteorite":"837b3c16","e-mur-cometes":"e73e688a","e-mur-constellations":"afe0e7c7","e-mur-fusees":"3d784413","e-mur-galaxies":"dc715b3f","e-mur-lunes":"0141f0f4","e-mur-planetes":"d18022f5","e-piece-etoile-0":"9d4c67b6","e-piece-etoile-1":"3f2e9842","e-piece-etoile-2":"772e0e05","e-piece-etoile-3":"37425cae","e-piece-fusee-0":"eb1e8783","e-piece-fusee-1":"665c063d","e-piece-fusee-2":"a22db702","e-piece-lune-0":"63a4694d","e-piece-lune-1":"ec332b6d","e-piece-lune-2":"771501a7","e-piece-planete-0":"9db34021","e-piece-planete-1":"c2a4502d","e-piece-planete-2":"1dd4a20d","e-piece-planete-3":"a8c9a184","e-piece-soucoupe-0":"664a2fb8","e-piece-soucoupe-1":"aef981c0","e-piece-soucoupe-2":"60aa608f","e-place-0":"c5c7e00b","e-place-1":"ef88f580","e-place-2":"3132db39","e-quartier":"fd9e6da8","e-raie":"807d8c8a","e-rover":"441a5cb3","e-satellite":"cfa6b4ff","e-soir-etoile":"c13c9a72","e-soir-fusee":"da6dca9f","e-soir-lune":"0585db02","e-soir-planete":"c2fefbdb","e-soir-soucoupe":"e65c5371","e-volant":"df1799c5","epave":"306af8a2","etagere":"460855cd","etoile":"10fa9085","etoiletombee":"603645d3","fa-barque":"dca79c36","fa-bulle":"1d6e63db","fa-cabane":"defda498","fa-casque":"3e3e113e","fa-chateau":"2eb6cd1c","fa-coquille":"f35f1692","fa-decos":"429d0138","fa-huitre":"e13657f7","fa-jarre":"441b55b0","fa-lanterne":"20815755","fa-sousmarin":"6f6d81e1","fond-boutique-c":"32b9b9b2","fond-boutique":"9772ef3d","fond-plage-c":"4d169ccf","fond-plage":"e89dde94","fusee":"d9c4f6bc","globe":"136abfa1","gramophone":"00299e72","gramophone.mp3":"69afac34","hamac":"bad04888","hippo":"c7a1dca1","immeuble":"f8fb671c","jdbouquet":"c8d56349","kaleidoscope":"370e6db8","lampions":"55a26512","lanterne":"4578402e","lapin":"f07546fe","mandarin":"84640a22","manege":"8e54be30","meduse":"0aabf4a2","montgolfiere":"894a27d1","moulin":"2eacb34f","nlit":"45f90e7c","npetit":"8b523322","npetit2":"c4d2970e","nuage":"46613457","olivier":"c7199226","orgue":"22573034","ourson":"d1aafc77","paillote":"fe22076e","papillon":"abcbaf3f","pelote":"be1ffc38","perroquet":"5d2d1137","phare":"ad854996","photo":"de2acb75","piece-botte-0":"70e62bff","piece-botte-1":"60707bf3","piece-botte-2":"b2488557","piece-botte-3":"a5027613","piece-phare-0":"bd43538a","piece-phare-1":"79420075","piece-phare-2":"adc1398c","piece-place-0":"69242614","piece-place-1":"e76fd65a","piece-place-2":"156a24f5","piece-theiere-0":"35e3b572","piece-theiere-1":"f0508d4a","piece-theiere-2":"fbe36518","piece-theiere-3":"d4163452","pieuvre":"da64692e","planetaire":"a263a1fc","planetepot":"7f536f36","port-fond-0":"2cb47f4f","port-fond-1":"3d4a8d6c","port-fond-2":"c5ed9c81","port-fond-3":"f210f790","port-quai-0":"17971f7a","port-quai-1":"5736f9d6","port-quai-2":"0dc2c9b1","port-quai-3":"0b24dfcf","quartier":"045f50c7","r-ananas":"1b57ac1d","r-ange":"fd491737","r-arche":"4553a58b","r-bascule":"3e03507e","r-betta":"9d69321f","r-cadre-17":"90cf8c29","r-cadre-19":"ca50d017","r-cadre-23":"f1974b30","r-cadre-25":"2c3bdfb6","r-cadre-27":"8825fcf6","r-cadre-28":"c93b4219","r-cadre-29":"0308b83c","r-cairn":"6e0a1a37","r-camping":"5599208f","r-corailae":"f51200fa","r-geode":"3a844091","r-gorgone":"a9fe06da","r-gramma":"5687497f","r-grenouille":"4148c0d6","r-koinobori":"6be4525b","r-lanternefleur":"32717739","r-mur-bancs":"4c0c11eb","r-mur-bulles":"dbb7607f","r-mur-ecailles":"fe7eb658","r-mur-gorgones":"014fcf14","r-mur-jardin":"8193676f","r-mur-nu":"0519d760","r-mur-oursins":"345c1d46","r-observatoire":"c3d67e88","r-pagode":"b88eb7a5","r-patate":"4176c0b4","r-piece-arrosoir-0":"a8fb4770","r-piece-arrosoir-1":"32b72c0e","r-piece-arrosoir-2":"b08036a7","r-piece-arrosoir-3":"cc515b9e","r-piece-malle-0":"c8e76bf3","r-piece-malle-1":"c1894cf9","r-piece-malle-2":"7929e931","r-piece-tasses-0":"185657b6","r-piece-tasses-1":"8b0c410c","r-piece-tasses-2":"24e87628","r-place-0":"ffe5ab43","r-place-1":"060eb67f","r-place-2":"0e7b948a","r-platy":"38296fd5","r-poste":"ebdc3a56","r-puits":"c93c546d","r-quartier":"d2bad315","r-serre":"384ebab3","r-soir-arrosoir":"10555c9c","r-soir-malle":"4869bdcc","r-soir-tasses":"8502c48b","r-tournelunes":"7dfb9eea","reverbere":"c3653221","rocher":"2942bf5d","sablier":"afe40d2b","scaphandre":"07837fb1","soucoupe":"18964a7e","t-amphores":"88836f75","t-arche":"202c315f","t-bouee":"8f2390a4","t-cadran":"ff1eb3b9","t-cadre-33":"a33ba515","t-cadre-36":"3892daa1","t-cadre-38":"ccea96ae","t-cadre-41":"2f164e63","t-cadre-43":"8df20b4e","t-cadre-45":"85153c5a","t-cadre-46":"4c1528c3","t-cadre-48":"2691063c","t-cadre-49":"0b39ca32","t-coffre":"00d7adc2","t-colonne":"0349d3c0","t-couronne":"be4d3953","t-dame":"2b2d62d0","t-dragonf":"13bbef9a","t-epave":"bc323963","t-eponge":"814a5fd7","t-fontaine":"2f5877a4","t-fossile":"31e3e478","t-glycine":"ec2f96f2","t-hydravion":"5387b5a9","t-lamantin":"705dfd80","t-lampe":"c530d3c3","t-lyre":"590017d6","t-masque":"c70f14d5","t-mosaique":"66bcd5eb","t-mur-dauphins":"29d53117","t-mur-lauriers":"9af9a32c","t-mur-papyrus":"fcf1b53d","t-mur-poulpes":"8837493e","t-mur-soleils":"9359fe6a","t-mur-vases":"a62050a0","t-palais":"ebf4a44d","t-panneau":"7a96ca19","t-papyrus":"0cc04f44","t-piece-amphore-0":"f2d28492","t-piece-amphore-1":"4d9e82cf","t-piece-amphore-2":"2b8dcfef","t-piece-amphore-3":"bdd1b751","t-piece-fontaine-0":"82f9eab8","t-piece-fontaine-1":"1c5e73fd","t-piece-fontaine-2":"4738d073","t-piece-fontaine-3":"0947fdcd","t-piece-sablier-0":"3c83e633","t-piece-sablier-1":"5ce9d97c","t-piece-sablier-2":"ae76a111","t-piece-temple-0":"574cb724","t-piece-temple-1":"271abf6e","t-piece-temple-2":"4b8e1f90","t-place-0":"06b13595","t-place-1":"7dfb2c25","t-place-2":"4872bd12","t-porte":"f35890da","t-quartier":"9ab8d5f3","t-rascasse":"ded859e2","t-repaire":"4df28f08","t-ruines":"c992c634","t-sale-0":"8656d3f1","t-sale-1":"5aeb913b","t-seiche":"d81f1fbe","t-soir-amphore":"327233fa","t-soir-fontaine":"fd688361","t-soir-sablier":"c841d065","t-soir-temple":"0a060ce4","t-statue-baleine":"68afb86c","t-statue-hippo":"7d90fc91","t-statue-pieuvre":"2db29112","t-statue-tortue":"fdfe15e3","t-the":"c0cd099a","t-trompette":"5a1d15f4","ta-botte":"49be49a9","ta-loin":"7959ffb6","ta-phare":"b9b24f06","ta-pres":"4f10bfb7","ta-rond":"9fa36b4d","ta-theiere":"fe181439","telescope":"ee31ce2a","theatre":"826f30b1","tortue":"760258ed","train":"68883fa8","velo":"a6922776","xhorloge":"78a739c2","xsneige":"56cbcaad","xylophone":"daf23d0d","z-corniche":"e1215565","z-hublot":"fae25eb6","z-jour":"d1be8db8","z-mur-algues-c":"f9344126","z-mur-algues-v":"d188c85a","z-mur-algues":"2f662231","z-mur-anemones-c":"792c033c","z-mur-anemones-v":"144f2650","z-mur-anemones":"0fa31c6c","z-mur-briques-c":"841321ca","z-mur-briques-v":"c6e4c643","z-mur-briques":"68535cba","z-mur-coquilles-c":"32b29890","z-mur-coquilles-v":"0e399ec0","z-mur-coquilles":"57727f33","z-mur-etoiles-c":"e4cef0ec","z-mur-etoiles-v":"30b1416e","z-mur-etoiles":"ad570cfa","z-mur-flocons-c":"e08f592e","z-mur-flocons-v":"a58efaab","z-mur-flocons":"833e9bf9","z-mur-fruits-c":"64346187","z-mur-fruits-v":"e6053dd3","z-mur-fruits":"5c9c7647","z-mur-soir-c":"73152d96","z-mur-soir-v":"22a12564","z-mur-soir":"9f0c7c1d","z-mur-taches-c":"aedc656a","z-mur-taches-v":"5e0f30e9","z-mur-taches":"e18e7969","z-mur-vagues-c":"e5b00331","z-mur-vagues-v":"c649ce2b","z-mur-vagues":"45b4e1e7","z-mur-varech-c":"0964ef42","z-mur-varech-v":"2c2b6808","z-mur-varech":"605c1861","z-sol-acajou-c":"5b7e4c3d","z-sol-acajou-v":"cf1f7499","z-sol-acajou":"1966488f","z-sol-bleu-c":"c456f927","z-sol-bleu-v":"199b804d","z-sol-bleu":"88df8d00","z-sol-brun-c":"f9511486","z-sol-brun-v":"eaf9636a","z-sol-brun":"61613e21","z-sol-damier-c":"504e6d7d","z-sol-damier-v":"14c5f2eb","z-sol-damier":"19a437a8","z-sol-galets-c":"f50392d8","z-sol-galets-v":"adbc7bd6","z-sol-galets":"48803ee5","z-sol-menthe-c":"f13bc825","z-sol-menthe-v":"9c971a2f","z-sol-menthe":"d2bd8e03","z-sol-miel-c":"26e83bd4","z-sol-miel-v":"58e6151d","z-sol-miel":"b06dbc9a","z-tapis-t_corail":"72730b14","z-tapis-t_galaxie":"41cbd7ee","z-tapis-t_losanges":"39c280d2","z-tapis-t_rond":"729ba299","z-tapis-t_tuiles":"d2060d36","z-tapis-t_vagues":"f7b8cded","z-vue-aqa":"690d2195","z-vue-aqb":"73202d61","z-vue-aqc":"a0f0785d","z-vue-aqd":"fffe48e6","z-vue-aqe":"590e0996","z-vue-aqf":"0a5cfdf7","z-vue-aqh":"60a3c7ff","z-vue-nuit":"d98994cc","z-vue-ville":"e71679ad","zeni":"d28a8e45","zeniok":"e9812213"};
+</script><script id="dmgi">window.DGI={"algues":"d8f14e9d","ammonite":"94f8eb10","ancre":"8a8169d7","arbretoiles":"083da0ec","armoire":"ed8cbf3d","axolotl":"7ca4dff6","balancoire":"b4da8df4","banc":"0c168c48","bathysphere":"f2fd2f19","benitier":"cc75dd4f","bibliotheque":"0c128b0c","bocal":"7caf30b1","cadre-0":"36a09cba","cadre-1":"820b9c89","cadre-2":"3a74fce2","cadre-3":"2a2289e2","cadre-lettres":"c0374a03","cadre-mosaique":"3e5cfdee","cadre-peche":"8d61e25d","cadre-v11":"86a8dabe","cadre-v13":"24eff614","cadre-v14":"b809e9b3","cadre-v4":"3c3725c1","cadre-v8":"a03a4026","cafe":"b1201aeb","canard":"cdffb1da","carillon":"5d2ed8c4","cerfvolant":"9c4aaf05","champis":"59db3f68","chirurgien":"be3a772d","cinema":"b0f8c7c5","clown":"85e5f6ba","coffre":"d04cddeb","coquillage":"5d4c858c","corail":"12b93135","e-anneau":"54f1d2fc","e-astre":"2f2fded2","e-barque":"aa2d8619","e-bettagal":"31e6ba15","e-cachalot":"60ea2d31","e-cadre-53":"8184d690","e-cadre-56":"00689ee4","e-cadre-58":"f33366f7","e-cadre-61":"26b50b28","e-cadre-63":"04d80f52","e-cadre-65":"4cb45719","e-cadre-67":"cfb11367","e-cadre-69":"848750ce","e-cadre-70":"c0697861","e-cadre-72":"614e2cd8","e-cadre-73":"c8c26f21","e-cardinal":"2ab916df","e-cratere":"d60a1aa8","e-cristal":"8c5a9581","e-cristaux":"cb36cf24","e-fougerelune":"4923a0d8","e-galaxie":"e2d76d19","e-grandeourse":"c461ed74","e-lumignon":"d4a42c07","e-lune":"d260e9a3","e-luneglace":"9a1d2d8c","e-meteorite":"837b3c16","e-mur-cometes":"e73e688a","e-mur-constellations":"afe0e7c7","e-mur-fusees":"3d784413","e-mur-galaxies":"dc715b3f","e-mur-lunes":"0141f0f4","e-mur-planetes":"d18022f5","e-piece-etoile-0":"9d4c67b6","e-piece-etoile-1":"7ea0edb3","e-piece-etoile-2":"15894982","e-piece-etoile-3":"661eb8fe","e-piece-fusee-0":"eb1e8783","e-piece-fusee-1":"2f7041b5","e-piece-fusee-2":"a22db702","e-piece-lune-0":"d8d36293","e-piece-lune-1":"ec332b6d","e-piece-lune-2":"7cdee4b1","e-piece-planete-0":"8774e895","e-piece-planete-1":"0c45d8fa","e-piece-planete-2":"7037c563","e-piece-planete-3":"a8c9a184","e-piece-soucoupe-0":"664a2fb8","e-piece-soucoupe-1":"2c94724f","e-piece-soucoupe-2":"b981f8b7","e-place-0":"c5c7e00b","e-place-1":"ef88f580","e-place-2":"3132db39","e-quartier":"fd9e6da8","e-raie":"807d8c8a","e-rover":"441a5cb3","e-satellite":"cfa6b4ff","e-soir-etoile":"c13c9a72","e-soir-fusee":"da6dca9f","e-soir-lune":"0585db02","e-soir-planete":"c2fefbdb","e-soir-soucoupe":"e65c5371","e-volant":"df1799c5","epave":"306af8a2","etagere":"460855cd","etoile":"10fa9085","etoiletombee":"603645d3","fa-barque":"dca79c36","fa-bulle":"1d6e63db","fa-cabane":"defda498","fa-casque":"3e3e113e","fa-chateau":"2eb6cd1c","fa-coquille":"f35f1692","fa-decos":"429d0138","fa-huitre":"e13657f7","fa-jarre":"441b55b0","fa-lanterne":"20815755","fa-sousmarin":"6f6d81e1","fond-boutique-c":"32b9b9b2","fond-boutique":"9772ef3d","fond-plage-c":"4d169ccf","fond-plage":"e89dde94","fusee":"d9c4f6bc","globe":"136abfa1","gramophone":"00299e72","gramophone.mp3":"69afac34","hamac":"bad04888","hippo":"c7a1dca1","immeuble":"f8fb671c","jdbouquet":"c8d56349","kaleidoscope":"370e6db8","lampions":"55a26512","lanterne":"4578402e","lapin":"f07546fe","mandarin":"84640a22","manege":"8e54be30","meduse":"0aabf4a2","montgolfiere":"894a27d1","moulin":"2eacb34f","nlit":"45f90e7c","npetit":"8b523322","npetit2":"c4d2970e","nuage":"46613457","olivier":"c7199226","orgue":"22573034","ourson":"d1aafc77","paillote":"fe22076e","papillon":"abcbaf3f","pelote":"be1ffc38","perroquet":"5d2d1137","phare":"ad854996","photo":"de2acb75","piece-botte-0":"70e62bff","piece-botte-1":"60707bf3","piece-botte-2":"3fcc7bb0","piece-botte-3":"80ca95c9","piece-phare-0":"bd43538a","piece-phare-1":"f5630374","piece-phare-2":"61c506fc","piece-place-0":"3367eeef","piece-place-1":"329ba8d7","piece-place-2":"0bc4bb54","piece-theiere-0":"35e3b572","piece-theiere-1":"f0508d4a","piece-theiere-2":"99f387b4","piece-theiere-3":"d4163452","pieuvre":"da64692e","planetaire":"a263a1fc","planetepot":"7f536f36","port-fond-0":"2cb47f4f","port-fond-1":"3d4a8d6c","port-fond-2":"c5ed9c81","port-fond-3":"f210f790","port-quai-0":"17971f7a","port-quai-1":"5736f9d6","port-quai-2":"0dc2c9b1","port-quai-3":"0b24dfcf","quartier":"045f50c7","r-ananas":"1b57ac1d","r-ange":"fd491737","r-arche":"4553a58b","r-bascule":"3e03507e","r-betta":"9d69321f","r-cadre-17":"90cf8c29","r-cadre-19":"ca50d017","r-cadre-23":"f1974b30","r-cadre-25":"2c3bdfb6","r-cadre-27":"8825fcf6","r-cadre-28":"c93b4219","r-cadre-29":"0308b83c","r-cairn":"6e0a1a37","r-camping":"5599208f","r-corailae":"f51200fa","r-geode":"3a844091","r-gorgone":"a9fe06da","r-gramma":"5687497f","r-grenouille":"4148c0d6","r-koinobori":"6be4525b","r-lanternefleur":"32717739","r-mur-bancs":"4c0c11eb","r-mur-bulles":"dbb7607f","r-mur-ecailles":"fe7eb658","r-mur-gorgones":"014fcf14","r-mur-jardin":"8193676f","r-mur-nu":"0519d760","r-mur-oursins":"345c1d46","r-observatoire":"c3d67e88","r-pagode":"b88eb7a5","r-patate":"4176c0b4","r-piece-arrosoir-0":"0e50e3f5","r-piece-arrosoir-1":"32b72c0e","r-piece-arrosoir-2":"f8a067f3","r-piece-arrosoir-3":"453f170f","r-piece-malle-0":"c8e76bf3","r-piece-malle-1":"869fd316","r-piece-malle-2":"b36badda","r-piece-tasses-0":"3c6e4280","r-piece-tasses-1":"031b8f63","r-piece-tasses-2":"24e87628","r-place-0":"80cf3efb","r-place-1":"aee8f786","r-place-2":"c2071beb","r-platy":"38296fd5","r-poste":"ebdc3a56","r-puits":"c93c546d","r-quartier":"d2bad315","r-serre":"384ebab3","r-soir-arrosoir":"10555c9c","r-soir-malle":"4869bdcc","r-soir-tasses":"8502c48b","r-tournelunes":"7dfb9eea","reverbere":"c3653221","rocher":"2942bf5d","sablier":"afe40d2b","scaphandre":"07837fb1","soucoupe":"18964a7e","t-amphores":"88836f75","t-arche":"202c315f","t-bouee":"8f2390a4","t-cadran":"ff1eb3b9","t-cadre-33":"a33ba515","t-cadre-36":"3892daa1","t-cadre-38":"ccea96ae","t-cadre-41":"2f164e63","t-cadre-43":"8df20b4e","t-cadre-45":"85153c5a","t-cadre-46":"4c1528c3","t-cadre-48":"2691063c","t-cadre-49":"0b39ca32","t-coffre":"00d7adc2","t-colonne":"0349d3c0","t-couronne":"be4d3953","t-dame":"2b2d62d0","t-dragonf":"13bbef9a","t-epave":"bc323963","t-eponge":"814a5fd7","t-fontaine":"2f5877a4","t-fossile":"31e3e478","t-glycine":"ec2f96f2","t-hydravion":"5387b5a9","t-lamantin":"705dfd80","t-lampe":"c530d3c3","t-lyre":"590017d6","t-masque":"c70f14d5","t-mosaique":"66bcd5eb","t-mur-dauphins":"29d53117","t-mur-lauriers":"9af9a32c","t-mur-papyrus":"fcf1b53d","t-mur-poulpes":"8837493e","t-mur-soleils":"9359fe6a","t-mur-vases":"a62050a0","t-palais":"ebf4a44d","t-panneau":"7a96ca19","t-papyrus":"0cc04f44","t-piece-amphore-0":"e0a0f7bc","t-piece-amphore-1":"4d9e82cf","t-piece-amphore-2":"99b41e8c","t-piece-amphore-3":"504e0815","t-piece-fontaine-0":"ae3e3efd","t-piece-fontaine-1":"1c5e73fd","t-piece-fontaine-2":"ae242529","t-piece-fontaine-3":"1217bb6f","t-piece-sablier-0":"80275643","t-piece-sablier-1":"5ce9d97c","t-piece-sablier-2":"f0d24150","t-piece-temple-0":"8b54d05b","t-piece-temple-1":"b93897ce","t-piece-temple-2":"ee112e38","t-place-0":"236e5c1f","t-place-1":"71bcde9c","t-place-2":"17b4bcf3","t-porte":"f35890da","t-quartier":"9ab8d5f3","t-rascasse":"ded859e2","t-repaire":"4df28f08","t-ruines":"c992c634","t-sale-0":"8656d3f1","t-sale-1":"5aeb913b","t-seiche":"d81f1fbe","t-soir-amphore":"327233fa","t-soir-fontaine":"fd688361","t-soir-sablier":"c841d065","t-soir-temple":"0a060ce4","t-statue-baleine":"68afb86c","t-statue-hippo":"7d90fc91","t-statue-pieuvre":"2db29112","t-statue-tortue":"fdfe15e3","t-the":"c0cd099a","t-trompette":"5a1d15f4","ta-botte":"49be49a9","ta-loin":"7959ffb6","ta-phare":"b9b24f06","ta-pres":"4f10bfb7","ta-rond":"9fa36b4d","ta-theiere":"fe181439","telescope":"ee31ce2a","theatre":"826f30b1","tortue":"760258ed","train":"68883fa8","velo":"a6922776","xhorloge":"78a739c2","xsneige":"56cbcaad","xylophone":"daf23d0d","z-corniche":"e1215565","z-hublot":"fae25eb6","z-jour":"d1be8db8","z-mur-algues-c":"f9344126","z-mur-algues-v":"d188c85a","z-mur-algues":"2f662231","z-mur-anemones-c":"792c033c","z-mur-anemones-v":"144f2650","z-mur-anemones":"0fa31c6c","z-mur-briques-c":"841321ca","z-mur-briques-v":"c6e4c643","z-mur-briques":"68535cba","z-mur-coquilles-c":"32b29890","z-mur-coquilles-v":"0e399ec0","z-mur-coquilles":"57727f33","z-mur-etoiles-c":"e4cef0ec","z-mur-etoiles-v":"30b1416e","z-mur-etoiles":"ad570cfa","z-mur-flocons-c":"e08f592e","z-mur-flocons-v":"a58efaab","z-mur-flocons":"833e9bf9","z-mur-fruits-c":"64346187","z-mur-fruits-v":"e6053dd3","z-mur-fruits":"5c9c7647","z-mur-soir-c":"73152d96","z-mur-soir-v":"22a12564","z-mur-soir":"9f0c7c1d","z-mur-taches-c":"aedc656a","z-mur-taches-v":"5e0f30e9","z-mur-taches":"e18e7969","z-mur-vagues-c":"e5b00331","z-mur-vagues-v":"c649ce2b","z-mur-vagues":"45b4e1e7","z-mur-varech-c":"0964ef42","z-mur-varech-v":"2c2b6808","z-mur-varech":"605c1861","z-sol-acajou-c":"5b7e4c3d","z-sol-acajou-v":"cf1f7499","z-sol-acajou":"1966488f","z-sol-bleu-c":"c456f927","z-sol-bleu-v":"199b804d","z-sol-bleu":"88df8d00","z-sol-brun-c":"f9511486","z-sol-brun-v":"eaf9636a","z-sol-brun":"61613e21","z-sol-damier-c":"4fec4f42","z-sol-damier-v":"dd10ffa0","z-sol-damier":"2c8db70d","z-sol-galets-c":"d1dd3846","z-sol-galets-v":"b2ae15be","z-sol-galets":"e4a99424","z-sol-menthe-c":"d84b1156","z-sol-menthe-v":"61e8d86d","z-sol-menthe":"b996d5da","z-sol-miel-c":"26e83bd4","z-sol-miel-v":"58e6151d","z-sol-miel":"b06dbc9a","z-tapis-t_corail":"72730b14","z-tapis-t_galaxie":"41cbd7ee","z-tapis-t_losanges":"39c280d2","z-tapis-t_rond":"729ba299","z-tapis-t_tuiles":"d2060d36","z-tapis-t_vagues":"f7b8cded","z-vue-aqa":"690d2195","z-vue-aqb":"73202d61","z-vue-aqc":"a0f0785d","z-vue-aqd":"fffe48e6","z-vue-aqe":"590e0996","z-vue-aqf":"0a5cfdf7","z-vue-aqh":"60a3c7ff","z-vue-nuit":"d98994cc","z-vue-ville":"e71679ad","zeni":"d28a8e45","zeniok":"e9812213"};
 /* Images du jeu de déménagement (déc. 2026, demandé par l'utilisateur : « allège-les », téléchargées une seule fois).
    - demenage/<nom>.avif, plus un .webp du même dessin pour les vieux navigateurs (sans AVIF) : un appareil ne prend que l'un des deux.
      Les murs, les sols et les deux fonds existent en entier et en « -c » : le milieu seul (640 unités sur 1152), assez pour un téléphone.
