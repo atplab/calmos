@@ -61,7 +61,9 @@ VERSIONS.c1 = class extends VERSIONS.d1 {
   va(y) { const L = this.H * 1.3, d = y - this.sy, a = Math.abs(d) > L ? y - Math.sign(d) * L : this.sy; this.vy = 0; this.anime(620, u => { this.sy = lerp(a, y, doux(u)); }); }
   preparer() { this.chauffe = null; this.ouvreAtelier(); }
   monde1(y) { const M = this.mer.M; let j = 0; while (j < M.length - 1 && M[j + 1].y0 < y) j++; return M[j]; }
-  toucher(n) { const E = this.e; if (APP.tout()) return this.jouer(n, this.nuit ? 2 : 1); if (this.nuit) return this.mer.nuitOuverte(n) ? this.jouer(n, 2) : this.dit(`Réussis d’abord le niveau ${n} en normal.`); if (n > E.faits + 1) return this.dit(`Réussis d’abord le niveau ${E.faits + 1}.`); this.jouer(n); }
+  /* un niveau déjà réussi (dans le mode que montre la lanterne) : le refaire, ou le jouer dans l'autre mode. Jamais réussi : il s'ouvre tout de suite (Naka, 29 déc.) */
+  choix(n) { const T = this.mer.nuitFaite(n), jour = { nom: 'Rejouer', sous: 'En normal, déjà réussi', signe: 'fanion', f: () => this.jouer(n) }, nuit = { nom: T ? 'Rejouer de nuit' : 'Essayer de nuit', sous: T ? 'Difficile, déjà réussi' : 'Difficile, un œuf t’attend', signe: T ? 'tortue' : 'oeuf', f: () => this.jouer(n, 2) }; this.ouvre({ titre: 'Niveau ' + n, sous: this.e.nom(n), b: this.nuit ? [nuit, jour] : [jour, nuit] }); }
+  toucher(n) { const E = this.e; if (this.mer.nuitOuverte(n) && (!this.nuit || this.mer.nuitFaite(n))) return this.choix(n); if (APP.tout()) return this.jouer(n, this.nuit ? 2 : 1); if (this.nuit) return this.mer.nuitOuverte(n) ? this.jouer(n, 2) : this.dit(`Réussis d’abord le niveau ${n} en normal.`); if (n > E.faits + 1) return this.dit(`Réussis d’abord le niveau ${E.faits + 1}.`); this.jouer(n); }
   /* le premier niveau d'un monde commence par son moment d'histoire */
   jouer(n, d = 1) { const m = this.mer.monde(n); if (d === 1 && n === m.de && n === this.e.faits + 1 && !this.recit) return this.raconte(m, () => super.jouer(n, d)); super.jouer(n, d); }
   raconte(m, suite) { this.recit = { m, suite, a: 0 }; this.anime(380, u => { if (this.recit) this.recit.a = sort(u); }); }
