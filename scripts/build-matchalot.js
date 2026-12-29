@@ -8,13 +8,13 @@ const lire = f => fs.readFileSync(path.join(S, f), 'utf8').trimEnd() + '\n';
 fs.mkdirSync(D, { recursive: true });
 // ce que le salon doit savoir des mondes sans les charger : leurs noms et la clef de chaque niveau
 const slug = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/g, 'oe').replace(/[^a-z0-9]+/g, '-');
-const INDEX = MONDES.map(k => { const M = require(path.join(S, 'mondes', k, 'monde.js')); if (M.cle !== k) throw new Error('clef du monde ' + k); return { k, nom: NOMS[k], premier: M.premier, clefs: M.niveaux.map(q => k + ':' + (q.clef || slug(q.nom))) }; });
+const INDEX = MONDES.map(k => { const M = require(path.join(S, 'mondes', k, 'monde.js')); if (M.cle !== k) throw new Error('clef du monde ' + k); return { k, nom: NOMS[k], premier: M.premier, clefs: M.niveaux.map(q => k + ':' + (q.clef || slug(q.nom))), lieux: M.niveaux.map((q, i) => (q.lieu == null ? i : q.lieu)) }; });
 let n = 1; for (const M of INDEX) { if (M.premier !== n) throw new Error('numéros : ' + M.k); n += M.clefs.length; }
 if (new Set(INDEX.flatMap(M => M.clefs)).size !== n - 1) throw new Error('deux niveaux ont la même clef');
 const dans = (...L) => L.map(f => lire('moteur/' + f + '.js')).join('');
 const moteur = `/* Matchalot (généré par scripts/build-matchalot.js, ne pas modifier : les sources sont dans games/matchalot/) */
 {
-const MCL = window.MCL = { mondes: {}, INDEX: ${JSON.stringify(INDEX)} };
+const MCL = window.MCL = { mondes: {}, INDEX: ${JSON.stringify(INDEX.map(({ lieux, ...M }) => M))} };
 /* commun aux six mondes : les sons, le cachalot, les poissons */
 MCL.commun = (function (self) {
 ${dans('sons', 'cachalot', 'poissons')}return self;
@@ -41,7 +41,7 @@ for (const k of MONDES) {
 const lob = f => lire('lobby/' + f + '.js');
 const lobby = `/* Matchalot, le lobby « Le chemin » (généré par scripts/build-matchalot.js, sources dans games/matchalot/lobby/) */
 (function () {
-const ATELIER = typeof document === 'undefined', DOSSIER = 'matchalot/', MONDES = ${JSON.stringify(INDEX.map(M => [M.k, M.nom, M.clefs.length]))};
+const ATELIER = typeof document === 'undefined', DOSSIER = 'matchalot/', MONDES = ${JSON.stringify(INDEX.map(M => [M.k, M.nom, M.clefs.length, M.lieux]))};
 if (ATELIER) self.__toile = (w, h) => new OffscreenCanvas(w, h);
 ${lob('images')}${lob('donnees')}const PEINTRES = {}, LIEUX = {}, peintre_ = function (self) {
 ${lire('moteur/peintre.js')}};

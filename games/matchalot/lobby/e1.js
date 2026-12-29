@@ -21,17 +21,20 @@ function bouleNeige(g, x, y, r, nuit) {
   dune(g, x, y, r, SABLES.or, !nuit); g.save(); g.lineCap = 'round'; g.beginPath(); g.arc(x, y, r, .56, PI - .3); g.lineWidth = 2.8; g.strokeStyle = '#ffffff'; g.stroke(); g.restore();
   if (nuit) { const z = r * (nuit === 'tortue' ? 1.02 : .8), X = x + r * .74, Y = y + r * .98; g.save(); g.beginPath(); g.ellipse(X, Y - r * .02, z * .4, r * .1, 0, 0, 7); g.fillStyle = 'rgba(8,54,74,.3)'; g.fill(); g.drawImage(IMAGES[nuit], X - z / 2, Y - z * .9, z, z); g.restore(); }
 }
+/* le nid : un petit tas de sable rond, derrière puis devant l'œuf (ou la tortue) */
+function nid(g, nx, ny, r, S, fait, G = '') {
+  const e = Math.max(1.2, r * .055), w = r * .62, h = r * .4; g.save(); g.lineJoin = g.lineCap = 'round';
+  g.beginPath(); g.ellipse(nx, ny + h * .62, w * 1.02, h * .62, 0, 0, 7); g.fillStyle = 'rgba(10,14,60,.3)'; g.fill(); g.beginPath(); g.ellipse(nx, ny - h * .06, w * .78, h * .5, 0, 0, 7); g.fillStyle = S[2]; g.fill(); g.lineWidth = e; g.strokeStyle = S[3]; g.stroke();
+  const z = r * (fait ? 1.42 : 1.3); g.drawImage(IMAGES[(fait ? 'tortue' : 'oeuf') + G], nx - z / 2 - (fait ? r * .06 : 0), ny + h * .42 - z * (fait ? .87 : .88), z, z);
+  /* trois bosses dodues devant, un fond arrondi : le contour fait tout le tour */ const F = () => { g.beginPath(); g.moveTo(nx - w * 1.06, ny + h * .42); g.bezierCurveTo(nx - w * 1.12, ny - h * .12, nx - w * .78, ny - h * .3, nx - w * .56, ny + h * .06); g.bezierCurveTo(nx - w * .4, ny - h * .02, nx - w * .24, ny + h * .06, nx - w * .16, ny + h * .24); g.bezierCurveTo(nx + w * .04, ny + h * .02, nx + w * .36, ny, nx + w * .5, ny + h * .16); g.bezierCurveTo(nx + w * .7, ny - h * .26, nx + w * 1.1, ny - h * .12, nx + w * 1.06, ny + h * .42); g.bezierCurveTo(nx + w * 1.04, ny + h * .82, nx + w * .6, ny + h, nx, ny + h); g.bezierCurveTo(nx - w * .6, ny + h, nx - w * 1.04, ny + h * .82, nx - w * 1.06, ny + h * .42); g.closePath(); };
+  F(); g.fillStyle = deg(g, ny - h * .3, ny + h, S[0], S[1], S[2]); g.fill(); g.lineWidth = e; g.strokeStyle = S[3]; g.stroke(); g.beginPath(); g.moveTo(nx - w * .84, ny + h * .3); g.quadraticCurveTo(nx - w * .76, ny + h * .12, nx - w * .6, ny + h * .26); g.lineWidth = e * 1.2; g.strokeStyle = S[4]; g.stroke(); g.restore();
+}
 /* le difficile : la même boule à neige, la nuit. Un grand œuf bien enfoncé dans son nid de sable ; quand c'est réussi, la bulle devient violette et la tortue sort de l'œuf (choix de Naka). st : 'faire', 'ici', 'fait', ou 'ferme' (le niveau n'est pas encore réussi en normal : une bulle sombre, sans œuf) */
 function bouleNuit(g, x, y, r, st) {
   if (st === 'ferme') { g.save(); const q = g.createRadialGradient(x - r * .35, y - r * .45, r * .1, x, y, r * 1.05); ['#414a8e', '#2e3574', '#23285c'].forEach((c, i) => q.addColorStop(i / 2, c)); g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = q; g.fill(); g.lineWidth = 1.6; g.strokeStyle = 'rgba(170,178,230,.42)'; g.stroke(); g.restore(); return; }
   const fait = st === 'fait', S = st === 'faire' ? SABLES.lune : SABLES.or, bord = () => { g.beginPath(); g.arc(x, y, r, 0, 7); g.lineWidth = st === 'faire' ? 2 : 2.8; g.strokeStyle = st === 'faire' ? '#aab2e6' : '#ffffff'; g.stroke(); }; g.save(); g.lineJoin = g.lineCap = 'round';
   if (st !== 'ici') { g.beginPath(); g.arc(x, y + r * .13, r, 0, 7); g.fillStyle = 'rgba(10,14,60,.35)'; g.fill(); const q = g.createRadialGradient(x - r * .35, y - r * .45, r * .1, x, y, r * 1.05); (fait ? ['#cdbcff', '#8f78dd', '#5d49ac'] : ['#565fae', '#353c86', '#262b66']).forEach((c, i) => q.addColorStop(i / 2, c)); g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = q; g.fill(); g.beginPath(); g.ellipse(x - r * .3, y - r * .6, r * .3, r * .13, -.5, 0, 7); g.fillStyle = fait ? 'rgba(255,255,255,.6)' : 'rgba(255,255,255,.4)'; g.fill(); }
-  dune(g, x, y, r, S); bord();
-  /* le nid : un petit tas de sable rond, derrière puis devant l'œuf */ const e = Math.max(1.2, r * .055), nx = x - r * .97, ny = y + r * .66, w = r * .62, h = r * .4;
-  g.beginPath(); g.ellipse(nx, ny + h * .62, w * 1.02, h * .62, 0, 0, 7); g.fillStyle = 'rgba(10,14,60,.3)'; g.fill(); g.beginPath(); g.ellipse(nx, ny - h * .06, w * .78, h * .5, 0, 0, 7); g.fillStyle = S[2]; g.fill(); g.lineWidth = e; g.strokeStyle = S[3]; g.stroke();
-  const z = r * (fait ? 1.42 : 1.3); g.drawImage(IMAGES[fait ? 'tortue' : 'oeuf'], nx - z / 2 - (fait ? r * .06 : 0), ny + h * .42 - z * (fait ? .87 : .88), z, z);
-  /* trois bosses dodues devant, un fond arrondi : le contour fait tout le tour */ const F = () => { g.beginPath(); g.moveTo(nx - w * 1.06, ny + h * .42); g.bezierCurveTo(nx - w * 1.12, ny - h * .12, nx - w * .78, ny - h * .3, nx - w * .56, ny + h * .06); g.bezierCurveTo(nx - w * .4, ny - h * .02, nx - w * .24, ny + h * .06, nx - w * .16, ny + h * .24); g.bezierCurveTo(nx + w * .04, ny + h * .02, nx + w * .36, ny, nx + w * .5, ny + h * .16); g.bezierCurveTo(nx + w * .7, ny - h * .26, nx + w * 1.1, ny - h * .12, nx + w * 1.06, ny + h * .42); g.bezierCurveTo(nx + w * 1.04, ny + h * .82, nx + w * .6, ny + h, nx, ny + h); g.bezierCurveTo(nx - w * .6, ny + h, nx - w * 1.04, ny + h * .82, nx - w * 1.06, ny + h * .42); g.closePath(); };
-  F(); g.fillStyle = deg(g, ny - h * .3, ny + h, S[0], S[1], S[2]); g.fill(); g.lineWidth = e; g.strokeStyle = S[3]; g.stroke(); g.beginPath(); g.moveTo(nx - w * .84, ny + h * .3); g.quadraticCurveTo(nx - w * .76, ny + h * .12, nx - w * .6, ny + h * .26); g.lineWidth = e * 1.2; g.strokeStyle = S[4]; g.stroke(); g.restore();
+  dune(g, x, y, r, S); bord(); nid(g, x - r * .97, y + r * .66, r, S, fait); g.restore();
 }
 const nuit_ = (V, n) => `Le niveau ${n} t’attend !`;
 /* la même chose au loin : une grande forme douce, d'une seule couleur */
@@ -40,6 +43,21 @@ const silhouette = (g, w, h, k, s) => { const r = PEINTRES.epave.hasard(s * 7 + 
 
 VERSIONS.e1 = class extends VERSIONS.c1 {
   get nomV() { return 'e1'; }
+  /* ---- le choix : un niveau réussi, de jour ou de nuit. Deux images du vrai décor de ce niveau ; le jour a son étiquette de nacre, la nuit celle du bouton « Essayer de nuit » (GENRES.nuit, habits.js) ---- */
+  choix(n) { this.ouvre(this.contenu(n)); }
+  contenu(n) {
+    const W0 = this.W, K0 = this.kk, T = this.mer.nuitFaite(n), w = Math.min(this.W - 40, 420), l = (w - 14) / 2, h = Math.round(l * .8), P = 56, [jour, nuit] = this.vues(n, l, h);
+    const L = [{ nom: 'Rejouer', sous: 'Normal, réussi', im: jour, bord: '#7faabe', cadre: '#ffffff', haut: ['#ffffff', '#eaf4f8', '#d8e8f0'], c: '#0b2f4a', c2: '#33566b', f: () => this.jouer(n), signe: (g, x, y) => { const z = l * .52; g.drawImage(IMAGES.fanionG, x - z * .5, y - z * .95, z, z); } }, { nom: T ? 'Rejouer de nuit' : 'Essayer de nuit', sous: T ? 'Difficile, réussi' : 'Difficile, à faire', im: nuit, bord: '#1d2164', cadre: '#8d84dc', haut: ['#7268c6', '#6258b4', '#4d4499'], c: '#ffffff', c2: '#f0eeff', f: () => this.jouer(n, 2), signe: (g, x, y) => nid(g, x, y - l * .135, l * .36, SABLES.or, T, 'G') }];
+    return { titre: 'Niveau ' + n, croix: 1, choix: L, b: [], grille: h + P + 6, dessin: (g, x, Y) => W0 !== this.W || K0 !== this.kk ? (this.fen = this.contenu(n)) /* l'écran a tourné */ : L.forEach((b, i) => {
+      const X = x + i * (l + 14), e = this.appuye(b.nom) ? 3 : 0, H = h + P; g.save(); coin(g, X - 3, Y + 3, l + 6, H + 6, 25); g.fillStyle = b.bord; g.fill(); g.translate(0, e); coin(g, X - 3, Y - 3, l + 6, H + 6, 25); g.fillStyle = b.cadre; g.fill(); coin(g, X, Y, l, H, 22); g.save(); g.clip(); g.drawImage(b.im, X, Y, l, h); b.signe(g, X + l / 2, Y + h - 6); g.fillStyle = deg(g, Y + h, Y + H, ...b.haut); g.fillRect(X, Y + h, l, P); g.restore();
+      mot(g, b.nom, X + l / 2, Y + h + 21, { t: 19.5, p: 700, f: TITRE, c: b.c, l: l - 18 }); mot(g, b.sous, X + l / 2, Y + h + 41, { t: 14.5, p: 700, c: b.c2, l: l - 18 }); g.restore(); this.zone(X - 5, Y - 4, l + 10, H + 12, () => this.ferme(b.f), b.nom);
+    }) };
+  }
+  arrete() { super.arrete(); if (this.vues_) this.vues_.L.forEach(jette); this.vues_ = null; }
+  /* le bas du décor de ce niveau, en plein jour, puis la nuit posée dessus ; gardé tant que c'est le même niveau */
+  vues(n, l, h) {
+    const cle = [n, l, h, this.kk].join(), V = this.vues_; if (V && V.cle === cle) return V.L; if (V) V.L.forEach(jette); const m = this.mer.monde(n), k = m.k, D = MONDES.find(M => M[0] === k), i = D && D[3] ? D[3][n - m.de] : undefined, e = this.kk, W = Math.round(l * e), H = Math.round(h * e), P = Math.round(W * 1.36), q = faireToile(W, P), G = q.getContext('2d'), coupe = () => { const c = faireToile(W, H); c.getContext('2d').drawImage(q, 0, -Math.round((P - H) * .9)); return c; }, t = LIEUX[k].peindre(G, W, P, i || 0), jour = coupe(); t.nuit(faireToile, LIEUX[k].LIEUX.nuit); const L = [jour, coupe()]; jette(q); this.vues_ = { cle, L }; return L;
+  }
   place() {
     const { W, H, large } = this; this.optique(); this.eau0 = large ? 186 : 262; this.cap = 0; this.plon = [{ haut: 0, eau: this.eau0 }]; super.place(); this.TH = 1e6; const pas = large ? 170 : 150; this.roc = []; for (let i = 0, y = this.eau + 60; y < this.fin; i++, y += pas) for (const c of [0, 1]) if (this.plon.some(p => y > p.eau + 50 && y < p.fond - 40)) this.roc.push({ y: y + (c ? pas * .5 : 0), c, m: this.monde1(y), v: (i * 2 + c) % 3 });
     this.larg = this.C.map(c => { const r = PEINTRES.epave.hasard(c.s * 3 + 1); return c.petit ? W * (large ? .2 : .24) : W * (large ? r(.25, .31) : r(.36, .42)); });
