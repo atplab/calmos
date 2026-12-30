@@ -1,10 +1,16 @@
 /* Anglais : la page Jeux (shared/ui/page-jeux.js, derniers-jeux.js, shared/cartes/bouton-jeux.js). */
 Object.assign(LANGUES.en.mots, {
   "Bouteilles": "Bottles", "Prochaine demain": "Next one tomorrow", "Allumer": "Turn on", "Éteindre": "Turn off",
+  "À ouvrir": "To open", "Cadeau": "Gift", "Pour dormir": "For sleep",
+  "De A à Z": "A to Z", "Affichage": "View", "Affichage des jeux": "Games view", "Changer l’affichage des jeux": "Change the games view",
+  "Piles": "Piles", "Panorama": "Panorama", "Trio": "Trio", "Vignettes": "Thumbnails", "Icônes": "Icons",
+  "Ranger": "Arrange", "Ranger mes jeux": "Arrange my games", "Range tes jeux": "Arrange your games",
+  "Maintiens une carte, puis glisse-la.": "Hold a card, then drag it.", "L’œil la cache ou la montre.": "The eye hides or shows it.",
+  "Remettre l’ordre d’origine": "Restore original order", "Cachés dans une catégorie": "Hidden in a category",
   "Derniers jeux": "Recent games", "Tes jeux": "Your games",
-  "Touche l’étoile d’un jeu pour le retrouver ici.": "Tap a game’s star to find it here.",
+  "Appuie longtemps sur un jeu pour le retrouver ici.": "Press and hold a game to find it here.",
   "Choisis un jeu : il t’attendra ici la prochaine fois.": "Pick a game: it will be waiting here next time.",
-  "Aucune partie avec tes amis en ce moment. Lance une partie de Motuiles, d’Échecs ou de HoHo pour la retrouver ici.": "No games with your friends right now. Start a game of Motuiles, Chess or HoHo to find it here.",
+  "Tes parties entre amis t’attendront ici.": "Your games with friends will wait here.",
   "{nom} : ouvrir le jeu": "{nom}: open the game",
   "{nom} : ouvrir la catégorie": "{nom}: open the category",
   "{nom}, Niv. {n} : ouvrir le jeu": "{nom}, Lv. {n}: open the game",

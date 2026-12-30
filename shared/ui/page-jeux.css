@@ -180,6 +180,15 @@ body:not(#zz):not(#zy):not(#zx) #app .ouv.pret {
 body:not(#zz):not(#zy):not(#zx) #app #rjpn {
   min-height: 148px;
 }
+/* rien dans aucun des trois onglets : pas de grand vide avant le mot du jour (une ligne partout, deux sur un petit téléphone) */
+body:not(#zz):not(#zy):not(#zx) #app .rien #rjpn {
+  min-height: 42px;
+}
+@media (max-width: 374px) {
+  body:not(#zz):not(#zy):not(#zx) #app .rien #rjpn {
+    min-height: 63px;
+  }
+}
 /* étoile légère, dans le coin : petite à voir, large à toucher (50 x 46). Toujours « button.fl[data-a="fav"] » : « .fl » tout court sert
    aussi à la carte retournée de Carcaché, au plateau retourné des échecs et des dames, et à d'autres jeux de #app */
 body:not(#zz):not(#zy):not(#zx) #app button.fl[data-a="fav"] {
@@ -241,9 +250,6 @@ body:not(#zz):not(#zy):not(#zx) #app .rjw button.fl[data-a="fav"] {
 body:not(#zz):not(#zy):not(#zx) #app .rjw button.fl[data-a="fav"] svg {
   right: 8px;
   top: 8px;
-}
-body:not(#zz):not(#zy):not(#zx) #app .gordb {
-  color: var(--ink);
 }
 /* petits téléphones et tablettes debout, tuiles plus étroites : l'image recule encore un peu */
 @media (max-width: 379px), (min-width: 700px) and (max-width: 899px) {

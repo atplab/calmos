@@ -276,7 +276,7 @@ const SP = [
   },
   {
     id: "medit",
-    n: "Escale",
+    n: "Détente",
     ic: "🏞️",
     a: "#7fa9b8",
     b: "#43697f",

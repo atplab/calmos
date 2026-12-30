@@ -51,7 +51,7 @@
   }
 }
 /* Fenêtres centrées avec un long contenu (v2192) : entre l'heure et la barre du téléphone, jamais dessous ; le contenu défile dedans */
-body :is(.pt-legc, .aqnc, .fam-card, .apmc, .gorc, .chdb, .ccbox) {
+body :is(.pt-legc, .aqnc, .fam-card, .apmc, .chdb, .ccbox) {
   max-height: min(88vh, calc(100dvh - 20px - 2 * max(env(safe-area-inset-top, 0px), var(--nb1, 0px))));
 }
 /* Petits téléphones et « Zoom de l'écran » d'Android poussé (v2206) : la page fait alors 320 à 345 px de large au lieu de 384.

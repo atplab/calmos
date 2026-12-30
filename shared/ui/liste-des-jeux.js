@@ -82,13 +82,13 @@ function home() {
   (nv("games"), (cur = null), (origin = "home"), (wdBuf = ""), (wdPop = -1), (wdLock = !1), (wdM = ""));
   const a = PJ.liste(),
     ici = !!document.querySelector("#app .gcat,#app .gaut");
-  app.innerHTML = `<header class="top"><h1>Calmos</h1>${"function" == typeof ntBell ? ntBell() : ""}<div class="hrt"><button class="rmkb" data-a="rmCode" aria-label="Entrer un code multijoueur">${JOUEURS} Code</button><div class="chip" title="Bulles">🫧 ${FLX()}</div></div></header>${window.zjRangee ? zjRangee() : window.ctBouton ? ctBouton() : ""}${wdBlock()}${recentCards()}<i id="gcmark" hidden></i>${PJ.categories(a.filter((g) => PJ.CATS[g]))}${PJ.autres(a.filter((g) => !PJ.CATS[g]))}<button class="gordb" data-a="gOrd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg>Modifier l’ordre des jeux</button>`;
+  app.innerHTML = `<header class="top"><h1>Calmos</h1>${"function" == typeof ntBell ? ntBell() : ""}<div class="hrt"><button class="rmkb" data-a="rmCode" aria-label="Entrer un code multijoueur">${JOUEURS} Code</button><div class="chip" title="Bulles">🫧 ${FLX()}</div></div></header>${window.zjRangee ? zjRangee() : window.ctBouton ? ctBouton() : ""}${recentCards()}${wdBlock()}<i id="gcmark" hidden></i>${PJ.corps(a)}`;
   PJ.placer();
   // retour d'un lobby ou d'une partie : la même hauteur qu'en partant
   ici || scrollTo({ top: PJ.y, behavior: "instant" });
 }
 /* catégories et jeux de la page, dans l'ordre choisi, sans les jeux rangés dans une catégorie ni les jeux masqués */
-PJ.liste = () => gOrd(GD.filter((e) => !e.soon && !(PJ.cat(e.id) && "canal" !== e.id) && !gHid(e.id) && (!sxOn() || xmG(e)))).map((e) => e.id);
+PJ.liste = () => gOrd(GD.filter((e) => !e.soon && PJ.place(e.id) && !gHid(e.id) && (!sxOn() || xmG(e)))).map((e) => e.id);
 const xmG = (e) =>
   !e.soon &&
   !(e.id === "caches" && caOn()) &&
@@ -142,117 +142,23 @@ setTimeout(
 );
 const HBI = (e) =>
   `<svg class="hbi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg><span>${e} 🫧</span>`;
-/* ordre choisi par le joueur (g:ord), sinon l'ordre d'origine : les catégories (PJ.CATS), puis les autres jeux (GUNL) */
+/* ordre d'origine des jeux hors catégorie, deux par rangée, choisi par Sylvain le 30 déc. 2026 (avant : GUNL). Un jeu absent d'ici va à la fin. */
+PJ.ORDRE = [
+  ...["demenage", "matchalot"],
+  ...["cherche", "colorie"],
+  ...["planetes", "quiz"],
+  ...["memo", "maze"],
+  ...["peche", "cuisine"],
+  ...["galac", "ricochets"],
+  ...["neige", "match3"],
+];
+/* ordre choisi par le joueur (g:ord, « Range tes jeux » : shared/salons/ordre-des-jeux.js), sinon l'ordre d'origine : les catégories, puis les jeux */
 function gOrd(e) {
   const t = st.get("g:ord", []),
-    a = t.length ? t : [...Object.keys(PJ.CATS), ...GUNL],
+    a = t.length ? t : [...Object.keys(PJ.CATS), ...PJ.ORDRE],
     s = (t) => {
       const s = a.indexOf(t.id);
       return s < 0 ? 1e3 + e.indexOf(t) : s;
     };
   return e.slice().sort((e, t) => s(e) - s(t));
 }
-function gOrdDraw() {
-  const e = gOrd(
-      GD.filter(
-        (e) =>
-          !e.soon &&
-          !["hoho", "carcache", "solitaire"]
-            .concat(
-              window.WLG || [],
-              window.BLG || [],
-              window.ARG || [],
-              window.SGL || [],
-              window.SJL || [],
-              window.RFG || [],
-            )
-            .includes(e.id) &&
-          !gHid0(e.id),
-      ),
-    ),
-    t = $("#gordo .gorl");
-  if (!t) return;
-  const a = st.get("g:hide", []);
-  t.innerHTML = e
-    .map((t, s) => {
-      const n = a.includes(t.id);
-      return `<li class="${n ? "ghid" : ""}" style="--a:${t.a};--b:${t.b}"><i>${gSv(t)}</i><b>${esc(t.n)}</b><button class="ghd" data-a="gHide" data-v="${t.id}" aria-pressed="${n}" aria-label="${n ? "Afficher" : "Masquer"} ${esc(t.n)}"><svg viewBox="0 0 24 24" aria-hidden="true">${n ? '<path d="M3 3l18 18M10.6 6.2A10 10 0 0 1 12 6c5 0 9 6 9 6a17 17 0 0 1-3.2 3.6M6.4 8.4C4.4 10 3 12 3 12s4 6 9 6a9 9 0 0 0 3.5-.7"/>' : '<path d="M3 12s4-6 9-6 9 6 9 6-4 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.6"/>'}</svg></button><button data-a="gMv" data-v="${t.id}:-1" aria-label="Monter ${esc(t.n)}"${s ? "" : " disabled"}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><button data-a="gMv" data-v="${t.id}:1" aria-label="Descendre ${esc(t.n)}"${s < e.length - 1 ? "" : " disabled"}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></li>`;
-    })
-    .join("");
-}
-setTimeout(() =>
-  Object.assign(act, {
-    gOrd: () => {
-      const e = $("#gordo");
-      e && e.remove();
-      const t = document.createElement("div");
-      ((t.className = "sfr"),
-        (t.id = "gordo"),
-        t.setAttribute("role", "dialog"),
-        t.setAttribute("aria-modal", "true"),
-        t.setAttribute("aria-label", "Ordre des jeux"),
-        (t.innerHTML =
-          '<div class="glass sfc gorc"><h2 style="margin:0 0 4px">Ordre des jeux</h2><p class="note" style="margin:0 0 10px">Monte ou descends chaque jeu avec les flèches. L’œil permet de masquer un jeu de la page des jeux.</p><ol class="gorl"></ol><div class="chrow"><button class="btn" data-a="gOrdX">Terminé</button><button class="btn alt" data-a="gOrdR">Ordre d’origine</button></div></div>'),
-        document.body.appendChild(t),
-        gOrdDraw());
-    },
-    gMv: (e) => {
-      const [t, a] = e.split(":"),
-        s = gOrd(
-          GD.filter(
-            (e) =>
-              !e.soon &&
-              !["hoho", "carcache", "solitaire"]
-                .concat(
-                  window.WLG || [],
-                  window.BLG || [],
-                  window.ARG || [],
-                  window.SGL || [],
-                  window.SJL || [],
-                  window.RFG || [],
-                )
-                .includes(e.id) &&
-              !gHid0(e.id),
-          ),
-        ).map((e) => e.id),
-        n = s.indexOf(t),
-        o = n + +a;
-      if (n < 0 || o < 0 || o >= s.length) return;
-      (([s[n], s[o]] = [s[o], s[n]]), st.set("g:ord", s), gOrdDraw());
-      const i = $(`#gordo [data-v="${t}:${a}"]`);
-      if ((i && !i.disabled && i.focus(), null === cur && "function" == typeof home)) {
-        const e = scrollY;
-        (home(), scrollTo(0, e));
-      }
-    },
-    gHideQ: (e) => {
-      const t = st.get("g:hide", []);
-      (t.includes(e) || t.push(e), st.set("g:hide", t));
-      const a = GD.find((t) => t.id === e),
-        s = scrollY;
-      (home(),
-        scrollTo(0, s),
-        gToast("« " + (a ? a.n : "Jeu") + " » masqué · réaffiche-le dans « Modifier l’ordre des jeux »"));
-    },
-    gHide: (e) => {
-      const t = st.get("g:hide", []),
-        a = t.indexOf(e);
-      (a < 0 ? t.push(e) : t.splice(a, 1), st.set("g:hide", t), gOrdDraw());
-      const s = $(`#gordo [data-a=gHide][data-v="${e}"]`);
-      if ((s && s.focus(), null === cur && "function" == typeof home)) {
-        const e = scrollY;
-        (home(), scrollTo(0, e));
-      }
-    },
-    gOrdR: () => {
-      if ((st.set("g:ord", []), gOrdDraw(), null === cur && "function" == typeof home)) {
-        const e = scrollY;
-        (home(), scrollTo(0, e));
-      }
-    },
-    gOrdX: () => {
-      const e = $("#gordo");
-      e && e.remove();
-    },
-  }),
-);

@@ -116,40 +116,35 @@ const wdLeft = () => {
   const m = Math.max(1, Math.ceil((new Date().setHours(24, 0, 0, 0) - Date.now()) / 6e4));
   return m >= 60 ? `${Math.floor(m / 60)} h` : `${m} min`;
 };
+/* bouton de la page Jeux (v2222, maquette A + B) : une pastille basse d'où dépassent cinq lettres en bois, l'état du jeu lui-même.
+   À jouer : un « ? » et la catégorie du jour ; en cours : le dernier essai et ses couleurs ; fini : le mot. La bulle dorée = ce qu'il reste à gagner. */
 function wdCard() {
   const e = DL[0],
     t = wdRead(),
     a = wKey(t.d),
     s = t.g.length,
-    g = wdGain(t),
-    B = '<svg class="wdb-sab" viewBox="0 0 376 16" preserveAspectRatio="none" aria-hidden="true"><path d="M0 9 Q70 3 150 8 T290 6 T376 8 V16 H0Z"/><path class="l" d="M0 9 Q70 3 150 8 T290 6 T376 8"/></svg>',
-    bu = '<i class="wdb-bu" style="width:6px;height:6px;left:7px;top:9px"></i><i class="wdb-bu" style="width:4px;height:4px;right:8px;top:27px"></i>',
-    ok = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
-    lune = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5a7.5 7.5 0 1 0 4 12.8A8 8 0 0 1 15.5 4.5z"/></svg>';
-  let hub, ti, sub, gal;
-  if (1 === t.r)
-    ((hub = `<span class="wdb-tl ok">${ok}</span>${bu}`),
-      (ti = `${wAns(t.d).toUpperCase()}, en ${s} essai${s > 1 ? "s" : ""}`),
-      (sub = `+${g} 🫧 · nouveau mot dans ${wdLeft()}`),
-      (gal = `<span class="wdb-g vert">${ok}</span>`));
-  else if (2 === t.r)
-    ((hub = lune),
-      (ti = `C’était ${wAns(t.d).toUpperCase()}`),
-      (sub = g ? `+${g} 🫧 · nouveau mot demain` : "Un nouveau mot demain"),
-      (gal = `<span class="wdb-g mauve">${lune}</span>`));
-  else if (s)
-    ((hub = `<span class="wdb-mg">${t.g
-      .map((e) => wdEval(e, a).map((e) => `<i class="${["no", "pr", "ok"][e]}"></i>`).join(""))
-      .join("")}</span>`),
-      (ti = e.n),
-      (sub = `${s} essai${s > 1 ? "s" : ""} sur 6`),
-      (gal = '<span class="wdb-g">Reprendre</span>'));
-  else
-    ((hub = `<span class="wdb-tl">?</span>${bu}`),
-      (ti = e.n),
-      (sub = `5 lettres · jusqu’à +${wdR(t.d)} 🫧`),
-      (gal = '<span class="wdb-g or">Jouer</span>'));
-  return `<button class="wdb${t.r ? " wdone" : ""}${2 === t.r ? " rate" : ""}" data-a="wd" aria-label="${[e.n, ti, sub].map((x) => (window.LangueTrad && LangueTrad(x)) || x).join(". ")}">${B}<span class="wdb-hb">${hub}</span><span class="wdb-tx"><b>${ti}</b><small>${sub}</small></span>${gal}</button>`;
+    der = t.g[s - 1],
+    lettres = (m, c) => [...m].map((x, i) => `<i${c(i) ? ` class="${c(i)}"` : ""}>${x.trim()}</i>`).join("");
+  let cases, sub, dit;
+  if (1 === t.r) {
+    cases = lettres(wAns(t.d).toUpperCase(), () => "ok");
+    sub = `Trouvé en ${s} essai${s > 1 ? "s" : ""}`;
+    dit = [wAns(t.d), sub, "nouveau mot dans " + wdLeft()];
+  } else if (2 === t.r) {
+    cases = lettres(wAns(t.d).toUpperCase(), () => "fin");
+    sub = "Un nouveau mot demain";
+    dit = ["C’était " + wAns(t.d).toUpperCase(), sub];
+  } else if (s) {
+    const v = wdEval(der, a);
+    cases = lettres(der, (i) => ["no", "pr", "ok"][v[i]]);
+    sub = `${s} essai${s > 1 ? "s" : ""} sur 6`;
+    dit = [sub];
+  } else {
+    cases = lettres("  ?  ", (i) => (2 === i ? "q" : ""));
+    sub = wCat(t.d) || "5 lettres";
+    dit = [sub, `5 lettres · jusqu’à +${wdR(t.d)} 🫧`];
+  }
+  return `<button class="wdb" data-a="wd" aria-label="${[e.n, ...dit].map((x) => (window.LangueTrad && LangueTrad(x)) || x).join(". ")}"><span class="wdb-cs" aria-hidden="true">${cases}</span><span class="wdb-tx"><b>Mot du jour</b><small>${sub}</small></span>${t.r ? "" : `<span class="wdb-bl" aria-hidden="true">+${wdR(t.d)} 🫧</span>`}</button>`;
 }
 const wdBlock = () => `<div class="wdw" id="wdw">${wdCard()}</div>`;
 const wdSay = (e) => {

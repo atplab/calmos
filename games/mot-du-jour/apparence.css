@@ -657,27 +657,177 @@ h2.s {
   }
 }
 
-/* Bouton de la page Jeux (maquette E « hublot compact », déc. 2026) */
-.wdb{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;height:66px;padding:0 12px 0 9px;border-radius:20px;border:2px solid #3a1f10;background:radial-gradient(circle at 74% 22%,rgba(255,255,255,.16) 0 1.4px,transparent 2.4px),radial-gradient(circle at 55% 30%,rgba(255,255,255,.12) 0 1px,transparent 2px),linear-gradient(180deg,#22357a,#2f64a2);box-shadow:0 5px 0 #c49a62,0 5px 0 2px #3a1f10,0 10px 16px rgba(0,0,0,.3);color:#fff3e0;text-align:left;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s,box-shadow .12s}
-.wdb:active{transform:translateY(4px);box-shadow:0 1px 0 #c49a62,0 1px 0 2px #3a1f10,0 4px 8px rgba(0,0,0,.3)}
-.wdb:focus-visible{outline:3px solid #ffe39a;outline-offset:3px}
-.wdb-sab{position:absolute;left:0;right:0;bottom:0;width:100%;height:16px;pointer-events:none}
-.wdb-sab path{fill:#e9c896}.wdb-sab path.l{fill:none;stroke:#3a1f10;stroke-width:1.4}
-.wdb-hb{position:relative;flex:none;width:52px;height:52px;box-sizing:border-box;border-radius:50%;border:5px solid #e0ab55;box-shadow:0 0 0 2px #3a1f10,inset 0 0 0 1.5px #3a1f10,inset 0 4px 7px rgba(0,0,0,.25);background:radial-gradient(circle at 35% 30%,#6fc0e6,#2b6aa6 70%);display:grid;place-items:center}
-.wdb.rate .wdb-hb{background:radial-gradient(circle at 35% 30%,#5a7fb0,#243f74 70%)}
-.wdb-hb>svg{width:22px;height:22px}.wdb-hb>svg path{fill:#fff3c4;stroke:#3a1f10;stroke-width:1.4;stroke-linejoin:round}
-.wdb-tl{width:24px;height:24px;box-sizing:border-box;border-radius:6px;border:1.4px solid #4a2210;display:grid;place-items:center;font:700 14px/1 Fraunces,Georgia,serif;color:#3d1f0c;background:linear-gradient(180deg,#f7e2bb,#e4bb7d);box-shadow:0 2px 0 #a86f35;transform:rotate(-8deg)}
-.wdb-tl.ok{background:#3f8a5e;transform:none}.wdb-tl svg{width:14px;height:14px}.wdb-tl svg path{fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
-.wdb-bu{position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.15)}
-.wdb-mg{display:grid;grid-template-columns:repeat(5,5px);gap:1.5px}.wdb-mg i{height:5px;border-radius:1.5px;background:#8a857c}.wdb-mg i.pr{background:#e9c25a}.wdb-mg i.ok{background:#4fa271}
-.wdb-tx{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-.wdb-tx b{font:700 19px/1.1 Fraunces,Georgia,serif;color:#fff3e0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wdb-tx small{font-size:12.5px;font-weight:700;color:#d3e3f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wdb-g{position:relative;flex:none;height:36px;min-width:36px;box-sizing:border-box;padding:0 14px;display:grid;place-items:center;border:1.6px solid #4a2210;border-radius:18px 22px 19px 23px/20px 17px 22px 18px;font:900 14px "Nunito Sans",sans-serif;color:#4e2410;background:linear-gradient(180deg,#ffe8c9,#f5be92);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.8),0 3px 0 #c97a2a}
-.wdb-g.or{background:linear-gradient(180deg,#ffe39a,#ffb35c)}
-.wdb-g.vert,.wdb-g.mauve{padding:0;width:36px}.wdb-g.vert{background:linear-gradient(180deg,#bfe8c8,#7fc495)}.wdb-g.mauve{background:linear-gradient(180deg,#e6dcf6,#b9a8dc)}
-.wdb-g svg{width:18px;height:18px}.wdb-g.vert path{fill:none;stroke:#24543a;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.wdb-g.mauve path{fill:#fff3c4;stroke:#4a2210;stroke-width:1.8;stroke-linejoin:round}
-@media (max-width:359px){.wdb-tx b{font-size:17px}.wdb-g{padding:0 10px}}
+/* Bouton de la page Jeux (v2222, pastille aux cinq lettres ; wdCard) */
+.wdb {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: 50px;
+  margin: 14px 0 0;
+  padding: 0 12px 0 11px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 2px solid #3a1f10;
+  border-radius: 24px;
+  background: linear-gradient(180deg, #3f5cb4, #27438f 55%, #2f64a2);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.32),
+    0 4px 0 #d9a23c,
+    0 4px 0 2px #3a1f10,
+    0 9px 12px rgba(0, 0, 0, 0.26);
+  color: #fff3e0;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s;
+}
+.wdb:active {
+  transform: translateY(3px);
+  box-shadow:
+    0 1px 0 #d9a23c,
+    0 1px 0 2px #3a1f10,
+    0 3px 6px rgba(0, 0, 0, 0.26);
+}
+.wdb:focus-visible {
+  outline: 3px solid #ffe39a;
+  outline-offset: 5px;
+}
+/* les cinq lettres en bois : posées un peu de travers, elles dépassent de la pastille */
+.wdb-cs {
+  flex: none;
+  display: flex;
+  gap: 2px;
+  margin-top: -22px;
+}
+.wdb-cs i {
+  box-sizing: border-box;
+  width: 30px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #3a1f10;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #ffeed6, #f2c897);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.6),
+    0 3px 0 #b97f3f,
+    0 3px 0 1.5px #3a1f10;
+  color: #3a1f10;
+  font: 800 18px/1 "Nunito Sans", system-ui, sans-serif;
+}
+.wdb-cs i:nth-child(1) {
+  transform: rotate(-5deg) translateY(1px);
+}
+.wdb-cs i:nth-child(2) {
+  transform: rotate(3deg) translateY(-2px);
+}
+.wdb-cs i:nth-child(3) {
+  transform: rotate(-2deg) translateY(1px);
+}
+.wdb-cs i:nth-child(4) {
+  transform: rotate(4deg) translateY(-1px);
+}
+.wdb-cs i:nth-child(5) {
+  transform: rotate(-3deg) translateY(2px);
+}
+.wdb-cs .q {
+  background: linear-gradient(180deg, #ffe39a, #f8b451);
+  font-weight: 900;
+}
+/* mêmes couleurs que dans le jeu */
+.wdb-cs .ok {
+  background: linear-gradient(180deg, #56a87a, #3f8a5e);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.35),
+    0 3px 0 #28603f,
+    0 3px 0 1.5px #3a1f10;
+  color: #fff;
+}
+.wdb-cs .pr {
+  background: linear-gradient(180deg, #ecca68, #d9b44a);
+  color: #2b2300;
+}
+.wdb-cs .no {
+  background: linear-gradient(180deg, #616c9e, #4b5585);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.22),
+    0 3px 0 #323861,
+    0 3px 0 1.5px #3a1f10;
+  color: #fff;
+}
+.wdb-cs .fin {
+  background: linear-gradient(180deg, #a99bdc, #8576c2);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.35),
+    0 3px 0 #574a90,
+    0 3px 0 1.5px #3a1f10;
+  color: #fff;
+}
+.wdb-tx {
+  flex: 1;
+  min-width: 0;
+}
+.wdb-tx b,
+.wdb-tx small {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wdb-tx b {
+  font: 700 17px/20px Fraunces, Georgia, serif;
+  color: #fff3e0;
+}
+.wdb-tx small {
+  font: 700 12.5px/15px "Nunito Sans", system-ui, sans-serif;
+  color: #dbe7f8;
+}
+.wdb-bl {
+  position: absolute;
+  right: 12px;
+  top: -14px;
+  height: 24px;
+  box-sizing: border-box;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  border: 2px solid #3a1f10;
+  border-radius: 99px;
+  background: linear-gradient(180deg, #ffe39a, #f8b451);
+  color: #3a1f10;
+  font: 900 12.5px/1 "Nunito Sans", system-ui, sans-serif;
+}
+@media (max-width: 359px) {
+  .wdb {
+    gap: 9px;
+    padding-inline: 8px;
+  }
+  .wdb-cs i {
+    width: 25px;
+    height: 32px;
+    font-size: 15.5px;
+  }
+  .wdb-tx b {
+    font-size: 15px;
+  }
+  .wdb-tx small {
+    font-size: 11.5px;
+  }
+}
+@media (min-width: 700px) {
+  .wdb {
+    gap: 18px;
+    padding-left: 18px;
+  }
+  .wdb-tx b {
+    font-size: 19px;
+    line-height: 22px;
+  }
+}
 
 /* Écran du jeu (maquettes « Écran du jeu » + tuiles S2, déc. 2026) : nuit sous l'eau, grille dans un cadre de cuivre,
    tuiles de bois qui se teintent, clavier de galets, sable au fond. Même look en mode Noël (les guirlandes du décor de Noël restent). */

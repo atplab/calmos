@@ -5,7 +5,7 @@
    (BKFER, sinon « Fermer », « Annuler », « Plus tard »…, sinon son seul bouton). Les fenêtres qui ont leur propre
    window.__calmosBack (marée, albums, échanges, aquariums, vitrine) gardent le leur. */
 const BKFER =
-  '[data-a$="ShX"],[data-a="gOrdX"],[data-a="gUnlX"],[data-a="mpx"],[data-a="ntClose"],[data-a="chgx"],[data-a="semx"],[data-a="stEndX"],[data-a="advX"],[data-a="aqnc"],[data-a="jdachno"],[data-a="jdx"],[data-a="adNo"],[data-a="shopX"],[data-a="chDlgX"],[data-a="rstNo"],[data-a="pvX"],[data-a="ptAideX"],[data-a="dsbvX"],[data-a="flSkX"],[data-a="avbReste"],[data-a="dmx"],[data-a="peMoX"],[data-a="cdAlbX"],[data-a="infX"],[data-a="pfEdX"],[data-a="wlShX"],[data-a="ctmChancesFin"],[data-a="pouCad"]:not([data-v="aq"]),#dlno,#fbx,#pzr,.rlx,[data-x="n"],[data-pp],#updm .x,[data-fam="cancel"]';
+  '[data-a$="ShX"],[data-a="gOrdX"],[data-a="pjVueX"],[data-a="gUnlX"],[data-a="mpx"],[data-a="ntClose"],[data-a="chgx"],[data-a="semx"],[data-a="stEndX"],[data-a="advX"],[data-a="aqnc"],[data-a="jdachno"],[data-a="jdx"],[data-a="adNo"],[data-a="shopX"],[data-a="chDlgX"],[data-a="rstNo"],[data-a="pvX"],[data-a="ptAideX"],[data-a="dsbvX"],[data-a="flSkX"],[data-a="avbReste"],[data-a="dmx"],[data-a="peMoX"],[data-a="cdAlbX"],[data-a="infX"],[data-a="pfEdX"],[data-a="wlShX"],[data-a="ctmChancesFin"],[data-a="pouCad"]:not([data-v="aq"]),#dlno,#fbx,#pzr,.rlx,[data-x="n"],[data-pp],#updm .x,[data-fam="cancel"]';
 const BKTXT =
   /^(✕|×|‹?\s*retour|fermer|annuler|plus tard|pas maintenant|non|non merci|rester|reprendre|ok|merci( !)?|super( !)?|compris|c’est compris|d’accord|close|cancel|back|later|not now|no|no thanks|stay|resume|thanks!?|thank you!?|great!?|got it)$/i;
 function bkFen() {

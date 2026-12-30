@@ -1,25 +1,36 @@
-/* Page Jeux : boutons « Bouteilles à la mer » et « Chez Zeni » (v2073, maquette A « Les deux décors », version basse).
-   Le décor en haut (.ctb-sc : la mer, ou la maison de Zeni), le texte en bas sur le sable ou le plancher.
-   Bouton large (tablette, ou Chez Zeni seul quand les bouteilles sont masquées) : le décor à gauche, le texte à droite. */
-.ctb {
-  position: relative;
+/* Page Jeux, rangée du haut : Bouteilles, Détente, Chez Zeni (v2222, maquette « Les pastilles » ; dessins dans bouton-jeux.js).
+   Des boutons bas : la place est pour les jeux. L'objet dépasse au-dessus ; --f, --d, --t = matière, dessous, texte. */
+.zjr {
   display: flex;
-  flex-direction: column;
+  gap: 8px;
+  margin: 17px 0 19px;
+}
+.ctb {
+  --d: #c49a62;
+  --t: #3d1f0c;
+  position: relative;
+  flex: 1 1 auto;
   box-sizing: border-box;
-  width: 100%;
-  margin: 2px 0 18px;
-  padding: 0;
-  border-radius: 20px;
+  min-width: 0;
+  height: 48px;
+  margin: 0;
+  padding: 0 9px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
   border: 2px solid #3a1f10;
+  border-radius: 23px;
   background:
-    radial-gradient(circle at 66% 91%, rgba(150, 92, 52, 0.35) 0 1px, transparent 1.6px),
-    radial-gradient(circle at 87% 87%, rgba(150, 92, 52, 0.3) 0 1px, transparent 1.6px),
-    linear-gradient(180deg, #efcf9f 55%, #e6bf88 100%);
+    radial-gradient(circle at 62% 82%, rgba(150, 92, 52, 0.4) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 84% 24%, rgba(150, 92, 52, 0.32) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 92% 70%, rgba(150, 92, 52, 0.36) 0 1.2px, transparent 1.8px),
+    linear-gradient(180deg, #f7dfb4, #ebc68f);
   box-shadow:
-    0 5px 0 #c49a62,
-    0 5px 0 2px #3a1f10,
-    0 10px 16px rgba(0, 0, 0, 0.35);
-  color: #3d1f0c;
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.45),
+    0 4px 0 var(--d),
+    0 4px 0 2px #3a1f10,
+    0 9px 12px rgba(0, 0, 0, 0.26);
+  color: var(--t);
   text-align: left;
   font: inherit;
   cursor: pointer;
@@ -28,41 +39,125 @@
     transform 0.12s,
     box-shadow 0.12s;
 }
+/* zone à toucher : aussi l'objet qui dépasse */
+.ctb::before {
+  content: "";
+  position: absolute;
+  inset: -14px -4px -7px;
+}
 .ctb:active {
-  transform: translateY(4px);
+  transform: translateY(3px);
   box-shadow:
-    0 1px 0 #c49a62,
+    0 1px 0 var(--d),
     0 1px 0 2px #3a1f10,
-    0 4px 8px rgba(0, 0, 0, 0.3);
+    0 3px 6px rgba(0, 0, 0, 0.26);
 }
 .ctb:focus-visible {
   outline: 3px solid #fde8d2;
-  outline-offset: 4px;
+  outline-offset: 5px;
+}
+.cdb.ctb {
+  --d: #1a4250;
+  --t: #fff4dc;
+  background: linear-gradient(180deg, #4b8f97, #2b6070 62%, #255565);
+}
+.zjb.ctb {
+  --d: #5d3e2d;
+  --t: #fff3e0;
+  background:
+    linear-gradient(rgba(74, 44, 28, 0.5), rgba(74, 44, 28, 0.5)) 0 34% / 100% 1.2px no-repeat,
+    linear-gradient(rgba(74, 44, 28, 0.5), rgba(74, 44, 28, 0.5)) 0 68% / 100% 1.2px no-repeat,
+    linear-gradient(rgba(74, 44, 28, 0.5), rgba(74, 44, 28, 0.5)) 88% 0 / 1.2px 34% no-repeat,
+    linear-gradient(rgba(74, 44, 28, 0.5), rgba(74, 44, 28, 0.5)) 66% 100% / 1.2px 32% no-repeat,
+    linear-gradient(180deg, #a27455, #855a40);
 }
 .ctb-sc {
   position: relative;
-  display: block;
   flex: none;
-  width: 100%;
-  min-height: 44px;
-  aspect-ratio: 186 / 46;
-  overflow: hidden;
-  border-radius: 17px 17px 0 0;
+  width: 36px;
+  height: 44px;
 }
-.ctb-mer {
+.cdb .ctb-sc {
+  width: 33px;
+}
+.ctb-o {
   position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
+  left: 0;
+  bottom: 0;
+  width: 51.6px;
+  height: 61.1px;
+  overflow: visible;
+  pointer-events: none;
 }
+.ctb-tx {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.ctb .ctb-tx b {
+  display: block;
+  /* « Bouteilles » et « Chez Zeni » en entier de 345 à 430 px de large */
+  font: 700 clamp(11.5px, calc(6vw - 9.7px), 16px) / 17px Fraunces, Georgia, serif;
+  color: var(--t);
+  white-space: nowrap;
+}
+.ctb .ctb-tx small {
+  display: block;
+  font: 800 11.5px/13px "Nunito Sans", system-ui, sans-serif;
+  color: var(--t);
+  opacity: 0.86;
+  white-space: nowrap;
+}
+.ctb-tx small:empty {
+  display: none !important;
+}
+.ctb-nb {
+  position: absolute;
+  right: -5px;
+  top: -14px;
+  min-width: 22px;
+  height: 22px;
+  box-sizing: border-box;
+  padding: 0 5px;
+  border: 2px solid #3a1f10;
+  border-radius: 99px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(#f0705a, #d8412f);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.4);
+  color: #fff;
+  font: 900 12.5px/1 "Nunito Sans", system-ui, sans-serif;
+}
+/* mouvements très lents ; la bouteille ne flotte que si quelque chose attend */
 .ctb-fl {
-  animation: ctbFlotte 4.6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 80%;
+}
+.att .ctb-fl {
+  animation: ctbFlotte 5s ease-in-out infinite;
 }
 @keyframes ctbFlotte {
   50% {
-    transform: translateY(1.4px);
+    transform: translateY(1.8px) rotate(5deg);
   }
+}
+.ctb-fm {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: ctbFlamme 3.4s ease-in-out infinite;
+}
+@keyframes ctbFlamme {
+  30% {
+    transform: scale(0.95, 1.05) rotate(-2deg);
+  }
+  65% {
+    transform: scale(1.03, 0.95) rotate(2deg);
+  }
+}
+.soir .ctb-lu {
+  transform: scale(1.35);
+  transform-box: fill-box;
+  transform-origin: center;
 }
 /* Logo « plage de nuit » (ctLogo, Ta semaine). */
 .ctb-fd {
@@ -87,228 +182,45 @@
     opacity: 0.35;
   }
 }
-.ctb-tx {
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  padding: 0 8px 2px 11px;
-}
-.ctb-tx b {
-  display: block;
-  /* suit la largeur du bouton (2 par ligne) : « Bouteilles à la mer » tient sur une ligne de 320 à 700 px, avec de la marge.
-     Texte agrandi dans les réglages du téléphone : il passe sur deux lignes au lieu d'être coupé. */
-  font: 700 clamp(12px, calc(5.38vw - 5px), 16.5px) / 17px Fraunces, Georgia, serif;
-  color: #3d1f0c;
-}
-.ctb-tx small {
-  display: block;
-  font-size: 12px;
-  line-height: 14px;
-  font-weight: 700;
-  color: #6d4223;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.ctb-nb {
-  position: absolute;
-  right: -5px;
-  top: -9px;
-  min-width: 27px;
-  height: 27px;
-  box-sizing: border-box;
-  padding: 0 5px;
-  border-radius: 99px;
-  display: grid;
-  place-items: center;
-  /* bulle des nouveautés, comme .zj-bu et la barre de navigation */
-  background:
-    radial-gradient(ellipse 34% 22% at 34% 22%, #fff 0 55%, transparent),
-    radial-gradient(circle at 42% 36%, #d5faf6 0, #8fe6df 42%, #4fc9c0 78%, #2aa8a4);
-  border: 2px solid #3a1f10;
-  color: #0b3f46;
-  font: 900 14px "Nunito Sans", system-ui, sans-serif;
-}
-/* page Jeux : Bouteilles à la mer et Chez Zeni côte à côte ; ici aussi la maison de Zeni (chargé tôt, v2078) */
-.zjr {
-  display: flex;
-  gap: 12px;
-  margin: 2px 0 18px;
-}
-.zjr .ctb {
+/* Bouteilles masquées : deux boutons ou un seul, plus larges */
+.zjr:not(.trois) .ctb {
   flex: 1 1 0;
-  min-width: 0;
-  margin: 0;
 }
-.zjb.ctb {
-  background:
-    linear-gradient(rgba(93, 62, 45, 0.4), rgba(93, 62, 45, 0.4)) 72% 100% / 1px 17px no-repeat,
-    linear-gradient(rgba(93, 62, 45, 0.4), rgba(93, 62, 45, 0.4)) 0 calc(100% - 17px) / 100% 1px no-repeat,
-    #8a6148;
-  box-shadow:
-    0 5px 0 #5d3e2d,
-    0 5px 0 2px #3a1f10,
-    0 10px 16px rgba(0, 0, 0, 0.35);
+.zjr:not(.trois) .ctb .ctb-tx b {
+  font-size: clamp(14px, 4.3vw, 17px);
 }
-.zjb.ctb:active {
-  box-shadow:
-    0 1px 0 #5d3e2d,
-    0 1px 0 2px #3a1f10,
-    0 4px 8px rgba(0, 0, 0, 0.3);
-}
-.zjb .ctb-sc {
-  background: #2f6b80 center 35% / cover no-repeat;
-}
-.zjb .ctb-sc::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 2.5px;
-  background: #c69a72;
-}
-.zjb .ctb-sc svg {
-  position: absolute;
-  left: 50%;
-  bottom: 3px;
-  width: auto;
-  height: calc(100% - 5px);
-  transform: translateX(-50%);
-  overflow: visible;
-}
-.zjb .ctb-tx {
-  background: none;
-}
-.zjb .ctb-tx b {
-  color: #fff3e0;
-}
-.zjb .ctb-tx small {
-  display: flex;
-  gap: 5px;
-  color: #f7dcc0;
-}
-.zjb .ctb-tx small span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-@media (max-width: 379px) {
-  .ctb-tx {
-    padding: 0 5px 2px 9px;
-  }
-}
-.zjr.seul .ctb {
-  flex-direction: row;
-  align-items: center;
-  height: 66px;
-}
-.zjr.seul .ctb-sc {
-  width: 46%;
-  max-width: 260px;
-  height: 100%;
-  aspect-ratio: auto;
-  border-radius: 17px 0 0 17px;
-  border-right: 2px solid #3a1f10;
-}
-.zjr.seul .ctb-tx {
-  flex: 1;
-  width: auto;
-  padding: 0 14px;
-}
-.zjr.seul .ctb-tx b {
-  font-size: 19px;
-}
-@media (min-width: 700px) {
-  .ctb-tx b {
-    font-size: 16.5px;
+@media (max-width: 344px) {
+  .zjr {
+    gap: 5px;
   }
   .ctb {
-    flex-direction: row;
-    align-items: center;
-    height: 66px;
+    padding-right: 4px;
   }
-  .ctb-sc {
-    width: 40%;
-    max-width: 260px;
-    height: 100%;
-    aspect-ratio: auto;
-    border-radius: 17px 0 0 17px;
-    border-right: 2px solid #3a1f10;
+  .ctb-sc,
+  .cdb .ctb-sc {
+    width: 30px;
   }
-  .ctb-tx {
-    flex: 1;
-    width: auto;
-    padding: 0 8px 0 12px;
+  .ctb-o {
+    width: 41px;
+    height: 48.6px;
   }
-  .ctb-tx small {
-    margin-top: 3px;
+}
+@media (min-width: 700px) {
+  .zjr {
+    gap: 14px;
+  }
+  .ctb {
+    gap: 10px;
+    flex: 1 1 0;
+    padding-left: 8px;
+  }
+  .ctb .ctb-tx b {
+    font-size: 18px;
+    line-height: 20px;
+  }
+  .ctb .ctb-tx small {
     font-size: 12.5px;
-  }
-}
-@media (min-width: 900px) {
-  .ctb-tx b {
-    font-size: 19px;
-    line-height: 21px;
-  }
-}
-/* page Jeux, saison de Noël : Bouteilles, Mode Noël et Chez Zeni sur la même rangée (déc. 2026) ; rouge = éteint, vert = allumé */
-.xmb.ctb {
-  background: #b73a2e;
-  color: #fff4dc;
-  box-shadow:
-    0 5px 0 #7d2219,
-    0 5px 0 2px #3a1f10,
-    0 10px 16px rgba(0, 0, 0, 0.35);
-}
-.xmb.ctb:active {
-  box-shadow:
-    0 1px 0 #7d2219,
-    0 1px 0 2px #3a1f10,
-    0 4px 8px rgba(0, 0, 0, 0.3);
-}
-.xmb.on.ctb {
-  background: #2f7a4c;
-  box-shadow:
-    0 5px 0 #1b4e30,
-    0 5px 0 2px #3a1f10,
-    0 10px 16px rgba(0, 0, 0, 0.35);
-}
-.xmb.on.ctb:active {
-  box-shadow:
-    0 1px 0 #1b4e30,
-    0 1px 0 2px #3a1f10,
-    0 4px 8px rgba(0, 0, 0, 0.3);
-}
-.xmb .ctb-sc svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.xmb .ctb-tx {
-  background: none;
-}
-.xmb .ctb-tx b {
-  color: #fff4dc;
-}
-.xmb .ctb-tx small {
-  color: #ffdcc0;
-}
-.xmb.on .ctb-tx small {
-  color: #dff5df;
-}
-.zjr.trois {
-  gap: 9px;
-}
-.zjr.trois .ctb-tx b {
-  font-size: 15.5px;
-}
-@media (max-width: 699px) {
-  .zjr.trois .ctb-sc {
-    aspect-ratio: auto;
-    height: 46px;
-    min-height: 46px;
-  }
-  .zjr.trois .ctb-tx {
-    padding: 1px 4px 3px 9px;
+    line-height: 14px;
   }
 }
 /* Mode calme et mouvement réduit : tout figé. */

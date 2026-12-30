@@ -6,10 +6,16 @@ const xOnS = () => {
     return !1;
   }
 };
+/* le mode Noël : du 1er au 29 décembre, pour tout le monde, même en mode illimité (« ce n'est plus Noël », 30 déc. 2026) ; #noel pour l'essayer */
 const xmasOn = () => {
+  const e = new Date();
+  return "#noel" === location.hash || (11 === e.getMonth() && e.getDate() < 30);
+};
+/* le temps des Fêtes (sujets du quiz) : jusqu'au 8 janvier */
+const fetesOn = () => {
   const e = new Date(),
     t = e.getMonth();
-  return UNL() || "#noel" === location.hash || 11 === t || (0 === t && e.getDate() < 9);
+  return UNL() || 11 === t || (0 === t && e.getDate() < 9);
 };
 let xOpen = !1;
 /* Petit bonnet de Noël dessiné sur un canvas (prédateurs, palets, personnages en mode Noël) : x,y = sommet de la tête, s = largeur */

@@ -1,8 +1,7 @@
-/* Cartes à collectionner, étape 3 : bouton « Bouteilles à la mer » de la page Jeux (refait en v2073, maquette A « Les deux
-   décors » : la mer de nuit de la marée au-dessus, le texte sur le sable). Placé au-dessus du mot du jour par home()
-   (liste-des-jeux.js). Rien du tout si CT.visible() est faux. Mode calme / mouvement réduit : tout est figé.
-   Page Jeux refaite (déc. 2026, maquette « Les jeux annoncés ») : la rangée du haut réunit Bouteilles, Mode Noël et Chez Zeni,
-   dans cet ordre ; hors de Noël ou en mode calme, il en reste deux (plus larges) ou un. */
+/* Rangée du haut de la page Jeux : Bouteilles à la mer, Détente (Escale, id « medit ») et Chez Zeni, placée par home() (liste-des-jeux.js).
+   Refaite en v2222 (maquette « Les pastilles ») : des boutons bas, d'une autre forme que les cartes de jeux, d'où dépasse un seul objet. Chacun garde
+   sa matière (plage, lac, plancher). Le petit texte et la bulle n'apparaissent que s'il y a vraiment quelque chose : cadeau, bouteille à ouvrir,
+   nouveauté pour Zeni, ou la nuit pour Détente. Mode calme / mouvement réduit : tout est figé. */
 (function () {
   // Couleurs des bouteilles (verre, reflet) : p petite, v verte, b bleue, m violette, o dorée.
   const VERRE = {
@@ -25,39 +24,30 @@
   // Plage de nuit (maquette Logo 3A), gardée pour le logo ctLogo (Ta semaine) : une bouteille plantée dans le sable.
   // viewBox décalé de 2 : mêmes coordonnées que la maquette (58 × 44, bordure comprise), la bordure étant en CSS.
   const plage = (c) => `<svg class="ctb-fd" viewBox="2 2 54 40" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="ctbCiel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#173f78"/><stop offset="1" stop-color="#2f86b8"/></linearGradient></defs><rect width="58" height="44" fill="url(#ctbCiel)"/><circle cx="46" cy="9" r="4.2" fill="#fff3c4"/><circle class="ctb-et" cx="12" cy="7" r=".8" fill="#fff"/><circle class="ctb-et" cx="25" cy="4.5" r=".6" fill="#fff" style="animation-delay:-2s"/><path d="M0 29 Q15 26 30 29 T58 28 V44 H0Z" fill="#e9c896"/><g class="ctb-ec"><path d="M-14 27.5 Q-7 25.5 0 27.5 T14 27.5 T28 27.5 T42 27.5 T56 27.5 T70 27.5" stroke="#fff" stroke-width="1.6" fill="none" opacity=".85"/></g>${plantee(c)}<path d="M12 35l1 2.2 2.4.2-1.8 1.6.6 2.3-2.2-1.2-2.1 1.2.5-2.3-1.8-1.6 2.4-.2z" fill="#f08a5d"/></svg>`;
-  /* ---------- scène du bouton (maquette A « Les deux décors », version basse) : la mer de nuit de la marée ----------
-     dessin 186 × 46, rogné sur les côtés quand le bouton est étroit ; x 14 à 172 toujours visible */
-  const TRAITS =
-    "7 21 20 .3 1|44 20 26 .2 0|88 22 17 .25 1|160 20 22 .3 1|20 26 28 .22 0|58 25 15 .3 1|110 26 30 .2 0|166 27 18 .28 1|2 31 19 .3 1|40 33 30 .2 0|96 34 26 .28 1|150 33 34 .2 0|24 37 24 .28 1|70 39 34 .18 0|120 39 22 .3 1|158 38 24 .22 1"
-      .split("|")
-      .map((t) => {
-        const [x, y, l, o, c] = t.split(" ");
-        return `<rect x="${x}" y="${y}" width="${l}" height="${(0.5 + y / 32).toFixed(1)}" rx=".9" fill="${+c ? "#a9d2f5" : "#071a4a"}" opacity="${o}"/>`;
-      })
-      .join("");
-  const ETOILES = [[18, 8], [34, 4], [52, 11], [70, 5], [92, 9], [108, 3], [121, 8], [166, 5], [176, 12], [8, 13]]
-    .map(([x, y], i) => `<circle${i % 4 === 1 ? ` class="ctb-et" style="animation-delay:-${i % 3}s"` : ""} cx="${x}" cy="${y}" r="${i % 3 ? 0.55 : 0.85}" fill="#fff" opacity=".85"/>`)
-    .join("");
-  const REFLET = [9, 6, 8, 5, 7, 4].map((l, i) => `<rect x="${140 - l / 2 + (i % 2)}" y="${18.5 + i * 3.1}" width="${l}" height="1.3" rx=".65" fill="#fff0c0" opacity="${(0.75 - i * 0.09).toFixed(2)}"/>`).join("");
-  const FOND = `<defs><linearGradient id="cbCi" x2="0" y2="1"><stop stop-color="#0d1238"/><stop offset="1" stop-color="#37407f"/></linearGradient><linearGradient id="cbEa" x2="0" y2="1"><stop stop-color="#1c3a7a"/><stop offset=".55" stop-color="#1d5f9c"/><stop offset="1" stop-color="#2b95b0"/></linearGradient><radialGradient id="cbHa"><stop stop-color="#fff0c0" stop-opacity=".45"/><stop offset="1" stop-color="#fff0c0" stop-opacity="0"/></radialGradient></defs><rect width="186" height="19" fill="url(#cbCi)"/>${ETOILES}<circle cx="140" cy="9" r="15" fill="url(#cbHa)"/><circle cx="140" cy="9" r="5" fill="#fff3c9"/><path d="M0 18H186V46H0z" fill="url(#cbEa)"/>${TRAITS}${REFLET}`;
-  const RIVAGE = `<path d="M0 41.500q37 -4 84 -.7t102 -1.300V46H0z" fill="#fff" opacity=".85"/><path d="M0 43q37 -4 84 -.7t102 -1.300V46H0z" fill="#efcf9f"/>`;
-  /* bouteille à moitié dans l'eau : l'eau repasse devant, avec un liseré d'écume. cx, cy = centre, h = hauteur, r = rotation */
-  const flotte = (c, cx, cy, h, r, d) => {
-    const w = h * 0.417,
-      l = h * 0.5,
-      y = cy + h * 0.13;
-    return `<g class="ctb-fl" style="animation-delay:-${d}s"><image href="${BJIMG.b[c] || BJIMG.b.p}" x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" transform="translate(${cx} ${cy}) rotate(${r})"/></g><path d="M${cx - l} ${y}q${l / 2} -2.500 ${l} -.4t${l} -.4v${h * 0.3}q${-l} ${h * 0.12} ${-2 * l} 0z" fill="#1f669f" opacity=".6"/><path d="M${cx - l * 0.95} ${y}q${l / 2} -2.500 ${l} -.4t${l * 0.9} -.4" fill="none" stroke="#e6f6ff" stroke-width="1.100" stroke-linecap="round" opacity=".9"/>`;
-  };
-  /* L = couleurs des bouteilles à ouvrir (3 dessinées au plus) ; aucune : une petite bouteille transparente, encore au large */
+  /* ---------- les objets ----------
+     dessin 54 x 64 : le bouton occupe y 18 à 64, l'objet dépasse au-dessus ; BOUT = le bout arrondi du bouton, qui retient le sol */
+  const objet = (k, l, sol, o) =>
+    `<svg class="ctb-o" viewBox="0 0 54 64" aria-hidden="true"><defs><clipPath id="ctBt${k}"><path d="M54 64H21A21 21 0 0 1 0 43V39A21 21 0 0 1 21 18H54Z"/></clipPath>${l}</defs><g clip-path="url(#ctBt${k})">${sol}</g>${o}</svg>`;
+  const image = (c, x, y, h, r) => `<image href="${BJIMG.b[c] || BJIMG.b.p}" x="${(-h * 0.2085).toFixed(1)}" y="${-h / 2}" width="${(h * 0.417).toFixed(1)}" height="${h}" transform="translate(${x} ${y}) rotate(${r})"/>`;
+  /* L = couleurs des bouteilles à ouvrir (2 dessinées au plus) ; aucune : une petite bouteille transparente */
   const mer = (L) =>
-    `<svg class="ctb-mer" viewBox="0 0 186 46" preserveAspectRatio="xMidYMax slice">${FOND}${
-      L.length ? (L[1] ? flotte(L[1], 36, 25, 31, -52, 1.7) : "") + (L[2] ? flotte(L[2], 121, 25, 29, 60, 3.1) : "") + flotte(L[0], 79, 26, 45, 58, 0) : flotte("p", 78, 25, 34, 56, 0)
-    }${RIVAGE}</svg>`;
+    objet(
+      "b",
+      '<linearGradient id="ctMe" x2="0" y2="1"><stop stop-color="#2f86b8"/><stop offset="1" stop-color="#1d4f91"/></linearGradient>',
+      '<path d="M0 41q13 -4 22 1.500t13 9q3 5 4 13H0z" fill="#fff" opacity=".9"/><path d="M0 44q12 -4 20.500 1.500t12 8.500q3 4.500 4 11H0z" fill="url(#ctMe)"/>',
+      `${L[1] ? `<g class="ctb-fl" style="animation-delay:-1.700s">${image(L[1], 27, 35, 42, 24)}</g>` : ""}<g class="ctb-fl">${image(L[0] || "p", 20, 31, 60, 14)}</g><g clip-path="url(#ctBtb)"><path d="M2 53q5 -2.500 9 -.5t9 0 10 1.500q4 4 5 11H0z" fill="#2468a8" opacity=".78"/><path d="M2 53q5 -2.500 9 -.5t9 0 10 1.500" fill="none" stroke="#e6f6ff" stroke-width="1.500" stroke-linecap="round"/></g>`,
+    );
+  /* la bougie : cire claire qui a coulé, petite soucoupe, lumière chaude */
+  const BOUGIE = objet(
+    "d",
+    '<radialGradient id="ctLu"><stop stop-color="#ffe0a0" stop-opacity=".95"/><stop offset=".4" stop-color="#ffc870" stop-opacity=".42"/><stop offset="1" stop-color="#ffc870" stop-opacity="0"/></radialGradient><linearGradient id="ctCi"><stop stop-color="#fff9ec"/><stop offset=".55" stop-color="#fbeed3"/><stop offset="1" stop-color="#dfc194"/></linearGradient><linearGradient id="ctFl" x2="0" y2="1"><stop stop-color="#ffd55c"/><stop offset="1" stop-color="#ff9a2e"/></linearGradient>',
+    '<path d="M0 54q14 -3 27 0t27 0V64H0z" fill="#1d4a59" opacity=".55"/><path d="M4 58h9M30 60h10" stroke="#8fd0d2" stroke-width="1.300" stroke-linecap="round" opacity=".5"/>',
+    '<circle class="ctb-lu" cx="19" cy="18" r="21" fill="url(#ctLu)"/><ellipse cx="19" cy="57.500" rx="14.500" ry="3.800" fill="#c98a4b" stroke="#3a1f10" stroke-width="1.500"/><ellipse cx="19" cy="56.300" rx="11" ry="2.300" fill="#8f5a2c"/><path d="M10 29V55.500q9 3.400 18 0V29z" fill="url(#ctCi)" stroke="#3a1f10" stroke-width="1.600" stroke-linejoin="round"/><ellipse cx="19" cy="29" rx="9" ry="2.900" fill="#ffe9b4" stroke="#3a1f10" stroke-width="1.500"/><path d="M10.800 30.500q.6 7 2.600 7t2.300 -4.500q.5 -1.800 2 -1.600M23.500 31.400q.3 5 2 5t1.700 -5.500" fill="#fffaf0" stroke="#d9bd8d" stroke-width=".9" stroke-linejoin="round"/><path d="M19 28.600V24.500" stroke="#3a1f10" stroke-width="1.700" stroke-linecap="round"/><g class="ctb-fm"><path d="M19 6.500q7.200 8.600 4.400 14.200 -1.500 3.300 -4.400 3.300t-4.400 -3.300Q11.800 15.100 19 6.500z" fill="url(#ctFl)" stroke="#a8521a" stroke-width="1"/><path d="M19 14.500q3 4 1.900 6.700 -.6 1.500 -1.900 1.500t-1.900 -1.500Q16 18.500 19 14.500z" fill="#fff6cf"/></g>',
+  );
   /* Dessinés dès la première image de la page Jeux (v2078, bug signalé au démarrage : Bouteilles à la mer seul et en grand,
      puis Chez Zeni arrivait). Ce fichier est donc inclus tôt, avant les cartes (CT) et l'écran « Chez Zeni » : en
      attendant, on lit la sauvegarde pour savoir quoi montrer, et le petit texte reste vide. rangMaj() complète ensuite
      sans redessiner ce qui n'a pas changé. */
-  const VIDE = "\u00a0";
   const visible = () => {
     if (typeof CT !== "undefined") return CT.visible();
     let calme = false;
@@ -78,42 +68,44 @@
       n = b.length,
       fixe = pret && CT.calme() ? " ctb-fixe" : "",
       cad = pret ? CT.cadeau() : [];
-    let sous = VIDE,
+    let sous = "",
+      nb = 0,
       label = "Bouteilles à la mer";
     if (n) {
-      sous = `${n} à ouvrir`;
+      sous = "À ouvrir";
+      nb = n;
       label = `Bouteilles à la mer : ${n} à ouvrir`;
     } else if (cad.length) {
-      sous = "Cadeau du jour";
+      sous = "Cadeau";
+      nb = 1;
       label = "Bouteilles à la mer : ton cadeau du jour t’attend";
     } else if (pret) {
       const k = CT.prochaine();
-      sous = k ? `Dans ${k} niveau${k > 1 ? "x" : ""}` : trois ? "Prochaine demain" : "La prochaine demain";
       label = `Bouteilles à la mer : ${k ? `prochaine bouteille dans ${k} niveau${k > 1 ? "x" : ""}` : "prochaine bouteille demain"}`;
     }
-    return `<button class="ctb${fixe}" data-a="ctMaree" aria-label="${label}"><span class="ctb-sc" aria-hidden="true">${mer(n ? b.slice(0, 3) : cad.slice(0, 1))}</span><span class="ctb-tx"><b>${trois ? "Bouteilles" : "Bouteilles à la mer"}</b><small>${sous}</small></span>${n ? `<span class="ctb-nb">${n}</span>` : ""}</button>`;
+    return pastille("", "ctMaree", "", label, mer(n ? b : cad), trois ? "Bouteilles" : "Bouteilles à la mer", sous, nb, fixe);
   }
-  /* bouton « Chez Zeni » : sa maison et le Zeni du joueur ; textes donnés par zeni-ecran.js (zjBouton) une fois chargé */
+  function pastille(k, a, v, label, dessin, nom, sous, nb, plus = "") {
+    return `<button class="ctb${k ? " " + k : ""}${nb ? " att" : ""}${plus}" data-a="${a}"${v ? ` data-v="${v}"` : ""} aria-label="${label}"><span class="ctb-sc" aria-hidden="true">${dessin}</span><span class="ctb-tx"><b>${nom}</b><small>${sous}</small></span>${nb ? `<span class="ctb-nb">${nb}</span>` : ""}</button>`;
+  }
+  /* bouton « Chez Zeni » : le Zeni du joueur sur son tapis ; titre, label et nombre de nouveautés donnés par zeni-ecran.js (zjBouton) une fois chargé */
   window.zjCadre = (titre, sous, label, n) => {
     let z = "";
     try {
-      z = ZJ.h(qzGuy0(""), { look: Object.assign(ZJ.look(), { k: "", f: "" }) });
+      z = ZJ.h(qzGuy0(""), { look: Object.assign(ZJ.look(), { k: "", f: "" }) }).replace(/^<svg[^>]*>|<\/svg>$/g, "");
     } catch (e) {}
-    return `<button class="ctb zjb" data-a="zjO" aria-label="${label}"><span class="ctb-sc" aria-hidden="true" style="background-image:url(${BJIMG.m})">${z}</span><span class="ctb-tx"><b>${titre}</b><small>${sous}</small></span>${n ? `<span class="ctb-nb">${n}</span>` : ""}</button>`;
+    return pastille("zjb", "zjO", "", label, objet("z", "", '<ellipse cx="21" cy="57" rx="19" ry="5" fill="#b4493f"/><ellipse cx="21" cy="57" rx="14.500" ry="3.600" fill="#f0d9b0"/><ellipse cx="21" cy="57" rx="10" ry="2.300" fill="#4f9a94"/>', `<g transform="translate(20 57.500) scale(.79)">${z}</g>`), titre, n ? "Nouveau" : "", n);
   };
-  /* bouton « Mode Noël » (en saison seulement) : un sapin sous la neige ; rouge = éteint, vert = allumé */
-  const SAPIN = `<svg viewBox="0 0 118 44" preserveAspectRatio="xMidYMid slice"><rect x="-120" width="360" height="44" fill="#24376f"/><g fill="#fff"><circle cx="14" cy="10" r="1.6"/><circle cx="31" cy="19" r="1.2"/><circle cx="88" cy="9" r="1.5"/><circle cx="104" cy="20" r="1.2"/><circle cx="76" cy="22" r="1.2"/><circle cx="42" cy="7" r="1.1"/></g><path d="M-120 34C-60 27-30 38 0 34c18-7 38-5 58-1s42 2 60-3c30-4 60 4 122 0v14H-120z" fill="#f2f7fd"/><svg x="38" y="1" width="42" height="42" viewBox="0 0 64 64"><path d="M32 5l11 15h-6l10 14h-7l11 15H13l11-15h-7l10-14h-6z" fill="#2f8f58" stroke="#143f28" stroke-width="2.2" stroke-linejoin="round"/><path d="M27 49h10v8H27z" fill="#8a5528" stroke="#143f28" stroke-width="2.2"/><path d="M23 27c6 4 12 4 18 0M20 40c8 5 16 5 24 0" fill="none" stroke="#ffe08a" stroke-width="2"/><circle cx="26" cy="33" r="2.6" fill="#e84b3c"/><circle cx="38" cy="36" r="2.6" fill="#5bb8ee"/><circle cx="32" cy="21" r="2.3" fill="#e84b3c"/><circle cx="24" cy="45" r="2.3" fill="#ffd24a"/><circle cx="39" cy="46" r="2.3" fill="#e84b3c"/><path d="M32 1l1.9 3.8 4.1.6-3 2.9.7 4.1L32 10.5l-3.7 1.9.7-4.1-3-2.9 4.1-.6z" fill="#ffd24a" stroke="#143f28" stroke-width="1.2"/></svg><svg x="86" y="17" width="24" height="24" viewBox="0 0 64 64"><ellipse cx="32" cy="58" rx="17" ry="3.4" fill="#000" opacity=".2"/><circle cx="32" cy="44" r="14" fill="#f4f7ff"/><circle cx="32" cy="25" r="10" fill="#fff"/><path d="M21 21q11-16 22 0z" fill="#7fd3c8"/><rect x="20" y="19" width="24" height="5" rx="2.5" fill="#fff"/><circle cx="32" cy="9" r="3.6" fill="#fff"/><circle cx="28" cy="24" r="1.5" fill="#2b2840"/><circle cx="36" cy="24" r="1.5" fill="#2b2840"/><path d="M32 27l7 1.5-7 1.2z" fill="#ff9a4a"/><circle cx="25.5" cy="28" r="1.8" fill="#ffa0b8" opacity=".6"/><circle cx="38.5" cy="28" r="1.8" fill="#ffa0b8" opacity=".6"/><path d="M19 38l-9-6" stroke="#6b4a32" stroke-width="2.4" stroke-linecap="round"/><path d="M45 38l9-7" stroke="#6b4a32" stroke-width="2.4" stroke-linecap="round"/><circle cx="9" cy="31" r="3.4" fill="#ff8a8a"/><circle cx="55" cy="30" r="3.4" fill="#ff8a8a"/><circle cx="32" cy="40" r="1.6" fill="#f3b8d6"/><circle cx="32" cy="46" r="1.6" fill="#b7d8f2"/></svg><path d="M12 30h14v9H12z" fill="#d8432e" stroke="#143f28" stroke-width="1.4"/><path d="M19 30v9M12 33.5h14" stroke="#ffd24a" stroke-width="2"/></svg>`;
-  function xmBouton() {
-    if (!xmasOn()) return "";
-    const o = sxOn(),
-      k = sxOk(styRead());
-    return `<button class="ctb xmb${o ? " on" : ""}${k ? "" : " lk"}" data-a="${k ? "xmTog" : "xmLk"}" aria-label="${k ? (o ? "Mode Noël · revenir au normal" : "Passer en mode Noël") : "Mode Noël dès l’étape 10 du voyage"}"><span class="ctb-sc" aria-hidden="true">${SAPIN}</span><span class="ctb-tx"><b>Mode Noël</b><small>${k ? (o ? "Éteindre" : "Allumer") : PJ.CADENAS + " Étape 10"}</small></span></button>`;
-  }
-  setTimeout(() => (act.xmLk = () => gToast("Mode Noël dès l’étape 10 du voyage")));
+  /* bouton « Détente » : pas un jeu, un endroit où se poser ; de 21 h à 5 h, il rappelle qu'on peut s'y endormir */
+  const detente = () => {
+    const h = new Date().getHours(),
+      tard = h >= 21 || h < 5;
+    return gHid0("medit") ? "" : pastille("cdb" + (tard ? " soir" : ""), "pjO", "medit", "Détente : regarder, respirer, dormir", BOUGIE, "Détente", tard ? "Pour dormir" : "", 0);
+  };
   window.zjRangee = () => {
-    const x = xmBouton(),
+    const x = detente(),
       c = ctBouton(!!x),
-      z = window.zjBouton ? zjBouton() : zjCadre("Chez Zeni", VIDE, "Chez Zeni", 0);
+      z = window.zjBouton ? zjBouton() : zjCadre("Chez Zeni", "", "Chez Zeni", 0);
     return `<div class="zjr${c && x ? " trois" : c || x ? "" : " seul"}">${c}${x}${z}</div>`;
   };
   /* Met la rangée affichée à jour, morceau par morceau : une image qui n'a pas changé n'est pas rechargée. */

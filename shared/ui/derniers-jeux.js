@@ -11,11 +11,11 @@ function rjList() {
     e = t && !t.daily && t.g && "melange" !== t.g ? [{ g: t.g, lv: t.lv | 0, done: t.done ? 1 : 0 }] : [];
     st.set("rj", e);
   }
-  return e.filter((t) => t && ALL.some((a) => a.id === t.g));
+  return e.filter((t) => t && "medit" !== t.g && ALL.some((a) => a.id === t.g)); // Détente n’est pas un jeu
 }
 function rjAdd(g, lv, done) {
   try {
-    if (!g || "melange" === g || !ALL.some((a) => a.id === g)) return;
+    if (!g || "melange" === g || "medit" === g || !ALL.some((a) => a.id === g)) return;
     const e = rjList(),
       o = e.find((t) => t.g === g) || { g },
       n = { g };
@@ -115,7 +115,7 @@ function recentCards() {
   if ("m" === o)
     pn = mp.length
       ? `<div class="mpl rjmp">${mp.map((t) => `<button data-a="mpGo" data-v="${t.g}"><i>${t.ic}</i><span><b>${E(t.n)}</b><small>${E(t.w)}</small></span><em class="${t.me ? "" : "w"}">${t.me ? "À toi" : "En attente"}</em></button>`).join("")}</div>`
-      : vide("Aucune partie avec tes amis en ce moment. Lance une partie de Motuiles, d’Échecs ou de HoHo pour la retrouver ici.");
+      : vide("Tes parties entre amis t’attendront ici.");
   else if ("f" === o) {
     /* favoris déjà enregistrés compris, même une catégorie ; le dernier ajouté d'abord */
     const F = favs()
@@ -124,13 +124,15 @@ function recentCards() {
       R = rjList();
     pn = F.length
       ? `<div class="rjs" role="list">${F.map((g, i) => rjVig(R.find((t) => t.g === g) || { g }, i)).join("")}</div>`
-      : vide("Touche l’étoile d’un jeu pour le retrouver ici.");
+      : vide("Appuie longtemps sur un jeu pour le retrouver ici.");
   } else
     pn = L.length
       ? `<div class="rjs" role="list">${L.map((t, i) => rjVig(t, i, !i)).join("")}</div>`
       : vide("Choisis un jeu : il t’attendra ici la prochaine fois.");
   const tab = (v, h) => `<button class="rjtb" role="tab" id="rjtb-${v}" aria-selected="${v === o}" aria-controls="rjpn" data-a="rjTab" data-v="${v}">${h}</button>`;
-  return `<section class="rjsec"><div class="rjtabs" role="tablist" aria-label="Tes jeux">${tab("r", "Derniers jeux")}${tab("f", "Favoris")}${tab("m", `En cours${me ? ` <b>${me}</b>` : ""}`)}</div><div id="rjpn" role="tabpanel" aria-labelledby="rjtb-${o}">${pn}</div></section>`;
+  /* les trois onglets vides : la section se resserre (nouveau joueur) ; dès qu'un seul est plein, la hauteur reste la même partout */
+  const rien = !L.length && !mp.length && !favs().some((g) => PJ.jeu(g) && !gHid(g));
+  return `<section class="rjsec${rien ? " rien" : ""}"><div class="rjtabs" role="tablist" aria-label="Tes jeux">${tab("r", "Derniers jeux")}${tab("f", "Favoris")}${tab("m", `En cours${me ? ` <b>${me}</b>` : ""}`)}</div><div id="rjpn" role="tabpanel" aria-labelledby="rjtb-${o}">${pn}</div></section>`;
 }
 /* l'onglet choisi reste le même jusqu'à la fermeture de l'app */
 let rjTab = "r",
@@ -141,7 +143,10 @@ function rjRefaire() {
     c = s && s.querySelector(".rjs"),
     x = c ? c.scrollLeft : 0;
   if (!s) return;
+  /* premier favori mis depuis un onglet encore vide : on ne s'agrandit pas sous le doigt, ce sera au prochain passage */
+  const t = s.classList.contains("rien") && s.querySelector("#rjtb-" + rjTab + '[aria-selected="true"]');
   s.outerHTML = recentCards();
+  t && $("#app #rjpn .rjmp0") && $("#app .rjsec").classList.add("rien");
   const n = $("#app .rjs");
   n && x && (n.scrollLeft = x);
 }

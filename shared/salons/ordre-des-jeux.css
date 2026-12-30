@@ -1,0 +1,261 @@
+/* Bouton « Ranger » de la page Jeux et sa page « Range tes jeux » (ordre-des-jeux.js). --i et --n : l'image et la couleur de chaque fiche (page-jeux.js). */
+body:not(#zz):not(#zy):not(#zx) .rgb {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  min-width: 0;
+  min-height: 0;
+  margin: 0 0 3px;
+  padding: 8px 13px 9px;
+  border: 2px solid #3a1f10;
+  border-radius: 14px;
+  background: linear-gradient(#ffe0a3, #f6b65a);
+  box-shadow: 0 3px 0 #a5652a;
+  color: #3a1f10;
+  font: 800 14px/18px "Nunito Sans", system-ui, sans-serif;
+  letter-spacing: 0;
+  text-shadow: none;
+  cursor: pointer;
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+}
+/* zone à toucher plus grande que le dessin */
+.rgb::after {
+  content: "";
+  position: absolute;
+  inset: -7px -6px -8px;
+}
+body:not(#zz):not(#zy):not(#zx) .rgb:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #a5652a;
+}
+.rgb svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#app .rgseul {
+  display: flex;
+  justify-content: flex-end;
+  margin: 18px 0;
+}
+.rgouv {
+  overflow: hidden;
+}
+body:not(#zz) .rgj.sfr {
+  --hs: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
+  --bs: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(var(--hs) + 12px) 0 0;
+  background: linear-gradient(#14243f, #211f4b);
+  color: #fff3e0;
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.rgp {
+  flex: none;
+  box-sizing: border-box;
+  width: calc(100% - 28px);
+  max-width: 860px;
+  margin-bottom: 11px;
+  padding: 11px 13px 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 2px solid #3a1f10;
+  border-radius: 20px;
+  background: linear-gradient(#22357a, #2f64a2);
+  box-shadow:
+    0 5px 0 #c49a62,
+    0 5px 0 2px #3a1f10,
+    0 10px 16px rgba(0, 0, 0, 0.3);
+}
+.rgp > span {
+  flex: 1;
+  min-width: 0;
+}
+.rgp b {
+  display: block;
+  margin-bottom: 3px;
+  font: 700 20px/1.1 Fraunces, Georgia, serif;
+}
+.rgp small {
+  display: block;
+  font: 600 13px/1.35 "Nunito Sans", system-ui, sans-serif;
+  color: #e3ecfa;
+}
+body:not(#zz):not(#zy):not(#zx) .rgp .rgb {
+  padding: 10px 15px 11px;
+  font-size: 15px;
+}
+.rgl {
+  flex: 1;
+  min-height: 0;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 888px;
+  padding: 0 14px 16px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+.rgl h3 {
+  margin: 14px 2px 10px;
+  font: 700 17px/1.2 Fraunces, Georgia, serif;
+  color: #fff3e0;
+}
+.rgg {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 13px 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rgg + h3 {
+  margin-top: 22px;
+}
+.rgc {
+  position: relative;
+  box-sizing: border-box;
+  height: 100px;
+  list-style: none;
+  border: 2px solid #20142c;
+  border-radius: 17px;
+  background: var(--i) 0 0 / 100% auto no-repeat, var(--n, var(--b));
+  box-shadow: 0 4px 0 rgba(10, 8, 26, 0.55);
+  touch-action: pan-y;
+  cursor: grab;
+  -webkit-touch-callout: none;
+}
+.rgc.pile {
+  box-shadow:
+    0 -5px 0 -1px var(--a),
+    0 -5px 0 0.6px #20142c,
+    0 4px 0 rgba(10, 8, 26, 0.55);
+}
+.rgc:focus-visible {
+  outline: 3px solid #ffd86b;
+  outline-offset: 2px;
+}
+.rgc b {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 6px 4px 7px 9px;
+  border-top: 1.5px solid #20142c;
+  border-radius: 0 0 14px 14px;
+  background: var(--n, var(--b));
+  font: 700 13.5px/15px Fraunces, Georgia, serif;
+  color: #fff;
+}
+[data-id="canal"]:not(.pile) b {
+  font-size: 12px;
+}
+body:not(#zz):not(#zy):not(#zx) .rgo {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 40px;
+  height: 40px;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.rgo svg {
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  padding: 5px;
+  border-radius: 50%;
+  background: rgba(20, 14, 40, 0.66);
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* caché : la carte s'éteint, l'œil barré reste bien visible */
+.rgc.off {
+  background-blend-mode: luminosity;
+  background-color: #2b2a45;
+  border-color: #17142a;
+}
+.rgc.off::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  background: rgba(24, 22, 48, 0.62);
+}
+.rgc.off b {
+  background: #2b2a45;
+  color: #b9b8d2;
+}
+.rgc.trou {
+  border: 2px dashed rgba(255, 216, 107, 0.75);
+  background: rgba(255, 216, 107, 0.08);
+  box-shadow: none;
+}
+.rgc.trou::before,
+.rgc.trou > * {
+  visibility: hidden;
+}
+.rgc.leve {
+  position: fixed;
+  z-index: 5;
+  margin: 0;
+  rotate: -3deg;
+  scale: 1.08;
+  pointer-events: none;
+  box-shadow:
+    0 0 0 2.5px #ffd86b,
+    0 18px 26px rgba(0, 0, 0, 0.55);
+  transition:
+    rotate 0.15s,
+    scale 0.15s;
+}
+.rgc.leve.pose {
+  rotate: 0deg;
+  scale: 1;
+}
+body.calm .rgc.leve {
+  rotate: 0deg;
+  transition: none;
+}
+body:not(#zz):not(#zy):not(#zx) .rgr {
+  flex: none;
+  width: auto;
+  margin: 0;
+  padding: 13px 20px calc(var(--bs) + 15px);
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: #fff3e0;
+  font: 700 14px/18px "Nunito Sans", system-ui, sans-serif;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+@media (min-width: 700px) {
+  .rgg {
+    grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+  }
+}

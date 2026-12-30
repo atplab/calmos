@@ -172,8 +172,7 @@ Object.assign(LANGUES.en.mots, {
   "Tes jeux": "Your games",
   "Tes derniers jeux": "Your recent games",
   "En cours": "In progress",
-  "Aucune partie avec tes amis en ce moment. Lance une partie de Motuiles, d’Échecs ou de HoHo pour la retrouver ici.":
-    "No games with your friends right now. Start a game of Motuiles, Chess or HoHo to find it here.",
+  "Tes parties entre amis t’attendront ici.": "Your games with friends will wait here.",
   "Niv.": "Lv.",
   "Niv. {n}": "Lv. {n}",
   "Niv.{n}": "Lv.{n}",

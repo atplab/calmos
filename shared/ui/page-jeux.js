@@ -64,7 +64,7 @@ const PJ = (() => {
     '<svg viewBox="0 0 88 27"><path d="M0 1.2Q9 1.2 9 9V15Q9 25 19 25H69Q79 25 79 15V9Q79 1.2 88 1.2V-3H0Z" fill="var(--c1)"/><path d="M0 .8Q9 .8 9 9V15Q9 25 19 25H69Q79 25 79 15V9Q79 .8 88 .8" fill="none" stroke="var(--f)" stroke-width="1.6"/><path d="M10.5 16Q11 26.500 19 26.500H69Q77.500 26.500 78.500 17" fill="none" stroke="#fff" stroke-width="1.2" opacity=".28"/></svg>';
   const pileDe = (id, g) => {
     const n = jeux(id).length;
-    return `<span class="fjp" style="--c1:${mel(g.a, "#ffffff", 0.86)};--c2:${mel(g.a, g.b, 0.6)};--f:${mel(g.b, "#160c1c", 0.6)}" aria-hidden="true"><i></i><i></i><em>${ENCOCHE}<b>${n} ${n > 1 ? "jeux" : "jeu"}</b></em></span>`;
+    return `<span class="fjp" style="--c1:${mel(g.a, "#ffffff", 0.86)};--c2:${mel(g.a, g.b, 0.6)};--f:${mel(g.b, "#160c1c", 0.6)}" aria-hidden="true"><i></i><i></i><em data-n="${n}">${ENCOCHE}<b>${n} ${n > 1 ? "jeux" : "jeu"}</b></em></span>`;
   };
   /* une tuile : o.cat = catégorie (montre ses jeux en petit, s'ouvre sur place), sinon un jeu. o.seul = seule sur sa rangée
      de 2 (téléphone : classe seul) ou de 4 (tablette : seul4), elle prend toute la largeur. F = favoris, N = nouveautés */
@@ -83,13 +83,22 @@ const PJ = (() => {
   };
   /* jeux d'une catégorie, sans ceux que le joueur a masqués */
   const jeux = (c) => (CATS[c].L() || []).filter((x) => "navale" === x || !gHid(x));
-  const titre = (t, n) => `<h2 class="s gcs"><span>${t}</span><small>${n}</small></h2>`;
+  /* a sa propre carte sur la page : ni rangé dans une catégorie, ni Détente (« medit »), qui est dans la rangée du haut */
+  const surPage = (id) => "medit" !== id && (!cat(id) || "canal" === id);
+  const RANGER = '<button class="rgb" data-a="gOrd" aria-label="Ranger mes jeux"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 19V5M4.5 8.500L8 5l3.500 3.500M16 5v14M12.500 15.500L16 19l3.500-3.500"/></svg>Ranger</button>';
+  const titre = (t, n, r) => `<h2 class="s gcs"><span>${t}</span><small>${n}</small>${r ? `<span class="gcb">${2 === r ? "" : RANGER}${VUE()}</span>` : ""}</h2>`;
+  /* affichage choisi par le joueur (affichages-jeux.js) : g1 (l'actuel, par défaut), g3, t3, p2, p1 ou az ; la visite du début garde g1 */
+  const affichage = () => {
+    const v = st.get("pj:vue", "g1");
+    return !document.getElementById("db") && ["g3", "t3", "p2", "p1", "az"].includes(v) ? v : "g1";
+  };
+  const VUE = () => (window.AFFICHAGES ? AFFICHAGES.bouton(affichage()) : "");
   /* ids : catégories visibles, dans l'ordre choisi ; leurs jeux arrivent dans placer() */
   const categories = (ids) => {
     const N = sxOn() ? [] : gFresh(),
       n = ids.length,
       seul = (n % 2 === 1 ? " seul" : "") + (n % 4 === 1 ? " seul4" : ""); // la dernière
-    return n ? `${titre("Catégories", n)}<div class="grid gcat">${ids.map((id, i) => tuile(id, [], N, { cat: 1, i, seul: i === n - 1 && seul })).join("")}</div>` : "";
+    return n ? `${titre("Catégories", n, 1)}<div class="grid gcat v-${affichage()}">${ids.map((id, i) => tuile(id, [], N, { cat: 1, i, seul: i === n - 1 && seul })).join("")}</div>` : "";
   };
   /* catégorie nouvelle : « Nouveau » s'en va la première fois qu'on l'ouvre, comme pour un jeu */
   const vue = (id) => {
@@ -98,10 +107,23 @@ const PJ = (() => {
     const b = $(`#app .gcat .tile[data-v="${id}"] ~ .gnwb`);
     b && b.remove();
   };
-  const autres = (ids) => {
+  const autres = (ids, seuls) => {
     const F = favs(),
       N = sxOn() ? [] : gFresh();
-    return ids.length ? `${titre("Autres jeux", ids.length)}<div class="grid gaut">${ids.map((id, i) => tuile(id, F, N, { i })).join("")}</div>` : "";
+    return ids.length ? `${titre("Autres jeux", ids.length, seuls)}<div class="grid gaut v-${affichage()}">${ids.map((id, i) => tuile(id, F, N, { i })).join("")}</div>` : "";
+  };
+  /* De A à Z : tous les jeux à plat, sans catégories ; ceux d'une catégorie cachée restent cachés avec elle */
+  const deAaZ = (ids) => {
+    const F = favs(),
+      N = sxOn() ? [] : gFresh(),
+      dit = (id) => (window.LangueTrad && LangueTrad(nom(id))) || nom(id),
+      L = [...new Set(ids.flatMap((id) => (CATS[id] ? jeux(id) : [id])))].filter((id) => jeu(id)).sort((x, y) => dit(x).localeCompare(dit(y), "fr", { numeric: !0 }));
+    return `${titre("De A à Z", L.length, 2)}<div class="grid gaut v-az">${L.map((id, i) => tuile(id, F, N, { i })).join("")}</div>`;
+  };
+  const corps = (a) => {
+    if ("az" === affichage()) return deAaZ(a);
+    const c = a.filter((g) => CATS[g]);
+    return categories(c) + autres(a.filter((g) => !CATS[g]), !c.length) + (a.length ? "" : `<div class="rgseul">${RANGER}</div>`);
   };
   /* nombre de tuiles par rangée : 2 sur un téléphone, 4 sur une tablette */
   const colonnes = (g) => {
@@ -113,7 +135,7 @@ const PJ = (() => {
     const T = [...G.querySelectorAll('.tile[data-a="pjCat"]')],
       i = T.findIndex((t) => t.dataset.v === id),
       c = colonnes(G);
-    return { T, i, r: i === T.length - 1 && i % c === 0 ? (c - 1) / 2 : i % c, c, fin: i < 0 ? null : T[Math.min(T.length, (Math.floor(i / c) + 1) * c) - 1].parentNode };
+    return { T, i, r: "g1" === affichage() && i === T.length - 1 && i % c === 0 ? (c - 1) / 2 : i % c, c, fin: i < 0 ? null : T[Math.min(T.length, (Math.floor(i / c) + 1) * c) - 1].parentNode };
   };
   /* .cadre coupe ce qui dépasse, .fond porte la couleur et les jeux : les deux glissent, rien n'est redessiné (PJ.ouvrir) */
   const panneau = (id, r, c) => {
@@ -377,7 +399,7 @@ const PJ = (() => {
       `<svg class="rj-sc" viewBox="0 0 96 112" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="96" height="112" fill="${mel(g.a, g.b, 0.35)}"/><path d="M0 74q24-14 48 0t48 0v38H0z" fill="${g.b}"/>${gHero(id)}</svg>`
     );
   };
-  return { CATS, jeu, nom, cat, estCat, mel, verrou, etoile, tuile, categories, autres, colonnes, placer, preparer, ouvrir, calme, scene, CADENAS, ouv: "", entree: "", y: 0, pt: 0 };
+  return { CATS, RANGER, affichage, corps, fiche, place: surPage, jeu, nom, cat, estCat, mel, verrou, etoile, tuile, categories, autres, colonnes, placer, preparer, ouvrir, calme, scene, CADENAS, ouv: "", entree: "", y: 0, pt: 0 };
 })();
 document.addEventListener(
   "pointerdown",

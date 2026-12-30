@@ -1118,14 +1118,14 @@ const qzFr = (e) =>
     .replace(/ ([?!:;»])/g, " $1")
     .replace(/« /g, "« ");
 /* Sélection jouée, choisie dans le salon du quiz (games/quiz/salon.js) : « tout », « f:<famille> » ou « s:<sujet> » */
-/* sujets du temps des Fêtes : visibles seulement en décembre et jusqu’au 8 janvier (xmasOn) */
+/* sujets du temps des Fêtes : visibles seulement en décembre et jusqu’au 8 janvier (fetesOn) */
 const QZSAISON = ["noel", "nouvelan"];
 const QZSUJ = QZFAM.flatMap((f) => f[3].map((s) => s[0]));
 const qzSelOk = (c) =>
   typeof c === "string" &&
   (c === "tout" ||
-    (c.startsWith("f:") && QZFAM.some((f) => f[0] === c.slice(2)) && (c !== "f:fetes" || xmasOn())) ||
-    (c.startsWith("s:") && QZSUJ.includes(c.slice(2)) && (!QZSAISON.includes(c.slice(2)) || xmasOn())));
+    (c.startsWith("f:") && QZFAM.some((f) => f[0] === c.slice(2)) && (c !== "f:fetes" || fetesOn())) ||
+    (c.startsWith("s:") && QZSUJ.includes(c.slice(2)) && (!QZSAISON.includes(c.slice(2)) || fetesOn())));
 /* anciennes catégories (v1999) → nouvelles sélections */
 const QZOLD = { drapeaux: "f:drapeaux", geo: "s:geo", sci: "f:sciences", ocean: "f:nature", hist: "s:hist", arts: "f:culture", sport: "f:sport", cuis: "s:cuis", mots: "s:mots", inv: "s:inv", noel: "s:noel" };
 const qzCat = () => {
@@ -1137,7 +1137,7 @@ const qzCat = () => {
    sujet d’une question : « q12 » = QZ[12], « x3 » = QZX[3] (fêtes), « d45 » = QZD[45] (drapeaux) */
 const qzSujet = (id) => (id[0] === "q" ? QZK[+id.slice(1)] : id[0] === "d" ? QZDK[+id.slice(1)] : id[0] === "n" ? (QZN[+id.slice(1)] || [])[0] : "noel");
 const qzIds = (c) => {
-  const all = [...QZ.map((_, i) => "q" + i), ...QZN.map((_, i) => "n" + i).filter((id) => QZN[+id.slice(1)] && (xmasOn() || !QZSAISON.includes(qzSujet(id)))), ...QZD.map((_, i) => "d" + i), ...(xmasOn() ? QZX.map((_, i) => "x" + i) : [])];
+  const all = [...QZ.map((_, i) => "q" + i), ...QZN.map((_, i) => "n" + i).filter((id) => QZN[+id.slice(1)] && (fetesOn() || !QZSAISON.includes(qzSujet(id)))), ...QZD.map((_, i) => "d" + i), ...(fetesOn() ? QZX.map((_, i) => "x" + i) : [])];
   if (c === "tout") return all;
   if (c.startsWith("s:")) return all.filter((id) => qzSujet(id) === c.slice(2));
   const f = QZFAM.find((f) => f[0] === c.slice(2)),

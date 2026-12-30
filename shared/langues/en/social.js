@@ -42,7 +42,7 @@ Object.assign(LANGUES.en.mots, {
   "Les niveaux ont-ils une fin ?": "Do the levels ever end?",
   "Pas pour tous ! La Roue des mots, l’Anagramme, les Mots cachés, les Mots croisés, les Phrases mystères et Relie les points créent de nouveaux niveaux à l’infini.": "Not all of them! Word Wheel, Anagram, Word Search, Crosswords, Mystery Phrases and Connect the Dots create new levels endlessly.",
   "Comment ranger mes jeux ?": "How do I organize my games?",
-  "Touche l’étoile d’un jeu pour l’ajouter à tes favoris. Tu peux aussi cacher un jeu qui ne t’intéresse pas, avec le bouton prévu sur sa vignette. Dans l’onglet Jeux, la barre des sections t’amène directement à une catégorie.": "Tap a game’s star to add it to your favorites. You can also hide a game you’re not interested in, with the button on its tile. In the Games tab, the section bar takes you straight to a category.",
+  "Touche l’étoile d’un jeu pour l’ajouter à tes favoris. Dans l’onglet Jeux, touche Ranger : maintiens une carte et glisse-la où tu veux, ou touche son œil pour la cacher.": "Tap a game’s star to add it to your favorites. In the Games tab, tap Arrange: hold a card and drag it wherever you like, or tap its eye to hide it.",
   "Comment jouer à Motuiles contre l’IA ?": "How do I play Motuiles against the AI?",
   "Ouvre Motuiles, choisis le mode Normal et touche Jouer. Bats l’IA pour passer au niveau suivant : elle devient plus forte à chaque niveau. Les jumelles te montrent le meilleur mot que tu aurais pu jouer au coup précédent.": "Open Motuiles, choose Normal mode and tap Play. Beat the AI to move to the next level: it gets stronger each level. The binoculars show you the best word you could have played on the previous turn.",
   
