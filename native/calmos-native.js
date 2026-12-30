@@ -17,7 +17,7 @@
     AP.addListener('backButton', function () {
       var ok = false;
       try { ok = !!(window.__calmosBack && window.__calmosBack()); } catch (e) {}
-      if (!ok && AP.exitApp) AP.exitApp();
+      if (!ok && AP.exitApp) setTimeout(() => AP.exitApp(), window.sonFin ? sonFin() : 0);
     });
   }
 

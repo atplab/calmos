@@ -49,6 +49,29 @@ function acFree() {
           "suspended" === AC.state ? AC.resume().then(apply, apply) : apply());
     } catch (e) {}
   }));
+/* La page se ferme (artifact, rechargement, bouton retour d'Android) : le son s'éteint avant, au lieu d'être coupé net.
+   Rend le temps, en ms, avant que le silence soit vraiment sorti du haut-parleur (0 : rien ne jouait). */
+window.sonFin = () => {
+  try {
+    if (!AC || document.hidden || !prefs().vol || ("running" !== AM.state && "running" !== AC.state)) return 0;
+    for (const [g, c] of [
+      [mg, AC],
+      [mgm, AM],
+    ])
+      (g.gain.cancelScheduledValues(c.currentTime), g.gain.setTargetAtTime(0, c.currentTime, 0.008));
+    return 2000 * SONLAT.mus + 50;
+  } catch (e) {
+    return 0;
+  }
+};
+/* posé après le chargement : il passe en dernier, une fois la progression envoyée. Une page qui se ferme n'attend aucune minuterie : on patiente sur place. */
+addEventListener("load", () => {
+  addEventListener("pagehide", () => {
+    const f = performance.now() + sonFin();
+    while (performance.now() < f);
+  });
+  addEventListener("pageshow", (e) => e.persisted && AC && apply());
+});
 const stMus = (k) => (on) => {
   if ("object" != typeof prMu) return;
   if (on) return ((prMu.nk = k), (prMu.__pl = 1), prMu.set(!0));
