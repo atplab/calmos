@@ -121892,7 +121892,7 @@ function netUI() {
   ));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2224 · gs1477";
+const APPV = "v2225 · gs1478";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -293883,6 +293883,18 @@ try {
   right: 7%;
   font-size: 7.3cqw;
 }
+/* « Vérifier mon achat » et « Voir mon chemin », plus longs que « Prendre la clé », tiennent entre les deux rouleaux ; sur deux lignes
+   si le téléphone grossit les textes */
+.clz-kb:is(.att, [data-c="chemin"]) .clz-et.e322 b {
+  left: 35%;
+  right: 9%;
+  font-size: 6.4cqw;
+  white-space: normal;
+  text-wrap: balance;
+}
+.clz-kb.att .clz-et.e322 b {
+  font-size: 5.8cqw;
+}
 .clz-et.e296 b {
   left: 35.5%;
   right: 6%;
@@ -294474,7 +294486,8 @@ try {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   overflow: hidden auto;
-  /* jamais sous la barre d'état ni sous les boutons du téléphone */
+  /* jamais sous la barre d'état ni sous les boutons du téléphone ; --cla = ce que l'anse prend au-dessus du cadenas */
+  --cla: 61px;
   --clh: calc(8px + max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px)));
   --clb: calc(8px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)));
   padding: var(--clh) 12px var(--clb);
@@ -294510,89 +294523,87 @@ try {
   background: linear-gradient(100deg, #ffdf7d, #ffc93c 45%, #f3ae26);
   box-shadow: inset 0 3px 0 #fff3c4, inset 0 -7px 0 #d78e1c;
   color: #4a2a02;
+  /* écran trop petit : le contenu défile dans le cadenas, et l'anse ne passe jamais sous la barre d'état */
+  max-height: calc(100vh - var(--clh) - var(--clb) - var(--cla));
+  max-height: calc(100dvh - var(--clh) - var(--clb) - var(--cla));
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
 }
+.clz-cd::-webkit-scrollbar {
+  display: none;
+}
+/* la scène prend la hauteur qui reste (--sn, caler() dans cle-de-zeni.js). --u = 1 px quand elle fait 341 × 160 : les dessins
+   gardent leurs proportions à toutes les tailles ; leurs pieds sont en % de la hauteur */
 .clz-sn {
   position: relative;
-  height: 196px;
+  height: var(--sn, 196px);
   border: 3px solid #7a4d08;
   border-radius: 34px 38px 14px 14px / 32px 36px 12px 12px;
   overflow: hidden;
   background-size: cover;
-  background-position: 42% 70%;
+  background-position: 42% 50%;
+  container-type: size;
 }
 .clz-sn > * {
+  --u: 1px;
   position: absolute;
 }
+@supports (width: 1cqh) {
+  .clz-sn > * {
+    --u: min(100cqw / 341, 100cqh / 160);
+  }
+}
 .clz-sn img {
+  left: calc(var(--x) * 1%);
+  bottom: calc(var(--y) * 1%);
   object-fit: contain;
+  object-position: 50% 100%;
+  translate: -50% 0;
+}
+.clz-sn .d {
+  width: calc(var(--w) * var(--u) * var(--k, 1));
+  height: calc(var(--h) * var(--u) * var(--k, 1));
 }
 .clz-sn .z {
+  width: calc(88 * var(--s) * var(--u));
+  height: calc(76 * var(--s) * var(--u));
   filter: drop-shadow(0 3px 3px #04203666);
 }
-.clz-sn .t {
-  left: 21%;
-  bottom: 36px;
-  width: 58%;
-  height: 150px;
-}
-.clz-sn :is(.l1, .l2) {
-  left: -3%;
-  top: -14px;
-  width: 42%;
-  height: 78px;
-}
-.clz-sn .l2 {
-  left: 61%;
+.clz-sn .m {
+  --x: 50;
+  --y: 0;
+  --s: 1.62;
 }
 .clz-sn .po {
-  left: 0;
-  bottom: 92px;
-  width: 31%;
-  height: 20px;
+  left: -3%;
+  bottom: calc(33% - 10 * var(--u));
+  width: 45%;
+  height: calc(17 * var(--u));
   border-radius: 50%;
   background: linear-gradient(#ffe9a3, #ffd04d);
-  box-shadow: 0 6px 0 #c68a1e, 0 11px 9px #04203655;
+  box-shadow:
+    0 6px 0 #c68a1e,
+    0 11px 9px #04203655;
 }
 .clz-sn .po.dr {
-  left: 69%;
+  left: 58%;
+}
+.clz-sn .po.mi {
+  left: 32%;
+  bottom: calc(40% - 9 * var(--u));
+  width: 36%;
+}
+.clz-sn .g {
+  display: none;
 }
 .clz-sn .so {
   left: -6%;
   right: -6%;
-  bottom: -62px;
-  height: 112px;
+  bottom: calc(-52 * var(--u));
+  height: calc(92 * var(--u));
   border-radius: 50%;
   background: linear-gradient(#a6efe9, #3f9fb0);
-}
-.clz-sn .a {
-  left: 2%;
-  bottom: 103px;
-  width: 27%;
-  height: 86px;
-}
-.clz-sn .b {
-  left: 71%;
-  bottom: 103px;
-  width: 27%;
-  height: 86px;
-}
-.clz-sn .c {
-  left: 0;
-  bottom: 3px;
-  width: 31%;
-  height: 94px;
-}
-.clz-sn .d {
-  left: 69%;
-  bottom: 3px;
-  width: 31%;
-  height: 94px;
-}
-.clz-sn .m {
-  left: 25%;
-  bottom: 2px;
-  width: 54%;
-  height: 158px;
 }
 .clz-cd h2 {
   margin: 7px 0 1px;
@@ -294765,6 +294776,13 @@ try {
 /* « En savoir plus » : mode d'emploi à la place du prix */
 .clz-vo.sav .clz-cd > :is(.clz-sn, .clz-tx) {
   display: none;
+}
+.clz-vo.sav {
+  --cla: 42px;
+}
+/* clé à lui : l'anse s'ouvre et monte, elle garde sa place sous la barre d'état */
+.clz-vo.ouv {
+  --clh: calc(40px + max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px)));
 }
 .clz-vo.sav .clz-an {
   width: 112px;
@@ -295447,8 +295465,11 @@ try {
 }
 /* tablette couchée ou téléphone de côté : la scène à gauche, le reste à droite */
 @media (max-height: 700px) and (min-width: 700px) {
+  .clz-vo {
+    --cla: 47px;
+  }
   .clz-fe {
-    width: min(760px, 100%);
+    width: min(860px, 100%);
   }
   .clz-an {
     width: 124px;
@@ -295460,7 +295481,7 @@ try {
     grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
     gap: 16px;
     align-items: center;
-    padding: 12px 18px 14px 12px;
+    padding: 9px 18px 11px 12px;
   }
   .clz-sv {
     grid-column: 1 / -1;
@@ -295486,8 +295507,18 @@ try {
     font-size: 13px;
   }
   .clz-cd .clz-kb {
-    width: 80%;
+    width: 68%;
     margin-inline: auto !important;
+  }
+  .clz-cd h2 {
+    margin-top: 0;
+  }
+  .clz-br {
+    margin-top: 2px !important;
+    padding-top: 12px !important;
+  }
+  .clz-ba {
+    margin: 3px 0 0;
   }
   .clz-sn {
     align-self: stretch;
@@ -295495,21 +295526,11 @@ try {
     min-height: 250px;
     border-radius: 34px 14px 14px 40px / 32px 12px 12px 42px;
   }
-  .clz-sn .t {
-    bottom: 80px;
-    height: 46%;
+  .clz-sn .d {
+    --k: 1.4;
   }
-  .clz-sn .m {
-    left: 18%;
-    bottom: 6px;
-    width: 66%;
-    height: 190px;
-  }
-  .clz-sn .po {
-    bottom: 128px;
-  }
-  .clz-sn :is(.a, .b) {
-    bottom: 139px;
+  .clz-sn .g {
+    display: block;
   }
   /* carte d'un palier : gratuit à gauche, avec la clé à droite */
   .clz-nv .clz-cn {
@@ -295541,66 +295562,38 @@ try {
     grid-column: 1 / -1;
   }
 }
-@media (max-height: 740px) and (max-width: 699px) {
-  .clz-sn {
-    height: 150px;
-    background-position: 42% 80%;
+/* téléphones : la petite anse de « En savoir plus » partout, et des espaces plus serrés (demandé le 30 déc. 2026 : la fenêtre
+   dépassait l'écran du S25) ; les textes gardent leur taille */
+@media (max-width: 699px) {
+  .clz-vo {
+    --cla: 42px;
   }
-  .clz-sn .t {
-    bottom: 30px;
-    height: 112px;
-  }
-  .clz-sn .m {
-    height: 132px;
-  }
-  .clz-sn .po {
-    bottom: 66px;
-  }
-  .clz-sn :is(.a, .b) {
-    bottom: 76px;
-    height: 66px;
-  }
-  .clz-sn :is(.c, .d) {
-    height: 68px;
-  }
-  .clz-an {
-    width: 124px;
-    height: 60px;
-    margin-bottom: -13px;
-  }
-}
-/* téléphones moins hauts (S22…) : le cadenas tient en entier au-dessus des boutons */
-@media (max-height: 820px) and (max-width: 699px) {
   .clz-vo .clz-an {
     width: 112px;
     height: 54px;
     margin-bottom: -12px;
   }
-  .clz-vo .clz-sn {
-    height: 132px;
-    background-position: 42% 80%;
+}
+@media (max-width: 699px) and (max-height: 900px) {
+  .clz-cd h2 {
+    margin-top: 4px;
   }
-  .clz-vo .clz-sn .t {
-    bottom: 26px;
-    height: 100px;
+  .clz-br {
+    margin-top: 3px !important;
+    padding-top: 13px !important;
   }
-  .clz-vo .clz-sn .m {
-    height: 118px;
+  .clz-plu {
+    margin-top: 7px;
   }
-  .clz-vo .clz-sn .po {
-    bottom: 56px;
-    height: 15px;
+  .clz-ra2 {
+    margin-top: 8px;
   }
-  .clz-vo .clz-sn .so {
-    bottom: -72px;
+  .clz-ba {
+    margin: 4px 0 2px;
   }
-  .clz-vo .clz-sn :is(.a, .b) {
-    bottom: 64px;
-    height: 60px;
-  }
-  .clz-vo .clz-sn :is(.c, .d) {
-    height: 56px;
-  }
+}
+/* téléphones moins hauts (S22…) : le cadenas tient en entier au-dessus des boutons */
+@media (max-height: 820px) and (max-width: 699px) {
   .clz-vo .clz-cd h2 {
     margin-top: 3px;
     font-size: 24px;
@@ -295645,6 +295638,12 @@ try {
     margin-top: 3px;
     font-size: 13px;
     line-height: 1.2;
+  }
+}
+@media (max-width: 340px) {
+  .clz-vo .clz-ra2 {
+    padding-inline: 9px;
+    font-size: 13px;
   }
 }
 .clm :is(.clz, .clz-fe, .clz-cn),
@@ -297482,12 +297481,32 @@ const CLEZ = (() => {
     const e = '<svg class="clz-soc" viewBox="0 0 140 146" aria-hidden="true"><path d="m70 40 9 18.5 20.5 3-15 14.5 3.7 20.5L70 86.8 51.8 96.5 55.5 76l-15-14.5 20.5-3z" fill="#ffd04d" stroke="#7a4d08" stroke-width="5" stroke-linejoin="round"/></svg>';
     return `<div class="clz-plu"><span>${D.soc}${e}${D.clo}</span><p><b>${T("Et bien plus à venir !")}</b>${T("Ta clé ouvrira aussi les prochains décors, tenues et surprises de Zeni.")}</p></div>`;
   };
+  /* les 20 tenues de la clé sur neuf Zenis, devant des décors de la clé (demandé le 30 déc. 2026 : « plus montrer des tenues
+     […] avec un peu plus de décors derrière »). x = milieu en %, y = pied en % de la hauteur, s = taille ; du fond vers l'avant. */
+  const SC_D = [
+      ["cerisier", 10, 30, 104, 116],
+      ["phare", 26.5, 30, 66, 110],
+      ["manege", 50, 40, 112, 100],
+      ["montgolfiere", 76, 48, 62, 84],
+      ["erable", 92, 30, 92, 100],
+      /* scène en hauteur seulement (tablette couchée) */
+      ["balancoire", 19, 71, 66, 72, 1],
+      ["sousmarin", 80, 77, 78, 60, 1],
+    ],
+    SC_Z = [
+      [17, 32, 1, { e: "e_cerisier", d: "corail", b: "jupe" }],
+      [33, 35, 1, { e: "e_6", d: "capenuit" }],
+      [68.5, 35, 1, { c: "c_aurore", a: "diademe" }],
+      [83, 32, 1, { b: "serrure", h: "h_cle" }],
+      [9, 3, 1.08, { e: "e_lumiere", a: "astronaute" }],
+      [25, 1, 1.08, { a: "crete", b: "cuirasse" }],
+      [75, 1, 1.08, { c: "c_arcenciel", a: "ombrelle", b: "abysses" }],
+      [91, 3, 1.08, { a: "pieuvre", b: "veste" }],
+    ];
   function scene() {
-    const d = (L) => src({ k: "d", id: paires()[L - 1][1] }),
-      z = (c, l, vb, pose, cle) => `<img class="z ${c}" alt="" src="${uri("sc:" + c, () => zeni(l, vb, pose, cle))}">`,
-      V = "-32 -66 64 68",
-      v = (id) => ZJ.de(id).v;
-    return `<div class="clz-sn" aria-hidden="true" style="background-image:${fond(1)}"><img class="t" alt="" src="${d(20)}"><img class="l1" alt="" src="${d(24)}"><img class="l2" alt="" src="${d(24)}"><i class="po"></i><i class="po dr"></i><i class="so"></i>${z("a", { c: v("c_aurore"), e: v("e_6") }, V)}${z("b", { c: v("c_arcenciel"), a: v("ombrelle"), b: v("abysses") }, V)}${z("c", { a: v("astronaute") }, V)}${z("d", { c: 7, a: v("crete"), b: v("cuirasse") }, V)}${z("m", { d: v("ailes"), e: v("e_cle") }, "-36 -70 74 72", "ok", 1)}</div>`;
+    const V = "-44 -72 88 76",
+      lk = (o) => Object.fromEntries(Object.entries(o).map(([k, id]) => [k, ZJ.de(id).v]));
+    return `<div class="clz-sn" aria-hidden="true" style="background-image:${fond(3)}"><i class="po mi"></i>${SC_D.map(([id, x, y, w, h, g]) => `<img class="d${g ? " g" : ""}" alt="" style="--x:${x};--y:${y};--w:${w};--h:${h}" src="${src({ k: "d", id })}">`).join("")}<i class="po"></i><i class="po dr"></i><i class="so"></i>${SC_Z.map(([x, y, e, l], i) => `<img class="z" alt="" style="--x:${x};--y:${y};--s:${e}" src="${uri("sc:" + i, () => zeni(lk(l), V))}">`).join("")}<img class="z m" alt="" src="${uri("sc:m", () => zeni(lk({ d: "ailes", e: "e_cle" }), V, "ok", 1))}"></div>`;
   }
   /* { p prix, r prix normal si rabais, cad } ; null = inconnu : Google affiche le prix au moment de payer */
   const prixSite = () => (Date.now() < FIN ? { p: LANCE, r: PRIX, cad: 1 } : { p: PRIX, cad: 1 });
@@ -297509,6 +297528,7 @@ const CLEZ = (() => {
       b = o.querySelector(".clz-kb"),
       l = b.querySelector("[data-l]");
     o.__prix = x;
+    b.classList.toggle("att", !!att);
     l.textContent = T(att ? "Vérifier mon achat" : essai() || ACHATS_OUVERTS ? "Prendre la clé" : "Bientôt");
     if (att) {
       b.querySelector("em").textContent = "";
@@ -297520,6 +297540,23 @@ const CLEZ = (() => {
     o.querySelector(".clz-ra2").hidden = !(x && x.r);
     o.querySelector(".clz-cd small").textContent = petit(x);
   };
+  /* téléphone : le cadenas tient en entier au-dessus des boutons, et la scène du haut prend la place qui reste (112 à 196 px).
+     Refait quand le texte change (prix, langue, polices) ou que l'écran change ; encore trop petit : le contenu défile dans le cadenas. */
+  function caler(o) {
+    const s = o.querySelector(".clz-sn"),
+      t = o.querySelector(".clz-tx"),
+      cale = () => {
+        if (!s.offsetHeight || "grid" === getComputedStyle(s.parentNode).display) return;
+        const c = getComputedStyle(o),
+          reste = s.parentNode.scrollHeight - s.offsetHeight + s.parentNode.offsetHeight - s.parentNode.clientHeight + parseFloat(c.getPropertyValue("--cla"));
+        o.style.setProperty("--sn", Math.max(112, Math.min(196, Math.floor(o.clientHeight - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom) - reste))) + "px");
+      };
+    cale();
+    if (window.ResizeObserver) {
+      const r = new ResizeObserver(cale);
+      (r.observe(o), r.observe(t));
+    }
+  }
   function aller(L, k) {
     fermerPop(1);
     fermerCarte();
@@ -297635,6 +297672,7 @@ const CLEZ = (() => {
       mettrePrix(o, app ? null : prixSite());
       app && prixApp().then((x) => o.isConnected && mettrePrix(o, x), () => {});
     }
+    caler(o);
     /* « En savoir plus » : le cadenas montre son mode d'emploi à la place, le retour ramène au prix */
     const cd = o.querySelector(".clz-cd"),
       plus = (k) => {

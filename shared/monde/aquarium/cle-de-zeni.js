@@ -469,12 +469,32 @@ const CLEZ = (() => {
     const e = '<svg class="clz-soc" viewBox="0 0 140 146" aria-hidden="true"><path d="m70 40 9 18.5 20.5 3-15 14.5 3.7 20.5L70 86.8 51.8 96.5 55.5 76l-15-14.5 20.5-3z" fill="#ffd04d" stroke="#7a4d08" stroke-width="5" stroke-linejoin="round"/></svg>';
     return `<div class="clz-plu"><span>${D.soc}${e}${D.clo}</span><p><b>${T("Et bien plus à venir !")}</b>${T("Ta clé ouvrira aussi les prochains décors, tenues et surprises de Zeni.")}</p></div>`;
   };
+  /* les 20 tenues de la clé sur neuf Zenis, devant des décors de la clé (demandé le 30 déc. 2026 : « plus montrer des tenues
+     […] avec un peu plus de décors derrière »). x = milieu en %, y = pied en % de la hauteur, s = taille ; du fond vers l'avant. */
+  const SC_D = [
+      ["cerisier", 10, 30, 104, 116],
+      ["phare", 26.5, 30, 66, 110],
+      ["manege", 50, 40, 112, 100],
+      ["montgolfiere", 76, 48, 62, 84],
+      ["erable", 92, 30, 92, 100],
+      /* scène en hauteur seulement (tablette couchée) */
+      ["balancoire", 19, 71, 66, 72, 1],
+      ["sousmarin", 80, 77, 78, 60, 1],
+    ],
+    SC_Z = [
+      [17, 32, 1, { e: "e_cerisier", d: "corail", b: "jupe" }],
+      [33, 35, 1, { e: "e_6", d: "capenuit" }],
+      [68.5, 35, 1, { c: "c_aurore", a: "diademe" }],
+      [83, 32, 1, { b: "serrure", h: "h_cle" }],
+      [9, 3, 1.08, { e: "e_lumiere", a: "astronaute" }],
+      [25, 1, 1.08, { a: "crete", b: "cuirasse" }],
+      [75, 1, 1.08, { c: "c_arcenciel", a: "ombrelle", b: "abysses" }],
+      [91, 3, 1.08, { a: "pieuvre", b: "veste" }],
+    ];
   function scene() {
-    const d = (L) => src({ k: "d", id: paires()[L - 1][1] }),
-      z = (c, l, vb, pose, cle) => `<img class="z ${c}" alt="" src="${uri("sc:" + c, () => zeni(l, vb, pose, cle))}">`,
-      V = "-32 -66 64 68",
-      v = (id) => ZJ.de(id).v;
-    return `<div class="clz-sn" aria-hidden="true" style="background-image:${fond(1)}"><img class="t" alt="" src="${d(20)}"><img class="l1" alt="" src="${d(24)}"><img class="l2" alt="" src="${d(24)}"><i class="po"></i><i class="po dr"></i><i class="so"></i>${z("a", { c: v("c_aurore"), e: v("e_6") }, V)}${z("b", { c: v("c_arcenciel"), a: v("ombrelle"), b: v("abysses") }, V)}${z("c", { a: v("astronaute") }, V)}${z("d", { c: 7, a: v("crete"), b: v("cuirasse") }, V)}${z("m", { d: v("ailes"), e: v("e_cle") }, "-36 -70 74 72", "ok", 1)}</div>`;
+    const V = "-44 -72 88 76",
+      lk = (o) => Object.fromEntries(Object.entries(o).map(([k, id]) => [k, ZJ.de(id).v]));
+    return `<div class="clz-sn" aria-hidden="true" style="background-image:${fond(3)}"><i class="po mi"></i>${SC_D.map(([id, x, y, w, h, g]) => `<img class="d${g ? " g" : ""}" alt="" style="--x:${x};--y:${y};--w:${w};--h:${h}" src="${src({ k: "d", id })}">`).join("")}<i class="po"></i><i class="po dr"></i><i class="so"></i>${SC_Z.map(([x, y, e, l], i) => `<img class="z" alt="" style="--x:${x};--y:${y};--s:${e}" src="${uri("sc:" + i, () => zeni(lk(l), V))}">`).join("")}<img class="z m" alt="" src="${uri("sc:m", () => zeni(lk({ d: "ailes", e: "e_cle" }), V, "ok", 1))}"></div>`;
   }
   /* { p prix, r prix normal si rabais, cad } ; null = inconnu : Google affiche le prix au moment de payer */
   const prixSite = () => (Date.now() < FIN ? { p: LANCE, r: PRIX, cad: 1 } : { p: PRIX, cad: 1 });
@@ -496,6 +516,7 @@ const CLEZ = (() => {
       b = o.querySelector(".clz-kb"),
       l = b.querySelector("[data-l]");
     o.__prix = x;
+    b.classList.toggle("att", !!att);
     l.textContent = T(att ? "Vérifier mon achat" : essai() || ACHATS_OUVERTS ? "Prendre la clé" : "Bientôt");
     if (att) {
       b.querySelector("em").textContent = "";
@@ -507,6 +528,23 @@ const CLEZ = (() => {
     o.querySelector(".clz-ra2").hidden = !(x && x.r);
     o.querySelector(".clz-cd small").textContent = petit(x);
   };
+  /* téléphone : le cadenas tient en entier au-dessus des boutons, et la scène du haut prend la place qui reste (112 à 196 px).
+     Refait quand le texte change (prix, langue, polices) ou que l'écran change ; encore trop petit : le contenu défile dans le cadenas. */
+  function caler(o) {
+    const s = o.querySelector(".clz-sn"),
+      t = o.querySelector(".clz-tx"),
+      cale = () => {
+        if (!s.offsetHeight || "grid" === getComputedStyle(s.parentNode).display) return;
+        const c = getComputedStyle(o),
+          reste = s.parentNode.scrollHeight - s.offsetHeight + s.parentNode.offsetHeight - s.parentNode.clientHeight + parseFloat(c.getPropertyValue("--cla"));
+        o.style.setProperty("--sn", Math.max(112, Math.min(196, Math.floor(o.clientHeight - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom) - reste))) + "px");
+      };
+    cale();
+    if (window.ResizeObserver) {
+      const r = new ResizeObserver(cale);
+      (r.observe(o), r.observe(t));
+    }
+  }
   function aller(L, k) {
     fermerPop(1);
     fermerCarte();
@@ -622,6 +660,7 @@ const CLEZ = (() => {
       mettrePrix(o, app ? null : prixSite());
       app && prixApp().then((x) => o.isConnected && mettrePrix(o, x), () => {});
     }
+    caler(o);
     /* « En savoir plus » : le cadenas montre son mode d'emploi à la place, le retour ramène au prix */
     const cd = o.querySelector(".clz-cd"),
       plus = (k) => {
