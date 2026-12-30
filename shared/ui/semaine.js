@@ -4,6 +4,8 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-29", "n", "🔤", "Mot du jour : une catégorie te met sur la piste, sans trop en dire.", "Mot du jour"],
+    ["2026-12-29", "f", "🔎", "Mot du jour : le classement est revenu à sa vraie taille, et les textes se lisent mieux.", "Mot du jour"],
     ["2026-12-29", "f", "🎵", "Plus de petits « tics » dans les musiques : chaque musique de l’app a été réécoutée et corrigée, et elles tiennent même quand le téléphone travaille fort.", "Musique"],
     ["2026-12-29", "c", "🪨", "Le voyage de Zeni : les roches sont toutes rondes et lumineuses, et les coraux sortent d’un tapis de mousse.", "Histoire"],
     ["2026-12-29", "c", "🌙", "Chaque niveau réussi s’ouvre aussi de nuit : il change, il est plus long, et un œuf y attend. Touche un niveau réussi, ou la lanterne.", "Matchalot"],

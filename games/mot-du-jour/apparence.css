@@ -52,7 +52,7 @@
 }
 .wrd {
   /* limité aussi par la hauteur : la grille, le clavier et la barre du haut tiennent sur un petit écran */
-  --z: max(30px, min(54px, calc((min(100vw, 440px) - 96px) / 5), calc((100dvh - 396px - env(safe-area-inset-top, 0px) - var(--nb1, 0px)) / 6)));
+  --z: max(30px, min(54px, calc((min(100vw, 440px) - 96px) / 5), calc((100dvh - 438px - env(safe-area-inset-top, 0px) - var(--nb1, 0px)) / 6)));
   display: grid;
   gap: 6px;
   justify-content: center;
@@ -795,10 +795,43 @@ html body #app .play.wd2 .wk button:not(.ok):not(.pr):not(.no){color:#3d1f0c}
 html body #app .play.wd2 .t.ty:not(.ok):not(.pr):not(.no){color:#2a1a0e}
 html body #app .play.wd2 .t.gh{color:rgba(246,234,212,.6)}
 html body #app .wdt :is(.wdt-nm b,.wdt-pc b,.wdt-mot b,.wdt-sh h3){color:var(--tx)}
-html body #app .wdh > #wdn{color:#24365e;text-shadow:none;opacity:1;font-weight:700}
 /* v1971 : Amis fermé quand mon résultat est privé */
 .wdt-pv{display:flex;flex-direction:column;align-items:center;gap:10px;margin:4px 0 2px;padding:14px 14px 16px;border-radius:18px 22px 19px 23px;background:var(--tb);text-align:center}
 .wdt-pv>i{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--on);color:var(--tx)}
 .wdt-pv>i svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .wdt-pv p{margin:0;font-size:13.5px;line-height:1.45;font-weight:700;color:var(--sub)}
 .wdt-pv p b{display:block;margin-bottom:2px;font:900 15.5px "Nunito Sans",sans-serif;color:var(--tx)}
+/* v2216 : catégorie du jour, une étiquette de sable au-dessus de la grille */
+.wd2 .wdcat{position:relative;display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:0 7px;width:max-content;max-width:100%;box-sizing:border-box;margin:2px auto 8px;padding:4px 15px 5px;border:1.6px solid #4a2210;border-radius:14px 17px 13px 18px;background:linear-gradient(180deg,#f7e2bb,#e4bb7d);box-shadow:0 2px 0 #a86f35;color:#3d1f0c}
+.wd2 .wdcat[hidden],.wd2.fini .wdcat{display:none}
+html body #app .wd2 .wdcat small{font-size:12.5px;font-weight:800;color:#5a3215;opacity:1}
+html body #app .wd2 .wdcat b{font:700 16px/1.25 Fraunces,Georgia,serif;color:#3d1f0c}
+/* v2216 : classement plus lisible (mini grilles et joueurs « pas encore joué » étaient trop pâles) */
+.wdt-mg{grid-template-columns:repeat(5,13px)}
+.wdt-mg i{height:13px;font-size:9.5px;color:#fff}
+.wdt-mg .m0,.wdt.nuit .wdt-mg .m0{background:#62677c}
+.wdt-mg .m1{color:#2e1d05}
+.wdt-l.vide{opacity:1}
+.wdt-l.vide .fr-av{opacity:.75}
+.wdt-nm b{font-size:16px}.wdt-nm small{font-size:13.5px}
+/* la note des bulles et le message (« Ce mot n’est pas… ») : même pastille sombre que le titre, lisible sur tous les fonds */
+html body #app .wdh{display:flex;justify-content:center}
+html body #app .wdh > :is(#wdn,#m):not(:empty){width:max-content;max-width:100%;box-sizing:border-box;padding:3px 13px 4px;border:1px solid rgba(255,255,255,.28);border-radius:99px;background:#141d4a;color:#fff3e0;font-size:13.5px;font-weight:700;line-height:1.35;text-shadow:none;opacity:1}
+html body #app .wdh > #m:not(:empty){inset:0 auto auto 50%;transform:translateX(-50%);animation:none;border-color:#e0ab55}
+html body .wd2 .t.no{--c:linear-gradient(180deg,#6b7086,#5b6075);color:#fff}
+html body #app .play.wd2 .wk button.no{background:linear-gradient(180deg,#666b81,#565b70);color:#fff;opacity:1}
+.wdt-gd .m0{background:linear-gradient(180deg,#6b7086,#5b6075);color:#fff}
+/* téléphone : le Bravo passe sous le nom, qui ne se coupe plus */
+@media (max-width:519px){
+.wdt-l{position:relative}
+.wdt-nm small{white-space:nowrap}
+.wdt-bv{position:absolute;left:90px;top:60px;width:auto}
+.wdt-l:has(> .wdt-bv > *) .wdt-nm{padding-bottom:34px}
+}
+@media (max-width:359px){
+.wdt-l{padding-inline:6px}.wdt-vo{gap:7px}
+.wdt-l .fr-av{width:30px;height:30px}.wdt-rk{width:22px;height:22px;font-size:12px}
+.wdt-nm small{font-size:12px}
+.wdt-bv{left:72px}
+html body #app .wdh > #m:not(:empty){white-space:nowrap;font-size:12.5px;padding-inline:10px}
+}

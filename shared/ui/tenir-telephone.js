@@ -38,7 +38,8 @@ window.basLibre = () => innerHeight - (window.NBGARDE ? NBGARDE.nb() : SAB());
       return ["kz", d.getBoundingClientRect().bottom + g.scrollTop - h, L - h];
     }
     const p = document.querySelector(JEUX);
-    if (!p) return null;
+    /* Mot du jour fini : le classement est une liste qui défile, jamais réduite */
+    if (!p || p.querySelector("#wdtir")) return null;
     const h = Math.max(p.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(p).marginTop) || 0), 0);
     let b = bas(p);
     for (const e of p.querySelectorAll(":scope > .mz-k, :scope > .cha")) b = Math.max(b, bas(e));

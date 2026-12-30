@@ -266,7 +266,7 @@ function wdLigne(e, j, d) {
   const id = e.moi ? "moi" : e.u,
     ouv = WDT.o === id && e.w && e.w.p && e.w.p.length,
     nom = esc(wdNomDe(e)),
-    cor = `<span class="wdt-rk${med}">${rk}</span>${wdAv(e)}<span class="wdt-nm"><span><b>${nom}</b>${"g" === WDT.s && e.fr ? '<em class="wdt-ami">ami</em>' : ""}</span><small>${wdRes(e.w)}</small></span>${wdMini(e.w && e.w.p, e.w && e.w.g)}`;
+    cor = `<span class="wdt-rk${med}">${rk}</span>${wdAv(e)}<span class="wdt-nm"><span><b>${nom}</b>${"g" === WDT.s && e.fr ? '<em class="wdt-ami">ami</em>' : ""}</span><small>${wdRes(e.w)}</small></span>${e.w ? wdMini(e.w.p, e.w.g) : ""}`;
   return `<div class="wdt-l${e.moi ? " moi" : ""}${e.w ? "" : " vide"}${ouv ? " ouv" : ""}">${
     e.w && e.w.p && e.w.p.length
       ? `<button class="wdt-vo" data-a="wdVoir" data-v="${esc(id)}" aria-expanded="${!!ouv}" aria-label="${ouv ? "Cacher" : "Voir"} la grille de ${nom}">${cor}</button>`
