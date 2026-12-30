@@ -631,7 +631,8 @@ const CLEZ = (() => {
     });
   }
   let F = null;
-  function pop(deco) {
+  /* seule = ouverte par l'app (cle-annonce.js) : pas de cercle de focus sur le bouton d'achat */
+  function pop(deco, seule) {
     fermerPop(1);
     if (cachee()) return void LIV.fiche("cle_zeni");
     const a = aLui(),
@@ -645,6 +646,7 @@ const CLEZ = (() => {
       jn = plCle().filter((x) => x.pa <= N).length,
       ji = `<img alt="" src="${src({ k: "j", id: "lotus" })}">`,
       peut = essai() || ACHATS_OUVERTS;
+    a || !ACHATS_OUVERTS || st.set("cle:of", 1); /* offre vue : plus montrée à l'ouverture (cle-annonce.js) */
     const o = document.createElement("div");
     o.className = "clz-vo" + (a ? " ouv" : "") + (calme() ? " clm" : "");
     o.innerHTML =
@@ -705,7 +707,8 @@ const CLEZ = (() => {
     o.addEventListener("keydown", (e) => "Escape" === e.key && (e.stopPropagation(), recul()));
     retour(o, recul);
     requestAnimationFrame(() => requestAnimationFrame(() => o.classList.add("on")));
-    const b = o.querySelector(".clz-kb");
+    const b = o.querySelector(seule ? ".clz-fe" : ".clz-kb");
+    seule && ((b.tabIndex = -1), (b.style.outline = "none"));
     b.focus({ preventScroll: true });
     if (a)
       try {

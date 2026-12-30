@@ -111,5 +111,6 @@ const ANNONCE = (() => {
     veille();
     document.addEventListener("visibilitychange", () => document.hidden || debute());
   }
-  return { montre: () => (ferme(), zeniPret().then(montre1)) };
+  return { libre, montre: () => (ferme(), zeniPret().then(montre1)) };
 })();
+window.ANNONCE = ANNONCE; /* libre() : aussi pour la clé de Zeni à l'ouverture (aquarium/cle-annonce.js) */

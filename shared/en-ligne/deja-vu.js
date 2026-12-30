@@ -1,5 +1,6 @@
 /* « Déjà vu » partagé entre les appareils d'un même compte (v2224, signalé le 30 déc. 2026 : « Nouveau dans ta boutique »,
    « Bravos reçus », les nouveautés et les conversations lues revenaient sur le site). Tout voyage dans kx (synchro-cles.js) :
+     cle:of la clé de Zeni montrée à l'ouverture (cle-annonce.js)
      aq:nv dernier palier annoncé          cv:rd { ami : heure du dernier message lu }
      nw:bl bravos déjà montrés, en court : { ami : heure de son dernier bravo vu, "ami|aqX" : 1 }
      nt:vu notifications { id : minute × 4 + état }, état 1 = annoncée, 2 = lue, 3 = retirée (type « v »)

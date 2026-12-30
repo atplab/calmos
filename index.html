@@ -121892,7 +121892,7 @@ function netUI() {
   ));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2225 · gs1478";
+const APPV = "v2226 · gs1479";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -128342,7 +128342,7 @@ const KXT = [
   [/^av:b$/, "u"], // les niveaux de l'aventure déjà payés en bulles
   [/^dg:s$/, "d"],
   /* v2224 : « déjà vu » (deja-vu.js) */
-  [/^aq:nv$/, "n"],
+  [/^(aq:nv|cle:of)$/, "n"],
   [/^(cv:rd|nw:bl|vt:nd|df:pay|soc:rf)$/, "o"],
   [/^nt:vu$/, "v"],
 ];
@@ -128496,7 +128496,7 @@ const KX = (() => {
       return o;
     },
     /* seulement les « déjà vu » d'une fiche */
-    seul: (x) => Object.fromEntries(Object.entries(x || {}).filter(([k]) => /^(aq:nv|cv:rd|nw:bl|vt:nd|df:pay|soc:rf|nt:vu)$/.test(k))),
+    seul: (x) => Object.fromEntries(Object.entries(x || {}).filter(([k]) => /^(aq:nv|cle:of|cv:rd|nw:bl|vt:nd|df:pay|soc:rf|nt:vu)$/.test(k))),
     /* L = documents kx des autres appareils ; renvoie le nombre de clés changées ici
        premier : l'appareil rejoint le compte ; son sac de pêche est réuni à celui du compte au lieu de le remplacer */
     apply(L, premier) {
@@ -128538,6 +128538,7 @@ const KX = (() => {
 
 /* « Déjà vu » partagé entre les appareils d'un même compte (v2224, signalé le 30 déc. 2026 : « Nouveau dans ta boutique »,
    « Bravos reçus », les nouveautés et les conversations lues revenaient sur le site). Tout voyage dans kx (synchro-cles.js) :
+     cle:of la clé de Zeni montrée à l'ouverture (cle-annonce.js)
      aq:nv dernier palier annoncé          cv:rd { ami : heure du dernier message lu }
      nw:bl bravos déjà montrés, en court : { ami : heure de son dernier bravo vu, "ami|aqX" : 1 }
      nt:vu notifications { id : minute × 4 + état }, état 1 = annoncée, 2 = lue, 3 = retirée (type « v »)
@@ -297643,7 +297644,8 @@ const CLEZ = (() => {
     });
   }
   let F = null;
-  function pop(deco) {
+  /* seule = ouverte par l'app (cle-annonce.js) : pas de cercle de focus sur le bouton d'achat */
+  function pop(deco, seule) {
     fermerPop(1);
     if (cachee()) return void LIV.fiche("cle_zeni");
     const a = aLui(),
@@ -297657,6 +297659,7 @@ const CLEZ = (() => {
       jn = plCle().filter((x) => x.pa <= N).length,
       ji = `<img alt="" src="${src({ k: "j", id: "lotus" })}">`,
       peut = essai() || ACHATS_OUVERTS;
+    a || !ACHATS_OUVERTS || st.set("cle:of", 1); /* offre vue : plus montrée à l'ouverture (cle-annonce.js) */
     const o = document.createElement("div");
     o.className = "clz-vo" + (a ? " ouv" : "") + (calme() ? " clm" : "");
     o.innerHTML =
@@ -297717,7 +297720,8 @@ const CLEZ = (() => {
     o.addEventListener("keydown", (e) => "Escape" === e.key && (e.stopPropagation(), recul()));
     retour(o, recul);
     requestAnimationFrame(() => requestAnimationFrame(() => o.classList.add("on")));
-    const b = o.querySelector(".clz-kb");
+    const b = o.querySelector(seule ? ".clz-fe" : ".clz-kb");
+    seule && ((b.tabIndex = -1), (b.style.outline = "none"));
     b.focus({ preventScroll: true });
     if (a)
       try {
@@ -343676,8 +343680,9 @@ const ANNONCE = (() => {
     veille();
     document.addEventListener("visibilitychange", () => document.hidden || debute());
   }
-  return { montre: () => (ferme(), zeniPret().then(montre1)) };
+  return { libre, montre: () => (ferme(), zeniPret().then(montre1)) };
 })();
+window.ANNONCE = ANNONCE; /* libre() : aussi pour la clé de Zeni à l'ouverture (aquarium/cle-annonce.js) */
 
 /* Filou, après l'histoire (demandé le 25 déc. 2026). À la fin (final.js, av:fn), il devient un compagnon de « Ton Zeni » : son dessin
    vient d'ici (FILOU.svg), le même que dans l'aventure. Et quand il n'est pas le compagnon choisi, il passe parfois dans le bassin :
@@ -344176,7 +344181,74 @@ setInterval(() => {
   if (n - depuisF > a * 1000) FILOU.visite();
 }, 1500);
 
-})();</script><style id="jdc">/* Jardin : panneau (graines, inventaire) et fiche des plantes. L'écran du jardin est dans coin.css. */
+})();</script><script id="clzan">/* La clé de Zeni montrée à l'ouverture de l'app (demandé le 30 déc. 2026 : « un pop up quand les joueurs ouvres l'application, aux
+   joueurs plus haut que niveau 5 de l'aquarium ») : la fenêtre de la clé elle-même (CLEZ.pop), une seule fois par joueur.
+   Pour qui : palier 6 et plus, là où l'achat est possible (app Android, achats ouverts, prix donné par Google, pas de compte de
+   moins de 14 ans ni de 14–17 ans sans accord), sans la clé et sans achat en attente.
+   Quand : dans les 3 minutes d'une ouverture (ou d'un retour après 10 minutes), sur une page principale, après 4 s sans aucune
+   autre fenêtre ; dès qu'un jeu est lancé, on attend la prochaine ouverture.
+   cle:of = 1 une fois vue, partagé entre les appareils (synchro-cles.js, deja-vu.js) ; ouvrir soi-même la fenêtre compte aussi. */
+const CLEAN = (() => {
+  const PALIER = 6,
+    PAS = 1e3,
+    CALME = 4e3,
+    DUREE = 18e4;
+  let t0 = Date.now(),
+    libre = 0,
+    cache = 0,
+    mt = 0,
+    demande = 0;
+  const age = () => {
+    try {
+      const f = JSON.parse(localStorage.getItem("calmos-family-v1") || "null") || {};
+      return "child" !== f.band && ("teen" !== f.band || !0 === f.parent);
+    } catch (x) {
+      return !1;
+    }
+  };
+  /* « déjà vu ailleurs ? » et « déjà la clé ? » : la synchro et, avec un compte, ses achats ont répondu */
+  const su = () => DVU.pret() && !1 !== navigator.onLine && !!window.__fb && __fb.ready && (!__fb.id || null !== pkSrv);
+  const pour = () =>
+    !st.get("cle:of", 0) &&
+    inStore() &&
+    !!window.CalmosBilling &&
+    shopOn() &&
+    AQXP.niveau().L >= PALIER &&
+    !CLEZ.aLui() &&
+    !LIV.attente("cle_zeni") &&
+    age();
+  const arreter = () => (clearInterval(mt), (mt = 0));
+  async function tour() {
+    try {
+      if (playing || Date.now() - t0 > DUREE || st.get("cle:of", 0)) return arreter();
+      if (!ANNONCE.libre()) return void (libre = 0);
+      libre = libre || Date.now();
+      if (demande || Date.now() - libre < CALME || !su() || !pour()) return;
+      demande = 1;
+      /* Google répond avec un prix : l'achat est possible sur ce téléphone */
+      const L = await CalmosBilling.prix("cle_zeni");
+      demande = 0;
+      if (!L || !L.length) return arreter();
+      if (mt && !playing && ANNONCE.libre() && su() && pour()) (arreter(), CLEZ.pop(!1, !0));
+    } catch (x) {
+      arreter();
+    }
+  }
+  const debut = () => {
+    t0 = Date.now();
+    libre = demande = 0;
+    mt = mt || setInterval(tour, PAS);
+  };
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) return void (cache = Date.now());
+    cache && Date.now() - cache > 6e5 && debut();
+    cache = 0;
+  });
+  /* hors de l'app Android, il n'y a rien à vendre : rien ne tourne */
+  window.CalmosBilling && !st.get("cle:of", 0) && debut();
+  return { pour, su, debut };
+})();
+</script><style id="jdc">/* Jardin : panneau (graines, inventaire) et fiche des plantes. L'écran du jardin est dans coin.css. */
 .jdsh {
   position: absolute;
   inset: 0;

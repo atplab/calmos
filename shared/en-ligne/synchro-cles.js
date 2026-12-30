@@ -41,7 +41,7 @@ const KXT = [
   [/^av:b$/, "u"], // les niveaux de l'aventure déjà payés en bulles
   [/^dg:s$/, "d"],
   /* v2224 : « déjà vu » (deja-vu.js) */
-  [/^aq:nv$/, "n"],
+  [/^(aq:nv|cle:of)$/, "n"],
   [/^(cv:rd|nw:bl|vt:nd|df:pay|soc:rf)$/, "o"],
   [/^nt:vu$/, "v"],
 ];
@@ -195,7 +195,7 @@ const KX = (() => {
       return o;
     },
     /* seulement les « déjà vu » d'une fiche */
-    seul: (x) => Object.fromEntries(Object.entries(x || {}).filter(([k]) => /^(aq:nv|cv:rd|nw:bl|vt:nd|df:pay|soc:rf|nt:vu)$/.test(k))),
+    seul: (x) => Object.fromEntries(Object.entries(x || {}).filter(([k]) => /^(aq:nv|cle:of|cv:rd|nw:bl|vt:nd|df:pay|soc:rf|nt:vu)$/.test(k))),
     /* L = documents kx des autres appareils ; renvoie le nombre de clés changées ici
        premier : l'appareil rejoint le compte ; son sac de pêche est réuni à celui du compte au lieu de le remplacer */
     apply(L, premier) {
