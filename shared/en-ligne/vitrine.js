@@ -272,10 +272,20 @@
       return !!(me.fr && me.fr[f] > 0);
     }
   };
+  const deja = () => {
+    const r = {};
+    Object.keys(st.get("vt:nr", {}) || {}).forEach((k) => {
+      const [f, d] = k.split("|");
+      +d > (r[f] || 0) && (r[f] = +d);
+    });
+    return r;
+  };
   function credit() {
     const uid = SO.uid;
-    if (!uid || !window.AQXP) return;
-    const vu = Object.assign({}, st.get("vt:nr", {}) || {}),
+    if (!uid || !window.AQXP || !DVU.debut()) return;
+    /* vt:nd = dernier jour déjà compté, par ami, sur l'un ou l'autre de mes appareils (deja-vu.js) */
+    const nd = Object.assign({}, st.get("vt:nd", null) || deja()),
+      vu = Object.assign({}, st.get("vt:nr", {}) || {}),
       j = jour(),
       Q = [];
     let ch = 0;
@@ -284,10 +294,13 @@
       if (!(d > 0) || vu[f + "|" + d]) return;
       vu[f + "|" + d] = Date.now();
       ch = 1;
+      if (d <= (nd[f] || 0)) return;
+      nd[f] = d;
       j - d <= 7 && ok(f) && Q.push(f);
     });
     if (!ch) return;
     st.set("vt:nr", Object.fromEntries(Object.entries(vu).sort((a, b) => b[1] - a[1]).slice(0, 300)));
+    st.set("vt:nd", nd);
     if (!Q.length) return;
     let x = 0;
     try {

@@ -265,10 +265,12 @@
       return e && e.d && void 0 !== e.d[id] && !(e.vd && e.vd[id]);
     });
   const calme = () => document.body.classList.contains("calm");
+  const plusTard = () => aqRewards(); // par là : bloqué pendant la visite d'un ami (vitrine.js)
   const monter = () => {
     const n = niveau(),
       v = +st.get("aq:nv", 1) || 1;
     if (n.L <= v) return;
+    if (!DVU.pret()) return DVU.apres(plusTard); // déjà annoncé sur un autre appareil ? (deja-vu.js)
     st.set("aq:nv", n.L);
     const cad = DECO.filter((d) => d.spe && d.spe > v && d.spe <= n.L);
     try {

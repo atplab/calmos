@@ -4,6 +4,7 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-30", "f", "🔄", "Tes appareils se passent le mot : un message, un bravo, une nouveauté ou un palier déjà vu sur l’un ne revient plus sur l’autre.", "Partout dans Calmos"],
     ["2026-12-30", "f", "📱", "Jeux sombres, en plein jour : plus de bande claire en haut de l’écran, derrière l’heure et la batterie.", "Jeux"],
     ["2026-12-30", "c", "🍔", "Cuisine, sur une tablette couchée : les clients à gauche, ta cuisine à droite, et tout en plus grand.", "Cuisine"],
     ["2026-12-30", "f", "🔤", "Motuiles à deux : à la fin, les scores disent bien « Joueur 1 » et « Joueur 2 ».", "Motuiles"],
@@ -500,22 +501,36 @@
     tel();
   }, 9000);
   /* Bravos reçus (nw:br, rempli sans lecture Firestore de plus) : une notification « Bravos reçus » qui regroupe ceux pas encore vus
-     (nw:brv = clés déjà montrées ; au premier passage, tout l'existant est noté comme vu). La toucher ouvre le résumé (qui, combien). */
+     (nw:bl = déjà montrés, partagé entre les appareils, deja-vu.js : pour chaque ami, l'heure de son dernier bravo vu, et une
+     case par aquarium ; au premier passage, tout l'existant est noté comme vu ; nw:brv = l'ancienne liste, reprise une fois). La toucher ouvre le résumé (qui, combien). */
   const brTous = () => st.get("nw:br", {}) || {};
+  const brAq = (k) => /\|aq.$/.test(k); // bravo à un aquarium : son heure est celle de l'appareil, pas celle de l'ami
+  const brNote = (L, v) => {
+    const r = Object.assign({}, v);
+    L.forEach(([k, t]) => {
+      const f = k.slice(0, k.indexOf("|"));
+      brAq(k) ? (r[k] = 1) : f && +t > (r[f] || 0) && (r[f] = +t);
+    });
+    return r;
+  };
   const brVus = () => {
-    let v = st.get("nw:brv", null);
-    v || ((v = Object.fromEntries(Object.keys(brTous()).map((k) => [k, 1]))), st.set("nw:brv", v));
+    let v = st.get("nw:bl", null);
+    if (v) return v;
+    const a = st.get("nw:brv", null);
+    if (!a && !(window.SO && SO.got && DVU.debut())) return null; // appareil neuf : les bravos reçus ne sont pas encore lus
+    v = brNote(Object.entries(brTous()).filter(([k]) => !a || a[k]), {});
+    st.set("nw:bl", v);
     return v;
   };
   const brNeufs = () => {
     const v = brVus();
-    return Object.entries(brTous()).filter(([k]) => !v[k]);
+    return v ? Object.entries(brTous()).filter(([k, t]) => !(brAq(k) ? v[k] : +t <= (v[k.slice(0, k.indexOf("|"))] || 0))) : [];
   };
   window.brVu = () => {
     const v = brVus();
-    Object.keys(brTous()).forEach((k) => (v[k] = 1));
-    st.set("nw:brv", Object.fromEntries(Object.entries(v).slice(-2500)));
+    v && st.set("nw:bl", brNote(Object.entries(brTous()), v));
   };
+  st.get("nw:brv", null) && brVus();
   const parAmi = (L) => {
     const g = {};
     L.forEach(([k]) => {
@@ -529,14 +544,14 @@
     if (!N.length) return null;
     const A = parAmi(N),
       n = N.length,
-      der = Math.max(...N.map(([, t]) => +t || 0)),
+      cle = [...N.map(([k]) => k).sort().join()].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7).toString(36), // la même sur tous les appareils
       qui =
         1 === A.length
           ? nom(A[0][0])
           : 2 === A.length
             ? nom(A[0][0]) + " et " + nom(A[1][0])
             : nom(A[0][0]) + ", " + nom(A[1][0]) + " et " + pl(A.length - 2, "autre ami", "autres amis");
-    return { id: "br:" + n + ":" + der, x: (1 === A.length ? qui + " t’a donné " : qui + " t’ont donné ") + (1 === n ? "un bravo" : n + " bravos"), v: "" };
+    return { id: "br:" + n + ":" + cle, x: (1 === A.length ? qui + " t’a donné " : qui + " t’ont donné ") + (1 === n ? "un bravo" : n + " bravos"), v: "" };
   };
   window.brOpen = () => {
     const N = brNeufs(),

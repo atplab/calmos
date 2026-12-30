@@ -381,11 +381,11 @@ function cvMsgs(f) {
     .sort((x, y) => x.t - y.t);
 }
 function cvUnread(f) {
-  if (cvBk(f)) return 0;
+  if (cvBk(f) || !DVU.debut()) return 0; // lu sur un autre appareil ? (deja-vu.js)
   const r = st.get("cv:rd", {})[f] || 0;
   return (
     "zeni" === f ? (znAdm() ? [] : ZEN.m).concat(znLoc().filter((x) => !x.me)) : CV.D[f] ? CV.D[f].b : []
-  ).filter((x) => x.t > r).length;
+  ).filter((x) => x.t > r && !(x.w && r)).length; // x.w : le bonjour de Zeni a l'heure de chaque appareil, lu une fois suffit
 }
 const cvUnreadAll = () => Object.keys(CV.D).reduce((s, f) => s + cvUnread(f), cvUnread("zeni"));
 function cvRead(f) {

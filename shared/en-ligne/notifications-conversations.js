@@ -10,6 +10,7 @@
     d && d.remove();
     d = document.createElement("div");
     d.id = "cvnt";
+    d.__m = [f, x.t];
     d.setAttribute("role", "status");
     d.innerHTML =
       '<div class="cvt"><b></b><span></span></div>' +
@@ -56,11 +57,18 @@
     let k = window.__cvNk[f];
     if (k === undefined) k = T0 - 6e5;
     if (l.t <= k) return;
+    if (!DVU.pret()) return DVU.apres(tous); // lu sur un autre appareil ? (deja-vu.js)
     window.__cvNk[f] = l.t;
     if (l.t <= (st.get("cv:rd", {})[f] || 0)) return;
     if (SO.cv === f && typeof socOn === "function" && socOn()) return;
     banner(f, Object.assign({}, l, { me: 0 }));
   }
+  const tous = () => Object.keys(CV.D).forEach(chk);
+  /* message lu sur un autre appareil : sa bannière s'en va */
+  window.cvVu = () => {
+    const d = document.getElementById("cvnt");
+    d && d.__m && d.__m[1] <= (st.get("cv:rd", {})[d.__m[0]] || 0) && d.remove();
+  };
   const u = window.cvUpd;
   if (typeof u === "function")
     window.cvUpd = function (f) {

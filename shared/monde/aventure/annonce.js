@@ -85,7 +85,7 @@ const ANNONCE = (() => {
     setTimeout(() => {
       if (finie()) return;
       if (el("av")) return void st.set("av:an", 1); /* il est déjà sur la page Histoire : plus rien à lui annoncer */
-      if (!libre()) return guette(1500);
+      if (!libre() || !DVU.pret()) return guette(1500);
       zeniPret().then(() => (libre() && !finie() ? montre1() : guette(1500)));
     }, ms);
   }

@@ -443,13 +443,35 @@
           (a && a.remove(), act.open(t));
         },
       }));
-    const o = (e, t) => {
-        const a = (st.get("nt:e", {}) || {});
-        return t
-          ? (a[e] || ((a[e] = e + ":" + Date.now()), st.set("nt:e", a)), a[e])
-          : (a[e] && ((a[e] = ""), st.set("nt:e", a)), "");
-      },
-      i = () => a().filter((e) => !e.r).length;
+    /* notifications vues, partagées entre les appareils (nt:vu, deja-vu.js) : 1 = annoncée, 2 = lue, 3 = retirée */
+    const vus = () => st.get("nt:vu", {}) || {},
+      etat = (e) => (+vus()[e] || 0) & 3,
+      min = () => Math.floor(Date.now() / 6e4),
+      marque = (L, e) => {
+        const v = Object.assign({}, vus());
+        let n = 0;
+        L.forEach((k) => {
+          const x = +v[k] || 0;
+          k && (x & 3) < e && ((v[k] = (x >> 2 || min()) * 4 + e), (n = 1));
+        });
+        n && st.set("nt:vu", KX.vus(v));
+      };
+    /* reprise des anciennes listes, une fois : nt:dis (retirées) et l'état de nt:log ; « Nouveautés » avait un nom différent sur
+       chaque appareil (chg1205:<heure>), il n'en a plus qu'un */
+    if (!st.get("nt:vu", null))
+      try {
+        const fin = (e) => String(e).replace(/^(chg\d+):\d+$/, "$1"),
+          L = a().map((e) => Object.assign(e, { id: fin(e.id || "") })),
+          ici = L.map((e) => e.id),
+          D = st.get("nt:dis", []).map(fin).slice(-60);
+        (st.get("nt:e", {}) || {}).chg1205 && !ici.includes("chg1205") && D.push("chg1205");
+        L.length && st.set(t, L);
+        st.set("nt:vu", {});
+        marque(D.filter((e) => /^(chg|sem|scr|ch|hoho)/.test(e)), 3);
+        marque(L.filter((e) => e.r).map((e) => e.id), 2);
+        marque(ici, 1);
+      } catch (e) {}
+    const i = () => a().filter((e) => !e.r).length;
     function r() {
       const t = i(),
         a = e("#nav [data-v=games]");
@@ -492,8 +514,7 @@
     }
     function nx(e) {
       if (!e) return;
-      const s = st.get("nt:dis", []);
-      s.includes(e) || (s.push(e), st.set("nt:dis", s.slice(-200)));
+      marque([e], 3);
       st.set(
         t,
         a().filter((t) => t.id !== e),
@@ -503,6 +524,7 @@
       } catch (e) {}
     }
     function c() {
+      if (!DVU.pret()) return r(); // déjà vue sur un autre appareil ? (deja-vu.js)
       let s = a();
       const n = (function () {
           const e = [],
@@ -511,7 +533,7 @@
             };
           /* pas chez un nouveau joueur : pour lui, tout est nouveau */
           st.get("app:wel2", 0) && !st.get("tu:debut", 0) && t(
-            o("chg1205", !0),
+            "chg1205",
             "✨",
             "Nouveautés",
             "Deux nouveaux jeux : Ricochets et Bouchons au ponton",
@@ -566,19 +588,31 @@
         c = SO && "ok" === SO.st,
         f = s.filter((e) => {
           const t = String(e.id || "");
-          return i.has(t) || !(/^(aqc|aqh|br):/.test(t) || (c && /^(gift|scr|ch|hoho):/.test(t)));
+          return 3 !== etat(t) && (i.has(t) || !(/^(aqc|aqh|br):/.test(t) || (c && /^(gift|scr|ch|hoho):/.test(t))));
         });
+      let lu = 0;
+      f.forEach((e) => !e.r && etat(e.id) > 1 && ((e.r = 1), (lu = 1)));
+      lu && st.set(t, f);
+      /* « Bravos reçus » avait un autre nom avant la v2224 (br:<nombre>:<heure>) : le même message n'est pas annoncé deux fois */
+      n.forEach((e) => {
+        const o = /^br:/.test(e.id) && !etat(e.id) && s.find((x) => /^br:\d+:\d{13}$/.test(x.id) && x.id.split(":")[1] === e.id.split(":")[1]);
+        o && marque([e.id], o.r ? 2 : 1);
+      });
+      /* encore d'actualité après 20 jours : gardée parmi les récentes */
+      const vieux = n.filter((e) => 3 === etat(e.id) && min() - (vus()[e.id] >> 2) > 28800);
+      vieux.length && st.set("nt:vu", Object.assign({}, vus(), Object.fromEntries(vieux.map((e) => [e.id, min() * 4 + 3]))));
       f.length !== s.length && (st.set(t, f), (s = f), e("#ntp") && d());
       const u = new Set(s.map((e) => e.id)),
-        D = new Set(st.get("nt:dis", [])),
-        h = n.filter((e) => !u.has(e.id) && !D.has(e.id));
+        h = n.filter((e) => !u.has(e.id) && 3 !== etat(e.id)),
+        q = h.filter((e) => !etat(e.id)); // jamais annoncées, ici ou ailleurs
       if (h.length) {
         const a = Date.now();
         (h.forEach((e) => {
-          ((e.at = a), (e.r = 0));
+          ((e.at = etat(e.id) ? Math.min(a, (vus()[e.id] >> 2) * 6e4) : a), (e.r = etat(e.id) > 1 ? 1 : 0));
         }),
-          st.set(t, [...h.reverse(), ...s].slice(0, 50)),
-          (function (t) {
+          st.set(t, [...h.slice().reverse(), ...s].slice(0, 50)),
+          marque(q.map((e) => e.id), 1),
+          q.length && (function (t) {
             let a = e("#ntt");
             (a ||
               ((a = document.createElement("button")),
@@ -601,7 +635,7 @@
             try {
               sfx(880, 0.12);
             } catch (e) {}
-          })(h[0]),
+          })(q[q.length - 1]),
           e("#ntp") && d());
       }
       r();
@@ -636,6 +670,13 @@
       const t = e("#ntp");
       t && t.remove();
     }
+    /* vu sur un autre appareil : le petit message affiché s'en va, la liste et la pastille suivent */
+    window.ntVu = () => {
+      const t = e("#ntt.on");
+      t && etat(t.dataset.id) > 1 && t.classList.remove("on");
+      c();
+      e("#ntp") && d();
+    };
     ((window.ntBell = () => {
       const e = i();
       return `<button class="shb ntb" data-a="ntOpen" aria-label="Notifications${e ? " : " + e + " nouvelle" + (e > 1 ? "s" : "") : ""}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>${e ? `<b class="ntc">${e > 9 ? "9+" : e}</b>` : ""}</button>`;
@@ -657,16 +698,13 @@
                   t,
                   a().map((e) => Object.assign(e, { r: 1 })),
                 ),
+                  marque(a().map((e) => e.id), 2),
                   r());
               }, 1200));
         },
         ntClose: f,
         ntClr: () => {
-          const q = st.get("nt:dis", []);
-          (a().forEach((e) => {
-            e && e.id && !q.includes(e.id) && q.push(e.id);
-          }),
-            st.set("nt:dis", q.slice(-200)),
+          (marque(a().map((e) => e.id), 3),
             a().some((e) => /^br:/.test(e.id)) && window.brVu && brVu(),
             st.set(t, []),
             d(),

@@ -438,6 +438,7 @@ async function accInit() {
       if (!s) return ((Sy.state = "na"), sRefresh());
       if (!st.get("sync:acc", !1)) return void (Sy.state = "off");
       Sy.uid = s;
+      DVU.compte(s);
       st.set("sync:uid", s);
       let n = st.get("sync:dev", "");
       (n || ((n = Math.random().toString(36).slice(2, 10)), st.set("sync:dev", n)),
@@ -654,7 +655,20 @@ function onSnap(e) {
         return null;
       }
     })(),
+    /* « déjà vu » reçus (deja-vu.js) : avant le reste, pour qu'un niveau d'aquarium annoncé ailleurs ne le soit plus ici.
+       moi : à l'ouverture, ce que cet appareil avait vu avec ce compte avant d'en changer */
+    vus = () => {
+      quiet = !0;
+      try {
+        const L = o.concat(!Sy.synced && moi && (15 & moi.ep) === n ? [moi] : []);
+        KX.apply(L.map((e) => KX.seul(e.kx))) && setTimeout(DVU.recu, 0);
+      } catch (e) {
+      } finally {
+        quiet = !1;
+      }
+    },
     m = { ep: n, fl: d, lv: c, lm, rep: l, amis, aq: f, a2, a3, ...ax, fav: u, wd: h, sty: p, pe: pe, ct };
+  l || vus(); // remise à zéro faite ailleurs : après le ménage, avec le reste (plus bas)
   ((!l &&
     same(m, r) &&
     pareil(f, "aq") &&

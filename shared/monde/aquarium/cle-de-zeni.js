@@ -732,6 +732,7 @@ const CLEZ = (() => {
       `${sup.join("")}<button type="button" class="clz-bl" data-c="bq">${T("Voir dans la boutique")}</button><button type="button" class="clz-lk" data-c="fin">${T("Continuer")}</button></div>`;
     document.body.appendChild(o);
     C = o;
+    o.__L = L;
     o.addEventListener("click", (e) => {
       const b = e.target.closest("[data-c]"),
         c = b ? b.dataset.c : e.target === o ? "fin" : "";
@@ -756,6 +757,9 @@ const CLEZ = (() => {
     1 === net ? o.remove() : setTimeout(() => o.remove(), 420);
   }
 
+  /* palier L déjà vu sur un autre appareil : la carte affichée ici se range */
+  const vue = (L) => C && C.__L <= L && fermerCarte();
+
   /* ---------- branchements ---------- */
   act.aqxpt = ouvrir;
   act.clezPop = (v) => pop("d" === v);
@@ -779,6 +783,6 @@ const CLEZ = (() => {
   try {
     crediter();
   } catch (x) {}
-  return { ouvrir, fermer, pop, fermerPop, carte, donner, crediter, aLui, faut, deLaCle, paires, total, donnees, maj, achatMaj };
+  return { ouvrir, fermer, pop, fermerPop, carte, vue, donner, crediter, aLui, faut, deLaCle, paires, total, donnees, maj, achatMaj };
 })();
 window.CLEZ = CLEZ;

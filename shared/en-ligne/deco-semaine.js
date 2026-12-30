@@ -269,7 +269,7 @@
   let ver = 0,
     verT = 0;
   async function verifier(toutes) {
-    if (ver || !co() || Date.now() - verT < 6e4) return;
+    if (ver || !co() || !DVU.debut() || Date.now() - verT < 6e4) return;
     ((ver = 1), (verT = Date.now()));
     try {
       const now = Date.now(),

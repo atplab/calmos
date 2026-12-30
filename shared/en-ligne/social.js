@@ -606,6 +606,7 @@ async function socInit() {
         n = await a.can("data.write");
       } catch (e) {}
       {
+        DVU.compte(s);
         const e = st.get("soc:uid", "");
         (e && e !== s && (st.set("soc:me", null), st.set("soc:seen", {})), st.set("soc:uid", s));
       }

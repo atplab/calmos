@@ -9,6 +9,7 @@
            série du jour le plus récent)   j = jardin (le plus avancé, xp ; à égalité le plus récent)
            d = déménagement (dg:s) : la ville la plus avancée ; à égalité la plus récente ; maisons aidées et visites réunies
            a = calendrier de l'avent { d: { jour: 1 } } (union des cases ouvertes)
+           v = notifications vues { id : minute × 4 + état } : l'état le plus avancé et la minute la plus récente, 120 au plus
            p = pierres trouvées à Ricochets (une ligne par pierre)
            r, e, m, j et d voyagent avec leur heure : [valeur, heure]. Avant, e, m et j suivaient « r » : un jardin vide
            ouvert sur un autre appareil effaçait le vrai.
@@ -39,6 +40,10 @@ const KXT = [
   [/^av:(z|vu|m|fi|f2|fn|fj|fc|an)$/, "n"],
   [/^av:b$/, "u"], // les niveaux de l'aventure déjà payés en bulles
   [/^dg:s$/, "d"],
+  /* v2224 : « déjà vu » (deja-vu.js) */
+  [/^aq:nv$/, "n"],
+  [/^(cv:rd|nw:bl|vt:nd|df:pay|soc:rf)$/, "o"],
+  [/^nt:vu$/, "v"],
 ];
 const kxType = (k) => {
   for (const [re, t] of KXT) if (re.test(k)) return t;
@@ -68,6 +73,13 @@ const KX = (() => {
     c && (r.pk = Math.min(99, (+g.pk || 0) + c));
     return r;
   }
+  /* notifications vues : les 120 plus récentes, dans un ordre fixe (le même sur tous les appareils) */
+  const vus = (o) =>
+    Object.fromEntries(
+      Object.entries(o)
+        .sort((a, b) => (b[1] >> 2) - (a[1] >> 2) || (a[0] < b[0] ? -1 : 1))
+        .slice(0, 120),
+    );
   /* fusion de la valeur locale l et d'une valeur reçue v selon le type ; renvoie la nouvelle valeur locale */
   function fus(t, l, v, tl, tv) {
     if (null == v) return l;
@@ -92,6 +104,15 @@ const KX = (() => {
       }
       case "e":
         return fus("o", l, v);
+      case "v": {
+        if (!obj(l) || !obj(v)) return l;
+        const r = Object.assign({}, l);
+        Object.entries(v).forEach(([k, x]) => {
+          const y = +r[k] || 0;
+          +x > 0 && (r[k] = Math.max(x >> 2, y >> 2) * 4 + Math.max(x & 3, y & 3));
+        });
+        return vus(r);
+      }
       case "a":
         return obj(l) && obj(v) && obj(v.d) ? Object.assign({}, l, { d: fus("o", obj(l.d) ? l.d : {}, v.d) }) : l;
       case "p":
@@ -173,6 +194,8 @@ const KX = (() => {
       });
       return o;
     },
+    /* seulement les « déjà vu » d'une fiche */
+    seul: (x) => Object.fromEntries(Object.entries(x || {}).filter(([k]) => /^(aq:nv|cv:rd|nw:bl|vt:nd|df:pay|soc:rf|nt:vu)$/.test(k))),
     /* L = documents kx des autres appareils ; renvoie le nombre de clés changées ici
        premier : l'appareil rejoint le compte ; son sac de pêche est réuni à celui du compte au lieu de le remplacer */
     apply(L, premier) {
@@ -208,5 +231,6 @@ const KX = (() => {
       return n;
     },
     fus,
+    vus,
   };
 })();

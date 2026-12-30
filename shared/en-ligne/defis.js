@@ -126,7 +126,7 @@
 
   /* bulles du défi, une seule fois, quand il est clos et que le profil de l'ami est lu */
   function regler() {
-    if (!SO.got || !SO.uid) return;
+    if (!SO.got || !SO.uid || !DVU.debut()) return;
     const pay = Object.assign({}, st.get("df:pay", {}) || {});
     let ch = 0;
     liste().forEach((x) => {

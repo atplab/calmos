@@ -24,7 +24,7 @@ const RSG = new Set(
     .split(" "),
 );
 /* liées aux amis : gardées ou effacées avec eux */
-const RSS = new Set(["df:pay", "nw:br", "nw:brv", "vt:nr", "soc:me", "soc:seen", "soc:lg"]);
+const RSS = new Set(["df:pay", "nw:br", "nw:brv", "nw:bl", "vt:nr", "vt:nd", "soc:me", "soc:seen", "soc:lg"]);
 const rsEfface = (k, amis) =>
   RSS.has(k) || /^cv:/.test(k)
     ? !amis

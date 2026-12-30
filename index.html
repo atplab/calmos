@@ -48324,6 +48324,7 @@ Object.assign(LANGUES.en.mots, {
   "Maison jarre": "Jar house", "Maison lanterne": "Lantern house", "Maison casque": "Helmet house", "Maison barque": "Rowboat house", "Maison château": "Castle house", "Maison huître": "Oyster house", "Maison sous-marin": "Submarine house",
   "Les jeux tiennent en entier à l’écran, même sur un petit téléphone. Dans Port-Calmos, les consignes et les boutons ne se cachent plus derrière les barres du téléphone.": "Games now fit fully on screen, even on a small phone. In Port-Calmos, hints and buttons no longer hide behind the phone’s bars.",
   "Les jeux tiennent mieux sur les petits téléphones et avec un affichage agrandi : boutons, titres et niveaux ne se cachent plus. Au billard, à l’air hockey et en mode Noël, les textes se lisent bien en plein jour.": "Games fit better on small phones and with a larger display size: buttons, titles and levels no longer hide. In pool, air hockey and Christmas mode, text is easy to read in daylight.",
+  "Tes appareils se passent le mot : un message, un bravo, une nouveauté ou un palier déjà vu sur l’un ne revient plus sur l’autre.": "Your devices keep each other posted: a message, a bravo, a news item or a level already seen on one no longer comes back on the other.",
   "Jeux sombres, en plein jour : plus de bande claire en haut de l’écran, derrière l’heure et la batterie.": "Dark games in daytime: no more pale strip at the top of the screen, behind the clock and battery.",
   "Cuisine, sur une tablette couchée : les clients à gauche, ta cuisine à droite, et tout en plus grand.": "Kitchen, on a tablet held sideways: customers on the left, your kitchen on the right, and everything bigger.",
   "Motuiles à deux : à la fin, les scores disent bien « Joueur 1 » et « Joueur 2 ».": "Motuiles for two: at the end, scores now read “Player 1” and “Player 2”.",
@@ -121891,7 +121892,7 @@ function netUI() {
   ));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2223 · gs1476";
+const APPV = "v2224 · gs1477";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -128309,6 +128310,7 @@ window.CLAV = (() => {
            série du jour le plus récent)   j = jardin (le plus avancé, xp ; à égalité le plus récent)
            d = déménagement (dg:s) : la ville la plus avancée ; à égalité la plus récente ; maisons aidées et visites réunies
            a = calendrier de l'avent { d: { jour: 1 } } (union des cases ouvertes)
+           v = notifications vues { id : minute × 4 + état } : l'état le plus avancé et la minute la plus récente, 120 au plus
            p = pierres trouvées à Ricochets (une ligne par pierre)
            r, e, m, j et d voyagent avec leur heure : [valeur, heure]. Avant, e, m et j suivaient « r » : un jardin vide
            ouvert sur un autre appareil effaçait le vrai.
@@ -128339,6 +128341,10 @@ const KXT = [
   [/^av:(z|vu|m|fi|f2|fn|fj|fc|an)$/, "n"],
   [/^av:b$/, "u"], // les niveaux de l'aventure déjà payés en bulles
   [/^dg:s$/, "d"],
+  /* v2224 : « déjà vu » (deja-vu.js) */
+  [/^aq:nv$/, "n"],
+  [/^(cv:rd|nw:bl|vt:nd|df:pay|soc:rf)$/, "o"],
+  [/^nt:vu$/, "v"],
 ];
 const kxType = (k) => {
   for (const [re, t] of KXT) if (re.test(k)) return t;
@@ -128368,6 +128374,13 @@ const KX = (() => {
     c && (r.pk = Math.min(99, (+g.pk || 0) + c));
     return r;
   }
+  /* notifications vues : les 120 plus récentes, dans un ordre fixe (le même sur tous les appareils) */
+  const vus = (o) =>
+    Object.fromEntries(
+      Object.entries(o)
+        .sort((a, b) => (b[1] >> 2) - (a[1] >> 2) || (a[0] < b[0] ? -1 : 1))
+        .slice(0, 120),
+    );
   /* fusion de la valeur locale l et d'une valeur reçue v selon le type ; renvoie la nouvelle valeur locale */
   function fus(t, l, v, tl, tv) {
     if (null == v) return l;
@@ -128392,6 +128405,15 @@ const KX = (() => {
       }
       case "e":
         return fus("o", l, v);
+      case "v": {
+        if (!obj(l) || !obj(v)) return l;
+        const r = Object.assign({}, l);
+        Object.entries(v).forEach(([k, x]) => {
+          const y = +r[k] || 0;
+          +x > 0 && (r[k] = Math.max(x >> 2, y >> 2) * 4 + Math.max(x & 3, y & 3));
+        });
+        return vus(r);
+      }
       case "a":
         return obj(l) && obj(v) && obj(v.d) ? Object.assign({}, l, { d: fus("o", obj(l.d) ? l.d : {}, v.d) }) : l;
       case "p":
@@ -128473,6 +128495,8 @@ const KX = (() => {
       });
       return o;
     },
+    /* seulement les « déjà vu » d'une fiche */
+    seul: (x) => Object.fromEntries(Object.entries(x || {}).filter(([k]) => /^(aq:nv|cv:rd|nw:bl|vt:nd|df:pay|soc:rf|nt:vu)$/.test(k))),
     /* L = documents kx des autres appareils ; renvoie le nombre de clés changées ici
        premier : l'appareil rejoint le compte ; son sac de pêche est réuni à celui du compte au lieu de le remplacer */
     apply(L, premier) {
@@ -128508,8 +128532,93 @@ const KX = (() => {
       return n;
     },
     fus,
+    vus,
   };
 })();
+
+/* « Déjà vu » partagé entre les appareils d'un même compte (v2224, signalé le 30 déc. 2026 : « Nouveau dans ta boutique »,
+   « Bravos reçus », les nouveautés et les conversations lues revenaient sur le site). Tout voyage dans kx (synchro-cles.js) :
+     aq:nv dernier palier annoncé          cv:rd { ami : heure du dernier message lu }
+     nw:bl bravos déjà montrés, en court : { ami : heure de son dernier bravo vu, "ami|aqX" : 1 }
+     nt:vu notifications { id : minute × 4 + état }, état 1 = annoncée, 2 = lue, 3 = retirée (type « v »)
+     vt:nd { ami : dernier jour où il a nourri mes poissons, déjà compté }   df:pay défis déjà réglés   soc:rf demandes refusées
+   Partager la clé ne suffit pas : à l'ouverture, un message sort avant la réponse de la synchro. Chacun attend donc
+   DVU.pret() (12 s au plus ; tout de suite sans compte ou hors ligne), et recu() range ce qui est déjà à l'écran. */
+const DVU = (() => {
+  const T0 = Date.now(),
+    MAX = 12e3;
+  let cache = 0, // passage en arrière-plan
+    retour = 0, // retour à l'écran : 4 s pour laisser arriver ce qui a été vu ailleurs
+    file = [],
+    mt = 0;
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) cache = Date.now();
+    else if (cache && Date.now() - cache > 6e4) retour = Date.now();
+  });
+  /* l'app est chargée en entier (sur un téléphone lent, un message partait avant la fin et revenait), et la synchro a répondu
+     une première fois, ou il n'y a rien à attendre */
+  const debut = () =>
+    "loading" !== document.readyState && syncOk();
+  const syncOk = () =>
+    !st.get("sync:acc", !1) || Sy.synced || !1 === navigator.onLine || /^(na|err|ro|slow)$/.test(Sy.state) || Date.now() - T0 > MAX;
+  const pret = () => debut() && !(Sy.synced && !1 !== navigator.onLine && Date.now() - retour < 4e3);
+  const passer = () => {
+    if (!pret()) return;
+    clearInterval(mt);
+    mt = 0;
+    const L = file;
+    file = [];
+    L.forEach((f) => {
+      try {
+        f();
+      } catch (e) {}
+    });
+  };
+  /* fait f dès que c'est prêt (une seule fois, même demandé plusieurs fois) */
+  const apres = (f) => {
+    file.includes(f) || file.push(f);
+    mt || (mt = setInterval(passer, 300));
+  };
+  /* un autre compte sur cet appareil : ce qui a été vu avec les amis du compte d'avant ne le suit pas (il le retrouve dans sa
+     propre fiche en revenant, voir « mien » dans onSnap). df:pay reste : ses numéros sont uniques, et une récompense de défi
+     ne doit jamais être redonnée. */
+  const SOCIAL = "cv:rd cv:act cv:sd nw:brv nw:bl vt:nd soc:rf".split(" ");
+  function compte(uid) {
+    const o = st.get("vu:u", "") || st.get("soc:uid", "") || st.get("sync:uid", "");
+    if (!uid) return;
+    if (o && o !== uid)
+      SOCIAL.forEach((k) => {
+        delete mem[k];
+        try {
+          localStorage.removeItem(k);
+        } catch (e) {}
+      });
+    st.get("vu:u", "") === uid || st.set("vu:u", uid);
+  }
+  /* des « déjà vu » viennent d'arriver d'un autre appareil : on range ce qui est affiché ici */
+  function recu() {
+    [
+      () => window.CLEZ && CLEZ.vue && CLEZ.vue(+st.get("aq:nv", 1) || 1),
+      () => window.cvVu && cvVu(),
+      () => window.ntVu && ntVu(),
+      () => (socDot(), socRefresh()),
+    ].forEach((f) => {
+      try {
+        f();
+      } catch (e) {}
+    });
+  }
+  return { debut, pret, apres, compte, recu };
+})();
+window.DVU = DVU;
+/* pastilles, compteurs et cadeaux de Social : comptés une fois la synchro arrivée */
+setTimeout(() => {
+  DVU.debut() ||
+    DVU.apres(() => {
+      SO.got && socMine();
+      DVU.recu();
+    });
+}, 0);
 
 const Sy = {
   state: "off",
@@ -128951,6 +129060,7 @@ async function accInit() {
       if (!s) return ((Sy.state = "na"), sRefresh());
       if (!st.get("sync:acc", !1)) return void (Sy.state = "off");
       Sy.uid = s;
+      DVU.compte(s);
       st.set("sync:uid", s);
       let n = st.get("sync:dev", "");
       (n || ((n = Math.random().toString(36).slice(2, 10)), st.set("sync:dev", n)),
@@ -129167,7 +129277,20 @@ function onSnap(e) {
         return null;
       }
     })(),
+    /* « déjà vu » reçus (deja-vu.js) : avant le reste, pour qu'un niveau d'aquarium annoncé ailleurs ne le soit plus ici.
+       moi : à l'ouverture, ce que cet appareil avait vu avec ce compte avant d'en changer */
+    vus = () => {
+      quiet = !0;
+      try {
+        const L = o.concat(!Sy.synced && moi && (15 & moi.ep) === n ? [moi] : []);
+        KX.apply(L.map((e) => KX.seul(e.kx))) && setTimeout(DVU.recu, 0);
+      } catch (e) {
+      } finally {
+        quiet = !1;
+      }
+    },
     m = { ep: n, fl: d, lv: c, lm, rep: l, amis, aq: f, a2, a3, ...ax, fav: u, wd: h, sty: p, pe: pe, ct };
+  l || vus(); // remise à zéro faite ailleurs : après le ménage, avec le reste (plus bas)
   ((!l &&
     same(m, r) &&
     pareil(f, "aq") &&
@@ -130012,6 +130135,7 @@ async function socInit() {
         n = await a.can("data.write");
       } catch (e) {}
       {
+        DVU.compte(s);
         const e = st.get("soc:uid", "");
         (e && e !== s && (st.set("soc:me", null), st.set("soc:seen", {})), st.set("soc:uid", s));
       }
@@ -130731,11 +130855,11 @@ function cvMsgs(f) {
     .sort((x, y) => x.t - y.t);
 }
 function cvUnread(f) {
-  if (cvBk(f)) return 0;
+  if (cvBk(f) || !DVU.debut()) return 0; // lu sur un autre appareil ? (deja-vu.js)
   const r = st.get("cv:rd", {})[f] || 0;
   return (
     "zeni" === f ? (znAdm() ? [] : ZEN.m).concat(znLoc().filter((x) => !x.me)) : CV.D[f] ? CV.D[f].b : []
-  ).filter((x) => x.t > r).length;
+  ).filter((x) => x.t > r && !(x.w && r)).length; // x.w : le bonjour de Zeni a l'heure de chaque appareil, lu une fois suffit
 }
 const cvUnreadAll = () => Object.keys(CV.D).reduce((s, f) => s + cvUnread(f), cvUnread("zeni"));
 function cvRead(f) {
@@ -132031,13 +132155,35 @@ function bkFen() {
           (a && a.remove(), act.open(t));
         },
       }));
-    const o = (e, t) => {
-        const a = (st.get("nt:e", {}) || {});
-        return t
-          ? (a[e] || ((a[e] = e + ":" + Date.now()), st.set("nt:e", a)), a[e])
-          : (a[e] && ((a[e] = ""), st.set("nt:e", a)), "");
-      },
-      i = () => a().filter((e) => !e.r).length;
+    /* notifications vues, partagées entre les appareils (nt:vu, deja-vu.js) : 1 = annoncée, 2 = lue, 3 = retirée */
+    const vus = () => st.get("nt:vu", {}) || {},
+      etat = (e) => (+vus()[e] || 0) & 3,
+      min = () => Math.floor(Date.now() / 6e4),
+      marque = (L, e) => {
+        const v = Object.assign({}, vus());
+        let n = 0;
+        L.forEach((k) => {
+          const x = +v[k] || 0;
+          k && (x & 3) < e && ((v[k] = (x >> 2 || min()) * 4 + e), (n = 1));
+        });
+        n && st.set("nt:vu", KX.vus(v));
+      };
+    /* reprise des anciennes listes, une fois : nt:dis (retirées) et l'état de nt:log ; « Nouveautés » avait un nom différent sur
+       chaque appareil (chg1205:<heure>), il n'en a plus qu'un */
+    if (!st.get("nt:vu", null))
+      try {
+        const fin = (e) => String(e).replace(/^(chg\d+):\d+$/, "$1"),
+          L = a().map((e) => Object.assign(e, { id: fin(e.id || "") })),
+          ici = L.map((e) => e.id),
+          D = st.get("nt:dis", []).map(fin).slice(-60);
+        (st.get("nt:e", {}) || {}).chg1205 && !ici.includes("chg1205") && D.push("chg1205");
+        L.length && st.set(t, L);
+        st.set("nt:vu", {});
+        marque(D.filter((e) => /^(chg|sem|scr|ch|hoho)/.test(e)), 3);
+        marque(L.filter((e) => e.r).map((e) => e.id), 2);
+        marque(ici, 1);
+      } catch (e) {}
+    const i = () => a().filter((e) => !e.r).length;
     function r() {
       const t = i(),
         a = e("#nav [data-v=games]");
@@ -132080,8 +132226,7 @@ function bkFen() {
     }
     function nx(e) {
       if (!e) return;
-      const s = st.get("nt:dis", []);
-      s.includes(e) || (s.push(e), st.set("nt:dis", s.slice(-200)));
+      marque([e], 3);
       st.set(
         t,
         a().filter((t) => t.id !== e),
@@ -132091,6 +132236,7 @@ function bkFen() {
       } catch (e) {}
     }
     function c() {
+      if (!DVU.pret()) return r(); // déjà vue sur un autre appareil ? (deja-vu.js)
       let s = a();
       const n = (function () {
           const e = [],
@@ -132099,7 +132245,7 @@ function bkFen() {
             };
           /* pas chez un nouveau joueur : pour lui, tout est nouveau */
           st.get("app:wel2", 0) && !st.get("tu:debut", 0) && t(
-            o("chg1205", !0),
+            "chg1205",
             "✨",
             "Nouveautés",
             "Deux nouveaux jeux : Ricochets et Bouchons au ponton",
@@ -132154,19 +132300,31 @@ function bkFen() {
         c = SO && "ok" === SO.st,
         f = s.filter((e) => {
           const t = String(e.id || "");
-          return i.has(t) || !(/^(aqc|aqh|br):/.test(t) || (c && /^(gift|scr|ch|hoho):/.test(t)));
+          return 3 !== etat(t) && (i.has(t) || !(/^(aqc|aqh|br):/.test(t) || (c && /^(gift|scr|ch|hoho):/.test(t))));
         });
+      let lu = 0;
+      f.forEach((e) => !e.r && etat(e.id) > 1 && ((e.r = 1), (lu = 1)));
+      lu && st.set(t, f);
+      /* « Bravos reçus » avait un autre nom avant la v2224 (br:<nombre>:<heure>) : le même message n'est pas annoncé deux fois */
+      n.forEach((e) => {
+        const o = /^br:/.test(e.id) && !etat(e.id) && s.find((x) => /^br:\d+:\d{13}$/.test(x.id) && x.id.split(":")[1] === e.id.split(":")[1]);
+        o && marque([e.id], o.r ? 2 : 1);
+      });
+      /* encore d'actualité après 20 jours : gardée parmi les récentes */
+      const vieux = n.filter((e) => 3 === etat(e.id) && min() - (vus()[e.id] >> 2) > 28800);
+      vieux.length && st.set("nt:vu", Object.assign({}, vus(), Object.fromEntries(vieux.map((e) => [e.id, min() * 4 + 3]))));
       f.length !== s.length && (st.set(t, f), (s = f), e("#ntp") && d());
       const u = new Set(s.map((e) => e.id)),
-        D = new Set(st.get("nt:dis", [])),
-        h = n.filter((e) => !u.has(e.id) && !D.has(e.id));
+        h = n.filter((e) => !u.has(e.id) && 3 !== etat(e.id)),
+        q = h.filter((e) => !etat(e.id)); // jamais annoncées, ici ou ailleurs
       if (h.length) {
         const a = Date.now();
         (h.forEach((e) => {
-          ((e.at = a), (e.r = 0));
+          ((e.at = etat(e.id) ? Math.min(a, (vus()[e.id] >> 2) * 6e4) : a), (e.r = etat(e.id) > 1 ? 1 : 0));
         }),
-          st.set(t, [...h.reverse(), ...s].slice(0, 50)),
-          (function (t) {
+          st.set(t, [...h.slice().reverse(), ...s].slice(0, 50)),
+          marque(q.map((e) => e.id), 1),
+          q.length && (function (t) {
             let a = e("#ntt");
             (a ||
               ((a = document.createElement("button")),
@@ -132189,7 +132347,7 @@ function bkFen() {
             try {
               sfx(880, 0.12);
             } catch (e) {}
-          })(h[0]),
+          })(q[q.length - 1]),
           e("#ntp") && d());
       }
       r();
@@ -132224,6 +132382,13 @@ function bkFen() {
       const t = e("#ntp");
       t && t.remove();
     }
+    /* vu sur un autre appareil : le petit message affiché s'en va, la liste et la pastille suivent */
+    window.ntVu = () => {
+      const t = e("#ntt.on");
+      t && etat(t.dataset.id) > 1 && t.classList.remove("on");
+      c();
+      e("#ntp") && d();
+    };
     ((window.ntBell = () => {
       const e = i();
       return `<button class="shb ntb" data-a="ntOpen" aria-label="Notifications${e ? " : " + e + " nouvelle" + (e > 1 ? "s" : "") : ""}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>${e ? `<b class="ntc">${e > 9 ? "9+" : e}</b>` : ""}</button>`;
@@ -132245,16 +132410,13 @@ function bkFen() {
                   t,
                   a().map((e) => Object.assign(e, { r: 1 })),
                 ),
+                  marque(a().map((e) => e.id), 2),
                   r());
               }, 1200));
         },
         ntClose: f,
         ntClr: () => {
-          const q = st.get("nt:dis", []);
-          (a().forEach((e) => {
-            e && e.id && !q.includes(e.id) && q.push(e.id);
-          }),
-            st.set("nt:dis", q.slice(-200)),
+          (marque(a().map((e) => e.id), 3),
             a().some((e) => /^br:/.test(e.id)) && window.brVu && brVu(),
             st.set(t, []),
             d(),
@@ -199009,6 +199171,7 @@ body.calm #snow {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-30", "f", "🔄", "Tes appareils se passent le mot : un message, un bravo, une nouveauté ou un palier déjà vu sur l’un ne revient plus sur l’autre.", "Partout dans Calmos"],
     ["2026-12-30", "f", "📱", "Jeux sombres, en plein jour : plus de bande claire en haut de l’écran, derrière l’heure et la batterie.", "Jeux"],
     ["2026-12-30", "c", "🍔", "Cuisine, sur une tablette couchée : les clients à gauche, ta cuisine à droite, et tout en plus grand.", "Cuisine"],
     ["2026-12-30", "f", "🔤", "Motuiles à deux : à la fin, les scores disent bien « Joueur 1 » et « Joueur 2 ».", "Motuiles"],
@@ -199505,22 +199668,36 @@ body.calm #snow {
     tel();
   }, 9000);
   /* Bravos reçus (nw:br, rempli sans lecture Firestore de plus) : une notification « Bravos reçus » qui regroupe ceux pas encore vus
-     (nw:brv = clés déjà montrées ; au premier passage, tout l'existant est noté comme vu). La toucher ouvre le résumé (qui, combien). */
+     (nw:bl = déjà montrés, partagé entre les appareils, deja-vu.js : pour chaque ami, l'heure de son dernier bravo vu, et une
+     case par aquarium ; au premier passage, tout l'existant est noté comme vu ; nw:brv = l'ancienne liste, reprise une fois). La toucher ouvre le résumé (qui, combien). */
   const brTous = () => st.get("nw:br", {}) || {};
+  const brAq = (k) => /\|aq.$/.test(k); // bravo à un aquarium : son heure est celle de l'appareil, pas celle de l'ami
+  const brNote = (L, v) => {
+    const r = Object.assign({}, v);
+    L.forEach(([k, t]) => {
+      const f = k.slice(0, k.indexOf("|"));
+      brAq(k) ? (r[k] = 1) : f && +t > (r[f] || 0) && (r[f] = +t);
+    });
+    return r;
+  };
   const brVus = () => {
-    let v = st.get("nw:brv", null);
-    v || ((v = Object.fromEntries(Object.keys(brTous()).map((k) => [k, 1]))), st.set("nw:brv", v));
+    let v = st.get("nw:bl", null);
+    if (v) return v;
+    const a = st.get("nw:brv", null);
+    if (!a && !(window.SO && SO.got && DVU.debut())) return null; // appareil neuf : les bravos reçus ne sont pas encore lus
+    v = brNote(Object.entries(brTous()).filter(([k]) => !a || a[k]), {});
+    st.set("nw:bl", v);
     return v;
   };
   const brNeufs = () => {
     const v = brVus();
-    return Object.entries(brTous()).filter(([k]) => !v[k]);
+    return v ? Object.entries(brTous()).filter(([k, t]) => !(brAq(k) ? v[k] : +t <= (v[k.slice(0, k.indexOf("|"))] || 0))) : [];
   };
   window.brVu = () => {
     const v = brVus();
-    Object.keys(brTous()).forEach((k) => (v[k] = 1));
-    st.set("nw:brv", Object.fromEntries(Object.entries(v).slice(-2500)));
+    v && st.set("nw:bl", brNote(Object.entries(brTous()), v));
   };
+  st.get("nw:brv", null) && brVus();
   const parAmi = (L) => {
     const g = {};
     L.forEach(([k]) => {
@@ -199534,14 +199711,14 @@ body.calm #snow {
     if (!N.length) return null;
     const A = parAmi(N),
       n = N.length,
-      der = Math.max(...N.map(([, t]) => +t || 0)),
+      cle = [...N.map(([k]) => k).sort().join()].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7).toString(36), // la même sur tous les appareils
       qui =
         1 === A.length
           ? nom(A[0][0])
           : 2 === A.length
             ? nom(A[0][0]) + " et " + nom(A[1][0])
             : nom(A[0][0]) + ", " + nom(A[1][0]) + " et " + pl(A.length - 2, "autre ami", "autres amis");
-    return { id: "br:" + n + ":" + der, x: (1 === A.length ? qui + " t’a donné " : qui + " t’ont donné ") + (1 === n ? "un bravo" : n + " bravos"), v: "" };
+    return { id: "br:" + n + ":" + cle, x: (1 === A.length ? qui + " t’a donné " : qui + " t’ont donné ") + (1 === n ? "un bravo" : n + " bravos"), v: "" };
   };
   window.brOpen = () => {
     const N = brNeufs(),
@@ -204456,7 +204633,7 @@ const RSG = new Set(
     .split(" "),
 );
 /* liées aux amis : gardées ou effacées avec eux */
-const RSS = new Set(["df:pay", "nw:br", "nw:brv", "vt:nr", "soc:me", "soc:seen", "soc:lg"]);
+const RSS = new Set(["df:pay", "nw:br", "nw:brv", "nw:bl", "vt:nr", "vt:nd", "soc:me", "soc:seen", "soc:lg"]);
 const rsEfface = (k, amis) =>
   RSS.has(k) || /^cv:/.test(k)
     ? !amis
@@ -228507,6 +228684,7 @@ html body:not(.xm):not(#mh) .wlf > .wlst > * { animation: none !important; }
     d && d.remove();
     d = document.createElement("div");
     d.id = "cvnt";
+    d.__m = [f, x.t];
     d.setAttribute("role", "status");
     d.innerHTML =
       '<div class="cvt"><b></b><span></span></div>' +
@@ -228553,11 +228731,18 @@ html body:not(.xm):not(#mh) .wlf > .wlst > * { animation: none !important; }
     let k = window.__cvNk[f];
     if (k === undefined) k = T0 - 6e5;
     if (l.t <= k) return;
+    if (!DVU.pret()) return DVU.apres(tous); // lu sur un autre appareil ? (deja-vu.js)
     window.__cvNk[f] = l.t;
     if (l.t <= (st.get("cv:rd", {})[f] || 0)) return;
     if (SO.cv === f && typeof socOn === "function" && socOn()) return;
     banner(f, Object.assign({}, l, { me: 0 }));
   }
+  const tous = () => Object.keys(CV.D).forEach(chk);
+  /* message lu sur un autre appareil : sa bannière s'en va */
+  window.cvVu = () => {
+    const d = document.getElementById("cvnt");
+    d && d.__m && d.__m[1] <= (st.get("cv:rd", {})[d.__m[0]] || 0) && d.remove();
+  };
   const u = window.cvUpd;
   if (typeof u === "function")
     window.cvUpd = function (f) {
@@ -260278,10 +260463,12 @@ window.CLEZD = CLEZD;
       return e && e.d && void 0 !== e.d[id] && !(e.vd && e.vd[id]);
     });
   const calme = () => document.body.classList.contains("calm");
+  const plusTard = () => aqRewards(); // par là : bloqué pendant la visite d'un ami (vitrine.js)
   const monter = () => {
     const n = niveau(),
       v = +st.get("aq:nv", 1) || 1;
     if (n.L <= v) return;
+    if (!DVU.pret()) return DVU.apres(plusTard); // déjà annoncé sur un autre appareil ? (deja-vu.js)
     st.set("aq:nv", n.L);
     const cad = DECO.filter((d) => d.spe && d.spe > v && d.spe <= n.L);
     try {
@@ -280764,7 +280951,7 @@ ${window.DSEM ? DSEM.carte() : `<div class="pt-btn soon pt-deco" aria-disabled="
 
   /* bulles du défi, une seule fois, quand il est clos et que le profil de l'ami est lu */
   function regler() {
-    if (!SO.got || !SO.uid) return;
+    if (!SO.got || !SO.uid || !DVU.debut()) return;
     const pay = Object.assign({}, st.get("df:pay", {}) || {});
     let ch = 0;
     liste().forEach((x) => {
@@ -282784,10 +282971,20 @@ button.pt-hbw:active .pt-hb {
       return !!(me.fr && me.fr[f] > 0);
     }
   };
+  const deja = () => {
+    const r = {};
+    Object.keys(st.get("vt:nr", {}) || {}).forEach((k) => {
+      const [f, d] = k.split("|");
+      +d > (r[f] || 0) && (r[f] = +d);
+    });
+    return r;
+  };
   function credit() {
     const uid = SO.uid;
-    if (!uid || !window.AQXP) return;
-    const vu = Object.assign({}, st.get("vt:nr", {}) || {}),
+    if (!uid || !window.AQXP || !DVU.debut()) return;
+    /* vt:nd = dernier jour déjà compté, par ami, sur l'un ou l'autre de mes appareils (deja-vu.js) */
+    const nd = Object.assign({}, st.get("vt:nd", null) || deja()),
+      vu = Object.assign({}, st.get("vt:nr", {}) || {}),
       j = jour(),
       Q = [];
     let ch = 0;
@@ -282796,10 +282993,13 @@ button.pt-hbw:active .pt-hb {
       if (!(d > 0) || vu[f + "|" + d]) return;
       vu[f + "|" + d] = Date.now();
       ch = 1;
+      if (d <= (nd[f] || 0)) return;
+      nd[f] = d;
       j - d <= 7 && ok(f) && Q.push(f);
     });
     if (!ch) return;
     st.set("vt:nr", Object.fromEntries(Object.entries(vu).sort((a, b) => b[1] - a[1]).slice(0, 300)));
+    st.set("vt:nd", nd);
     if (!Q.length) return;
     let x = 0;
     try {
@@ -283600,7 +283800,7 @@ body.calm #dsbv .dsbv-b:nth-of-type(2) { bottom: 140px; } body.calm #dsbv .dsbv-
   let ver = 0,
     verT = 0;
   async function verifier(toutes) {
-    if (ver || !co() || Date.now() - verT < 6e4) return;
+    if (ver || !co() || !DVU.debut() || Date.now() - verT < 6e4) return;
     ((ver = 1), (verT = Date.now()));
     try {
       const now = Date.now(),
@@ -297545,6 +297745,7 @@ const CLEZ = (() => {
       `${sup.join("")}<button type="button" class="clz-bl" data-c="bq">${T("Voir dans la boutique")}</button><button type="button" class="clz-lk" data-c="fin">${T("Continuer")}</button></div>`;
     document.body.appendChild(o);
     C = o;
+    o.__L = L;
     o.addEventListener("click", (e) => {
       const b = e.target.closest("[data-c]"),
         c = b ? b.dataset.c : e.target === o ? "fin" : "";
@@ -297569,6 +297770,9 @@ const CLEZ = (() => {
     1 === net ? o.remove() : setTimeout(() => o.remove(), 420);
   }
 
+  /* palier L déjà vu sur un autre appareil : la carte affichée ici se range */
+  const vue = (L) => C && C.__L <= L && fermerCarte();
+
   /* ---------- branchements ---------- */
   act.aqxpt = ouvrir;
   act.clezPop = (v) => pop("d" === v);
@@ -297592,7 +297796,7 @@ const CLEZ = (() => {
   try {
     crediter();
   } catch (x) {}
-  return { ouvrir, fermer, pop, fermerPop, carte, donner, crediter, aLui, faut, deLaCle, paires, total, donnees, maj, achatMaj };
+  return { ouvrir, fermer, pop, fermerPop, carte, vue, donner, crediter, aLui, faut, deLaCle, paires, total, donnees, maj, achatMaj };
 })();
 window.CLEZ = CLEZ;
 </script><style id="srecc">/* Histoire en reconstruction (v1794) : chantier sous l'eau à la place de la carte */
@@ -343408,7 +343612,7 @@ const ANNONCE = (() => {
     setTimeout(() => {
       if (finie()) return;
       if (el("av")) return void st.set("av:an", 1); /* il est déjà sur la page Histoire : plus rien à lui annoncer */
-      if (!libre()) return guette(1500);
+      if (!libre() || !DVU.pret()) return guette(1500);
       zeniPret().then(() => (libre() && !finie() ? montre1() : guette(1500)));
     }, ms);
   }
