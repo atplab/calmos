@@ -747,6 +747,42 @@
   height: 77px;
   margin: 0 auto -16px;
 }
+/* le X, posé sur le coin du cadenas (demandé le 30 déc. 2026 : « plus facile de fermer ») : hors de ce qui défile, toujours là */
+.clz-fx {
+  position: relative;
+  z-index: 2;
+  height: 0;
+}
+.clz-fx button {
+  position: absolute;
+  top: -21px;
+  right: -5px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 3px solid #7a4d08;
+  border-radius: 50%;
+  background: #fff0b8;
+  box-shadow:
+    inset 0 -3px 0 #ecca74,
+    0 4px 10px #020e1c80;
+  color: #4a2a02;
+}
+/* zone à toucher plus grande que le rond */
+.clz-fx button::after {
+  content: "";
+  position: absolute;
+  inset: -10px -8px -8px -12px;
+}
+.clz-fx button:active {
+  scale: 0.94;
+}
+.clz-fx svg {
+  width: 22px;
+  height: 22px;
+}
 .clz-cd {
   position: relative;
   padding: 10px;
@@ -826,7 +862,7 @@
   bottom: calc(40% - 9 * var(--u));
   width: 36%;
 }
-.clz-sn .g {
+.clz-sn .tb {
   display: none;
 }
 .clz-sn .so {
@@ -1002,8 +1038,8 @@
   font-weight: 800;
 }
 .clz-ba .clz-lk {
-  min-height: 44px;
-  padding-inline: 16px !important;
+  min-height: 48px;
+  padding-inline: 24px !important;
 }
 /* « En savoir plus » : mode d'emploi à la place du prix */
 .clz-vo.sav .clz-cd > :is(.clz-sn, .clz-tx) {
@@ -1761,8 +1797,11 @@
   .clz-sn .d {
     --k: 1.4;
   }
-  .clz-sn .g {
+  .clz-sn .tb {
     display: block;
+  }
+  .clz-sn .tl {
+    display: none;
   }
   /* carte d'un palier : gratuit à gauche, avec la clé à droite */
   .clz-nv .clz-cn {

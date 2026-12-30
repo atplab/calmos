@@ -477,9 +477,20 @@ const CLEZ = (() => {
       ["manege", 50, 40, 112, 100],
       ["montgolfiere", 76, 48, 62, 84],
       ["erable", 92, 30, 92, 100],
-      /* scène en hauteur seulement (tablette couchée) */
-      ["balancoire", 19, 71, 66, 72, 1],
-      ["sousmarin", 80, 77, 78, 60, 1],
+      /* le ciel, téléphone */
+      ["balancoire", 15.5, 70, 60, 58, "tl"],
+      ["cerfvolant", 35, 69, 52, 58, "tl"],
+      ["soucoupe", 90, 68, 58, 50, "tl"],
+      /* le ciel, scène en hauteur (tablette couchée) */
+      ["balancoire", 19, 71, 66, 72, "tb"],
+      ["sousmarin", 80, 77, 78, 60, "tb"],
+      ["cerfvolant", 47, 68, 46, 60, "tb"],
+    ],
+    /* posés devant, entre les Zenis */
+    SC_F = [
+      ["canard", 17, 1, 21, 19],
+      ["bocal", 35, 1, 26, 24],
+      ["pelote", 83.4, 1, 22, 18],
     ],
     SC_Z = [
       [17, 32, 1, { e: "e_cerisier", d: "corail", b: "jupe" }],
@@ -494,7 +505,8 @@ const CLEZ = (() => {
   function scene() {
     const V = "-44 -72 88 76",
       lk = (o) => Object.fromEntries(Object.entries(o).map(([k, id]) => [k, ZJ.de(id).v]));
-    return `<div class="clz-sn" aria-hidden="true" style="background-image:${fond(3)}"><i class="po mi"></i>${SC_D.map(([id, x, y, w, h, g]) => `<img class="d${g ? " g" : ""}" alt="" style="--x:${x};--y:${y};--w:${w};--h:${h}" src="${src({ k: "d", id })}">`).join("")}<i class="po"></i><i class="po dr"></i><i class="so"></i>${SC_Z.map(([x, y, e, l], i) => `<img class="z" alt="" style="--x:${x};--y:${y};--s:${e}" src="${uri("sc:" + i, () => zeni(lk(l), V))}">`).join("")}<img class="z m" alt="" src="${uri("sc:m", () => zeni(lk({ d: "ailes", e: "e_cle" }), V, "ok", 1))}"></div>`;
+    const de = ([id, x, y, w, h, g = ""]) => `<img class="d ${g}" alt="" style="--x:${x};--y:${y};--w:${w};--h:${h}" src="${src({ k: "d", id })}">`;
+    return `<div class="clz-sn" aria-hidden="true" style="background-image:${fond(3)}"><i class="po mi"></i>${SC_D.map(de).join("")}<i class="po"></i><i class="po dr"></i><i class="so"></i>${SC_Z.map(([x, y, e, l], i) => `<img class="z" alt="" style="--x:${x};--y:${y};--s:${e}" src="${uri("sc:" + i, () => zeni(lk(l), V))}">`).join("")}${SC_F.map(de).join("")}<img class="z m" alt="" src="${uri("sc:m", () => zeni(lk({ d: "ailes", e: "e_cle" }), V, "ok", 1))}"></div>`;
   }
   /* { p prix, r prix normal si rabais, cad } ; null = inconnu : Google affiche le prix au moment de payer */
   const prixSite = () => (Date.now() < FIN ? { p: LANCE, r: PRIX, cad: 1 } : { p: PRIX, cad: 1 });
@@ -650,7 +662,7 @@ const CLEZ = (() => {
     const o = document.createElement("div");
     o.className = "clz-vo" + (a ? " ouv" : "") + (calme() ? " clm" : "");
     o.innerHTML =
-      `<div class="clz-fe" role="dialog" aria-modal="true" aria-labelledby="clzp">${D.anse}<div class="clz-cd">${scene()}<div class="clz-tx"><h2 id="clzp">${T(a ? "La clé est à toi !" : "La clé de Zeni")}</h2>` +
+      `<div class="clz-fe" role="dialog" aria-modal="true" aria-labelledby="clzp">${D.anse}<div class="clz-fx"><button type="button" data-c="fin" aria-label="${T("Fermer")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></button></div><div class="clz-cd">${scene()}<div class="clz-tx"><h2 id="clzp">${T(a ? "La clé est à toi !" : "La clé de Zeni")}</h2>` +
       (a
         ? `<p>${N > 1 ? T("Tes {n} premiers cadenas viennent de s’ouvrir. Les décors t’attendent en boutique.", { n: N }) : T("Ton premier cadenas vient de s’ouvrir. Son décor t’attend en boutique.")}</p><ul class="clz-br${["", "", " deux", "", " quatre"][2 + !!tn + !!jn]}">${br(d(16), N, N > 1 ? "décors" : "décor")}${br(D.seau(300), nb(total(N)), "bulles")}${tn ? br(zi("ailes"), tn, tn > 1 ? "tenues" : "tenue") : ""}${jn ? br(ji, jn, jn > 1 ? "plantes" : "plante") : ""}</ul><button type="button" class="clz-kb" data-c="chemin">${D.etiq(322, T("Voir mon chemin"))}</button>${essai() && !UNL() ? `<button type="button" class="clz-lk" data-c="rendre">${T("Rendre la clé (essai)")}</button>` : ""}`
         : `<p>${T(deco ? "Il te faut la clé de Zeni pour l’acheter. Elle ouvre tous tes cadenas dorés, palier après palier." : "Zeni te confie sa clé. Elle ouvre tous tes cadenas dorés, palier après palier.")}</p><ul class="clz-br quatre">${bb("d", d(20), NMAX, "décors")}${bb("b", D.seau(300), nb(total(NMAX)), "bulles")}${bb("z", zi("c_arcenciel"), ZJ.enPasse().length, "tenues")}${bb("j", ji, plCle().length, "plantes")}</ul>${PLUS()}<div class="clz-ra2" hidden>${T("Prix de lancement jusqu’au 31 janvier")}</div><button type="button" class="clz-kb${peut ? "" : " non"}" data-c="ach" data-cle-achat>${D.etiq(322, `<span data-l>${T(peut ? "Prendre la clé" : "Bientôt")}</span><em></em>`)}</button><small></small><div class="clz-ba"><button type="button" class="clz-sa" data-c="plus">${T("En savoir plus")}</button><button type="button" class="clz-lk" data-c="fin">${T("Plus tard")}</button></div>`) +
@@ -663,6 +675,7 @@ const CLEZ = (() => {
       app && prixApp().then((x) => o.isConnected && mettrePrix(o, x), () => {});
     }
     caler(o);
+    const t0 = Date.now();
     /* « En savoir plus » : le cadenas montre son mode d'emploi à la place, le retour ramène au prix */
     const cd = o.querySelector(".clz-cd"),
       plus = (k) => {
@@ -691,7 +704,8 @@ const CLEZ = (() => {
       };
     o.addEventListener("click", (e) => {
       const b = e.target.closest("[data-c]"),
-        c = b ? b.dataset.c : e.target === o ? "fin" : "";
+        /* à côté du cadenas, l'anse et ses côtés compris ; pas dans la demi-seconde où il apparaît (doigt déjà en route) */
+        c = b ? b.dataset.c : e.target.closest(".clz-cd") || Date.now() - t0 < 500 ? "" : "fin";
       if ("fin" === c) fermerPop();
       else if ("plus" === c) plus(b.dataset.s);
       else if ("gl" === c) {
@@ -707,8 +721,9 @@ const CLEZ = (() => {
     o.addEventListener("keydown", (e) => "Escape" === e.key && (e.stopPropagation(), recul()));
     retour(o, recul);
     requestAnimationFrame(() => requestAnimationFrame(() => o.classList.add("on")));
-    const b = o.querySelector(seule ? ".clz-fe" : ".clz-kb");
-    seule && ((b.tabIndex = -1), (b.style.outline = "none"));
+    /* seule : sur le X, sans cercle (un tabIndex sur .clz-fe attirait les touchers faits juste à côté du cadenas) */
+    const b = o.querySelector(seule ? ".clz-fx button" : ".clz-kb");
+    seule && ((b.style.outline = "none"), b.addEventListener("blur", () => (b.style.outline = ""), { once: true }));
     b.focus({ preventScroll: true });
     if (a)
       try {
