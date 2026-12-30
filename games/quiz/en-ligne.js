@@ -62,7 +62,7 @@ const AVB = (() => {
       let z = ZJ.lire(p.z) || (ZENIS.includes(p.z) && !pris.includes(p.z)) ? p.z : "";
       for (let k = hache(p.u); !z; k++) {
         const x = ZENIS[k % ZENIS.length];
-        pris.includes(x) || ps.some((o) => o.z === x) || (z = x);
+        pris.includes(x) || ps.some((o) => o.z === x) || ZIA.L.some((l) => l[1] === x) || (z = x); // les têtes de zeni-ia.js sont réservées
       }
       pris.push(z);
       return z;
@@ -218,7 +218,7 @@ const AVB = (() => {
       poser(
         `<h2 class="avb-gt">${mot}</h2><div class="avb-pod">${colonne(L[1], 2)}${colonne(L[0], 1)}${colonne(L[2], 3)}</div>${
           L.length > 3 ? `<div class="avb-reste">${L.slice(3).map((k, i) => `<span class="${k === G.moi ? "moi" : ""}">${zeni(G.js[k].z, "jo")}<b translate="no">${i + 4}. ${esc(k === G.moi ? T("Toi") : G.js[k].n)}</b><small>${nf(G.p[k])}</small></span>`).join("")}</div>` : ""
-        }<dl class="avb-gain"><dt>${T(G.n[G.moi] > 1 ? "{n} bonnes réponses" : "{n} bonne réponse", { n: G.n[G.moi] })}</dt><dd>+${G.n[G.moi]} 🫧</dd>${G.prime ? `<dt>${place(r)}</dt><dd>+${G.prime} 🫧</dd>` : ""}<dt class="t">${T("Tes bulles")}</dt><dd class="t">${G.n[G.moi] + G.prime} 🫧</dd></dl><div class="avb-bts">${
+        }<dl class="avb-gain"><dt>${T(G.n[G.moi] > 1 ? "{n} bonnes réponses" : "{n} bonne réponse", { n: G.n[G.moi] })}</dt><dd>+${G.n[G.moi]} 🫧</dd>${G.prime ? `<dt>${G.js.some((j) => j.b) ? T("Prime du podium") : place(r)}</dt><dd>+${G.prime} 🫧</dd>` : ""}<dt class="t">${T("Tes bulles")}</dt><dd class="t">${G.n[G.moi] + G.prime} 🫧</dd></dl><div class="avb-bts">${
           G.hote
             ? `<button class="re x-sv x-sv0 qzl-go" data-a="rmBack"><span>${T("Rejouer avec ce salon")}</span>${QZP.chev}</button>`
             : G.coupe
@@ -264,10 +264,23 @@ const AVB = (() => {
     G.ms = 0;
     G.vus = new Set();
     G.recu = {};
+    G.hote && zeniVontRepondre();
     G.ph = el < 0 ? "compte" : "lect";
     if (i > 0 && G.ph === "compte") G.ph = "lect";
     dessiner();
     if (G.ph === "lect") son(660, 0.08);
+  }
+  /* Zeni ajoutés au salon (zeni-ia.js) : l'hôte tire leur réponse et leur temps au début de chaque question */
+  function zeniVontRepondre() {
+    const o = ordre(),
+      d = niveau(G.qs[G.i]);
+    G.zr = {};
+    G.js.forEach((j, k) => {
+      if (!j.b) return;
+      const ok = Math.random() < [0.22, 0.6, 0.93][j.q] - 0.07 * d,
+        faux = [0, 1, 2, 3].filter((x) => o[x] !== 0);
+      G.zr[k] = { c: ok ? o.indexOf(0) : faux[(Math.random() * 3) | 0], ms: Math.round([6000, 4000, 2200][j.q] + Math.random() * [9000, 8000, 5000][j.q]) };
+    });
   }
   function repondre(c) {
     if (!G || G.ph !== "rep" || !(c >= 0 && c < 4)) return;
@@ -307,8 +320,9 @@ const AVB = (() => {
   }
   function podium() {
     if (!G || G.ph === "podium") return;
-    const r = monRang();
-    G.prime = G.R && G.R.i >= 9 && G.js.length > 1 && G.p[G.moi] > 0 ? PRIME[r] || 0 : 0;
+    /* les Zeni ne comptent pas pour la prime : le rang est celui parmi les vraies personnes, à deux au moins */
+    const r = rangs(G.p).filter((k) => !G.js[k].b).indexOf(G.moi);
+    G.prime = G.R && G.R.i >= 9 && G.js.filter((j) => !j.b).length > 1 && G.p[G.moi] > 0 ? PRIME[r] || 0 : 0;
     if (G.prime) ((fl += G.prime), st.set("fl", fl));
     G.ph = "podium";
     dessiner();
@@ -329,6 +343,7 @@ const AVB = (() => {
     if (G.ph === "rep" && t >= G.t0 + LECT + DUR) ((G.ph = "env"), dessiner());
     if (G.ph === "rep" || G.ph === "env") anneau();
     if (G.hote && G.i >= 0 && (G.ph === "rep" || G.ph === "env")) {
+      for (const k in G.zr) t >= G.t0 + LECT + G.zr[k].ms && !(k in G.recu) && recevoir(+k, G.i, G.zr[k].c, G.zr[k].ms);
       /* tout le monde a répondu (on n'attend pas ceux qui sont partis, ni celui qui a manqué les deux dernières) */
       const reste = G.js.some((_, k) => !(k in G.recu) && (k === G.moi || (G.on.has(k) && (G.abs[k] || 0) < 2)));
       if ((!reste && t - (G.dern || 0) > 500) || t >= G.t0 + LECT + DUR + GRACE) clore();
@@ -364,7 +379,7 @@ const AVB = (() => {
   /* ---------- hôte ---------- */
   function attendre(t) {
     const n = G.js.length - 1;
-    if (G.on.size >= n || (G.on.size && t > G.tD + 32000)) debut();
+    if (G.on.size >= n || (G.js.some((j, k) => !j.b && G.on.has(k)) && t > G.tD + 32000)) debut();
     else if (t > G.tD + 60000) abandon();
   }
   function debut() {
@@ -415,7 +430,7 @@ const AVB = (() => {
     R.sui = R.fin ? 0 : REV + (R.pau ? PAUSE : 0);
     G.R = R;
     G.tR = Date.now();
-    G.js.forEach((_, k) => k !== G.moi && G.on.has(k) && envoyer(k, G.L[k].st === "relais" ? { t: "x", go: G.go, i, ph: "R", R, el: 0 } : R));
+    G.js.forEach((_, k) => k !== G.moi && G.on.has(k) && G.L[k] && envoyer(k, G.L[k].st === "relais" ? { t: "x", go: G.go, i, ph: "R", R, el: 0 } : R));
     resultat(R, 0);
   }
   /* liens de l'hôte : un par joueur ; L[k] = { st: "", "direct" ou "relais", n: lien AHNET, r: écoute du relais } */
@@ -613,7 +628,7 @@ const AVB = (() => {
     arreter();
     const ps = r.p.slice(0, MAXJ),
       zs = zenisDe(ps),
-      js = ps.map((p, i) => ({ u: p.u, n: String(p.n || "").slice(0, 16), z: zs[i] })),
+      js = ps.map((p, i) => ({ u: p.u, n: String(p.n || "").slice(0, 16), z: zs[i] })).concat(ZIA.duSalon(r).map(({ n, z, q }) => ({ u: "", n, z, b: 1, q }))),
       k = js.findIndex((j) => j.u === env.uid);
     if (k < 0) return;
     G = {
@@ -627,7 +642,8 @@ const AVB = (() => {
       const qs = tirage(r.o && r.o.c);
       G.go = { id: G.base + "-" + Date.now().toString(36), js, qs, os: qs.map(() => sh([0, 1, 2, 3]).join("")) };
       initier(G.go);
-      js.forEach((_, j) => {
+      js.forEach((x, j) => {
+        if (x.b) return void G.on.add(j);
         if (j === k) return;
         G.L[j] = { st: "", n: null, r: null };
         lien(j, 0);

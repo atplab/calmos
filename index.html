@@ -8131,6 +8131,144 @@ body:not(#zz) .rmfs.avb .rmpool{gap:10px 4px}
 @media(prefers-reduced-motion:reduce){.avb-z.jo svg,.qzp.avb .avb-vient,.avb-att i{animation:none}}
 body.calm .avb-z.jo svg{animation:none}
 
+/* « 100 Zeni ont dit » (games/quiz/cent-zeni.js), clans du salon, Zeni joués par l'app (zeni-ia.js), onglets du Quiz en images */
+/* ---------- onglets du Quiz : un dessin et une couleur par jeu ---------- */
+.qzm{display:grid;grid-template-columns:repeat(var(--nj,4),minmax(0,1fr));gap:6px;padding:0;margin:6px auto 8px;border:0;border-radius:0;background:none;box-shadow:none}
+.qzm button,.qzm .qzm-l,.qzm .qzm-e,.qzm .qzm-z{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;height:84px;padding:6px 2px 4px;border-radius:16px;border:2px solid rgba(190,250,255,.4);background:rgba(14,16,80,.7);color:#dff6ff;font:900 13px/1.05 Nunito,sans-serif;white-space:normal;overflow:visible}
+.qzm button svg{display:block;width:40px;height:40px;flex:none}
+.qzm button b{flex:1;display:grid;place-items:center;font:inherit;text-align:center}
+.qzm button[aria-selected="true"],.qzm .qzm-l[aria-selected="true"],.qzm .qzm-e[aria-selected="true"],.qzm .qzm-z[aria-selected="true"]{border-color:var(--b);background:var(--f);color:#fff;box-shadow:0 0 14px var(--b)}
+.qzm button[aria-selected="true"]::after{content:"";position:absolute;left:50%;bottom:-9px;width:14px;height:8px;margin-left:-7px;background:var(--b);clip-path:polygon(0 0,100% 0,50% 100%)}
+@media(max-width:380px){.qzm{gap:4px}.qzm button,.qzm .qzm-l,.qzm .qzm-e,.qzm .qzm-z{font-size:12px}}
+@media(max-height:700px){.qzm button,.qzm .qzm-l,.qzm .qzm-e,.qzm .qzm-z{height:70px;padding-top:4px}.qzm button svg{width:30px;height:30px}}
+/* ---------- plateau ---------- */
+.qzp.cz>.qzp-dyn>*{position:relative;z-index:3;width:min(100% - 24px,520px);margin-left:auto;margin-right:auto;box-sizing:border-box;flex-shrink:0}
+.qzp.cz .x-bulle{width:256px}
+.cz .cz-pose{display:flex;align-items:center;gap:8px;margin-top:4px}
+.cz .cz-pose .qzl-mini{margin-left:-4px}
+.cz .cz-tete .x-bt{display:none}
+.cz-dit{position:relative;flex:1;min-width:0;min-height:92px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:9px 13px;border-radius:20px;background:linear-gradient(180deg,#3a46c8,#1c1e7c);border:2px solid rgba(190,250,255,.9);box-shadow:0 0 12px rgba(127,232,255,.5)}
+.cz-dit::before{content:"";position:absolute;left:-9px;top:50%;width:13px;height:13px;transform:translateY(-50%) rotate(45deg);background:#2b32a2;border-left:2px solid rgba(190,250,255,.9);border-bottom:2px solid rgba(190,250,255,.9)}
+.cz-dit b{font:900 17.5px/1.18 Nunito,sans-serif}
+.cz-dit span{font:800 13.5px/1.2 Nunito,sans-serif;color:#bff8ff}
+.cz-dit span.bon{color:#a4ffd3}
+.cz-dit span.non{color:#ffc4d4}
+.cz-tab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-flow:column;grid-template-rows:repeat(3,48px);gap:6px;margin-top:8px;padding:8px;border-radius:16px;background:radial-gradient(circle,rgba(160,230,255,.3) 0 1px,transparent 1.4px) 0 0/7px 7px,#0c0f48;border:3px solid #6f7bea;box-shadow:0 0 14px rgba(127,160,255,.55),inset 0 0 0 2px rgba(127,232,255,.35)}
+.cz-t{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;border-radius:9px;padding:0 5px 0 8px;background:linear-gradient(180deg,#3842bd,#20257f);border:1.5px solid #6472e0}
+.cz-t i{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#bff8ff 40%,#5ad0ff);color:#141a5a;font:900 15px Nunito,sans-serif}
+.cz-t.vu{background:linear-gradient(180deg,#fff6de,#f6d9a6);border-color:#fff;color:#3a1d0c}
+.cz-t span{flex:1;min-width:0;font:900 14px/1.1 Nunito,sans-serif;overflow-wrap:anywhere;hyphens:auto}
+.cz-t b{flex:none;min-width:34px;height:34px;display:grid;place-items:center;border-radius:7px;background:#b8432f;color:#fff;font:900 16px Nunito,sans-serif}
+.cz-t.rate{filter:saturate(.35) brightness(.8)}
+.cz-t.neuf{animation:cz-tourne .55s ease-out both}
+@keyframes cz-tourne{from{transform:perspective(500px) rotateX(-90deg)}60%{transform:perspective(500px) rotateX(18deg)}to{transform:none}}
+.qzp.cz .cz-bas{margin-top:9px;margin-bottom:auto}
+.cz-infos{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px;font:900 14px Nunito,sans-serif}
+.cz-air{display:flex;align-items:center;gap:5px}
+.cz-air u{width:21px;height:21px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#bff8ff 40%,#5ad0ff);text-decoration:none}
+.cz-air u.x{background:none;border:2px dashed #aab4f0;transform:scale(.8)}
+.cz-ind{min-height:36px;padding:0 14px;border-radius:99px;border:2px solid #ffd36a;background:rgba(14,16,80,.75);color:#ffe9a8;font:900 13.5px Nunito,sans-serif;cursor:pointer}
+.cz-ind:disabled{opacity:.45;cursor:default}
+.cz-form{display:flex;gap:8px;margin:6px 0 0}
+.cz-form input{flex:1;min-width:0;height:50px;box-sizing:border-box;padding:0 18px;border-radius:25px;border:2px solid #bff8ff;background:#fff;color:#17145a;font:800 17px Nunito,sans-serif}
+.cz-form input::placeholder{color:#66669a;opacity:1}
+.qzp .cz-form .x-sv0{height:50px;padding:0 20px;border-radius:25px;font-size:17px}
+.cz-attend{display:flex;align-items:center;justify-content:center;gap:8px;min-height:62px;box-sizing:border-box;margin-top:4px;padding:4px 10px;border-radius:22px;border:2px dashed #aab4f0;background:#12124f;font:900 16px Nunito,sans-serif}
+.cz-attend .avb-z{width:32px;height:44px;flex:none}
+.cz-attend em{font-style:normal;padding:6px 14px;border-radius:16px;background:#fff;color:#17145a}
+.cz-bilan{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:62px;box-sizing:border-box;padding:8px 10px 8px 18px;border-radius:22px;background:#12124f;border:2px solid #ffd36a}
+.cz-bilan b{font:900 18px/1.15 Nunito,sans-serif}
+.cz-bilan small{display:block;font:800 13px Nunito,sans-serif;color:#cfe0ff}
+.qzp .cz-bilan .x-sv0{height:46px;border-radius:23px}
+.cz-lien{display:block;min-height:44px;margin:4px auto 0;padding:0 14px;border:0;background:none;color:#dff6ff;font:800 14.5px Nunito,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+/* clans pendant la partie */
+.cz-clans{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.cz-clans>div{display:flex;align-items:center;height:46px;padding:0 10px 0 7px;border-radius:16px;border:2px solid transparent;opacity:.72}
+.cz-clans .c0,.cz-carte.c0{background:linear-gradient(180deg,#1189a4,#075668)}
+.cz-clans .c1,.cz-carte.c1{background:linear-gradient(180deg,#c8544e,#87302f)}
+.cz-clans .joue{opacity:1;border-color:#fff;box-shadow:0 0 12px rgba(255,255,255,.45)}
+.cz-clans .avb-z{width:22px;height:34px;transition:transform .3s}
+.cz-clans .parle .avb-z{transform:translateY(-4px) scale(1.25)}
+.cz-clans strong{margin-left:auto;font:900 19px Nunito,sans-serif}
+/* cartes de clan : préparation, salon, résultat */
+.cz-cartes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}
+.cz-carte{min-width:0;padding:9px 6px 11px;border-radius:22px;border:2px solid rgba(255,255,255,.75);text-align:center;color:#fff}
+.cz-carte h2{margin:0 0 6px !important;font:900 17px Nunito,sans-serif !important;color:#fff !important}
+.cz-carte ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,76px));justify-content:center;gap:6px}
+.cz-carte li{position:relative;min-height:84px;min-width:0}
+.cz-carte .avb-z{width:42px;height:56px;margin:0 auto 3px}
+.cz-carte li b{display:block;font:900 13.5px/1.15 Nunito,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cz-carte li button{color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cz-carte .qui,.cz-carte .plus{width:100%;min-height:84px;box-sizing:border-box;padding:3px 0 5px;border:2px dashed rgba(255,255,255,.75);border-radius:14px;background:rgba(255,255,255,.14)}
+.cz-carte .plus{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:900 14px Nunito,sans-serif}
+.cz-carte .plus i{font:900 28px/1 Nunito,sans-serif}
+.ote{position:absolute;right:-6px;top:-6px;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:radial-gradient(circle,#17145a 0 12px,transparent 12.500px);color:#fff;font:900 13px Nunito,sans-serif;cursor:pointer}
+.zia-n{position:absolute;left:2px;top:32px;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.zia-n svg{width:17px;height:17px}
+.cz-aide{margin:10px auto 0;text-align:center;font:800 14px/1.3 Nunito,sans-serif;color:#dff6ff}
+.zia-r{margin-top:8px;color:#fff}
+.zia-q{display:flex;padding:3px;border-radius:14px;background:rgba(14,16,80,.8);border:2px solid rgba(190,250,255,.55)}
+.zia-q button{flex:1;min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:3px 1px;border:0;border-radius:10px;background:none;color:#dff6ff;font:900 13px/1.05 Nunito,sans-serif;cursor:pointer}
+.zia-q button[aria-pressed="true"]{background:#dff6ff;color:#17145a}
+.zia-q svg{width:21px;height:21px}
+.zia-r p{margin:6px 0 0;text-align:center;font:800 14px Nunito,sans-serif;color:#cfefff}
+.zia-r p b{color:#ffd36a}
+.cz-bts{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px}
+.qzp .cz-bts .qzl-go{flex:1;min-width:0}
+.qzp .cz-bts .qzl-b2{height:50px;border-radius:25px;font-size:15px}
+.cz-carte .gros,.cz-pan .gros{display:block;margin-top:6px;font:900 36px/1.05 Nunito,sans-serif;color:#ffe08a}
+.cz-pan{padding:12px 16px;border-radius:22px;background:linear-gradient(180deg,#3a46c8,#1c1e7c);border:2px solid rgba(190,250,255,.9);text-align:center;font:800 15px/1.4 Nunito,sans-serif}
+.cz-pan p{margin:4px 0 0}
+.cz-pan b{color:#9dffcf}
+.qzp.cz .cz-gb{transform:scale(calc(var(--bs) * .8));margin-bottom:calc(240px * (var(--bs) * .8 - 1)) !important}
+/* finale */
+.cz-f5{display:grid;gap:5px;margin-top:8px;padding:8px;border-radius:16px;background:#0c0f48;border:3px solid #ffd36a}
+.cz-f5 div{display:flex;align-items:center;height:35px;padding:0 5px 0 12px;border-radius:9px;background:linear-gradient(180deg,#3842bd,#20257f);font:900 15px Nunito,sans-serif}
+.cz-f5 .ici{outline:2px solid #ffd36a}
+.cz-f5 span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cz-f5 em{font-style:normal;min-width:36px;height:26px;display:grid;place-items:center;border-radius:6px;background:#0c0f48;color:#ffd36a}
+.cz-f5 .t{background:none;justify-content:flex-end;gap:10px;color:#ffe9a8}
+.cz-f5 .t em{font-size:20px}
+/* accueil du jeu : un exemple de tableau, puis les deux façons de jouer */
+.qzp.cz-acc .foule,.qzp.cz-prep .foule{transform:translate(-50%,36%)}
+.qzp.cz-acc,.qzp.cz-prep{padding-bottom:calc(var(--hf) * .66)}
+.cz-demo{margin-top:6px;padding:7px 10px 10px;border-radius:16px;background:radial-gradient(circle,rgba(160,230,255,.3) 0 1px,transparent 1.4px) 0 0/7px 7px,#0c0f48;border:3px solid #6f7bea;box-shadow:0 0 14px rgba(127,160,255,.55)}
+.cz-demo h1{margin:0 !important;text-align:center;font:900 23px/1.15 Nunito,sans-serif !important;color:#ffd36a !important}
+.cz-demo p{margin:0 0 6px;text-align:center;font:800 14px Nunito,sans-serif;color:#dff6ff}
+.cz-demo ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.cz-demo li{position:relative;display:flex;align-items:center;height:28px;padding:0 4px 0 10px;border-radius:8px;background:linear-gradient(180deg,#fff6de,#f6d9a6);color:#3a1d0c;font:900 14px Nunito,sans-serif}
+.cz-demo li b{margin-left:auto;min-width:32px;height:21px;display:grid;place-items:center;border-radius:6px;background:#b8432f;color:#fff}
+.cz-demo li i{position:absolute;inset:0;border-radius:8px;display:grid;place-items:center;background:linear-gradient(180deg,#3842bd,#20257f);border:1.500px solid #6472e0;color:#fff;font-style:normal}
+.cz-demo li.va i{transform:rotateX(90deg);animation:cz-leve 6s ease-in-out infinite}
+@keyframes cz-leve{0%,30%{transform:none}38%,92%{transform:rotateX(90deg)}100%{transform:none}}
+.cz-choix{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;margin-bottom:auto}
+.cz-choix button{min-height:116px;padding:7px 6px 9px;border-radius:22px;border:2px solid #c8ffe6;background:radial-gradient(90% 90% at 30% 0%,rgba(255,255,255,.28),transparent 45%),linear-gradient(180deg,#249a68,#0f6a45);color:#fff;font:900 17px/1.15 Nunito,sans-serif;cursor:pointer}
+.cz-choix button+button{border-color:#ffe0d4;background:linear-gradient(90deg,#0b6f86 50%,#b0433f 50%)}
+.cz-choix small{display:block;color:#fff !important;opacity:1 !important;margin-top:3px;font:800 13px/1.15 Nunito,sans-serif}
+.cz-choix div{display:flex;justify-content:center;gap:2px;height:50px}
+.cz-choix .avb-z{width:34px;height:48px}
+/* clavier ouvert, petits écrans : la foule laisse la place */
+@media(max-height:600px){.qzp.cz .foule{display:none}.qzp.cz{padding-bottom:12px}.cz-dit{min-height:78px}.cz-tab{grid-template-rows:repeat(3,42px)}}
+@media(max-height:760px){.cz-demo li:last-child{display:none}.cz-choix button{min-height:104px}}
+@media(max-height:660px){.cz .cz-dit b{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.cz-t.neuf,.cz-demo li.va i{animation:none}}
+/* ---------- salon commun ---------- */
+.rmfs.cz{background:radial-gradient(70% 40% at 50% 30%,#4a52d8,#2a2496 60%,#1a1466);overflow-y:auto}
+.rmfs.cz .rmmid{display:block;flex:1 0 auto;margin-top:10px}
+.rmfs.cz .rmhl{flex-direction:row;width:auto;justify-content:center;margin-bottom:10px}
+.rmfs.cz .rmh{flex-direction:row;padding:7px 12px}
+.rmfs.cz .rmh i{font-size:17px}
+.rmsp .ote{right:4px;top:-10px}
+.rmsp{position:relative}
+.rmsp .zia-n{left:4px;top:4px}
+.rmsp button.zp{display:contents;color:inherit;font:inherit;cursor:pointer}
+.rmsp.em.zi{opacity:1}
+.rmsp.em.zi i{color:#fff;background:rgba(255,255,255,.18);border-color:#fff}
+.rmfs>.zia-r{width:min(100%,440px);margin:0 auto 10px}
+/* Zeni à la table de HoHo */
+.fr-av.zia{display:grid;place-items:center;background:rgba(255,255,255,.16);overflow:visible}
+.fr-av.zia .avb-z{width:72%;height:96%}
+
 .tank .fx[data-id="tortue"] .fy {
   animation: mtg 8s ease-in-out infinite alternate;
   transform-origin: 50% 50%;
@@ -46010,7 +46148,8 @@ Object.assign(LANGUES.en.mots, {
   "Découverte": "Discovery",
   "Le multijoueur n’est pas disponible ici (connexion ou compte requis).": "Multiplayer isn’t available here (connection or account required).",
   "En attente d’un joueur…": "Waiting for a player…",
-  "Cartes · 2 à 6": "Cards · 2 to 6",
+  "Cartes · 2 à 6": "Cards · 2 to 6", "Cartes · 2 à 4": "Cards · 2 to 4",
+  "Dans la lune": "Daydreamers", "Dégourdis": "Clever", "Génies": "Geniuses", "Mélange": "A mix", "Intelligence des Zeni": "How smart the Zeni are", "Retirer {n}": "Remove {n}", "Ajouter un Zeni": "Add a Zeni", "Prime du podium": "Podium bonus",
   "Le plus petit total gagne": "Lowest total wins",
   "Forme des mots, marque des points": "Make words, score points",
   "Capture tous les pions adverses": "Capture all your opponent’s pieces",
@@ -80251,14 +80390,17 @@ const qzIco = (k) => {
   return `<span class="ic" aria-hidden="true">${v}</span>`;
 };
 /* onglets des modes du quiz, en haut du salon et de l'accueil de « Qui veut gagner des bulles ? » (games/quiz/long.js) */
-const qzModes = (m) =>
-  `<div class="qzm" role="tablist" aria-label="${T("Modes du quiz")}">${[
-    ["n", "🫧", T("Grande Bulle")],
-    ["l", "🏆", T("Qui veut gagner ?")],
-    ["e", "🎉", T("À vos bulles !")],
-  ]
-    .map((o) => `<button class="qzm-${o[0]}" role="tab" aria-selected="${o[0] === m}" data-a="qzMode" data-v="${o[0]}"><span aria-hidden="true">${o[1]}</span>${o[2]}</button>`)
-    .join("")}</div>`;
+/* jeux du Quiz, en haut du salon et de l'accueil de chaque jeu : [clé, nom, bord, fond quand il est choisi, dessin] */
+const QZJEUX = [
+  ["n", "Grande Bulle", "#bff8ff", "linear-gradient(180deg,#4450d8,#20248e)", '<circle cx="22" cy="23" r="18" fill="#7fd8ff"/><circle cx="22" cy="23" r="18" fill="none" stroke="#fff" stroke-width="2.5"/><ellipse cx="15" cy="14" rx="5" ry="3" fill="#fff" opacity=".85" transform="rotate(-35 15 14)"/><path d="M17.5 19a5 5 0 1 1 6.8 4.7q-2.3 1-2.3 3.8" fill="none" stroke="#1b2a86" stroke-width="3.6" stroke-linecap="round"/><circle cx="22" cy="32.5" r="2.3" fill="#1b2a86"/>'],
+  ["l", "Qui veut gagner ?", "#fff3c0", "linear-gradient(180deg,#b86c08,#7c4300)", '<path d="M12 9H5q0 11 9 13M32 9h7q0 11-9 13" fill="none" stroke="#e79a1a" stroke-width="3.2"/><path d="M11 5h22v11q0 12-11 13Q11 28 11 16z" fill="#ffc83d"/><path d="M15 8v8q0 5 3 8" stroke="#fff3c0" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M19 28h6v6h-6z" fill="#e79a1a"/><rect x="12" y="33" width="20" height="7" rx="2" fill="#a8590f"/>'],
+  ["e", "À vos bulles !", "#c8ffe6", "linear-gradient(180deg,#249a68,#0f6a45)", '<path d="M2 28h13v14H2zM15 20h14v22H15zM29 32h13v10H29z" fill="#2fbf86"/><path d="M2 28h13v3H2zM15 20h14v3H15zM29 32h13v3H29z" fill="#a4ffd3"/><circle cx="8.5" cy="20" r="6" fill="#bfe6ff"/><circle cx="22" cy="11" r="7" fill="#ffd9ec"/><circle cx="35.5" cy="25" r="5.5" fill="#e4d6ff"/><path d="M6.5 20h.1M10.5 20h.1M19.5 11h.1M24.5 11h.1M34 25h.1M37 25h.1" stroke="#4a4290" stroke-width="2.6" stroke-linecap="round"/>'],
+  ["z", "100 Zeni", "#ffe0d4", "linear-gradient(180deg,#c9534b,#8f2f2e)", '<rect x="1.5" y="7" width="41" height="26" rx="5" fill="#0c0f48" stroke="#fff" stroke-width="2"/><path d="M6 14h9M6 20h7M6 26h6M29 14h9M31 20h7M32 26h6" stroke="#ffd36a" stroke-width="3.4" stroke-linecap="round"/><path d="M22 14C29 14 33 21 33 28C33 36 28 40 22 40C16 40 11 36 11 28C11 21 15 14 22 14Z" fill="#fff"/><path d="M22 14Q23 9 26 7" stroke="#c9bdf2" stroke-width="2" fill="none"/><path d="M27 1.5l1.6 3 3.4.5-2.5 2.4.6 3.4-3.1-1.6-3 1.6.6-3.4L22 5l3.4-.5z" fill="#ffc83d"/><ellipse cx="18" cy="26" rx="1.8" ry="2.6" fill="#4a4290"/><ellipse cx="26" cy="26" rx="1.8" ry="2.6" fill="#4a4290"/><path d="M19.5 31.5q2.5 2.2 5 0" stroke="#7a6cc0" stroke-width="1.6" fill="none" stroke-linecap="round"/>'],
+];
+const qzModes = (m) => {
+  const L = QZJEUX.filter((o) => o[0] !== "z" || CZ.dispo());
+  return `<div class="qzm" role="tablist" aria-label="${T("Modes du quiz")}" style="--nj:${L.length}">${L.map((o) => `<button class="qzm-${o[0]}" role="tab" aria-selected="${o[0] === m}" data-a="qzMode" data-v="${o[0]}" style="--b:${o[2]};--f:${o[3]}"><svg viewBox="0 0 44 44" aria-hidden="true">${o[4]}</svg><b>${T(o[1]).replace(/ ([!?])/g, "\u00a0$1")}</b></button>`).join("")}</div>`;
+};
 const qzFams = () => QZFAM.filter((f) => qzSelOk("f:" + f[0]));
 function qzEcrans(F, fa) {
   const n = (c) => qzIds(c).length;
@@ -80346,6 +80488,7 @@ Object.assign(act, {
     } catch (e) {}
     if (v === "l") return qzlOuvre();
     if (v === "e") return AVB.onglet();
+    if (v === "z") return CZ.onglet();
     st.set("qz:mode", "");
     qzSalon();
   },
@@ -81148,7 +81291,7 @@ const AVB = (() => {
       let z = ZJ.lire(p.z) || (ZENIS.includes(p.z) && !pris.includes(p.z)) ? p.z : "";
       for (let k = hache(p.u); !z; k++) {
         const x = ZENIS[k % ZENIS.length];
-        pris.includes(x) || ps.some((o) => o.z === x) || (z = x);
+        pris.includes(x) || ps.some((o) => o.z === x) || ZIA.L.some((l) => l[1] === x) || (z = x); // les têtes de zeni-ia.js sont réservées
       }
       pris.push(z);
       return z;
@@ -81304,7 +81447,7 @@ const AVB = (() => {
       poser(
         `<h2 class="avb-gt">${mot}</h2><div class="avb-pod">${colonne(L[1], 2)}${colonne(L[0], 1)}${colonne(L[2], 3)}</div>${
           L.length > 3 ? `<div class="avb-reste">${L.slice(3).map((k, i) => `<span class="${k === G.moi ? "moi" : ""}">${zeni(G.js[k].z, "jo")}<b translate="no">${i + 4}. ${esc(k === G.moi ? T("Toi") : G.js[k].n)}</b><small>${nf(G.p[k])}</small></span>`).join("")}</div>` : ""
-        }<dl class="avb-gain"><dt>${T(G.n[G.moi] > 1 ? "{n} bonnes réponses" : "{n} bonne réponse", { n: G.n[G.moi] })}</dt><dd>+${G.n[G.moi]} 🫧</dd>${G.prime ? `<dt>${place(r)}</dt><dd>+${G.prime} 🫧</dd>` : ""}<dt class="t">${T("Tes bulles")}</dt><dd class="t">${G.n[G.moi] + G.prime} 🫧</dd></dl><div class="avb-bts">${
+        }<dl class="avb-gain"><dt>${T(G.n[G.moi] > 1 ? "{n} bonnes réponses" : "{n} bonne réponse", { n: G.n[G.moi] })}</dt><dd>+${G.n[G.moi]} 🫧</dd>${G.prime ? `<dt>${G.js.some((j) => j.b) ? T("Prime du podium") : place(r)}</dt><dd>+${G.prime} 🫧</dd>` : ""}<dt class="t">${T("Tes bulles")}</dt><dd class="t">${G.n[G.moi] + G.prime} 🫧</dd></dl><div class="avb-bts">${
           G.hote
             ? `<button class="re x-sv x-sv0 qzl-go" data-a="rmBack"><span>${T("Rejouer avec ce salon")}</span>${QZP.chev}</button>`
             : G.coupe
@@ -81350,10 +81493,23 @@ const AVB = (() => {
     G.ms = 0;
     G.vus = new Set();
     G.recu = {};
+    G.hote && zeniVontRepondre();
     G.ph = el < 0 ? "compte" : "lect";
     if (i > 0 && G.ph === "compte") G.ph = "lect";
     dessiner();
     if (G.ph === "lect") son(660, 0.08);
+  }
+  /* Zeni ajoutés au salon (zeni-ia.js) : l'hôte tire leur réponse et leur temps au début de chaque question */
+  function zeniVontRepondre() {
+    const o = ordre(),
+      d = niveau(G.qs[G.i]);
+    G.zr = {};
+    G.js.forEach((j, k) => {
+      if (!j.b) return;
+      const ok = Math.random() < [0.22, 0.6, 0.93][j.q] - 0.07 * d,
+        faux = [0, 1, 2, 3].filter((x) => o[x] !== 0);
+      G.zr[k] = { c: ok ? o.indexOf(0) : faux[(Math.random() * 3) | 0], ms: Math.round([6000, 4000, 2200][j.q] + Math.random() * [9000, 8000, 5000][j.q]) };
+    });
   }
   function repondre(c) {
     if (!G || G.ph !== "rep" || !(c >= 0 && c < 4)) return;
@@ -81393,8 +81549,9 @@ const AVB = (() => {
   }
   function podium() {
     if (!G || G.ph === "podium") return;
-    const r = monRang();
-    G.prime = G.R && G.R.i >= 9 && G.js.length > 1 && G.p[G.moi] > 0 ? PRIME[r] || 0 : 0;
+    /* les Zeni ne comptent pas pour la prime : le rang est celui parmi les vraies personnes, à deux au moins */
+    const r = rangs(G.p).filter((k) => !G.js[k].b).indexOf(G.moi);
+    G.prime = G.R && G.R.i >= 9 && G.js.filter((j) => !j.b).length > 1 && G.p[G.moi] > 0 ? PRIME[r] || 0 : 0;
     if (G.prime) ((fl += G.prime), st.set("fl", fl));
     G.ph = "podium";
     dessiner();
@@ -81415,6 +81572,7 @@ const AVB = (() => {
     if (G.ph === "rep" && t >= G.t0 + LECT + DUR) ((G.ph = "env"), dessiner());
     if (G.ph === "rep" || G.ph === "env") anneau();
     if (G.hote && G.i >= 0 && (G.ph === "rep" || G.ph === "env")) {
+      for (const k in G.zr) t >= G.t0 + LECT + G.zr[k].ms && !(k in G.recu) && recevoir(+k, G.i, G.zr[k].c, G.zr[k].ms);
       /* tout le monde a répondu (on n'attend pas ceux qui sont partis, ni celui qui a manqué les deux dernières) */
       const reste = G.js.some((_, k) => !(k in G.recu) && (k === G.moi || (G.on.has(k) && (G.abs[k] || 0) < 2)));
       if ((!reste && t - (G.dern || 0) > 500) || t >= G.t0 + LECT + DUR + GRACE) clore();
@@ -81450,7 +81608,7 @@ const AVB = (() => {
   /* ---------- hôte ---------- */
   function attendre(t) {
     const n = G.js.length - 1;
-    if (G.on.size >= n || (G.on.size && t > G.tD + 32000)) debut();
+    if (G.on.size >= n || (G.js.some((j, k) => !j.b && G.on.has(k)) && t > G.tD + 32000)) debut();
     else if (t > G.tD + 60000) abandon();
   }
   function debut() {
@@ -81501,7 +81659,7 @@ const AVB = (() => {
     R.sui = R.fin ? 0 : REV + (R.pau ? PAUSE : 0);
     G.R = R;
     G.tR = Date.now();
-    G.js.forEach((_, k) => k !== G.moi && G.on.has(k) && envoyer(k, G.L[k].st === "relais" ? { t: "x", go: G.go, i, ph: "R", R, el: 0 } : R));
+    G.js.forEach((_, k) => k !== G.moi && G.on.has(k) && G.L[k] && envoyer(k, G.L[k].st === "relais" ? { t: "x", go: G.go, i, ph: "R", R, el: 0 } : R));
     resultat(R, 0);
   }
   /* liens de l'hôte : un par joueur ; L[k] = { st: "", "direct" ou "relais", n: lien AHNET, r: écoute du relais } */
@@ -81699,7 +81857,7 @@ const AVB = (() => {
     arreter();
     const ps = r.p.slice(0, MAXJ),
       zs = zenisDe(ps),
-      js = ps.map((p, i) => ({ u: p.u, n: String(p.n || "").slice(0, 16), z: zs[i] })),
+      js = ps.map((p, i) => ({ u: p.u, n: String(p.n || "").slice(0, 16), z: zs[i] })).concat(ZIA.duSalon(r).map(({ n, z, q }) => ({ u: "", n, z, b: 1, q }))),
       k = js.findIndex((j) => j.u === env.uid);
     if (k < 0) return;
     G = {
@@ -81713,7 +81871,8 @@ const AVB = (() => {
       const qs = tirage(r.o && r.o.c);
       G.go = { id: G.base + "-" + Date.now().toString(36), js, qs, os: qs.map(() => sh([0, 1, 2, 3]).join("")) };
       initier(G.go);
-      js.forEach((_, j) => {
+      js.forEach((x, j) => {
+        if (x.b) return void G.on.add(j);
         if (j === k) return;
         G.L[j] = { st: "", n: null, r: null };
         lien(j, 0);
@@ -81825,6 +81984,830 @@ const AVB = (() => {
   };
 })();
 window.AVB = AVB;
+
+/* Zeni joués par l'app (« 100 Zeni ont dit », « À vos bulles ! », HoHo dans un salon) : noms, têtes et intelligence.
+   Dans un salon (rm/<CODE>, games/carcache/jeu.js) : o.b = numéros des Zeni ajoutés, o.q = intelligence (0 dans la lune,
+   1 dégourdis, 2 génies, 3 mélange), o.k = clan de chacun (« Duel de clans » : { uid ou "z<numéro>": 0 | 1 }).
+   Un ami qui arrive dans un salon plein prend la place du dernier Zeni. */
+const ZIA = (() => {
+  const L = [["Pouf", "o5"], ["Plume", "n5"], ["Mousse", "o0"], ["Nougat", "o9"], ["Filou", "o16"], ["Bibi", "n1"], ["Gribouille", "o13"]];
+  const NIV = [
+    ["Dans la lune", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2A10 10 0 1 0 22 15 8 8 0 0 1 15 2z" fill="#f0a51a"/></svg>', "« Un chocolat chaud ! »"],
+    ["Dégourdis", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-4 12.700V17h8v-2.300A7 7 0 0 0 12 2z" fill="#f0a51a"/><path d="M8.500 19h7M10 22h4" stroke="#6a78b8" stroke-width="2.200" stroke-linecap="round"/></svg>', "« Un pingouin ? »"],
+    ["Génies", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11v6q6 4 12 0v-6z" fill="#5a4fc0"/><path d="M12 4L1 9.500 12 15l11-5.500z" fill="#7a6ce0"/><path d="M21 10.500V18" stroke="#f0a51a" stroke-width="2" stroke-linecap="round"/></svg>', "« La glace ! »"],
+    ["Mélange", '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="8" r="5" fill="#f0a51a"/><circle cx="17" cy="9" r="5" fill="#7a6ce0"/><circle cx="12" cy="17" r="5" fill="#2fae9a"/></svg>', "Ça dépend du Zeni…"],
+  ];
+  const JEUX = { avb: 8, cz: 8, hoho: 4 }; // jeux de salon où l'on peut ajouter des Zeni
+  const q = (o) => (o && o.q >= 0 && o.q <= 3 ? +o.q : 1);
+  const niveau = (i, o) => (q(o) < 3 ? q(o) : (i + 1) % 3);
+  const zeni = (i, o) => ({ u: "", n: L[i][0], z: L[i][1], b: 1, i, q: niveau(i, o) });
+  const nums = (o) => (Array.isArray(o && o.b) ? o.b.filter((i, k, a) => L[i] && a.indexOf(i) === k) : []);
+  /* les Zeni qui jouent vraiment dans ce salon : ceux qui tiennent dans les places libres */
+  const duSalon = (r) => (JEUX[r.g] ? nums(r.o).slice(0, Math.max(0, JEUX[r.g] - r.p.length)).map((i) => zeni(i, r.o)) : []);
+  const ajouter = (r, clan) => {
+    const b = duSalon(r).map((x) => x.i),
+      i = L.findIndex((_, k) => !b.includes(k));
+    if (i < 0 || r.p.length + b.length >= (JEUX[r.g] || 0)) return;
+    r.o.b = [...b, i];
+    if (clan === 0 || clan === 1) r.o.k = Object.assign({}, r.o.k, { ["z" + i]: clan });
+  };
+  const retirer = (r, i) => {
+    r.o.b = nums(r.o).filter((x) => x !== +i);
+    if (r.o.k) delete r.o.k["z" + i];
+  };
+  /* choix de l'intelligence ; a = action, exemple = la ligne « Quelque chose de froid ? » */
+  const reglage = (o, a, exemple) =>
+    `<div class="zia-r"><div class="zia-q" role="group" aria-label="${T("Intelligence des Zeni")}">${NIV.map((x, i) => `<button data-a="${a}" data-v="${i}" aria-pressed="${i === q(o)}">${x[1]}${T(x[0])}</button>`).join("")}</div>${exemple ? `<p>${T("Quelque chose de froid ?")} <b>${T(NIV[q(o)][2])}</b></p>` : ""}</div>`;
+  const insigne = (n) => `<span class="zia-n" role="img" aria-label="${T(NIV[n][0])}">${NIV[n][1]}</span>`;
+  /* dégradés des Zeni, une fois dans la page : pour les écrans sans la foule du quiz (HoHo) */
+  const defs = () => {
+    if (document.getElementById("zia-defs")) return;
+    const d = document.createElement("div");
+    d.id = "zia-defs";
+    d.setAttribute("aria-hidden", "true");
+    d.innerHTML = AVB.DEFS();
+    document.body.appendChild(d);
+  };
+  return { L, NIV, JEUX, zeni, duSalon, ajouter, retirer, reglage, insigne, defs };
+})();
+
+/* « 100 Zeni ont dit » : les questions. Une ligne = une question :
+   question | réponse:votes:autres façons de le dire | … | ~réponses sensées, mais pas au tableau | ~réponses des Zeni dans la lune, en lien avec la question
+   Chaque réponse du tableau est vraie ; les votes (sur 100) sont une estimation, pas un vrai sondage.
+   Ajouter seulement À LA FIN (cz:vu garde les numéros). À vérifier après chaque ajout : node outils/cent-zeni/verifier.js */
+const CZQ = `
+Nomme quelque chose qu’on apporte à la plage.|Serviette:30:drap de plage,drap,couverture|Crème solaire:23:creme,lotion,ecran solaire|Maillot:15:maillot de bain,costume de bain,bikini|Parasol:12:tente,ombrelle|Lunettes de soleil:10:lunettes|De quoi manger:7:glaciere,lunch,pique nique,nourriture,collation,sandwich,eau,boisson,breuvage,jus|~Un livre,Un frisbee,Une chaise,Des sandales|~Une pelle à neige,Des skis,Un foulard,Mon divan
+Nomme une raison d’être en retard.|Le trafic:33:circulation,bouchon,embouteillage,route,accident,construction|Pas réveillé:27:reveil,panne de reveil,dormir,passe tout droit,cadran,alarme,endormi,sommeil,trop dormi|Les enfants:13:enfant,bebe,famille,garderie|La météo:10:neige,tempete,pluie,verglas,deneiger,mauvais temps|L’autobus:9:bus,metro,train,transport,transport en commun|Clés perdues:5:cle,clef,perdu cles,chercher cles,perdre cles|~Un rendez-vous,La laveuse,Un appel,Le déjeuner|~Arrivé trop tôt,Une tortue pressée,L’horloge était gênée,J’ai suivi un escargot
+Nomme un animal qui vit dans l’océan.|Requin:28:requin blanc,requin marteau|Dauphin:25:orque,epaulard|Baleine:21:beluga,rorqual,cachalot|Poisson:10:poisson clown,nemo,thon,saumon,morue|Pieuvre:8:poulpe,calmar|Tortue:5:tortue de mer|~Une méduse,Un crabe,Une étoile de mer,Un phoque|~Un cheval de bois,Un chat mouillé,Un canard de bain,Un castor en vacances
+Nomme quelque chose qu’on fait avant de se coucher.|Brosser ses dents:36:brosser dents,laver dents,dents,brosse a dents|Lire:18:livre,lecture,lire un livre|Voir son téléphone:15:telephone,cellulaire,cell,ecran,regarder telephone,tele,regarder la tele,television|Se laver:12:laver,douche,bain,prendre une douche,prendre un bain,laver visage,demaquiller|Mettre son pyjama:9:pyjama,se changer,deshabiller|Régler le réveil:6:reveil,alarme,cadran,mettre alarme,mettre reveil|~Fermer les lumières,Boire une tisane,Barrer la porte,Faire le ménage|~Se lever,Déjeuner,Passer l’aspirateur,Compter les oreillers
+Nomme une garniture de pizza.|Pepperoni:32:peperoni|Fromage:23:mozzarella,mozza,parmesan|Champignons:15:champignon|Poivrons:11:poivron,piment,piment vert|Bacon ou jambon:9:bacon,jambon,saucisse,viande|Ananas:6:ananas|~Des oignons,Des tomates,Du basilic,Des anchois|~La boîte,Des céréales,De la confiture,Du dentifrice
+Nomme quelque chose qu’on perd souvent.|Ses clés:35:cle,clef,cles auto|Son téléphone:22:telephone,cellulaire,cell,portable|Ses lunettes:14:lunettes,lunettes de soleil|Un bas:12:bas,chaussette|La télécommande:8:telecommande,manette|Son portefeuille:6:portefeuille,argent,carte,sacoche,porte monnaie|~Un parapluie,Des gants,Une boucle d’oreille,La patience|~Un piano,Le frigo,Son nez,La maison
+Nomme quelque chose de froid.|La glace:29:glacon|La neige:24:flocon,banc de neige|Crème glacée:17:popsicle,sorbet,cornet|L’hiver:12:janvier,fevrier,dehors,pole nord|Le frigo:9:frigidaire,refrigerateur,congelateur|L’eau du lac:5:eau,lac,mer,ocean,piscine,riviere,eau froide|~Un pingouin,La banquise,Le métal,Un igloo|~Un chocolat chaud,Le désert,Une mitaine,Un four fermé
+Nomme un métier où on porte un uniforme.|Policier:34:police,policiere,gendarme|Pompier:25:pompiere|Infirmière:16:infirmier,medecin,docteur,ambulancier|Militaire:10:soldat,armee|Pilote:7:agent de bord,hotesse,pilote avion|Cuisinier:5:chef,cuisiniere|~Facteur,Juge,Arbitre,Gardien de sécurité|~Épouvantail,Bonhomme de neige,Pingouin,Mannequin de vitrine
+Nomme un bruit qui réveille la nuit.|Ronflements:29:ronfler,ronflement|Bébé qui pleure:22:bebe,pleurs,pleurer,enfant|Le tonnerre:18:orage,eclair|Un animal:13:chat,chien,jappement,aboiement,miaulement|Une sirène:9:ambulance,police,alarme|Les voisins:6:voisin,musique,party,fete|~La pluie,Un moustique,Le plancher,Un camion|~Le silence,Un oreiller qui tombe,Un poisson qui parle,La lune qui grince
+Nomme un légume orange ou rouge.|Carotte:46:|Tomate:21:|Poivron:13:piment|Citrouille:9:courge,potiron|Betterave:5:|Patate douce:3:patate|~Un radis,De la rhubarbe,Un chou rouge,Un oignon rouge|~Une clémentine,Un camion de pompier,Le ketchup,Une feuille d’automne
+Nomme quelque chose qu’on trouve dans une salle de bain.|Toilette:27:cuvette,bol,papier de toilette|Douche:21:bain,baignoire|Miroir:16:glace|Lavabo:14:evier,robinet|Savon:11:shampoing|Brosse à dents:8:dentifrice|~Une serviette,Un tapis,Une balance,Un peigne|~Un barbecue,Un sous-marin,Un lit,Une canne à pêche
+Nomme un animal qui fait peur.|Araignée:27:tarentule,mygale|Serpent:26:cobra,boa|Requin:15:|Ours:12:grizzly,ours brun|Lion:9:tigre|Rat:6:souris,chauve souris|~Un crocodile,Un loup,Un scorpion,Une guêpe|~Un lapin en pyjama,Une coccinelle fâchée,Mon hamster,Un papillon géant
+Nomme quelque chose qu’on fait quand il pleut.|Regarder un film:27:film,tele,regarder la tele,serie,television|Lire:19:livre,lire un livre|Dormir:16:sieste,faire une sieste,relaxer|Jouer à un jeu:14:jeu,jouer,jeu de societe,jeux video,cartes,casse tete|Cuisiner:11:faire a manger,gateau,faire un gateau,faire des biscuits|Le ménage:8:menage,nettoyer,ranger,lavage|~Sauter dans les flaques,Écouter la pluie,Dessiner,Appeler un ami|~Arroser le gazon,Étendre le linge,Se faire bronzer,Laver l’auto
+Nomme un objet qu’on trouve dans une cuisine.|Couteau:22:fourchette,cuillere,ustensile|Four:20:cuisiniere,poele,micro ondes|Frigo:19:frigidaire,refrigerateur|Chaudron:16:casserole|Assiette:12:bol,verre,tasse,vaisselle|Évier:7:lavabo,robinet|~Une table,Un grille-pain,Un tablier,Une passoire|~Un oreiller,Une tondeuse,Un trombone,Des patins
+Nomme un sport qui se joue avec un ballon ou une balle.|Soccer:32:football,foot|Basketball:21:basket|Tennis:14:|Baseball:12:balle molle|Volleyball:11:volley|Golf:6:|~Le rugby,Le handball,Le cricket,Le ping-pong|~La natation,Le ski,Les échecs,Le yoga
+Nomme une chose qu’on voit dans le ciel.|Nuage:26:|Soleil:23:|Lune:17:|Étoile:15:|Oiseau:9:goeland,mouette|Avion:8:helicoptere|~Un arc-en-ciel,Une montgolfière,Un cerf-volant,Une comète|~Un sous-marin,Le plancher,Une taupe,Un tapis roulant
+Nomme quelque chose qu’on fait en vacances.|Se baigner:25:baigner,nager,plage,aller a la plage,mer|Dormir:20:relaxer,se reposer,grasse matinee|Voyager:18:voyage,partir en voyage,avion|Visiter:14:musee,visiter musee,visiter une ville|Bien manger:11:manger,restaurant|Camper:8:camping|~Prendre des photos,Lire un livre,Faire du vélo,Voir des amis|~Des réunions,Ses impôts,Pelleter l’entrée,Régler l’alarme à cinq heures
+Nomme un dessert.|Gâteau:31:gateau au chocolat|Crème glacée:19:glace,sorbet|Tarte:17:tarte aux pommes,tarte au sucre|Biscuits:13:biscuit,cookie|Brownie:9:|Pouding:6:pouding chomeur,creme brulee|~Un beigne,Une mousse,Un croustade,De la salade de fruits|~Une soupe aux pois,Du brocoli,Le bol vide,Une deuxième entrée
+Nomme une chose qu’on garde dans ses poches.|Téléphone:30:cellulaire,cell|Clés:25:cle,clef|Argent:16:monnaie,sous,portefeuille|Mouchoir:12:kleenex|Ses mains:8:main|Gomme:6:bonbon,menthe|~Un reçu,Un baume à lèvres,Des écouteurs,Un billet|~Un parasol,Une pizza,Un aquarium,Une échelle
+Nomme un fruit qu’on mange l’été.|Fraise:28:|Melon d’eau:26:melon,pasteque|Bleuet:15:myrtille|Framboise:12:|Pêche:10:nectarine|Cerise:7:|~Une mûre,Un abricot,Une prune,Un raisin|~Une carotte,Un popsicle,Une boule de neige,Un ananas en plastique
+Nomme quelque chose qui sent bon.|Une fleur:24:rose,lavande,lilas|Le pain chaud:21:pain,boulangerie|Le café:19:|Un parfum:15:|Des biscuits:11:biscuit,gateau|Le linge propre:7:linge,lessive|~La vanille,Le sapin,Le gazon coupé,Un feu de bois|~Une vieille espadrille,Une moufette,Un parfum vide,Le nez du voisin
+Nomme quelque chose qui sent mauvais.|Les poubelles:28:poubelle,dechets,vidanges|Les pieds:20:pied,bas sales,souliers|Une moufette:18:mouffette|Le fromage:13:|Des œufs pourris:10:oeuf,oeuf pourri|Le fumier:8:ferme,crottin|~Le poisson,Les égouts,Le chou,Un chien mouillé|~Une rose timide,Le savon,Un parfum éteint,Une photo de poubelle
+Nomme un animal qu’on peut avoir à la maison.|Chien:33:|Chat:31:|Poisson:13:poisson rouge|Hamster:9:cochon d inde,gerbille|Oiseau:7:perruche,perroquet,canari|Lapin:5:|~Une tortue,Un furet,Un lézard,Une souris|~Une girafe,Un morse,Un dinosaure,Un troupeau de vaches
+Nomme quelque chose qu’on trouve dans un parc.|Balançoire:25:|Arbre:20:|Banc:18:|Glissade:15:toboggan|Enfants:11:enfant|Fleurs:8:fleur|~Une fontaine,Un écureuil,Un carré de sable,Des chiens|~Un lave-vaisselle,Un ascenseur,Un iceberg,Un divan
+Nomme un aliment qu’on mange au déjeuner.|Œufs:24:oeuf|Rôties:21:toast,pain,pain grille|Céréales:20:gruau|Crêpes:13:crepe,gaufre|Bacon:10:saucisse|Fruits:8:fruit,banane,pomme|~Du yogourt,Un croissant,Un muffin,Un bagel|~Du spaghetti,Une dinde,Le souper d’hier,Un pyjama au sirop
+Nomme une chose qu’on fait avec ses mains.|Écrire:24:|Applaudir:18:taper des mains|Manger:17:|Cuisiner:14:cuisine|Laver:12:nettoyer,vaisselle|Dessiner:10:peindre,dessin|~Jouer du piano,Tricoter,Saluer,Bricoler|~Marcher,Écouter,Sentir une fleur,Courir très vite
+Nomme un moyen de transport.|Auto:27:voiture,char|Avion:19:|Autobus:17:bus|Vélo:14:bicyclette|Train:12:|Métro:7:|~Un bateau,Une moto,Un taxi,Un tramway|~Un escalier,Des pantoufles,Un manège,Un cheval à bascule
+Nomme quelque chose qu’on trouve dans une école.|Tableau:21:|Élèves:19:eleve,enfant|Professeur:18:prof,enseignant,enseignante|Livres:16:livre,cahier|Bureau:13:pupitre,chaise|Crayon:10:|~Une cloche,Un gymnase,Un casier,Une cafétéria|~Un volcan,Un jacuzzi,Un chameau,Une piste d’atterrissage
+Nomme quelque chose de rond.|Ballon:26:balle|La Terre:18:planete,globe|Une roue:17:pneu|Le soleil:14:|Une assiette:12:|La lune:9:|~Une pièce de monnaie,Un cercle,Une orange,Un bouton|~Un coin,Une boîte carrée,Un triangle fatigué,Une règle
+Nomme une chose qui fait rire.|Une blague:31:farce|Un film drôle:18:film,comedie|Un enfant:15:bebe|Se faire chatouiller:14:chatouille|Un humoriste:11:|Un animal:8:chat,chien,singe|~Une grimace,Un clown,Une chute,Un ami|~Une facture,Une conférence sur les vis,Un mur beige,Une horloge
+Nomme une raison d’appeler quelqu’un.|Prendre des nouvelles:28:nouvelles|Son anniversaire:20:anniversaire,fete,bonne fete|Une urgence:17:urgence,aide,demander aide|L’inviter:14:invitation|Prendre rendez-vous:10:rendez vous|S’ennuyer:7:ennui|~Raconter une histoire,Poser une question,S’excuser,Commander une pizza|~Écouter la sonnerie,Lui dire de ne pas répondre,Vérifier s’il dort,Compter jusqu’à dix
+Nomme quelque chose qu’on achète à la pharmacie.|Médicaments:32:medicament,pilule,tylenol,sirop|Shampoing:17:savon|Pansements:15:pansement,diachylon|Dentifrice:13:brosse a dents|Crème:11:creme solaire,lotion|Maquillage:8:|~Des vitamines,Une carte de souhaits,Des mouchoirs,Un thermomètre|~Un sofa,Des pneus d’hiver,Une guitare,Un kayak
+Nomme une chose qu’on met dans une salade.|Laitue:33:salade|Tomate:23:|Concombre:16:|Vinaigrette:11:huile,vinaigre|Carotte:7:|Oignon:6:|~Des croûtons,Du fromage,Des noix,Un avocat|~Du sirop d’érable,Des guimauves,Un bol sans fond,De la crème glacée
+Nomme un objet qu’on trouve dans un salon.|Divan:31:sofa,canape,fauteuil|Télévision:27:tele,television|Table:14:table basse|Lampe:11:|Tapis:9:|Coussin:6:|~Une plante,Un tableau,Une bibliothèque,Un foyer|~Une toilette,Une tondeuse,Un tracteur,Un igloo
+Nomme quelque chose qu’on fait à un anniversaire.|Souffler les bougies:29:bougie,chandelle,souffler|Manger du gâteau:25:gateau|Donner un cadeau:19:cadeau,offrir un cadeau|Chanter:13:chanson|Danser:7:|Inviter des amis:4:ami,inviter|~Prendre des photos,Jouer à des jeux,Gonfler des ballons,Porter un chapeau|~Rajeunir,Souffler les cadeaux,Emballer le gâteau,Chanter une berceuse au facteur
+Nomme un endroit où on fait la file.|L’épicerie:25:magasin,caisse|Le cinéma:17:|La banque:16:|L’aéroport:14:avion,douane|Un parc d’attractions:14:manege|Le restaurant:9:resto,cafe|~Les toilettes,La poste,L’hôpital,Un concert|~Son salon,Un désert,Son lit,La forêt
+Nomme une chose qu’on voit à la ferme.|Une vache:29:boeuf,veau|Un tracteur:22:|Un cochon:14:porc|Des poules:13:poule,coq,poulet|Un cheval:11:|Du foin:8:paille,grange|~Un mouton,Un fermier,Un champ,Une clôture|~Un dauphin,Un métro,Un pingouin,Un gratte-ciel
+Nomme un vêtement d’hiver.|Manteau:29:|Tuque:23:bonnet|Mitaines:18:mitaine,gant|Bottes:15:botte|Foulard:9:echarpe|Combinaison:4:habit de neige,salopette|~Des bas de laine,Un cache-cou,Un chandail,Des cache-oreilles|~Un bikini,Des gougounes,Un paréo,Des lunettes de plongée
+Nomme quelque chose qu’on branche.|Téléphone:28:cellulaire,chargeur|Télévision:19:tele|Lampe:17:|Ordinateur:15:|Grille-pain:11:toaster|Aspirateur:7:balayeuse|~Un séchoir,Une radio,Un frigo,Une guitare électrique|~Un livre,Un chat,Une chandelle,Une pomme
+Nomme une chose qu’on trouve dans une sacoche.|Portefeuille:29:argent,porte monnaie|Téléphone:22:cellulaire|Clés:19:cle,clef|Rouge à lèvres:13:maquillage,baume a levres|Mouchoirs:9:mouchoir,kleenex|Gomme:5:bonbon,menthe|~Un stylo,Un parapluie,Des lunettes,Une photo|~Un vélo,Une dinde,Une piscine,Un escabeau
+Nomme quelque chose qu’on trouve au cinéma.|Popcorn:32:mais souffle|Écran:24:|Sièges:16:siege,banc,fauteuil|Film:13:|Boisson:7:liqueur,boisson gazeuse|Billets:5:billet|~Des bonbons,Des affiches,Le noir,Des lunettes 3D|~Le bouton pause,Un four à raclette,Une fenêtre,Un trampoline
+Nomme un animal rapide.|Guépard:43:|Cheval:16:|Lièvre:13:lapin|Lion:9:tigre|Autruche:8:|Faucon:7:aigle,faucon pelerin|~Un lévrier,Une gazelle,Un loup,Un espadon|~Un escargot à moto,Une tortue en patins,Un paresseux pressé,Une moule
+Nomme un animal lent.|Tortue:46:|Escargot:28:|Paresseux:15:|Limace:6:|Koala:3:|Étoile de mer:1:|~Un panda,Un lamantin,Un chameau,Un ver de terre|~Un guépard au repos,Une fusée,Un lièvre en sieste,Mon oncle le matin
+Nomme une chose qu’on fait en forêt.|Marcher:33:randonnee,promenade|Camper:20:camping|Observer les animaux:14:animal,oiseau,observer,regarder les oiseaux|Cueillir des fruits:12:champignon,cueillir,petits fruits|Faire un feu:10:feu|Respirer:7:air pur|~Couper du bois,Se perdre,Prendre des photos,Grimper aux arbres|~Magasiner,Surfer,Prendre l’ascenseur,Arroser les arbres
+Nomme quelque chose de jaune.|Le soleil:31:|Une banane:25:|Un citron:17:|Le maïs:10:ble d inde|Un taxi:8:autobus scolaire|Une jonquille:5:tournesol,pissenlit,fleur|~Un canari,La moutarde,Du beurre,Un poussin|~Une fraise,Un nuage gris,Une banane verte,La nuit
+Nomme quelque chose de vert.|Le gazon:28:herbe,pelouse|Un arbre:21:feuille,sapin|Une grenouille:16:|Une laitue:13:salade,brocoli,legume|Une lime:9:pomme verte|Un cactus:8:plante|~Une émeraude,Un crocodile,Un concombre,Un feu de circulation|~Le ciel,Une tomate bien mûre,Un flamant rose,Un citron bleu
+Nomme quelque chose de blanc.|La neige:35:|Un nuage:18:|Le lait:17:|Une feuille de papier:11:papier,feuille|Un mouton:9:|Le sucre:7:sel|~Un ours polaire,Un drap,Une colombe,Le riz|~Le charbon,Une panthère,La réglisse,L’ombre
+Nomme une chose qu’on fait le matin.|Boire un café:29:cafe|Déjeuner:23:manger|Se laver:17:douche,prendre une douche|S’habiller:13:|Se brosser les dents:10:dents,brosser dents|Se lever:6:reveiller,se reveiller|~Faire son lit,Se coiffer,Regarder la météo,S’étirer|~Souper,Se coucher,Compter les étoiles,Mettre son pyjama
+Nomme un outil.|Marteau:39:|Tournevis:24:|Scie:14:|Perceuse:9:drill|Clé anglaise:6:cle|Pince:5:|~Un niveau,Une hache,Un ruban à mesurer,Une pelle|~Une spatule,Un crayon mou,Une cuillère,Un peigne
+Nomme quelque chose qui vole.|Avion:27:helicoptere|Oiseau:26:|Papillon:15:|Mouche:12:moustique,abeille|Cerf-volant:9:|Fusée:6:|~Une chauve-souris,Un drone,Une montgolfière,Une feuille|~Un pingouin,Une enclume,Une autruche,Un camion
+Nomme un instrument à cordes.|Guitare:44:|Violon:26:|Violoncelle:11:contrebasse|Harpe:8:|Piano:5:|Ukulélé:4:|~Un banjo,Une mandoline,Un luth,Une lyre|~Une flûte,Un tambour,Une corde à linge,Un yoyo
+Nomme une chose qu’on trouve à l’hôpital.|Médecin:28:docteur|Infirmière:21:infirmier|Un lit:16:civiere|Des patients:14:malade,patient|Des médicaments:10:seringue,medicament|Une ambulance:8:|~Un fauteuil roulant,Une salle d’attente,Un plâtre,Une radiographie|~Une piste de danse,Un barbecue,Des montagnes russes,Un éléphant enrhumé
+Nomme quelque chose qu’on fait dans l’auto.|Écouter de la musique:32:musique,radio|Conduire:24:|Chanter:16:|Parler:11:jaser|Dormir:8:|Regarder dehors:5:paysage,regarder le paysage|~Manger,Jouer aux devinettes,Klaxonner,Chercher son chemin|~Nager,Planter des tomates,Jouer au golf,Prendre un bain
+Nomme quelque chose qu’on trouve dans un jardin.|Fleurs:27:fleur,rose|Tomates:21:tomate|Légumes:17:legume,carotte,laitue|Terre:13:|Vers de terre:10:ver,insecte,coccinelle|Arrosoir:9:boyau,pelle|~Une clôture,Un nain de jardin,Des herbes,Un papillon|~Un frigo,Un iceberg,Un tapis de salon,Une baleine
+Nomme quelque chose qu’on collectionne.|Timbres:32:timbre|Pièces de monnaie:20:monnaie,piece|Cartes:17:carte,carte de hockey|Roches:12:roche,pierre,coquillage|Figurines:9:poupee,toutou|Livres:6:bande dessinee|~Des disques,Des aimants,Des macarons,Des petites autos|~Des factures,Des bas troués,Des nuages,Des lundis
+Nomme quelque chose qui brille.|Le soleil:22:|Un diamant:21:bijou|Une étoile:20:|L’or:15:bague,argent|Un miroir:10:|Une ampoule:8:lumiere,lampe|~Des paillettes,La lune,Une boule disco,Les yeux|~Une patate,Un trou noir,Du carton,Un vieux bas
+Nomme une chose qu’on voit au zoo.|Lion:27:tigre|Girafe:22:|Éléphant:20:|Singe:15:gorille|Ours:7:|Zèbre:6:|~Un pingouin,Une cage,Un flamant rose,Un gardien|~Un écureuil déguisé,Un poisson pané,Un sapin,Un chat perdu
+Nomme une tâche ménagère.|La vaisselle:29:|Le lavage:21:lessive,linge|L’aspirateur:20:balayeuse,passer l aspirateur|Le plancher:12:laver le plancher,balai,balayer|L’époussetage:9:poussiere,epousseter|La salle de bain:6:toilette,laver la toilette|~Sortir les poubelles,Laver les vitres,Faire les lits,Repasser|~Salir le tapis,Plier les fourchettes,Bercer le balai,Faire une sieste
+Nomme quelque chose qu’on trouve dans un frigo.|Lait:28:|Œufs:19:oeuf|Fromage:17:|Beurre:14:|Légumes:11:legume,laitue|Jus:8:|~Du ketchup,Des restants,De la viande,Du yogourt|~Des pantoufles,Une chandelle,Un manteau,Du sable
+Nomme une boisson chaude.|Café:41:|Thé:25:|Chocolat chaud:21:|Tisane:8:|Cappuccino:2:latte|Soupe:2:bouillon|~Un cidre chaud,Un lait chaud,Un citron chaud,Un espresso|~Une limonade,Un glaçon fondu,De la lave,L’eau du bain
+Nomme quelque chose qu’on trouve sur une table au restaurant.|Menu:23:|Fourchette:20:ustensile,couteau|Verre:17:|Assiette:16:|Serviette:12:napkin|Sel et poivre:10:sel,poivre|~Une nappe,Une chandelle,Du pain,La facture|~Un oreiller,Un tournevis,Un but de hockey,Le chat du chef
+Nomme une chose qu’on associe au printemps.|Les fleurs:32:fleur,tulipe|La pluie:17:|Les oiseaux:16:oiseau|La fonte des neiges:13:fonte,neige qui fond|Les bourgeons:10:bourgeon,feuille|Le sirop d’érable:9:sirop,cabane a sucre|~Le grand ménage,Pâques,Les bottes de pluie,Les abeilles|~Une motoneige,Un sapin de Noël,Des citrouilles,Une pelle bien froide
+Nomme une chose qu’on associe à l’automne.|Les feuilles:35:feuille,feuilles mortes|L’Halloween:18:halloween,citrouille|Les pommes:14:pomme|La rentrée:13:ecole|Le vent:9:|La pluie:7:|~Un foulard,Un râteau,La soupe,Les couleurs|~Une piscine,Un parasol,Un bonhomme de neige,Le mois de juin
+Nomme quelque chose qu’on fait dans la neige.|Un bonhomme:29:bonhomme de neige|Du ski:20:ski|Une bataille de boules:17:boule de neige,bataille,bataille de boules de neige|Glisser:15:glissade,luge,traineau|Pelleter:10:|Un fort:7:igloo|~De la raquette,Un ange,Du patin,De la motoneige|~Un château de sable,Tondre le gazon,Se baigner,Planter une tomate
+Nomme un objet qu’on trouve dans une chambre.|Un lit:37:matelas|Un oreiller:16:|Une commode:15:bureau,tiroir|Une lampe:12:|Un garde-robe:11:placard,linge,vetement|Un réveil:6:cadran|~Une couverture,Un miroir,Des rideaux,Un livre|~Un lave-vaisselle,Un feu de camp,Un vélo d’eau,Une poubelle de rue
+Nomme une chose dont les enfants ont peur.|Le noir:32:noirceur,nuit|Les monstres:25:monstre|Les araignées:13:araignee,insecte|Le dentiste:11:medecin,piqure|L’orage:10:tonnerre|Être seul:6:|~Les clowns,Les fantômes,Les chiens,L’eau|~Les bonbons,La récréation,Un ballon trop rond,Les nuages roses
+Nomme quelque chose qu’on fait avec un ami.|Jaser:26:parler,discuter|Manger ensemble:20:restaurant,souper,manger|Jouer:18:jeu|Rire:14:|Voir un film:12:film,cinema|Se promener:7:marcher|~Voyager,Écouter de la musique,Magasiner,Boire un café|~Se cacher chacun chez soi,Compter ses orteils,Payer ses taxes,L’ignorer poliment
+Nomme une chose qu’on trouve au fond de l’océan.|Du sable:22:|Des poissons:20:poisson|Des algues:16:algue|Une épave:15:bateau,navire|Un trésor:13:coffre|Du corail:11:corail|~Un coquillage,Une ancre,Un crabe,Des roches|~Un parapluie sec,Un feu de foyer,Un nuage,Une montgolfière
+Nomme quelque chose de sucré.|Un bonbon:28:|Le chocolat:24:|Le sucre:14:|Le sirop d’érable:13:sirop|Le miel:11:|Un gâteau:8:biscuit,dessert|~La confiture,Une fraise,La barbe à papa,Un beigne|~Un cornichon,Une olive,Un citron souriant,Du sable
+Nomme quelque chose de salé.|Des chips:33:croustille|Des arachides:15:noix,peanut|La mer:14:eau de mer,ocean|Des frites:13:frite|Du popcorn:11:mais souffle|Du bacon:10:jambon|~Un bretzel,Une olive,Des craquelins,Une larme|~Un popsicle,Le miel,Une guimauve,Une pomme en sucre
+Nomme une chose qu’on trouve dans un avion.|Pilote:23:|Sièges:21:siege|Hublot:16:fenetre|Passagers:14:passager|Agent de bord:14:hotesse|Valises:9:valise,bagage|~Une ceinture,Des écouteurs,Des ailes,Un repas|~Un frein à main,Un balcon,Un arrêt d’autobus,Une piscine
+Nomme quelque chose qu’on fait à l’Halloween.|Se déguiser:32:costume,deguisement|Ramasser des bonbons:29:bonbon,passer|Décorer:13:decoration|Une citrouille:13:vider une citrouille,citrouille|Faire peur:8:|Un film d’horreur:4:film|~Se maquiller,Manger du chocolat,Raconter des histoires,Faire un party|~Chercher des œufs,Décorer le sapin,Rendre les bonbons,Se déguiser en soi-même
+Nomme quelque chose qu’on trouve sur un bateau.|Une voile:22:|Un capitaine:20:marin|Une ancre:18:|Un gilet de sauvetage:15:gilet,veste de sauvetage,bouee|Une rame:12:|Un moteur:10:|~Une cabine,Un pont,Une corde,Une boussole|~Des roues,Un feu rouge,Une taupe,Un trou bien pratique
+Nomme un insecte.|Mouche:22:|Fourmi:20:|Abeille:17:guepe,bourdon|Moustique:16:maringouin|Papillon:12:|Coccinelle:10:|~Une sauterelle,Une libellule,Une punaise,Un scarabée|~Une crevette,Un tout petit chat,Un moineau,Une miette
+Nomme une chose qu’on trouve dans une trousse d’école.|Crayon:31:|Efface:22:gomme a effacer|Stylo:16:|Règle:12:|Ciseaux:9:|Colle:7:|~Un aiguisoir,Un surligneur,Un compas,Un marqueur|~Un marteau,Une fourchette,Un sandwich,Une laisse
+Nomme quelque chose qu’on fait dans une piscine.|Nager:39:|Plonger:20:saut,sauter|Flotter:13:relaxer|S’éclabousser:11:arroser|Jouer au ballon:9:ballon,water polo|Se rafraîchir:6:|~Une course,Retenir son souffle,De l’aquaforme,Bronzer|~Se sécher,Passer l’aspirateur en bottes,Du patin,Lire le journal au fond
+Nomme une chose qu’on associe aux pirates.|Un trésor:28:coffre,or|Un bateau:20:navire|Un cache-œil:15:bandeau|Un perroquet:13:|Un crochet:12:|Une épée:9:sabre|~Un drapeau noir,Une carte,Une jambe de bois,Le capitaine|~Une cravate,Un parapluie rose,Un permis de conduire,Des patins à glace
+Nomme une chose qu’on associe aux princesses.|Une couronne:29:diademe|Une robe:25:|Un château:20:|Un prince:12:|Une baguette magique:6:fee|Un cheval:5:carrosse,licorne|~Un bal,Un dragon,Un soulier de verre,Un baiser|~Un casque de hockey,Une salopette,Un tracteur royal,Un grille-pain
+Nomme quelque chose qui a des roues.|Une auto:29:voiture,camion|Un vélo:25:bicyclette,moto|Une trottinette:12:|Planche à roulettes:12:skate,patin a roues alignees|Un train:10:autobus|Une valise:8:|~Une brouette,Un panier d’épicerie,Un fauteuil roulant,Une poussette|~Un canot,Une chaise berçante,Un ski,Un traîneau
+Nomme quelque chose qui a des ailes.|Un oiseau:33:|Un avion:23:|Un papillon:16:|Un ange:11:|Une abeille:8:mouche,insecte|Une chauve-souris:6:|~Une fée,Un moulin,Un dragon,Un planeur|~Un hippopotame,Une fusée de papier mâché,Un serpent,Une auto pressée
+Nomme quelque chose qui a une queue.|Un chat:25:|Un chien:23:|Un singe:17:|Un cheval:12:|Une souris:11:rat|Un renard:8:lion,ecureuil|~Un cerf-volant,Un lézard,Une comète,Un castor|~Une grenouille,Un nuage,Une fourchette,Un ballon
+Nomme une chose fragile.|Un verre:33:vitre|Un œuf:23:|La porcelaine:13:vase,assiette|Un miroir:11:|Un téléphone:9:ecran|Un bébé:7:|~Une ampoule,Un papillon,Une aile,Le cœur|~Une enclume,Un marteau,Un rocher sensible,Un pneu
+Nomme quelque chose qu’on fait au restaurant.|Manger:35:|Commander:22:|Lire le menu:14:menu|Jaser:11:parler,discuter|Payer:10:facture,laisser un pourboire|Boire:5:|~Attendre,Fêter,Choisir une table,Goûter au dessert|~Laver la vaisselle du voisin,Se brosser les dents,Dormir sur la nappe,Cuisiner son lunch
+Nomme quelque chose qu’on trouve dans une boîte à lunch.|Un sandwich:35:|Une pomme:18:fruit,banane|Un jus:14:|Des crudités:11:carotte,legume|Un yogourt:10:|Un biscuit:9:barre tendre|~Du fromage,Un thermos,Un muffin,Des raisins|~Une dinde entière,Une chaise,Le devoir de maths,Une soupe sans bol
+Nomme une ville du Québec.|Montréal:37:|Québec:29:|Sherbrooke:10:|Gatineau:9:|Laval:8:|Trois-Rivières:5:|~Saguenay,Rimouski,Drummondville,Granby|~Toronto,Paris,Le pôle Nord,Le dépanneur
+Nomme un pays chaud.|Mexique:27:|Cuba:19:|Égypte:15:|Brésil:13:|Maroc:12:algerie,tunisie|Australie:9:|~L’Inde,Le Sénégal,La Thaïlande,La République dominicaine|~L’Antarctique,La Norvège,Le congélateur,L’Islande
+Nomme une chose qu’on associe à Paris.|La tour Eiffel:51:tour eiffel|Le pain:13:baguette,croissant|Le Louvre:12:musee,joconde|L’amour:10:romantique|La mode:6:parfum|La Seine:5:|~Notre-Dame,L’Arc de triomphe,Un café,Le métro|~La statue de la Liberté,Le Grand Canyon,Un orignal,Les pyramides
+Nomme une chose qu’on associe au Canada.|Le sirop d’érable:27:sirop|Le froid:21:hiver,neige|Le hockey:20:|La feuille d’érable:14:feuille,drapeau|Le castor:9:|L’orignal:6:|~La poutine,Les montagnes,Les lacs,La politesse|~Les kangourous,La tour Eiffel,Les palmiers,Le désert
+Nomme quelque chose qui fait du bruit.|Une alarme:21:sirene|Un avion:19:|Un marteau-piqueur:17:construction,marteau|Un chien:16:|Un bébé:14:enfant|Un tambour:10:batterie|~Un aspirateur,Un klaxon,Un feu d’artifice,Une cloche|~Un oreiller,Un poisson rouge,La neige qui tombe,Un mime
+Nomme quelque chose qu’on fait avec du papier.|Écrire:28:lettre|Dessiner:22:dessin|Un avion:18:avion de papier|Un origami:13:plier,pliage|Emballer:9:cadeau|Découper:7:bricoler|~Imprimer,Allumer un feu,Lire,Recycler|~Une salade,Un marteau,Une piscine,Une auto qui roule
+Nomme quelque chose qu’on trouve dans une forêt.|Des arbres:35:arbre,sapin|Des animaux:18:animal,ours,cerf,chevreuil|Des champignons:16:champignon|Des feuilles:12:feuille|Un ruisseau:9:riviere|Des écureuils:7:ecureuil|~Une cabane,Un sentier,De la mousse,Des roches|~Un gratte-ciel,Un feu de circulation,Un divan,Une baleine à pied
+Nomme une chose qu’on dit à un bébé.|Coucou:28:|Je t’aime:20:|Areu:15:gaga,gouzi gouzi|Dodo:14:bonne nuit,fais dodo|T’es beau:13:beau,belle,mignon|Non:7:|~Bravo,Un gros bec,Ouvre la bouche,Maman|~As-tu payé le loyer,Prends le volant,Signe ici,Tu es viré
+Nomme quelque chose qu’on trouve à la bibliothèque.|Des livres:47:livre,roman|Du silence:15:|Des étagères:12:etagere,rayon|Un bibliothécaire:10:bibliothecaire|Des ordinateurs:7:ordinateur|Des tables:6:table,chaise|~Des revues,Des étudiants,Une lampe,Des bandes dessinées|~Un groupe de rock,Un trampoline,Une fanfare,Un klaxon
+Nomme un superpouvoir.|Voler:35:|Être invisible:24:invisible,invisibilite|Super force:15:force|Lire les pensées:10:telepathie,lire dans les pensees|Se téléporter:9:teleportation|Super vitesse:5:vitesse,courir vite|~Respirer sous l’eau,Arrêter le temps,Parler aux animaux,Se transformer|~Plier un drap contour,Trouver ses clés,Ouvrir un pot,Digérer vite
+Nomme une chose qu’on fait quand on est malade.|Dormir:32:se reposer,rester au lit|Prendre un médicament:22:medicament,sirop,tylenol|Boire de l’eau:14:boire,eau,tisane,the|Manger de la soupe:12:soupe,bouillon|Voir le médecin:11:medecin,docteur|Se moucher:6:mouchoir|~Regarder des films,Prendre sa température,Appeler au travail,Se plaindre|~Un marathon,Une bataille d’oreillers,Du trampoline,Manger la boîte de mouchoirs
+Nomme quelque chose qu’on allume.|Une lumière:32:lampe,ampoule|La télévision:21:tele|Une chandelle:15:bougie|Un feu:14:foyer|L’ordinateur:9:telephone|Le four:6:poele,barbecue|~La radio,Une allumette,Le moteur,Un feu d’artifice|~Un oreiller,L’eau froide,Une chaise,Le gazon
+Nomme quelque chose qu’on ouvre.|Une porte:36:|Une fenêtre:18:|Un cadeau:14:|Une boîte:11:|Un livre:10:|Une bouteille:8:conserve,pot|~Un parapluie,Une lettre,Les yeux,Un tiroir|~Un mur,Une roche,Une bille,Le ciel à deux mains
+Nomme quelque chose qu’on lance.|Une balle:36:ballon|Une roche:17:caillou,pierre|Une boule de neige:15:|Un frisbee:13:|Un dé:9:des|Un avion de papier:6:|~Une fléchette,Un javelot,Un défi,Un bouquet|~Une armoire,Un trottoir,Un éléphant,Une soupe chaude
+Nomme quelque chose qu’on coud ou qu’on tricote.|Un foulard:27:echarpe|Un chandail:21:gilet|Une tuque:17:bonnet|Des bas:14:bas,chaussette|Une couverture:11:courtepointe|Une robe:7:pantalon|~Des mitaines,Un coussin,Un rideau,Un toutou|~Un sandwich,Une clôture,Une auto,Une omelette
+Nomme une chose qu’on trouve dans un cirque.|Un clown:35:|Un acrobate:20:trapeziste,trapeze|Un jongleur:13:jongler|Un magicien:11:magie|Un chapiteau:11:tente|Du popcorn:6:barbe a papa|~Un funambule,Un trampoline,Un cerceau,Un orchestre|~Un comptable,Un dentiste,Un ascenseur,Un clown sérieux
+Nomme quelque chose qu’on associe à l’espace.|Les étoiles:26:etoile|Une fusée:21:|Les planètes:18:planete,mars,saturne|Un astronaute:15:cosmonaute|La lune:12:|Un extraterrestre:6:ovni|~Un trou noir,Une comète,Un satellite,Le vide|~Un sous-marin,Un stationnement,Un cactus,Un orage de spaghettis
+`;
+/* Finale : question | réponse:votes:autres façons | … */
+const CZF = `
+Nomme un fruit jaune.|Banane:62:|Citron:26:|Ananas:7:|Mangue:3:
+Nomme un jour qu’on aime.|Vendredi:44:|Samedi:38:|Dimanche:13:|Jeudi:3:
+Nomme une couleur de voiture.|Noir:30:noire|Blanc:24:blanche|Gris:21:grise,argent|Rouge:15:|Bleu:8:bleue
+Nomme un animal de la ferme.|Vache:46:boeuf,taureau|Cochon:18:porc|Poule:16:coq,poulet,poussin|Cheval:11:|Mouton:6:agneau|Chèvre:3:
+Nomme une chose qu’on met dans son café.|Sucre:40:|Lait:33:|Crème:20:|Cannelle:3:|Sirop:2:sirop d erable
+Nomme un instrument de musique.|Guitare:39:|Piano:32:|Batterie:10:tambour,drum|Violon:9:|Flûte:6:|Trompette:2:
+Nomme un endroit où on chuchote.|Bibliothèque:52:|Église:17:|Cinéma:14:|Classe:8:ecole|Hôpital:5:
+Nomme un sport d’hiver.|Hockey:37:|Ski:34:ski alpin,ski de fond|Patin:12:patinage,patin a glace|Planche à neige:9:snowboard,planche|Raquette:5:|Glissade:2:luge,traineau
+Nomme une fleur.|Rose:47:|Tulipe:20:|Marguerite:15:|Tournesol:8:|Lys:5:lis|Orchidée:4:
+Nomme un mois d’été.|Juillet:55:|Août:27:aout|Juin:16:|Septembre:2:
+Nomme une saveur de crème glacée.|Vanille:36:|Chocolat:35:|Fraise:15:|Menthe:7:menthe chocolat|Caramel:4:|Pistache:2:
+Nomme une partie du visage.|Nez:31:|Yeux:29:oeil|Bouche:22:levre|Joue:7:|Oreille:6:|Menton:3:front
+Nomme un légume.|Carotte:41:|Brocoli:19:|Tomate:12:|Concombre:10:|Patate:9:pomme de terre|Laitue:6:salade
+Nomme une couleur de l’arc-en-ciel.|Rouge:33:|Bleu:26:|Vert:16:|Jaune:14:|Violet:7:mauve,indigo|Orange:4:
+Nomme un animal d’Afrique.|Lion:39:|Éléphant:26:|Girafe:19:|Zèbre:8:|Singe:4:gorille|Hippopotame:3:rhinoceros
+Nomme un oiseau.|Merle:19:rouge gorge|Aigle:18:|Moineau:17:|Pigeon:14:colombe|Perroquet:12:perruche|Corneille:11:corbeau
+Nomme une planète.|Terre:35:|Mars:27:|Jupiter:14:|Saturne:13:|Vénus:7:|Neptune:3:uranus,mercure
+Nomme un métal.|Or:33:|Fer:23:|Argent:17:|Cuivre:12:|Aluminium:8:|Acier:6:
+Nomme une épice ou une herbe.|Poivre:29:|Cannelle:20:|Basilic:18:|Persil:12:|Paprika:10:|Origan:8:
+Nomme un poisson qu’on mange.|Saumon:48:|Thon:19:|Truite:14:|Morue:10:cabillaud|Sole:5:|Tilapia:3:
+Nomme un bijou.|Bague:39:|Collier:33:chaine|Bracelet:14:|Boucles d’oreilles:11:boucle d oreille,boucle|Montre:2:
+Nomme un sens.|La vue:41:voir|L’ouïe:20:entendre|L’odorat:15:sentir|Le goût:13:gouter|Le toucher:10:
+Nomme une saison.|Été:48:|Printemps:21:|Hiver:17:|Automne:14:
+Nomme une boisson froide.|Eau:29:|Jus:24:jus d orange|Limonade:18:|Boisson gazeuse:15:liqueur,coca cola,cola,pepsi|Lait:7:|Thé glacé:6:
+Nomme une fête de l’année.|Noël:58:|Halloween:17:|Pâques:12:|Jour de l’An:7:nouvel an|Saint-Valentin:4:
+Nomme un nombre porte-bonheur.|Sept:51:7|Trois:14:3|Treize:11:13|Huit:9:8|Cinq:7:5|Quatre:4:4
+Nomme un matériau de maison.|Bois:42:|Brique:29:|Béton:11:ciment|Pierre:10:|Verre:4:vitre
+Nomme un vêtement.|Chandail:27:gilet,t shirt|Pantalon:25:jeans|Robe:15:|Bas:12:chaussette|Chemise:11:|Manteau:8:
+Nomme un arbre.|Érable:32:|Sapin:25:epinette|Chêne:18:|Pin:12:|Bouleau:8:|Pommier:3:
+Nomme un animal rayé ou tacheté.|Zèbre:47:|Tigre:21:|Girafe:11:|Léopard:10:guepard,jaguar|Dalmatien:6:chien|Coccinelle:3:
+Nomme une chose qu’on tartine.|Beurre:28:|Beurre d’arachide:27:beurre de peanut|Confiture:23:|Nutella:12:tartinade,chocolat|Miel:6:|Fromage:3:
+Nomme une forme.|Carré:35:|Cercle:31:rond|Triangle:21:|Rectangle:8:|Étoile:3:|Losange:1:
+Nomme un continent.|Afrique:27:|Europe:26:|Amérique:22:amerique du nord,amerique du sud|Asie:17:|Océanie:4:australie|Antarctique:3:
+Nomme une pièce de la maison.|Cuisine:32:|Salon:25:|Chambre:22:|Salle de bain:13:toilette|Sous-sol:4:cave|Garage:2:
+Nomme un petit fruit.|Fraise:33:|Bleuet:27:myrtille|Framboise:23:|Mûre:7:|Cerise:4:|Canneberge:3:
+Nomme une danse.|Tango:25:|Ballet:20:classique|Salsa:18:|Hip-hop:14:|Valse:13:|Claquettes:6:gigue
+Nomme un jeu de société.|Monopoly:38:|Scrabble:20:|Échecs:16:|Clue:9:|Dames:7:|Serpents et échelles:5:
+Nomme un signe de fatigue.|Bâiller:53:baillement|Cernes:17:yeux cernes|Dormir:10:s endormir|Yeux qui ferment:9:yeux|Impatience:5:
+Nomme une chose qu’on plie.|Du linge:43:vetement,chandail|Du papier:22:feuille|Une couverture:14:drap|Une serviette:11:|Une chaise:5:|Les genoux:3:genou
+Nomme un animal de la forêt.|Ours:27:|Cerf:20:chevreuil,orignal|Loup:16:|Renard:14:|Écureuil:13:|Lièvre:6:lapin
+Nomme une chose qu’on gonfle.|Un ballon:52:balloune|Un pneu:26:|Un matelas:11:|Une bouée:6:|Ses joues:3:joue
+Nomme une viande.|Bœuf:32:steak|Poulet:31:|Porc:18:cochon,jambon|Agneau:8:|Dinde:6:|Veau:3:
+Nomme une partie du corps en double.|Les yeux:27:oeil|Les mains:22:main|Les oreilles:15:oreille|Les pieds:14:pied|Les bras:11:bras|Les jambes:9:jambe,genou
+Nomme une chose qu’on arrose.|Les plantes:45:plante|Les fleurs:28:fleur|Le gazon:16:pelouse|Le jardin:7:|Un arbre:2:
+Nomme un appareil de cuisine.|Four:27:poele,cuisiniere|Micro-ondes:24:|Grille-pain:17:toaster|Frigo:14:refrigerateur|Mélangeur:9:blender,mixeur|Cafetière:7:
+Nomme un animal à cornes ou à bois.|Vache:23:taureau,boeuf|Chèvre:21:bouc|Cerf:19:chevreuil|Rhinocéros:15:|Orignal:10:|Bélier:8:mouton
+Nomme une chose qu’on voit la nuit.|La lune:39:|Les étoiles:36:etoile|Un hibou:9:chouette|Des lumières:7:lumiere|Une chauve-souris:5:
+Nomme une sorte de pâtes.|Spaghetti:49:|Macaroni:20:|Lasagne:13:|Penne:8:|Fettuccine:5:|Ravioli:4:
+Nomme une chose qu’on trouve dans un œuf ou autour.|Le jaune:41:|Le blanc:26:|La coquille:21:|Un poussin:10:
+Nomme une façon de dire bonjour.|Salut:38:|Allô:28:|Bon matin:11:|Hello:9:hi|Coucou:7:|Bonne journée:3:
+`;
+/* « a:12:b,c » -> ["a", 12, "b,c"] */
+const CZD = (() => {
+  const rep = (x) => {
+    const [a, n, s] = x.split(":");
+    return [a, +n, s || ""];
+  };
+  const lignes = (t) => t.trim().split("\n").map((l) => l.split("|"));
+  const dits = (x) => x.slice(1).split(",");
+  let m, f;
+  return {
+    /* lues au premier besoin : rien au démarrage de l'app */
+    get m() {
+      return m || (m = lignes(CZQ).map((c) => ({ q: c[0], r: c.slice(1, 7).map(rep), p: dits(c[7]), l: dits(c[8]) })));
+    },
+    get f() {
+      return f || (f = lignes(CZF).map((c) => ({ q: c[0], r: c.slice(1).map(rep) })));
+    },
+  };
+})();
+
+/* « 100 Zeni ont dit » : est-ce une réponse du tableau ? Accents, articles, pluriels et petites fautes ne comptent pas.
+   Fichier sans dépendance : outils/cent-zeni/verifier.js s'en sert aussi. */
+const CZM = (() => {
+  const VIDES = new Set("le la les l un une des du de d mon ma mes son sa ses se s a au aux en quand on qui trop j je".split(" "));
+  const norme = (t) => {
+    const m = String(t).toLowerCase().replace(/œ/g, "oe").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim().split(" "),
+      g = m.filter((x) => !VIDES.has(x));
+    return (g.length ? g : m).map((x) => (x.length > 3 ? x.replace(/[sx]$/, "") : x)).join(" ");
+  };
+  const ecart = (a, b) => {
+    let p = [...Array(b.length + 1).keys()];
+    for (let i = 1; i <= a.length; i++) {
+      const q = [i];
+      for (let j = 1; j <= b.length; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1]));
+      p = q;
+    }
+    return p[b.length];
+  };
+  /* numéro de la réponse, -1 = pas au tableau, -2 = rien d'écrit ; R = [[réponse, votes, "autres,façons"], …] ;
+     autres = réponses connues pour ne pas être au tableau (« miroir » n'est pas une faute dans « tiroir ») */
+  const cherche = (txt, R, autres) => {
+    const n = norme(txt);
+    if (!n) return -2;
+    const F = R.map((r) => [r[0], ...r[2].split(",")].filter(Boolean).map(norme));
+    let k = F.findIndex((f) => f.includes(n));
+    if (k >= 0) return k;
+    if (autres && autres.some((x) => norme(x) === n)) return -1;
+    k = F.findIndex((f) => f.some((x) => x.length > 3 && (" " + n + " ").includes(" " + x + " ")));
+    if (k >= 0) return k;
+    return F.findIndex((f) => f.some((x) => x.length > 4 && ecart(n, x) <= (x.length > 7 ? 2 : 1)));
+  };
+  return { norme, cherche };
+})();
+if (typeof module === "object") module.exports = CZM;
+
+/* « 100 Zeni ont dit » (jeu de sondage, 4e jeu du Quiz ; maquette validée le 30 déc. 2026, tableau A).
+   En solo : 3 manches (points × 1, × 2, × 3), 3 bulles d'air et un indice par manche, puis la finale (5 questions, 150 points).
+   Duel de clans : deux clans de 1 à 4 (vraies personnes et Zeni de zeni-ia.js) ; chacun répond à son tour ; à la 3e erreur,
+   l'autre clan a une réponse pour voler les points. Aucun chrono.
+   Une partie = un état S, en JSON. Seul ou contre des Zeni, il reste dans le téléphone. Avec des amis, tout passe par le salon
+   commun (rm/<CODE>, jeu « cz ») : l'état est écrit dans cc/<CODE> (même document que Carcaché, mêmes règles) par celui dont
+   c'est le tour, une écriture par réponse. Les Zeni sont joués par la première vraie personne de la liste ; si elle ne dit
+   plus rien, la suivante prend le relais. Quelqu'un qui quitte est remplacé par un Zeni ; s'il ferme l'app sans prévenir,
+   les autres peuvent passer son tour après 40 s.
+   Français seulement pour l'instant (dispo) : les questions n'existent pas en anglais. */
+const CZ = (() => {
+  const BUT = 150,
+    AIR = 3,
+    q1 = (s) => document.querySelector(s),
+    CLANS = ["Lagon", "Corail"],
+    dispo = () => Langue.code === "fr",
+    copie = (x) => JSON.parse(JSON.stringify(x)),
+    son = (f, d) => {
+      try {
+        sfx(f, d);
+      } catch (e) {}
+    };
+  let G = null; // partie à l'écran : { S, uid, on: { ref, un, code } | null, note, dire, t, iv }
+
+  /* ---------- questions ---------- */
+  const tire = (cle, nb, total) => {
+    const vus = st.get(cle, []),
+      tous = sh([...Array(total).keys()]),
+      L = tous.filter((i) => !vus.includes(i)).concat(vus.filter((i) => i < total).reverse()).slice(0, nb);
+    st.set(cle, [...L, ...vus.filter((i) => !L.includes(i))].slice(0, Math.floor(total * 0.8)));
+    return L;
+  };
+  const Q = (S) => CZD.m[S.qs[S.m]] || CZD.m[0];
+  const QF = (S) => CZD.f[S.f.ids[S.f.i]];
+
+  /* ---------- règles (sans écran) ---------- */
+  const neuve = (o) =>
+    Object.assign({ k: "cz", v: 1, id: Math.random().toString(36).slice(2, 10), n: 0, ph: "m", qs: tire("cz:vu", 3, CZD.m.length), m: 0, vu: [], ga: 0, ra: 0, fin: 0, ind: 0, der: null, dits: [], tr: {} }, o);
+  const auTableau = (S) => S.m % 2;
+  const clanActif = (S) => (S.vol ? 1 - auTableau(S) : auTableau(S));
+  const parleur = (S) => {
+    const c = S.c[clanActif(S)],
+      h = c.filter((p) => !p.b);
+    return S.vol ? (h.length ? h[S.m % h.length] : c[0]) : c[S.j[clanActif(S)] % c.length];
+  };
+  const clore = (S, clan) => {
+    S.fin = 1;
+    S.gain = S.ga * (S.m + 1);
+    if (S.c) {
+      S.gagne = clan;
+      S.sc[clan] += S.gain;
+    } else S.pts += S.gain;
+  };
+  /* la réponse k (ou -1) de p, écrite txt */
+  const avance = (S0, k, txt, p) => {
+    const S = copie(S0),
+      R = Q(S).r,
+      ok = k >= 0,
+      a = S.c ? clanActif(S) : 0;
+    S.der = { n: p.n, u: p.u, t: ok ? R[k][0] : String(txt).trim().slice(0, 40), ok: ok ? 1 : 0, p: ok ? R[k][1] : 0, k, vol: S.vol ? 1 : 0 };
+    if (ok) {
+      S.vu.push(k);
+      S.ga += R[k][1];
+      const cle = p.u || p.n;
+      S.tr[cle] = (S.tr[cle] || 0) + 1;
+    } else S.dits.push(S.der.t);
+    if (S.vol) return (clore(S, ok ? a : 1 - a), S);
+    S.c && S.j[a]++;
+    if (ok) S.vu.length >= R.length && clore(S, a);
+    else if (++S.ra >= AIR) S.c ? ((S.vol = 1), (S.volP = S.ga)) : clore(S);
+    return S;
+  };
+  const passe = (S0) => {
+    const S = copie(S0),
+      a = clanActif(S);
+    S.der = { n: parleur(S).n, passe: 1 };
+    S.vol ? clore(S, 1 - a) : S.j[a]++;
+    return S;
+  };
+  const suite = (S0) => {
+    const S = copie(S0);
+    Object.assign(S, { der: null, dits: [], vu: [], ga: 0, ra: 0, fin: 0, ind: 0, vol: 0 });
+    if (S.m < 2) S.m++;
+    else if (S.c) S.ph = "podium";
+    else ((S.ph = "f"), (S.f = { ids: tire("cz:vf", 5, CZD.f.length), i: 0, rep: [], mo: 0 }));
+    return S;
+  };
+  /* ce que dit un Zeni, selon son intelligence */
+  const imagine = (S, p) => {
+    const X = Q(S),
+      reste = X.r.map((_, i) => i).filter((i) => !S.vu.includes(i)),
+      hasard = (a) => a[Math.floor(Math.random() * a.length)],
+      neuf = (a) => a.filter((x) => !S.dits.includes(x));
+    if (Math.random() < [0.15, 0.55, 0.88][p.q]) return X.r[p.q === 2 ? reste[0] : hasard(reste)][0];
+    const a = neuf(p.q ? X.p : X.l),
+      b = neuf(p.q ? X.l : X.p);
+    return hasard(a.length ? a : b.length ? b : X.l);
+  };
+
+  /* ---------- clans (préparation, seul ou dans un salon) ---------- */
+  const clansDe = (r) => {
+    const k = (r.o && r.o.k) || {},
+      zs = AVB.zenisDe(r.p),
+      tous = r.p.map((p, i) => ({ cle: p.u, u: p.u, n: String(p.n || "").slice(0, 16), z: zs[i], b: 0 })).concat(ZIA.duSalon(r).map((z) => Object.assign({ cle: "z" + z.i }, z))),
+      c = [[], []],
+      libres = [];
+    tous.forEach((p) => {
+      const x = k[p.cle];
+      (x === 0 || x === 1) && c[x].length < 4 ? c[x].push(p) : libres.push(p);
+    });
+    libres.forEach((p) => c[c[1].length < c[0].length ? 1 : 0].push(p));
+    [0, 1].forEach((x) => !c[x].length && c[1 - x].length > 1 && c[x].push(c[1 - x].pop()));
+    return c;
+  };
+  /* change de clan, en prenant la place d'un Zeni (ou de quelqu'un, si ce clan est plein) */
+  const changer = (r, cle) => {
+    const c = clansDe(r),
+      a = c[0].some((p) => p.cle === cle) ? 0 : 1,
+      i = c[a].findIndex((p) => p.cle === cle),
+      B = c[1 - a];
+    if (i < 0) return;
+    let j = B.findIndex((p) => p.b);
+    if (j < 0 && (B.length > 3 || c[a].length < 2)) j = 0;
+    if (j < 0) B.push(c[a].splice(i, 1)[0]);
+    else [c[a][i], B[j]] = [B[j], c[a][i]];
+    r.o.k = {};
+    c.forEach((l, x) => l.forEach((p) => (r.o.k[p.cle] = x)));
+  };
+  /* les deux cartes de clan ; pre = « cz » (seul) ou « rm » (salon), hote = peut ajouter des Zeni et déplacer tout le monde */
+  const cartes = (r, moi, hote, pre) => {
+    const c = clansDe(r),
+      place = r.p.length + ZIA.duSalon(r).length < ZIA.JEUX.cz;
+    return `<div class="cz-cartes">${[0, 1]
+      .map(
+        (k) =>
+          `<section class="cz-carte c${k}"><h2>${T("Clan " + CLANS[k])}</h2><ul>${c[k]
+            .map((p) => {
+              const nom = `<b translate="no">${esc(p.u === moi ? T("Toi") : p.n)}${p.u && p.u === r.h && pre === "rm" ? " 👑" : ""}</b>`;
+              if (p.b) return `<li>${AVB.zeni(p.z)}${ZIA.insigne(p.q)}${nom}${hote ? `<button class="ote" data-a="${pre}Zm" data-v="${p.i}" aria-label="${T("Retirer {n}", { n: p.n })}">✕</button>` : ""}</li>`;
+              return p.u === moi || hote ? `<li><button class="qui" data-a="${pre}Kl" data-v="${esc(p.cle)}" aria-label="${esc(p.n)} : ${T("changer de clan")}">${AVB.zeni(p.z)}${nom}</button></li>` : `<li>${AVB.zeni(p.z)}${nom}</li>`;
+            })
+            .join("")}${hote && place && c[k].length < 4 ? `<li><button class="plus" data-a="${pre}Zp" data-v="${k}"><i aria-hidden="true">+</i>Zeni</button></li>` : ""}</ul></section>`,
+      )
+      .join("")}</div>`;
+  };
+  /* préparation gardée dans le téléphone */
+  const prep = () => {
+    const o = st.get("cz:duo", null) || { b: [0, 1, 2], q: 1, k: { moi: 0, z0: 0, z1: 1, z2: 1 } };
+    return { g: "cz", h: "moi", p: [{ u: "moi", n: T("Toi"), z: ZJ.pid() }], o: { b: o.b || [], q: o.q, k: o.k || {} } };
+  };
+  /* mêmes clans dans un salon qu'on vient d'ouvrir depuis cet écran */
+  let transfert = 0;
+  const pourSalon = (uid) => {
+    if (!transfert) return { b: [], k: {}, q: 1 };
+    transfert = 0;
+    const o = prep().o,
+      k = Object.assign({}, o.k);
+    if ("moi" in k) ((k[uid] = k.moi), delete k.moi);
+    return { b: o.b, q: o.q, k };
+  };
+
+  /* ---------- écran ---------- */
+  const TITRE = () => "100 Zeni ont dit";
+  function ecran(html, o) {
+    const nb = $("#nav");
+    ((cur = o.cur || "cz"), (playing = !1), (snap = null), nv("games"));
+    nb && (nb.hidden = !0);
+    try {
+      theme("quiz");
+    } catch (e) {}
+    app.innerHTML = `<div class="top stk">${o.retour || `<button class="back" data-a="czQuit">‹ ${T("Quitter")}</button>`}<span class="tl">${o.titre}</span><div class="chip">${o.puce}</div></div><section class="glass play pg-quiz" aria-label="${TITRE()}"></section>`;
+    const p = QZP.monte(q1(".play.pg-quiz"), null, html);
+    p.classList.add("cz");
+    o.cl && p.classList.add(o.cl);
+    window.scrollTo(0, 0);
+    return p;
+  }
+  const BU = () => "🫧 " + FLX();
+  const mini = (e) => QZP.bulle(e, "", !(G && G.on));
+  let reac = 0;
+  const foule = (ok) => {
+    clearTimeout(reac);
+    QZP.suivant();
+    void (q1(".qzp .foule") || document.body).offsetWidth;
+    QZP.reponse(ok);
+    reac = setTimeout(() => q1(".qzp.cz") && QZP.suivant(), 3400);
+    const mu = "object" == typeof qzMu && qzMu.rep(ok);
+    if (ok) (mu || [523, 659, 784].forEach((e, t) => setTimeout(() => sfx(e, 0.5), 130 * t)), vib([20, 40, 20]));
+    else (mu || son(262, 0.35), vib(40));
+  };
+
+  /* accueil du jeu, dans le Quiz */
+  function onglet() {
+    arreter();
+    st.set("qz:mode", "");
+    const P = st.get("cz:p", null),
+      best = st.get("cz:best", 0);
+    ecran(
+      `${qzModes("z")}<div class="cz-pose"><div class="qzl-mini cz-tete">${mini("ask")}</div><div class="cz-dit"><b>J’ai posé la question à 100 Zeni. Devine ce qu’ils ont dit !</b></div></div>
+<section class="cz-demo" aria-label="Exemple"><h1>100 Zeni ont dit</h1><p>« Nomme quelque chose de froid. »</p><ol><li>La glace <b>29</b></li><li class="va">La neige <b>24</b><i>2</i></li><li><i>3</i></li></ol></section>
+<div class="cz-choix"><button data-a="czSolo"><div>${AVB.zeni(ZJ.pid())}</div>${P ? "Reprendre" : "En solo"}<small>${P ? (P.ph === "f" ? "Tu es à la finale" : `Manche ${P.m + 1} sur 3`) : best ? `Ton record : ${best} points` : "3 manches, puis la finale"}</small></button><button data-a="czDuel"><div>${ZIA.L.slice(0, 4).map((z) => AVB.zeni(z[1])).join("")}</div>Duel de clans<small>Avec des amis ou des Zeni</small></button></div>`,
+      { cur: "quiz", retour: bk("home"), titre: T("Quiz"), puce: BU(), cl: "cz-acc" },
+    );
+  }
+  function duel() {
+    arreter();
+    const r = prep(),
+      n = ZIA.duSalon(r).length;
+    ecran(
+      `${cartes(r, "moi", 1, "cz")}<p class="cz-aide">${n ? `Toi et ${n} Zeni. Touche-toi pour changer de clan.` : "Ajoute un Zeni, ou invite des amis."}</p>${n ? ZIA.reglage(r.o, "czIq", 1) : ""}<div class="cz-bts"><button class="qzl-b2" data-a="czInv">Inviter des amis</button><button class="re x-sv x-sv0 qzl-go" data-a="czGo"${n ? "" : " disabled"}><span>Jouer</span>${QZP.chev}</button></div><button class="cz-lien" data-a="rmCode">J’ai le code d’un ami</button>`,
+      { retour: `<button class="back" data-a="czAcc">‹ ${T("Retour")}</button>`, titre: "Duel de clans", puce: BU(), cl: "cz-prep" },
+    );
+  }
+
+  const moi = () => ({ u: G.uid, n: G.on ? (G.S.c.flat().find((p) => p.u === G.uid) || {}).n || "" : T("Toi") });
+  const aMoi = (S) => !S.c || parleur(S).u === G.uid;
+  const nomDe = (p) => (p.u && p.u === G.uid ? "Toi" : p.n);
+  /* ce que Zeni annonce : [phrase, "bon" | "non" | "", tête] */
+  const annonce = (S) => {
+    const d = S.der,
+      q = d && S.c ? (d.u && d.u === G.uid ? "Toi" : d.n) + " : " : "";
+    if (G.note) return G.note;
+    if (!d) return [S.c ? `Manche ${S.m + 1} sur 3${S.m ? `, points × ${S.m + 1}` : ""}. Le clan ${CLANS[auTableau(S)]} commence.` : "100 Zeni ont répondu. Devine leurs réponses !", "", "ask"];
+    if (d.passe) return [`Le tour de ${d.n} est passé.`, "", "ask"];
+    if (d.vol) return d.ok ? [`${q}« ${d.t} ». Points volés par le clan ${CLANS[S.gagne]} !`, "bon", "ok"] : [`${q}« ${d.t} ». Vol raté !`, "non", "no"];
+    if (S.vol) return [`${q}« ${d.t} », non. Plus d’air ! Le clan ${CLANS[clanActif(S)]} peut voler ${S.ga} points.`, "non", "no"];
+    if (S.fin) return d.ok ? ["Tableau complet !", "bon", "ok"] : [`« ${d.t} », non. Plus d’air ! Voici les autres réponses.`, "non", "no"];
+    return d.ok ? [!S.c && d.k === 0 ? "La réponse numéro 1 !" : `${q || "Oui ! "}« ${d.t} », ${d.p} Zeni l’ont dit.`, "bon", "ok"] : [`${q}« ${d.t} » n’est pas au tableau.`, "non", "no"];
+  };
+  const saisie = () =>
+    `<form class="cz-form" data-cz="1"><input id="czrep" aria-label="Ta réponse" placeholder="Ta réponse" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" maxlength="40"><button class="re x-sv x-sv0">OK</button></form>`;
+  const tete = (A) => {
+    q1(".cz-tete").innerHTML = mini(A[2]);
+    const m = q1(".cz-dit span");
+    m.textContent = A[0];
+    m.className = A[1];
+  };
+  function dessinerManche(neuf) {
+    const S = G.S,
+      cle = S.id + S.m;
+    if (G.vue !== cle || !q1(".qzp.cz .cz-tab")) {
+      G.vue = cle;
+      ecran(`${S.c ? '<div class="cz-clans"></div>' : ""}<div class="cz-pose"><div class="qzl-mini cz-tete"></div><div class="cz-dit"><b>${Q(S).q}</b><span role="status"></span></div></div><div class="cz-tab"></div><div class="cz-bas"></div>`, {
+        titre: `Manche ${S.m + 1} / 3${S.m ? ` · × ${S.m + 1}` : ""}`,
+        puce: "",
+      });
+    }
+    tete(annonce(S));
+    const chip = q1("#app .top .chip");
+    chip && (chip.innerHTML = S.c ? BU() : `<span class="avb-et" aria-hidden="true">★</span> ${S.pts}`);
+    if (S.c)
+      q1(".cz-clans").innerHTML = [0, 1]
+        .map((k) => {
+          const a = !S.fin && clanActif(S) === k;
+          return `<div class="c${k}${a ? " joue" : ""}">${S.c[k].map((p) => `<span class="${a && parleur(S) === p ? "parle" : ""}">${AVB.zeni(p.z)}</span>`).join("")}<strong aria-label="Clan ${CLANS[k]}, points">${S.sc[k]}</strong></div>`;
+        })
+        .join("");
+    q1(".cz-tab").innerHTML = Q(S)
+      .r.map((r, i) => {
+        const v = S.vu.includes(i),
+          m = !v && S.fin;
+        return `<div class="cz-t${v || m ? " vu" : ""}${m ? " rate" : ""}${i === neuf || (m && neuf != null) ? " neuf" : ""}"${m ? ` style="animation-delay:${i * 0.12}s"` : ""}>${v || m ? `<span>${r[0]}</span><b>${r[1]}</b>` : `<i aria-label="Réponse ${i + 1}, cachée">${i + 1}</i>`}</div>`;
+      })
+      .join("");
+    const bas = q1(".cz-bas"),
+      p = S.c && parleur(S),
+      air = S.vol ? "Une seule réponse pour voler !" : [0, 1, 2].map((i) => `<u class="${i < S.ra ? "x" : ""}"></u>`).join("") + `<span>${AIR - S.ra} essai${AIR - S.ra > 1 ? "s" : ""}</span>`;
+    if (S.fin) {
+      const t = S.c ? `Clan ${CLANS[S.gagne]} : +${S.gain}` : `+${S.gain} points`,
+        d = S.m ? `${S.ga} × ${S.m + 1}` : `${S.vu.length} réponse${S.vu.length > 1 ? "s" : ""} sur 6`;
+      bas.innerHTML = `<div class="cz-bilan"><b>${t}<small>${d}</small></b><button class="re x-sv x-sv0" data-a="czSuite"><span>${S.m < 2 ? "Manche suivante" : S.c ? "Résultat" : "La finale"}</span>${QZP.chev}</button></div>`;
+    } else if (!S.c || aMoi(S)) {
+      /* on ne redessine pas le champ pendant une manche : le clavier du téléphone reste ouvert */
+      if (!q1("#czrep")) bas.innerHTML = `<div class="cz-infos"><span class="cz-air"></span><button class="cz-ind" data-a="czIndice">Un indice</button></div>${saisie()}`;
+      q1(".cz-air").innerHTML = air;
+      q1(".cz-ind").disabled = !!S.ind || !!S.vol;
+      if (S.c) q1("#czrep").placeholder = S.vol ? "À toi de voler !" : "À toi ! Ta réponse";
+    } else {
+      const a = document.activeElement;
+      a && a.id === "czrep" && a.blur();
+      bas.innerHTML = `<div class="cz-infos"><span class="cz-air">${air}</span><span>Clan ${CLANS[clanActif(S)]}</span></div><div class="cz-attend">${AVB.zeni(p.z)}${G.dire ? `<em>${esc(G.dire)} !</em>` : `<span translate="no">${esc(p.n)}</span> ${S.vol ? "veut voler…" : p.b ? "réfléchit…" : "écrit sa réponse…"}`}</div>${G.lent ? `<button class="cz-lien" data-a="czPasse">Passer le tour de ${esc(p.n)}</button>` : ""}`;
+    }
+  }
+  const totalF = (S) => S.f.rep.reduce((s, r) => s + r[1], 0);
+  function dessinerFinale() {
+    const S = G.S,
+      f = S.f,
+      fini = f.i >= 5;
+    if (G.vue !== S.id + "f" || !q1(".qzp.cz .cz-f5")) {
+      G.vue = S.id + "f";
+      ecran(`<div class="cz-pose"><div class="qzl-mini cz-tete"></div><div class="cz-dit"><b></b><span role="status"></span></div></div><div class="cz-f5"></div><div class="cz-bas"></div>`, { titre: "Finale", puce: "" });
+    }
+    q1("#app .top .chip").innerHTML = `<span class="avb-et" aria-hidden="true">★</span> ${S.pts + (f.mo >= 5 ? totalF(S) : 0)}`;
+    q1(".cz-dit b").textContent = fini ? "Voyons ce que les 100 Zeni ont dit…" : QF(S).q;
+    const d = f.mo && f.rep[f.mo - 1];
+    tete(fini ? (d ? [d[1] ? `« ${d[0]} » : ${d[1]} Zeni sur 100.` : `« ${d[0]} » : aucun Zeni.`, d[1] ? "bon" : "non", f.mo >= 5 || d[1] ? "ok" : "no"] : ["", "", "ask"]) : [`Question ${f.i + 1} sur 5. Une seule réponse, vise ${BUT} points.`, "", "ask"]);
+    q1(".cz-f5").innerHTML = [0, 1, 2, 3, 4].map((i) => `<div class="${i === f.i ? "ici" : ""}"><span>${f.rep[i] ? esc(f.rep[i][0]) : ""}</span><em>${f.rep[i] && i < f.mo ? f.rep[i][1] : ""}</em></div>`).join("") + `<div class="t">Total <em>${f.rep.slice(0, f.mo).reduce((s, r) => s + r[1], 0)}</em></div>`;
+    const bas = q1(".cz-bas");
+    if (!fini) q1("#czrep") || (bas.innerHTML = saisie());
+    else bas.innerHTML = f.mo >= 5 ? `<div class="cz-bilan"><b>${totalF(S)} / ${BUT}<small>${totalF(S) >= BUT ? "Finale réussie !" : "Belle finale !"}</small></b><button class="re x-sv x-sv0" data-a="czSuite"><span>Terminer</span>${QZP.chev}</button></div>` : "";
+  }
+  const grande = (html, arc, o) => ecran(`${QZP.bulle("ok", arc, !(G && G.on)).replace("x-bulle", "x-bulle cz-gb")}${html}`, o);
+  function dessinerFin() {
+    const S = G.S,
+      t = totalF(S),
+      ok = t >= BUT,
+      tr = S.tr[G.uid] || 0,
+      b = tr + (ok ? 10 : 0);
+    G.vue = S.id + "fin";
+    grande(
+      `<section class="cz-pan"><span class="gros">${S.pts} points</span>${G.record ? "<b>Nouveau record !</b>" : ""}<p>${ok ? `Finale réussie : ${t} points sur ${BUT}.` : `Finale : ${t} points sur ${BUT}.`}<br>${tr} réponse${tr > 1 ? "s" : ""} trouvée${tr > 1 ? "s" : ""} · +${b} 🫧</p></section><div class="cz-bts"><button class="qzl-b2" data-a="czAcc">Retour</button><button class="re x-sv x-sv0 qzl-go" data-a="czSolo"><span>Rejouer</span>${QZP.chev}</button></div>`,
+      ok ? "BULLE D’OR !" : "BIEN JOUÉ !",
+      { titre: "Partie finie", puce: BU() },
+    );
+  }
+  function dessinerPodium() {
+    const S = G.S,
+      g = S.sc[0] === S.sc[1] ? -1 : S.sc[0] > S.sc[1] ? 0 : 1,
+      mien = S.c[0].some((p) => p.u === G.uid) ? 0 : 1,
+      tr = S.tr[G.uid] || 0;
+    G.vue = S.id + "podium";
+    grande(
+      `<div class="cz-cartes fin">${[0, 1].map((k) => `<section class="cz-carte c${k}"><h2>Clan ${CLANS[k]}</h2><ul>${S.c[k].map((p) => `<li>${AVB.zeni(p.z, k === g ? "jo" : "")}<b translate="no">${esc(nomDe(p))}</b></li>`).join("")}</ul><span class="gros">${S.sc[k]}</span></section>`).join("")}</div><p class="cz-aide">${g < 0 ? "Égalité !" : g === mien ? "Ton clan gagne !" : "Belle partie !"} +${tr + (G.prime || 0)} 🫧</p><div class="cz-bts">${
+        G.on
+          ? `<button class="qzl-b2" data-a="czSort">Quitter le salon</button>${G.on.hote ? `<button class="re x-sv x-sv0 qzl-go" data-a="rmBack"><span>Au salon</span>${QZP.chev}</button>` : ""}`
+          : `<button class="qzl-b2" data-a="czDuel">Les clans</button><button class="re x-sv x-sv0 qzl-go" data-a="czGo"><span>Revanche</span>${QZP.chev}</button>`
+      }</div>${G.on && !G.on.hote ? '<p class="cz-aide">L’hôte peut relancer une partie ou changer de jeu. Reste ici !</p>' : ""}`,
+      g < 0 ? "ÉGALITÉ !" : `CLAN ${CLANS[g].toUpperCase()} !`,
+      { titre: "Duel de clans", puce: BU() },
+    );
+  }
+  function dessiner(neuf) {
+    if (!G || !G.S) return;
+    ({ m: dessinerManche, f: dessinerFinale, fin: dessinerFin, podium: dessinerPodium })[G.S.ph](neuf);
+  }
+
+  /* ---------- déroulement ---------- */
+  const verse = (n) => n > 0 && ((fl += n), st.set("fl", fl), styGain(n));
+  const paye = (id) => {
+    const L = st.get("cz:paye", []);
+    if (L.includes(id)) return !1;
+    st.set("cz:paye", [...L, id].slice(-30));
+    return !0;
+  };
+  /* nouvel état, d'ici ou d'un autre téléphone : bulles, sons, écran */
+  function recevoir(S, silence) {
+    const A = G.S,
+      meme = A && A.id === S.id;
+    G.S = S;
+    G.t = Date.now();
+    ((G.note = null), (G.dire = ""), (G.lent = 0));
+    const d = S.der,
+      bouge = meme && d && (S.ph !== A.ph || S.n !== A.n) && S.ph === "m" && !silence;
+    if (bouge && !d.passe) {
+      d.ok && (!S.c || d.u === G.uid) && verse(1);
+      foule(!!d.ok);
+    } else if (meme && (S.m !== A.m || S.ph !== A.ph)) QZP.suivant();
+    if (S.ph === "podium" && !(meme && A.ph === "podium")) {
+      const mien = S.c[0].some((p) => p.u === G.uid) ? 0 : 1,
+        gens = S.c.flat().filter((p) => !p.b).length;
+      G.prime = S.sc[mien] > S.sc[1 - mien] ? (gens > 1 ? 10 : 3) : 0;
+      paye(S.id) ? verse(G.prime) : (G.prime = 0);
+    }
+    dessiner(bouge && d.ok ? d.k : bouge && S.fin ? -1 : null);
+    if (S.ph === "podium" || S.ph === "fin") foule(!0);
+  }
+  /* joue un coup : écrit l'état (salon) ou le garde (solo) */
+  function commettre(S) {
+    S.n = G.S.n + 1;
+    if (G.on) {
+      S.at = Date.now();
+      G.on.ref.set({ j: JSON.stringify(S) }).catch(() => gToast("Connexion perdue"));
+    } else if (!S.c) st.set("cz:p", S.ph === "fin" ? null : S);
+    recevoir(S);
+  }
+  function repondre(txt) {
+    const S = G && G.S;
+    if (!S || !String(txt).trim()) return;
+    if (S.ph === "f") {
+      if (S.f.i >= 5) return;
+      const N = copie(S),
+        R = QF(S).r,
+        k = CZM.cherche(txt, R);
+      N.f.rep.push(k >= 0 ? [R[k][0], R[k][1]] : [txt.trim().slice(0, 40), 0]);
+      if (++N.f.i >= 5) document.activeElement && document.activeElement.blur();
+      G.t = Date.now();
+      return commettre(N);
+    }
+    if (S.ph !== "m" || S.fin || !aMoi(S)) return;
+    const X = Q(S),
+      k = CZM.cherche(txt, X.r, X.p.concat(X.l));
+    if (k === -2) return;
+    if (S.vu.includes(k)) {
+      G.note = [`« ${X.r[k][0]} », c’est déjà trouvé. Ça ne coûte rien.`, "", "ask"];
+      return dessiner(null);
+    }
+    const N = avance(S, k, txt, moi());
+    N.fin && document.activeElement && document.activeElement.blur();
+    commettre(N);
+  }
+  /* qui fait parler les Zeni : la première vraie personne ; les suivantes prennent le relais si rien ne bouge */
+  const conduit = (S, dt) => {
+    if (!G.on) return !0;
+    const i = S.c.flat().filter((p) => !p.b).findIndex((p) => p.u === G.uid);
+    return i >= 0 && dt > i * 7000;
+  };
+  function tic() {
+    if (!G || !G.S) return;
+    if (!q1(".qzp.cz")) return arreter(); // un autre écran a pris la place
+    const S = G.S,
+      dt = Date.now() - G.t;
+    if (S.ph === "f" && S.f.i >= 5 && S.f.mo < 5 && dt > 1100) {
+      const N = copie(S);
+      N.f.mo++;
+      commettre(N);
+      return void (N.f.mo >= 5 && totalF(N) >= BUT && foule(!0));
+    }
+    if (S.ph !== "m" || S.fin || !S.c) return;
+    const p = parleur(S);
+    if (p.b && conduit(S, dt)) {
+      const e = S.der ? 1900 : 3200; // le temps de lire la question, ou la réponse d'avant
+      if (!G.dire && dt > e) ((G.dire = imagine(S, p)), dessiner(null));
+      else if (G.dire && dt > e + 1500) {
+        const X = Q(S);
+        commettre(avance(S, CZM.cherche(G.dire, X.r, X.p.concat(X.l)), G.dire, p));
+      }
+    } else if (!p.b && p.u !== G.uid && dt > 40000 && !G.lent) ((G.lent = 1), dessiner(null));
+  }
+  function arreter() {
+    if (!G) return;
+    clearInterval(G.iv);
+    try {
+      G.on && G.on.un && G.on.un();
+    } catch (e) {}
+    G = null;
+  }
+  const lancer = (S, uid) => {
+    arreter();
+    G = { S: null, uid, on: null, t: Date.now(), iv: setInterval(tic, 250) };
+    "object" == typeof qzMu && (qzMu.lv = 0);
+    recevoir(S);
+  };
+
+  /* ---------- avec des amis (salon commun) ---------- */
+  /* l'hôte prépare la partie avant de lancer (rmStart, games/carcache/jeu.js) */
+  const pourAmis = (r) => ({ j: JSON.stringify(neuve({ id: r.o.id, c: clansDe(r).map((l) => l.map(({ u, n, z, b, q }) => (b ? { u: "", n, z, b: 1, q } : { u, n, z, b: 0 }))), sc: [0, 0], j: [0, 0], vol: 0, at: Date.now() })) });
+  function depart(r, env, code) {
+    arreter();
+    const ref = env.db.collection("cc").doc(code);
+    G = { S: null, uid: env.uid, on: { ref, code, hote: r.h === env.uid }, t: Date.now(), iv: setInterval(tic, 250) };
+    "object" == typeof qzMu && (qzMu.lv = 0);
+    const g = G;
+    ecran(`<div class="cz-pose"><div class="qzl-mini cz-tete">${mini("ask")}</div><div class="cz-dit"><b>Duel de clans</b><span role="status">On installe tout le monde…</span></div></div>`, { titre: "Duel de clans", puce: BU() });
+    g.on.un = ref.onSnapshot(
+      (d) => {
+        if (g !== G || (d.metadata || {}).fromCache) return;
+        let S = null;
+        try {
+          S = JSON.parse(d.data().j);
+        } catch (e) {}
+        if (!S || S.k !== "cz" || S.id !== r.o.id || !S.c.flat().some((p) => p.u === g.uid)) return;
+        (!g.S || S.n > g.S.n) && recevoir(S);
+      },
+      () => gToast("Connexion perdue"),
+    );
+  }
+  /* quitter une partie entre amis : un Zeni prend la place */
+  function partir() {
+    const S = G && G.on && G.S;
+    if (S && S.ph === "m") {
+      const N = copie(S);
+      N.c.forEach((l) => l.forEach((p) => p.u === G.uid && Object.assign(p, { u: "", b: 1, q: 1 })));
+      if (N.c.flat().some((p) => !p.b)) ((N.n = S.n + 1), (N.at = Date.now()), G.on.ref.set({ j: JSON.stringify(N) }).catch(() => {}));
+    }
+    arreter();
+  }
+
+  /* le formulaire : bouton OK ou touche Envoyer du clavier */
+  document.addEventListener("submit", (e) => {
+    if (!e.target.matches || !e.target.matches("form[data-cz]")) return;
+    e.preventDefault();
+    const i = e.target.querySelector("input"),
+      v = i.value;
+    i.value = "";
+    repondre(v);
+  });
+  const garder = (f) => (v) => {
+    const r = prep();
+    f(r, v);
+    st.set("cz:duo", r.o);
+    duel();
+  };
+  Object.assign(act, {
+    czAcc: () => onglet(),
+    czSolo: () => {
+      const P = st.get("cz:p", null);
+      lancer(P && P.k === "cz" && !P.c && P.ph !== "fin" && P.qs.every((i) => CZD.m[i]) ? P : neuve({ pts: 0 }), "moi");
+    },
+    czDuel: () => duel(),
+    czGo: () => {
+      const r = prep();
+      if (!ZIA.duSalon(r).length) return;
+      lancer(neuve({ c: clansDe(r).map((l) => l.map(({ u, n, z, b, q }) => ({ u, n, z, b, q }))), sc: [0, 0], j: [0, 0], vol: 0 }), "moi");
+    },
+    czZp: garder((r, v) => ZIA.ajouter(r, +v)),
+    czZm: garder((r, v) => ZIA.retirer(r, v)),
+    czKl: garder((r, v) => changer(r, v)),
+    czIq: garder((r, v) => (r.o.q = +v)),
+    czInv: () => {
+      transfert = 1;
+      act.rmNew("cz");
+    },
+    czSuite: () => {
+      if (!G || !G.S) return;
+      if (G.S.ph === "f") {
+        const S = copie(G.S),
+          t = totalF(S);
+        S.ph = "fin";
+        S.pts += t;
+        if (paye(S.id)) t >= BUT && verse(10);
+        G.record = S.pts > st.get("cz:best", 0);
+        G.record && st.set("cz:best", S.pts);
+        return commettre(S);
+      }
+      G.S.fin && commettre(suite(G.S));
+    },
+    czIndice: () => {
+      const S = G && G.S;
+      if (!S || S.ph !== "m" || S.fin || S.ind || !aMoi(S)) return;
+      const R = Q(S).r,
+        k = R.findIndex((_, i) => !S.vu.includes(i)),
+        mot = R[k][0].replace(/^(L’|Le |La |Les |Un |Une |Des |Du |De la |De l’|Se |S’|Ses |Son |Être )/, "");
+      const note = [`Psst… la réponse ${k + 1} commence par « ${mot.slice(0, 2)} ».`, "bon", "ask"];
+      /* l'indice compte dans l'état (un par manche et par clan) mais ne fait pas passer le tour */
+      S.ind = 1;
+      !G.on && !S.c && st.set("cz:p", S);
+      G.note = note;
+      dessiner(null);
+      const i = q1("#czrep");
+      i && i.focus();
+    },
+    czPasse: () => G && G.S && G.lent && commettre(passe(G.S)),
+    czQuit: () => {
+      if (!G || !G.on) return G && G.S && G.S.c ? duel() : onglet();
+      if (!G.S || G.S.ph === "podium") return act.czSort();
+      const d = document.createElement("div");
+      d.id = "avbq";
+      d.className = "ccov";
+      d.innerHTML = `<div class="glass ccbox" role="dialog" aria-modal="true"><h2>${T("Quitter la partie ?")}</h2><p class="note">Un Zeni prendra ta place, et les autres continuent.</p><button class="btn" data-a="avbReste">${T("Continuer à jouer")}</button><button class="btn alt" data-a="czSort">${T("Oui, quitter")}</button></div>`;
+      document.body.appendChild(d);
+    },
+    czSort: () => {
+      partir();
+      act.rmHome();
+      onglet();
+    },
+  });
+  // tutoriel (games/quiz/cent-zeni-tuto.js)
+  window.CZTU = () => (G && G.S ? { S: G.S, moi: G.S.ph === "m" && !G.S.fin && aMoi(G.S), exemple: Q(G.S).r[0][0] } : null);
+  return { dispo, onglet, depart, arreter, pourAmis, pourSalon, clansDe, changer, cartes, test: () => G, regles: { neuve, avance, passe, suite, parleur, imagine } };
+})();
+window.CZ = CZ;
 
 /* qzGuy0 = le Zeni classique ; qzGuy = celui du joueur (shared/ui/zeni-joueur.js) */
 const qzGuy0 = (e) => {
@@ -83130,6 +84113,7 @@ const unDN = (e) => {
   return (t && t.name) || e.nm;
 };
 function unAv(e) {
+  if (e.b && !e.ab && e.z) return `<span class="fr-av zia" aria-hidden="true">${AVB.zeni(e.z)}</span>`; // Zeni ajouté dans un salon (zeni-ia.js)
   if (e.b && !e.ab)
     return `<span class="fr-av em" style="--h:${(47 * e.nm.length) % 360}" aria-hidden="true">${e.e || "🤖"}</span>`;
   const t = e.u && unProf(e.u),
@@ -84438,7 +85422,9 @@ function unActs() {
           a = t.indexOf(e);
         (a >= 0 ? t.splice(a, 1) : t.length < 3 && t.push(e), unHubDraw());
       },
-      unMake: async () => {
+      /* salon commun (rmHostX, carcache/jeu.js) : zs = Zeni du salon, à la place des bots habituels */
+      unMake: async (zs) => {
+        zs = Array.isArray(zs) ? zs : null;
         const e = UN.cfg.fr.slice(0, 3);
         if (!e.length || !SO.uid) return;
         const t = st.get("soc:me", null) || {},
@@ -84455,7 +85441,7 @@ function unActs() {
           h: SO.uid,
           p: a.slice().sort(),
           nms: n,
-          bt: e.length < 3 && UN.cfg.bots ? 1 : 0,
+          bt: zs ? 0 : e.length < 3 && UN.cfg.bots ? 1 : 0,
           at: Date.now(),
         };
         {
@@ -84465,6 +85451,7 @@ function unActs() {
             UNBOT.slice(0, Math.max(0, 4 - q.length)).forEach(([nm, em]) =>
               q.push({ u: "", nm, e: em, b: 1 }),
             );
+          zs && zs.slice(0, 4 - q.length).forEach((x) => q.push({ u: "", nm: x.n, z: x.z, b: 1 }));
           var g = unNew(q, { h: SO.uid, p: o.p, nms: n, bt: o.bt });
           unArm(g, null, !0);
           g.n = 1;
@@ -121893,7 +122880,7 @@ function netUI() {
   ));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2228 · gs1481";
+const APPV = "v2229 · gs1482";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -132560,6 +133547,7 @@ if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && !(win
     airhockey: "Air hockey",
     billard: "Billard",
     avb: "Quiz À vos bulles",
+    cz: "100 Zeni ont dit",
   };
   /* un salon ouvert par une ancienne version peut encore porter Galacfish (course en ligne retirée en v2049) */
   const rmNom = (g) => GN[g] || (ALL.find((e) => e.id === g) || {}).n || "Calmos";
@@ -132568,10 +133556,11 @@ if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && !(win
     draughts: 2,
     chess: 2,
     scrabble: 2,
-    hoho: 2,
+    hoho: 4,
     airhockey: 2,
     billard: 2,
     avb: 8,
+    cz: 8,
   };
   /* cartes de Noël : décorations au lieu des animaux marins (skin de Noël) */
   const CCEX = ["❄️", "⭐", "🔔", "🍬", "🧦", "🎁", "🕯️", "🍪", "⛄", "🦌", "🎄", "🛷", "🎅"];
@@ -133994,6 +134983,9 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
   const rmPut = (c, o) => rmRef(c).set({ j: J(o) });
   /* z = Zeni choisi pour le quiz « À vos bulles ! » (games/quiz/en-ligne.js) */
   const rmMoi = (env) => Object.assign({ u: env.uid, n: env.name, e: myAv() }, st.get("avb:z", "") ? { z: st.get("avb:z", "") } : ZJ.classique(ZJ.look()) ? {} : { z: ZJ.pid() });
+  /* Zeni ajoutés au salon (games/quiz/zeni-ia.js) : HoHo, À vos bulles, 100 Zeni */
+  const rmZs = (r) => (r.o.pub ? [] : ZIA.duSalon(r)),
+    rmNb = (r) => r.p.length + rmZs(r).length;
   const rmNew5 = () => {
     let s = "";
     for (let i = 0; i < 5; i++) s += A31[(Math.random() * 31) | 0];
@@ -134074,11 +135066,15 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
   async function rmStart() {
     const r = RM.r,
       env = RM.env;
-    if (!r || r.h !== env.uid || r.st !== "w" || r.p.length < 2) {
+    if (!r || r.h !== env.uid || r.st !== "w" || rmNb(r) < 2) {
       RM.st = 0;
       return;
     }
     try {
+      if (r.g === "cz") {
+        r.o.id = RM.code + Date.now().toString(36);
+        await env.db.collection("cc").doc(RM.code).set(CZ.pourAmis(r));
+      }
       if (r.g === "carcache") {
         const S = ccNew(
           (() => {
@@ -134139,7 +135135,7 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
     if (g === "chess") return !!$("#chg") && CH.scr === "game" && CH.fid === o.u && !fini(chStat(o.u).k);
     if (g === "draughts") return !!$("#dmg") && DM.scr === "game" && DM.fid === o.u && !fini(dmStat(o.u).k);
     if (g === "scrabble") return SC.fid === o.u && (SC.scr !== "game" || !!SC.err[o.u] || !!($("#scg") && SC.G[o.u] && !SC.G[o.u].e));
-    if (g === "hoho") return UN.scr === "room" && UN.room === unGid([SO.uid, o.u]) && !!$("#ung") && (!!UN.err[UN.room] || !!(UN.g && UN.g.st === "play"));
+    if (g === "hoho") return UN.scr === "room" && UN.room === unGid(r.p.map((p) => p.u)) && !!$("#ung") && (!!UN.err[UN.room] || !!(UN.g && UN.g.st === "play"));
     if (g === "airhockey") return AH.code === rmAhCode(r) && !!$("#ahov");
     if (g === "billard") return !!(BG && BG.on && BG.on.opp === o.u && BG.st !== "over");
     return !0;
@@ -134169,24 +135165,12 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
     const g = r.g;
     SO.P[o.u] = SO.P[o.u] || { name: o.n };
     if (g === "hoho") {
+      /* 2 à 4 joueurs, Zeni du salon compris ; unMake lance la partie tout de suite */
       act.open("hoho");
       setTimeout(() => {
-        UN.cfg.fr = [o.u];
-        act.unMake();
+        UN.cfg.fr = r.p.map((p) => p.u).filter((u) => u !== SO.uid);
+        act.unMake(rmZs(r));
       }, 120);
-      const gid = unGid([SO.uid, o.u]);
-      rmPoll(
-        () => {
-          const t = UN.G[gid];
-          if (t && t.st === "lobby" && t.h === SO.uid && UN.room === gid && unJoined(t, gid, o.u)) {
-            act.unLaunch();
-            return !0;
-          }
-          return !1;
-        },
-        700,
-        60,
-      );
     } else if (g === "airhockey") {
       act.open("airhockey");
       setTimeout(() => act.ahAsk(o.u, rmAhCode(r)), 200);
@@ -134196,7 +135180,7 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
     const g = r.g;
     SO.P[o.u] = SO.P[o.u] || { name: o.n };
     if (g === "hoho") {
-      const gid = unGid([SO.uid, o.u]);
+      const gid = unGid(r.p.map((p) => p.u));
       act.open("hoho");
       rmPoll(
         async () => {
@@ -134276,9 +135260,18 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
     RM.unsub = null;
     RM.scr = "";
     if (r.g === "avb") return AVB.depart(r, env, RM.code);
-    const o = r.p.find((p) => p.u !== env.uid);
+    if (r.g === "cz") return CZ.depart(r, env, RM.code);
+    if (r.g === "hoho") ZIA.defs();
+    /* seul avec des Zeni : une partie de HoHo ordinaire, sans rien écrire en ligne */
+    if (r.g === "hoho" && r.p.length < 2) {
+      act.open("hoho");
+      setTimeout(() => unSolo(Math.min(3, Math.max(1, rmZs(r).length))), 200);
+      return;
+    }
+    /* l'invité suit l'hôte (à 3 ou 4, l'autre joueur trouvé en premier n'est pas forcément lui) */
+    const o = r.p.find((p) => p.u !== env.uid && (r.h === env.uid || p.u === r.h));
     if (!o) return;
-    SO.P[o.u] = SO.P[o.u] || { name: o.n };
+    r.p.forEach((p) => p.u !== env.uid && (SO.P[p.u] = SO.P[p.u] || { name: p.n }));
     if (!SO.col && SO.st !== "conn")
       try {
         socInit();
@@ -134381,10 +135374,23 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
       me = r.p.find((p) => p.u === env.uid),
       mine = (me && me.e) || myAv();
     const sp = [],
-      zs = r.g === "avb" ? AVB.zenisDe(r.p) : null;
+      zs = r.g === "avb" || r.g === "cz" ? AVB.zenisDe(r.p) : null,
+      bots = pub ? [] : rmZs(r),
+      nb = r.p.length + bots.length,
+      peutZ = host && !pub && !!ZIA.JEUX[r.g] && r.st === "w";
+    bots.length && ZIA.defs();
     for (let i = 0; i < r.mx; i++) {
       const p = r.p[i],
+        b = p ? null : bots[i - r.p.length],
         q = RSL[i];
+      if (b || (peutZ && !p)) {
+        sp.push(
+          b
+            ? `<div class="rmsp in" style="left:${q[0]}%;top:${q[1]}%;--d:${(i * 0.45).toFixed(2)}s"><i>${AVB.zeni(b.z)}</i>${r.g === "avb" ? ZIA.insigne(b.q) : ""}<b translate="no">${b.n}</b>${peutZ ? `<button class="ote" data-a="rmZm" data-v="${b.i}" aria-label="${T("Retirer {n}", { n: b.n })}">✕</button>` : ""}</div>`
+            : `<div class="rmsp em zi" style="left:${q[0]}%;top:${q[1]}%;--d:${(i * 0.45).toFixed(2)}s"><button class="zp" data-a="rmZp" aria-label="${T("Ajouter un Zeni")}"><i>+</i><b>Zeni</b></button></div>`,
+        );
+        continue;
+      }
       sp.push(
         p
           ? `<div class="rmsp in" style="left:${q[0]}%;top:${q[1]}%;--d:${(i * 0.45).toFixed(2)}s"><i>${zs ? AVB.zeni(zs[i]) : ccAvH(p.e ? p : { e: AVS[i % 10], u: p.u })}</i><b>${esc(p.n)}${p.u === r.h ? " 👑" : ""}</b></div>`
@@ -134403,12 +135409,12 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
     const go = pub
       ? `<div class="rmgo" id="rmcd">${r.p.length < 2 ? "En attente d’autres joueurs…" : ""}</div>`
       : host
-        ? `<button class="rmbig" data-a="rmStart" ${r.p.length < 2 ? "disabled" : ""}>${r.p.length < 2 ? "En attente d’un joueur…" : "Lancer la partie"}</button>`
+        ? `<button class="rmbig" data-a="rmStart" ${nb < 2 ? "disabled" : ""}>${nb < 2 ? "En attente d’un joueur…" : "Lancer la partie"}</button>`
         : `<div class="rmgo">L’hôte lancera la partie…</div>`;
-    rmShell(`<div class="rmfs ${cc ? "sea" : r.g === "avb" ? "avb" : ""}">${zs ? AVB.DEFS() : ""}${cc ? "" : ccBubbles()}<div class="rmtp"><button class="back" data-a="rmLeave">‹ Quitter</button><div class="rmti"><b>${pub ? "Recherche de joueurs" : "Salon · " + rmNom(r.g)}</b><small>${r.p.length}/${r.mx} joueurs${cc ? " · " + (r.o.h || 3) + " manches" : ""}</small></div><div class="chip">🫧 ${FLX()}</div></div>
+    rmShell(`<div class="rmfs ${cc ? "sea" : r.g === "avb" || r.g === "cz" ? r.g : ""}">${zs ? AVB.DEFS() : ""}${cc ? "" : ccBubbles()}<div class="rmtp"><button class="back" data-a="rmLeave">‹ Quitter</button><div class="rmti"><b>${pub ? "Recherche de joueurs" : "Salon · " + rmNom(r.g)}</b><small>${nb}/${r.mx} joueurs${cc ? " · " + (r.o.h || 3) + " manches" : ""}</small></div><div class="chip">🫧 ${FLX()}</div></div>
 ${pub ? "" : `<div class="rmcode" data-a="rmCopy" role="button" aria-label="Copier le code">${letters}</div>`}
-<div class="rmmid"><div class="rmhl">${pub ? "" : `<button class="rmh" data-a="rmCopy"><i>📋</i><span>Copier</span></button><button class="rmh" data-a="rmInv"><i>👥</i><span>Inviter</span></button><button class="rmh" data-a="rmShare"><i>📤</i><span>Partager</span></button>`}</div><div class="rmpool">${sp.join("")}</div><div class="rmhr">${cc && host && !pub ? `<button class="rmh" data-a="rmOpt" data-v="c"><i>🌊</i><span>${r.o.h || 3} manches</span></button>` : ""}${zs && me ? `<button class="rmh" data-a="rmMd" data-v="z"><i>${AVB.zeni(zs[r.p.indexOf(me)])}</i><span>Ton Zeni</span></button>` : ""}</div></div>
-${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div>' : ""}${chR}<div class="rmbt">${tray}${go}</div></div>`);
+<div class="rmmid"><div class="rmhl">${pub ? "" : `<button class="rmh" data-a="rmCopy"><i>📋</i><span>Copier</span></button><button class="rmh" data-a="rmInv"><i>👥</i><span>Inviter</span></button><button class="rmh" data-a="rmShare"><i>📤</i><span>Partager</span></button>`}</div>${r.g === "cz" ? CZ.cartes(r, env.uid, host, "rm") : `<div class="rmpool">${sp.join("")}</div>`}<div class="rmhr">${cc && host && !pub ? `<button class="rmh" data-a="rmOpt" data-v="c"><i>🌊</i><span>${r.o.h || 3} manches</span></button>` : ""}${r.g === "avb" && me ? `<button class="rmh" data-a="rmMd" data-v="z"><i>${AVB.zeni(zs[r.p.indexOf(me)])}</i><span>Ton Zeni</span></button>` : ""}</div></div>
+${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div>' : ""}${host && bots.length && (r.g === "avb" || r.g === "cz") ? ZIA.reglage(r.o, "rmIq", r.g === "cz") : ""}${chR}<div class="rmbt">${tray}${go}</div></div>`);
     if (RM.scr !== "lobby") RM.scr = "lobby";
     RM.md && rmModal(RM.md);
   }
@@ -134423,6 +135429,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     if (k === "g") {
       t = "Choisir le jeu";
       h = `<div class="rmgg">${Object.keys(GN)
+        .filter((x) => x !== "cz" || CZ.dispo())
         .map((x) => {
           const q = RGI[x] || ["🎮", "", ""];
           return `<button class="rmgc${r.g === x ? " on" : ""}" data-a="rmGame" data-v="${x}" ${RMX[x] < r.p.length ? "disabled" : ""}><i>${q[0]}</i><b>${GN[x]}</b><small>${q[2]}</small></button>`;
@@ -134454,10 +135461,11 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     chess: ["♟️", "Stratégie · 2", "Échec et mat au roi adverse"],
     scrabble: ["🔤", "Mots · 2", "Forme des mots, marque des points"],
     draughts: ["⚪", "Plateau · 2", "Capture tous les pions adverses"],
-    hoho: ["🎴", "Cartes · 2", "Le premier sans cartes gagne"],
+    hoho: ["🎴", "Cartes · 2 à 4", "Le premier sans cartes gagne"],
     airhockey: ["🏒", "Action · 2", "Marque dans le but adverse"],
     billard: ["🎱", "Adresse · 2", "Empoche tes boules"],
     avb: ["🫧", "Quiz · 2 à 8", "Réponds vite et juste"],
+    cz: ["💯", "Clans · 2 à 8", "Devine les réponses des Zeni"],
   };
   const RGR = {
     chess:
@@ -134471,6 +135479,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       "Déplace ton maillet pour frapper le palet et l’envoyer dans le but adverse, tout en protégeant le tien. Le premier à atteindre le score fixé gagne.",
     billard:
       "Vise avec la queue et choisis la force du coup. Empoche toutes les boules de ton groupe, puis la noire, sans faire de faute, pour gagner.",
+    cz: "Zeni a posé une question à 100 Zeni : devinez leurs réponses. Deux clans s’affrontent en 3 manches, et chacun répond à son tour. Plus une réponse est populaire, plus elle vaut de points. À la troisième erreur, l’autre clan a une seule réponse pour voler les points. L’hôte peut ajouter des Zeni dans chaque clan.",
     avb: "25 questions, les mêmes pour tous, chacun sur son téléphone. Tu as 20 secondes : plus tu réponds vite, plus tu marques, et les bonnes réponses de suite donnent un bonus. Une erreur ne retire rien. Classement toutes les 5 questions, puis le podium. Chaque bonne réponse donne une bulle, avec une prime pour les trois premiers.",
   };
   async function rmOpenRoom(g, pub) {
@@ -134503,7 +135512,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       mx: RMX[g] || 2,
       o: Object.assign(
         { h: CC.cfg.H, pub: 0 },
-        g === "chess" ? { col: CH.cfg.col || 0, tc: CH.cfg.tc || 0 } : g === "avb" ? { c: st.get("avb:th", "tout") } : {},
+        g === "chess" ? { col: CH.cfg.col || 0, tc: CH.cfg.tc || 0 } : g === "avb" ? { c: st.get("avb:th", "tout") } : g === "cz" ? CZ.pourSalon(env.uid) : {},
       ),
       at: Date.now(),
     };
@@ -134654,6 +135663,8 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       ? act.back("soc")
       : g === "avb"
         ? AVB.onglet()
+      : g === "cz"
+        ? CZ.onglet()
       : g && g !== "salon" && GN[g]
         ? act.open(g)
         : act.back("home");
@@ -134662,6 +135673,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     bwStop();
     rmDep = null;
     AVB.arreter();
+    CZ.arreter();
     const env = await rmEnv();
     if (!env) return;
     let r = null;
@@ -134938,6 +135950,28 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
         RM.md = "";
         const m = document.getElementById("rmmd");
         m && m.remove();
+        rmPut(RM.code, r).catch(() => {});
+        rmDraw();
+      },
+      /* Zeni du salon : v = clan (100 Zeni) ou rien ; seul l'hôte en ajoute, chacun peut changer de clan */
+      ...(() => {
+        const hote = (f) => (v) => {
+          const r = RM.r;
+          if (!r || r.h !== RM.env.uid || r.st !== "w" || r.o.pub) return;
+          f(r, v);
+          rmPut(RM.code, r).catch(() => {});
+          rmDraw();
+        };
+        return {
+          rmZp: hote((r, v) => ZIA.ajouter(r, "0" === v ? 0 : "1" === v ? 1 : null)),
+          rmZm: hote((r, v) => ZIA.retirer(r, v)),
+          rmIq: hote((r, v) => (r.o.q = +v)),
+        };
+      })(),
+      rmKl: (v) => {
+        const r = RM.r;
+        if (!r || r.st !== "w" || r.g !== "cz" || (r.h !== RM.env.uid && v !== RM.env.uid)) return;
+        CZ.changer(r, v);
         rmPut(RM.code, r).catch(() => {});
         rmDraw();
       },
@@ -199173,6 +200207,10 @@ body.calm #snow {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-30", "n", "💯", "Nouveau jeu dans le Quiz : « 100 Zeni ont dit ». Devine les réponses les plus populaires, en solo ou en Duel de clans, avec des amis ou des Zeni.", "Quiz"],
+    ["2026-12-30", "n", "🌙", "Dans un salon, l’hôte peut ajouter des Zeni à HoHo, à « À vos bulles ! » et à « 100 Zeni ont dit ».", "Social"],
+    ["2026-12-30", "f", "🃏", "HoHo en ligne : un salon accueille maintenant jusqu’à 4 joueurs.", "HoHo"],
+    ["2026-12-30", "c", "🫧", "Quiz : chaque jeu a son dessin et sa couleur, en haut de l’écran.", "Quiz"],
     ["2026-12-30", "n", "🗝️", "La clé de Zeni, les packs et les bulles sont de retour en boutique, dans l’app Android. La fenêtre de la clé montre maintenant ses 20 tenues.", "Aquariums"],
     ["2026-12-30", "f", "🔄", "Tes appareils se passent le mot : un message, un bravo, une nouveauté ou un palier déjà vu sur l’un ne revient plus sur l’autre.", "Partout dans Calmos"],
     ["2026-12-30", "f", "📱", "Jeux sombres, en plein jour : plus de bande claire en haut de l’écran, derrière l’heure et la batterie.", "Jeux"],
@@ -204623,7 +205661,7 @@ const RSE = {
     "fl last ms mc fav wd wdy jd rj sty can dgn hdn aq aq2 aq3 aq4 aq5 aq6 aq7 aqpo aqpl fl:sk g:unl g:unl0 g:tap nds-gfalb p:ctm cle:nv".split(" "),
   ),
   fam: new Set(
-    "c d k p ski adv ah aq ar av avb bi bl bt bw bz ca cb cc cd cg ch cn ct ctm df dg dm ds fm gf hoho inf jd kz lb mz nb nw pe qz qzl rc rf sc scr sd sg sj sol sty stx tj tja tt tu tx vn vt wd wl xm xs zc zg zj zn zr".split(" "),
+    "c d k p ski adv ah aq ar av avb bi bl bt bw bz ca cb cc cd cg ch cn ct ctm cz df dg dm ds fm gf hoho inf jd kz lb mz nb nw pe qz qzl rc rf sc scr sd sg sj sol sty stx tj tja tt tu tx vn vt wd wl xm xs zc zg zj zn zr".split(" "),
   ),
 };
 const RSG = new Set(
@@ -207186,6 +208224,15 @@ TJ.ajouter("quizavb", {
   garde: () => cur === "quiz" && !!document.querySelector(".qzp.avb-acc"),
   evite: ".avb-go",
   etapes: [{ t: "De 2 à 8 joueurs, <b>les mêmes questions</b>, chacun son téléphone." }, { t: "<b>Crée un salon</b>, ou entre le code d’un ami.", halo: ".avb-go" }],
+});
+</script>
+<script>/* « 100 Zeni ont dit » (games/quiz/cent-zeni.js) : la première réponse */
+TJ.ajouter("centzeni", {
+  ecran: () => cur === "cz" && !!document.querySelector("#czrep") && !!window.CZTU() && CZTU().moi && !CZTU().S.vu.length,
+  garde: () => cur === "cz" && !!document.querySelector(".qzp.cz .cz-tab") && !!window.CZTU(),
+  evite: [".cz-bas", ".cz-bas", ".cz-pose"],
+  etapes: [{ avant() { this.t = T("Écris une réponse que beaucoup de Zeni ont dite. Essaie <b>« {r} »</b> !", { r: CZTU().exemple }); }, t: "Écris une réponse que beaucoup de Zeni ont dite.", sel: "#czrep", jusqua: () => { const c = CZTU(); return !c || c.S.vu.length > 0 || c.S.fin; } }],
+  fin: "Plus il y a de Zeni, <b>plus tu marques</b>. Trois erreurs, et la manche finit.",
 });
 </script>
 <script>/* Tutoriel de Tournade (voir shared/ui/guide.js) */

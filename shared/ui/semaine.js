@@ -4,6 +4,10 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-30", "n", "💯", "Nouveau jeu dans le Quiz : « 100 Zeni ont dit ». Devine les réponses les plus populaires, en solo ou en Duel de clans, avec des amis ou des Zeni.", "Quiz"],
+    ["2026-12-30", "n", "🌙", "Dans un salon, l’hôte peut ajouter des Zeni à HoHo, à « À vos bulles ! » et à « 100 Zeni ont dit ».", "Social"],
+    ["2026-12-30", "f", "🃏", "HoHo en ligne : un salon accueille maintenant jusqu’à 4 joueurs.", "HoHo"],
+    ["2026-12-30", "c", "🫧", "Quiz : chaque jeu a son dessin et sa couleur, en haut de l’écran.", "Quiz"],
     ["2026-12-30", "n", "🗝️", "La clé de Zeni, les packs et les bulles sont de retour en boutique, dans l’app Android. La fenêtre de la clé montre maintenant ses 20 tenues.", "Aquariums"],
     ["2026-12-30", "f", "🔄", "Tes appareils se passent le mot : un message, un bravo, une nouveauté ou un palier déjà vu sur l’un ne revient plus sur l’autre.", "Partout dans Calmos"],
     ["2026-12-30", "f", "📱", "Jeux sombres, en plein jour : plus de bande claire en haut de l’écran, derrière l’heure et la batterie.", "Jeux"],

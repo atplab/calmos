@@ -1,0 +1,137 @@
+/* « 100 Zeni ont dit » (games/quiz/cent-zeni.js), clans du salon, Zeni joués par l'app (zeni-ia.js), onglets du Quiz en images */
+/* ---------- onglets du Quiz : un dessin et une couleur par jeu ---------- */
+.qzm{display:grid;grid-template-columns:repeat(var(--nj,4),minmax(0,1fr));gap:6px;padding:0;margin:6px auto 8px;border:0;border-radius:0;background:none;box-shadow:none}
+.qzm button,.qzm .qzm-l,.qzm .qzm-e,.qzm .qzm-z{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;height:84px;padding:6px 2px 4px;border-radius:16px;border:2px solid rgba(190,250,255,.4);background:rgba(14,16,80,.7);color:#dff6ff;font:900 13px/1.05 Nunito,sans-serif;white-space:normal;overflow:visible}
+.qzm button svg{display:block;width:40px;height:40px;flex:none}
+.qzm button b{flex:1;display:grid;place-items:center;font:inherit;text-align:center}
+.qzm button[aria-selected="true"],.qzm .qzm-l[aria-selected="true"],.qzm .qzm-e[aria-selected="true"],.qzm .qzm-z[aria-selected="true"]{border-color:var(--b);background:var(--f);color:#fff;box-shadow:0 0 14px var(--b)}
+.qzm button[aria-selected="true"]::after{content:"";position:absolute;left:50%;bottom:-9px;width:14px;height:8px;margin-left:-7px;background:var(--b);clip-path:polygon(0 0,100% 0,50% 100%)}
+@media(max-width:380px){.qzm{gap:4px}.qzm button,.qzm .qzm-l,.qzm .qzm-e,.qzm .qzm-z{font-size:12px}}
+@media(max-height:700px){.qzm button,.qzm .qzm-l,.qzm .qzm-e,.qzm .qzm-z{height:70px;padding-top:4px}.qzm button svg{width:30px;height:30px}}
+/* ---------- plateau ---------- */
+.qzp.cz>.qzp-dyn>*{position:relative;z-index:3;width:min(100% - 24px,520px);margin-left:auto;margin-right:auto;box-sizing:border-box;flex-shrink:0}
+.qzp.cz .x-bulle{width:256px}
+.cz .cz-pose{display:flex;align-items:center;gap:8px;margin-top:4px}
+.cz .cz-pose .qzl-mini{margin-left:-4px}
+.cz .cz-tete .x-bt{display:none}
+.cz-dit{position:relative;flex:1;min-width:0;min-height:92px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:9px 13px;border-radius:20px;background:linear-gradient(180deg,#3a46c8,#1c1e7c);border:2px solid rgba(190,250,255,.9);box-shadow:0 0 12px rgba(127,232,255,.5)}
+.cz-dit::before{content:"";position:absolute;left:-9px;top:50%;width:13px;height:13px;transform:translateY(-50%) rotate(45deg);background:#2b32a2;border-left:2px solid rgba(190,250,255,.9);border-bottom:2px solid rgba(190,250,255,.9)}
+.cz-dit b{font:900 17.5px/1.18 Nunito,sans-serif}
+.cz-dit span{font:800 13.5px/1.2 Nunito,sans-serif;color:#bff8ff}
+.cz-dit span.bon{color:#a4ffd3}
+.cz-dit span.non{color:#ffc4d4}
+.cz-tab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-flow:column;grid-template-rows:repeat(3,48px);gap:6px;margin-top:8px;padding:8px;border-radius:16px;background:radial-gradient(circle,rgba(160,230,255,.3) 0 1px,transparent 1.4px) 0 0/7px 7px,#0c0f48;border:3px solid #6f7bea;box-shadow:0 0 14px rgba(127,160,255,.55),inset 0 0 0 2px rgba(127,232,255,.35)}
+.cz-t{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;border-radius:9px;padding:0 5px 0 8px;background:linear-gradient(180deg,#3842bd,#20257f);border:1.5px solid #6472e0}
+.cz-t i{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#bff8ff 40%,#5ad0ff);color:#141a5a;font:900 15px Nunito,sans-serif}
+.cz-t.vu{background:linear-gradient(180deg,#fff6de,#f6d9a6);border-color:#fff;color:#3a1d0c}
+.cz-t span{flex:1;min-width:0;font:900 14px/1.1 Nunito,sans-serif;overflow-wrap:anywhere;hyphens:auto}
+.cz-t b{flex:none;min-width:34px;height:34px;display:grid;place-items:center;border-radius:7px;background:#b8432f;color:#fff;font:900 16px Nunito,sans-serif}
+.cz-t.rate{filter:saturate(.35) brightness(.8)}
+.cz-t.neuf{animation:cz-tourne .55s ease-out both}
+@keyframes cz-tourne{from{transform:perspective(500px) rotateX(-90deg)}60%{transform:perspective(500px) rotateX(18deg)}to{transform:none}}
+.qzp.cz .cz-bas{margin-top:9px;margin-bottom:auto}
+.cz-infos{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px;font:900 14px Nunito,sans-serif}
+.cz-air{display:flex;align-items:center;gap:5px}
+.cz-air u{width:21px;height:21px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#bff8ff 40%,#5ad0ff);text-decoration:none}
+.cz-air u.x{background:none;border:2px dashed #aab4f0;transform:scale(.8)}
+.cz-ind{min-height:36px;padding:0 14px;border-radius:99px;border:2px solid #ffd36a;background:rgba(14,16,80,.75);color:#ffe9a8;font:900 13.5px Nunito,sans-serif;cursor:pointer}
+.cz-ind:disabled{opacity:.45;cursor:default}
+.cz-form{display:flex;gap:8px;margin:6px 0 0}
+.cz-form input{flex:1;min-width:0;height:50px;box-sizing:border-box;padding:0 18px;border-radius:25px;border:2px solid #bff8ff;background:#fff;color:#17145a;font:800 17px Nunito,sans-serif}
+.cz-form input::placeholder{color:#66669a;opacity:1}
+.qzp .cz-form .x-sv0{height:50px;padding:0 20px;border-radius:25px;font-size:17px}
+.cz-attend{display:flex;align-items:center;justify-content:center;gap:8px;min-height:62px;box-sizing:border-box;margin-top:4px;padding:4px 10px;border-radius:22px;border:2px dashed #aab4f0;background:#12124f;font:900 16px Nunito,sans-serif}
+.cz-attend .avb-z{width:32px;height:44px;flex:none}
+.cz-attend em{font-style:normal;padding:6px 14px;border-radius:16px;background:#fff;color:#17145a}
+.cz-bilan{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:62px;box-sizing:border-box;padding:8px 10px 8px 18px;border-radius:22px;background:#12124f;border:2px solid #ffd36a}
+.cz-bilan b{font:900 18px/1.15 Nunito,sans-serif}
+.cz-bilan small{display:block;font:800 13px Nunito,sans-serif;color:#cfe0ff}
+.qzp .cz-bilan .x-sv0{height:46px;border-radius:23px}
+.cz-lien{display:block;min-height:44px;margin:4px auto 0;padding:0 14px;border:0;background:none;color:#dff6ff;font:800 14.5px Nunito,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+/* clans pendant la partie */
+.cz-clans{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.cz-clans>div{display:flex;align-items:center;height:46px;padding:0 10px 0 7px;border-radius:16px;border:2px solid transparent;opacity:.72}
+.cz-clans .c0,.cz-carte.c0{background:linear-gradient(180deg,#1189a4,#075668)}
+.cz-clans .c1,.cz-carte.c1{background:linear-gradient(180deg,#c8544e,#87302f)}
+.cz-clans .joue{opacity:1;border-color:#fff;box-shadow:0 0 12px rgba(255,255,255,.45)}
+.cz-clans .avb-z{width:22px;height:34px;transition:transform .3s}
+.cz-clans .parle .avb-z{transform:translateY(-4px) scale(1.25)}
+.cz-clans strong{margin-left:auto;font:900 19px Nunito,sans-serif}
+/* cartes de clan : préparation, salon, résultat */
+.cz-cartes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}
+.cz-carte{min-width:0;padding:9px 6px 11px;border-radius:22px;border:2px solid rgba(255,255,255,.75);text-align:center;color:#fff}
+.cz-carte h2{margin:0 0 6px !important;font:900 17px Nunito,sans-serif !important;color:#fff !important}
+.cz-carte ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,76px));justify-content:center;gap:6px}
+.cz-carte li{position:relative;min-height:84px;min-width:0}
+.cz-carte .avb-z{width:42px;height:56px;margin:0 auto 3px}
+.cz-carte li b{display:block;font:900 13.5px/1.15 Nunito,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cz-carte li button{color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cz-carte .qui,.cz-carte .plus{width:100%;min-height:84px;box-sizing:border-box;padding:3px 0 5px;border:2px dashed rgba(255,255,255,.75);border-radius:14px;background:rgba(255,255,255,.14)}
+.cz-carte .plus{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:900 14px Nunito,sans-serif}
+.cz-carte .plus i{font:900 28px/1 Nunito,sans-serif}
+.ote{position:absolute;right:-6px;top:-6px;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:radial-gradient(circle,#17145a 0 12px,transparent 12.500px);color:#fff;font:900 13px Nunito,sans-serif;cursor:pointer}
+.zia-n{position:absolute;left:2px;top:32px;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.zia-n svg{width:17px;height:17px}
+.cz-aide{margin:10px auto 0;text-align:center;font:800 14px/1.3 Nunito,sans-serif;color:#dff6ff}
+.zia-r{margin-top:8px;color:#fff}
+.zia-q{display:flex;padding:3px;border-radius:14px;background:rgba(14,16,80,.8);border:2px solid rgba(190,250,255,.55)}
+.zia-q button{flex:1;min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:3px 1px;border:0;border-radius:10px;background:none;color:#dff6ff;font:900 13px/1.05 Nunito,sans-serif;cursor:pointer}
+.zia-q button[aria-pressed="true"]{background:#dff6ff;color:#17145a}
+.zia-q svg{width:21px;height:21px}
+.zia-r p{margin:6px 0 0;text-align:center;font:800 14px Nunito,sans-serif;color:#cfefff}
+.zia-r p b{color:#ffd36a}
+.cz-bts{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px}
+.qzp .cz-bts .qzl-go{flex:1;min-width:0}
+.qzp .cz-bts .qzl-b2{height:50px;border-radius:25px;font-size:15px}
+.cz-carte .gros,.cz-pan .gros{display:block;margin-top:6px;font:900 36px/1.05 Nunito,sans-serif;color:#ffe08a}
+.cz-pan{padding:12px 16px;border-radius:22px;background:linear-gradient(180deg,#3a46c8,#1c1e7c);border:2px solid rgba(190,250,255,.9);text-align:center;font:800 15px/1.4 Nunito,sans-serif}
+.cz-pan p{margin:4px 0 0}
+.cz-pan b{color:#9dffcf}
+.qzp.cz .cz-gb{transform:scale(calc(var(--bs) * .8));margin-bottom:calc(240px * (var(--bs) * .8 - 1)) !important}
+/* finale */
+.cz-f5{display:grid;gap:5px;margin-top:8px;padding:8px;border-radius:16px;background:#0c0f48;border:3px solid #ffd36a}
+.cz-f5 div{display:flex;align-items:center;height:35px;padding:0 5px 0 12px;border-radius:9px;background:linear-gradient(180deg,#3842bd,#20257f);font:900 15px Nunito,sans-serif}
+.cz-f5 .ici{outline:2px solid #ffd36a}
+.cz-f5 span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cz-f5 em{font-style:normal;min-width:36px;height:26px;display:grid;place-items:center;border-radius:6px;background:#0c0f48;color:#ffd36a}
+.cz-f5 .t{background:none;justify-content:flex-end;gap:10px;color:#ffe9a8}
+.cz-f5 .t em{font-size:20px}
+/* accueil du jeu : un exemple de tableau, puis les deux façons de jouer */
+.qzp.cz-acc .foule,.qzp.cz-prep .foule{transform:translate(-50%,36%)}
+.qzp.cz-acc,.qzp.cz-prep{padding-bottom:calc(var(--hf) * .66)}
+.cz-demo{margin-top:6px;padding:7px 10px 10px;border-radius:16px;background:radial-gradient(circle,rgba(160,230,255,.3) 0 1px,transparent 1.4px) 0 0/7px 7px,#0c0f48;border:3px solid #6f7bea;box-shadow:0 0 14px rgba(127,160,255,.55)}
+.cz-demo h1{margin:0 !important;text-align:center;font:900 23px/1.15 Nunito,sans-serif !important;color:#ffd36a !important}
+.cz-demo p{margin:0 0 6px;text-align:center;font:800 14px Nunito,sans-serif;color:#dff6ff}
+.cz-demo ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.cz-demo li{position:relative;display:flex;align-items:center;height:28px;padding:0 4px 0 10px;border-radius:8px;background:linear-gradient(180deg,#fff6de,#f6d9a6);color:#3a1d0c;font:900 14px Nunito,sans-serif}
+.cz-demo li b{margin-left:auto;min-width:32px;height:21px;display:grid;place-items:center;border-radius:6px;background:#b8432f;color:#fff}
+.cz-demo li i{position:absolute;inset:0;border-radius:8px;display:grid;place-items:center;background:linear-gradient(180deg,#3842bd,#20257f);border:1.500px solid #6472e0;color:#fff;font-style:normal}
+.cz-demo li.va i{transform:rotateX(90deg);animation:cz-leve 6s ease-in-out infinite}
+@keyframes cz-leve{0%,30%{transform:none}38%,92%{transform:rotateX(90deg)}100%{transform:none}}
+.cz-choix{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;margin-bottom:auto}
+.cz-choix button{min-height:116px;padding:7px 6px 9px;border-radius:22px;border:2px solid #c8ffe6;background:radial-gradient(90% 90% at 30% 0%,rgba(255,255,255,.28),transparent 45%),linear-gradient(180deg,#249a68,#0f6a45);color:#fff;font:900 17px/1.15 Nunito,sans-serif;cursor:pointer}
+.cz-choix button+button{border-color:#ffe0d4;background:linear-gradient(90deg,#0b6f86 50%,#b0433f 50%)}
+.cz-choix small{display:block;color:#fff !important;opacity:1 !important;margin-top:3px;font:800 13px/1.15 Nunito,sans-serif}
+.cz-choix div{display:flex;justify-content:center;gap:2px;height:50px}
+.cz-choix .avb-z{width:34px;height:48px}
+/* clavier ouvert, petits écrans : la foule laisse la place */
+@media(max-height:600px){.qzp.cz .foule{display:none}.qzp.cz{padding-bottom:12px}.cz-dit{min-height:78px}.cz-tab{grid-template-rows:repeat(3,42px)}}
+@media(max-height:760px){.cz-demo li:last-child{display:none}.cz-choix button{min-height:104px}}
+@media(max-height:660px){.cz .cz-dit b{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.cz-t.neuf,.cz-demo li.va i{animation:none}}
+/* ---------- salon commun ---------- */
+.rmfs.cz{background:radial-gradient(70% 40% at 50% 30%,#4a52d8,#2a2496 60%,#1a1466);overflow-y:auto}
+.rmfs.cz .rmmid{display:block;flex:1 0 auto;margin-top:10px}
+.rmfs.cz .rmhl{flex-direction:row;width:auto;justify-content:center;margin-bottom:10px}
+.rmfs.cz .rmh{flex-direction:row;padding:7px 12px}
+.rmfs.cz .rmh i{font-size:17px}
+.rmsp .ote{right:4px;top:-10px}
+.rmsp{position:relative}
+.rmsp .zia-n{left:4px;top:4px}
+.rmsp button.zp{display:contents;color:inherit;font:inherit;cursor:pointer}
+.rmsp.em.zi{opacity:1}
+.rmsp.em.zi i{color:#fff;background:rgba(255,255,255,.18);border-color:#fff}
+.rmfs>.zia-r{width:min(100%,440px);margin:0 auto 10px}
+/* Zeni à la table de HoHo */
+.fr-av.zia{display:grid;place-items:center;background:rgba(255,255,255,.16);overflow:visible}
+.fr-av.zia .avb-z{width:72%;height:96%}

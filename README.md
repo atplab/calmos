@@ -48,7 +48,7 @@ src/                      anciennes sources (historique, plus utilisées par le 
 | Famille | Dossiers |
 | --- | --- |
 | Arcade | casse-briques, recif-appetissant, attaque-marine, bulles, crabes-farceurs |
-| Mots | jeu-de-mots, mots-croises, phrases-mysteres, mots-caches, mot-du-jour, anagrammes, quiz, tournade |
+| Mots | jeu-de-mots, mots-croises, phrases-mysteres, mots-caches, mot-du-jour, anagrammes, quiz (avec À vos bulles et 100 Zeni ont dit), tournade |
 | Logique | sudoku, memoire, relie-les-points, nonogramme, labyrinthe, 2048 |
 | Calmes | meditation, coloriage, cherche-et-trouve, demenagement |
 | Blocs | tetris, enligne-bloc |

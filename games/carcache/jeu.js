@@ -12,6 +12,7 @@
     airhockey: "Air hockey",
     billard: "Billard",
     avb: "Quiz À vos bulles",
+    cz: "100 Zeni ont dit",
   };
   /* un salon ouvert par une ancienne version peut encore porter Galacfish (course en ligne retirée en v2049) */
   const rmNom = (g) => GN[g] || (ALL.find((e) => e.id === g) || {}).n || "Calmos";
@@ -20,10 +21,11 @@
     draughts: 2,
     chess: 2,
     scrabble: 2,
-    hoho: 2,
+    hoho: 4,
     airhockey: 2,
     billard: 2,
     avb: 8,
+    cz: 8,
   };
   /* cartes de Noël : décorations au lieu des animaux marins (skin de Noël) */
   const CCEX = ["❄️", "⭐", "🔔", "🍬", "🧦", "🎁", "🕯️", "🍪", "⛄", "🦌", "🎄", "🛷", "🎅"];
@@ -1446,6 +1448,9 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
   const rmPut = (c, o) => rmRef(c).set({ j: J(o) });
   /* z = Zeni choisi pour le quiz « À vos bulles ! » (games/quiz/en-ligne.js) */
   const rmMoi = (env) => Object.assign({ u: env.uid, n: env.name, e: myAv() }, st.get("avb:z", "") ? { z: st.get("avb:z", "") } : ZJ.classique(ZJ.look()) ? {} : { z: ZJ.pid() });
+  /* Zeni ajoutés au salon (games/quiz/zeni-ia.js) : HoHo, À vos bulles, 100 Zeni */
+  const rmZs = (r) => (r.o.pub ? [] : ZIA.duSalon(r)),
+    rmNb = (r) => r.p.length + rmZs(r).length;
   const rmNew5 = () => {
     let s = "";
     for (let i = 0; i < 5; i++) s += A31[(Math.random() * 31) | 0];
@@ -1526,11 +1531,15 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
   async function rmStart() {
     const r = RM.r,
       env = RM.env;
-    if (!r || r.h !== env.uid || r.st !== "w" || r.p.length < 2) {
+    if (!r || r.h !== env.uid || r.st !== "w" || rmNb(r) < 2) {
       RM.st = 0;
       return;
     }
     try {
+      if (r.g === "cz") {
+        r.o.id = RM.code + Date.now().toString(36);
+        await env.db.collection("cc").doc(RM.code).set(CZ.pourAmis(r));
+      }
       if (r.g === "carcache") {
         const S = ccNew(
           (() => {
@@ -1591,7 +1600,7 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
     if (g === "chess") return !!$("#chg") && CH.scr === "game" && CH.fid === o.u && !fini(chStat(o.u).k);
     if (g === "draughts") return !!$("#dmg") && DM.scr === "game" && DM.fid === o.u && !fini(dmStat(o.u).k);
     if (g === "scrabble") return SC.fid === o.u && (SC.scr !== "game" || !!SC.err[o.u] || !!($("#scg") && SC.G[o.u] && !SC.G[o.u].e));
-    if (g === "hoho") return UN.scr === "room" && UN.room === unGid([SO.uid, o.u]) && !!$("#ung") && (!!UN.err[UN.room] || !!(UN.g && UN.g.st === "play"));
+    if (g === "hoho") return UN.scr === "room" && UN.room === unGid(r.p.map((p) => p.u)) && !!$("#ung") && (!!UN.err[UN.room] || !!(UN.g && UN.g.st === "play"));
     if (g === "airhockey") return AH.code === rmAhCode(r) && !!$("#ahov");
     if (g === "billard") return !!(BG && BG.on && BG.on.opp === o.u && BG.st !== "over");
     return !0;
@@ -1621,24 +1630,12 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
     const g = r.g;
     SO.P[o.u] = SO.P[o.u] || { name: o.n };
     if (g === "hoho") {
+      /* 2 à 4 joueurs, Zeni du salon compris ; unMake lance la partie tout de suite */
       act.open("hoho");
       setTimeout(() => {
-        UN.cfg.fr = [o.u];
-        act.unMake();
+        UN.cfg.fr = r.p.map((p) => p.u).filter((u) => u !== SO.uid);
+        act.unMake(rmZs(r));
       }, 120);
-      const gid = unGid([SO.uid, o.u]);
-      rmPoll(
-        () => {
-          const t = UN.G[gid];
-          if (t && t.st === "lobby" && t.h === SO.uid && UN.room === gid && unJoined(t, gid, o.u)) {
-            act.unLaunch();
-            return !0;
-          }
-          return !1;
-        },
-        700,
-        60,
-      );
     } else if (g === "airhockey") {
       act.open("airhockey");
       setTimeout(() => act.ahAsk(o.u, rmAhCode(r)), 200);
@@ -1648,7 +1645,7 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
     const g = r.g;
     SO.P[o.u] = SO.P[o.u] || { name: o.n };
     if (g === "hoho") {
-      const gid = unGid([SO.uid, o.u]);
+      const gid = unGid(r.p.map((p) => p.u));
       act.open("hoho");
       rmPoll(
         async () => {
@@ -1728,9 +1725,18 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
     RM.unsub = null;
     RM.scr = "";
     if (r.g === "avb") return AVB.depart(r, env, RM.code);
-    const o = r.p.find((p) => p.u !== env.uid);
+    if (r.g === "cz") return CZ.depart(r, env, RM.code);
+    if (r.g === "hoho") ZIA.defs();
+    /* seul avec des Zeni : une partie de HoHo ordinaire, sans rien écrire en ligne */
+    if (r.g === "hoho" && r.p.length < 2) {
+      act.open("hoho");
+      setTimeout(() => unSolo(Math.min(3, Math.max(1, rmZs(r).length))), 200);
+      return;
+    }
+    /* l'invité suit l'hôte (à 3 ou 4, l'autre joueur trouvé en premier n'est pas forcément lui) */
+    const o = r.p.find((p) => p.u !== env.uid && (r.h === env.uid || p.u === r.h));
     if (!o) return;
-    SO.P[o.u] = SO.P[o.u] || { name: o.n };
+    r.p.forEach((p) => p.u !== env.uid && (SO.P[p.u] = SO.P[p.u] || { name: p.n }));
     if (!SO.col && SO.st !== "conn")
       try {
         socInit();
@@ -1833,10 +1839,23 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
       me = r.p.find((p) => p.u === env.uid),
       mine = (me && me.e) || myAv();
     const sp = [],
-      zs = r.g === "avb" ? AVB.zenisDe(r.p) : null;
+      zs = r.g === "avb" || r.g === "cz" ? AVB.zenisDe(r.p) : null,
+      bots = pub ? [] : rmZs(r),
+      nb = r.p.length + bots.length,
+      peutZ = host && !pub && !!ZIA.JEUX[r.g] && r.st === "w";
+    bots.length && ZIA.defs();
     for (let i = 0; i < r.mx; i++) {
       const p = r.p[i],
+        b = p ? null : bots[i - r.p.length],
         q = RSL[i];
+      if (b || (peutZ && !p)) {
+        sp.push(
+          b
+            ? `<div class="rmsp in" style="left:${q[0]}%;top:${q[1]}%;--d:${(i * 0.45).toFixed(2)}s"><i>${AVB.zeni(b.z)}</i>${r.g === "avb" ? ZIA.insigne(b.q) : ""}<b translate="no">${b.n}</b>${peutZ ? `<button class="ote" data-a="rmZm" data-v="${b.i}" aria-label="${T("Retirer {n}", { n: b.n })}">✕</button>` : ""}</div>`
+            : `<div class="rmsp em zi" style="left:${q[0]}%;top:${q[1]}%;--d:${(i * 0.45).toFixed(2)}s"><button class="zp" data-a="rmZp" aria-label="${T("Ajouter un Zeni")}"><i>+</i><b>Zeni</b></button></div>`,
+        );
+        continue;
+      }
       sp.push(
         p
           ? `<div class="rmsp in" style="left:${q[0]}%;top:${q[1]}%;--d:${(i * 0.45).toFixed(2)}s"><i>${zs ? AVB.zeni(zs[i]) : ccAvH(p.e ? p : { e: AVS[i % 10], u: p.u })}</i><b>${esc(p.n)}${p.u === r.h ? " 👑" : ""}</b></div>`
@@ -1855,12 +1874,12 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
     const go = pub
       ? `<div class="rmgo" id="rmcd">${r.p.length < 2 ? "En attente d’autres joueurs…" : ""}</div>`
       : host
-        ? `<button class="rmbig" data-a="rmStart" ${r.p.length < 2 ? "disabled" : ""}>${r.p.length < 2 ? "En attente d’un joueur…" : "Lancer la partie"}</button>`
+        ? `<button class="rmbig" data-a="rmStart" ${nb < 2 ? "disabled" : ""}>${nb < 2 ? "En attente d’un joueur…" : "Lancer la partie"}</button>`
         : `<div class="rmgo">L’hôte lancera la partie…</div>`;
-    rmShell(`<div class="rmfs ${cc ? "sea" : r.g === "avb" ? "avb" : ""}">${zs ? AVB.DEFS() : ""}${cc ? "" : ccBubbles()}<div class="rmtp"><button class="back" data-a="rmLeave">‹ Quitter</button><div class="rmti"><b>${pub ? "Recherche de joueurs" : "Salon · " + rmNom(r.g)}</b><small>${r.p.length}/${r.mx} joueurs${cc ? " · " + (r.o.h || 3) + " manches" : ""}</small></div><div class="chip">🫧 ${FLX()}</div></div>
+    rmShell(`<div class="rmfs ${cc ? "sea" : r.g === "avb" || r.g === "cz" ? r.g : ""}">${zs ? AVB.DEFS() : ""}${cc ? "" : ccBubbles()}<div class="rmtp"><button class="back" data-a="rmLeave">‹ Quitter</button><div class="rmti"><b>${pub ? "Recherche de joueurs" : "Salon · " + rmNom(r.g)}</b><small>${nb}/${r.mx} joueurs${cc ? " · " + (r.o.h || 3) + " manches" : ""}</small></div><div class="chip">🫧 ${FLX()}</div></div>
 ${pub ? "" : `<div class="rmcode" data-a="rmCopy" role="button" aria-label="Copier le code">${letters}</div>`}
-<div class="rmmid"><div class="rmhl">${pub ? "" : `<button class="rmh" data-a="rmCopy"><i>📋</i><span>Copier</span></button><button class="rmh" data-a="rmInv"><i>👥</i><span>Inviter</span></button><button class="rmh" data-a="rmShare"><i>📤</i><span>Partager</span></button>`}</div><div class="rmpool">${sp.join("")}</div><div class="rmhr">${cc && host && !pub ? `<button class="rmh" data-a="rmOpt" data-v="c"><i>🌊</i><span>${r.o.h || 3} manches</span></button>` : ""}${zs && me ? `<button class="rmh" data-a="rmMd" data-v="z"><i>${AVB.zeni(zs[r.p.indexOf(me)])}</i><span>Ton Zeni</span></button>` : ""}</div></div>
-${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div>' : ""}${chR}<div class="rmbt">${tray}${go}</div></div>`);
+<div class="rmmid"><div class="rmhl">${pub ? "" : `<button class="rmh" data-a="rmCopy"><i>📋</i><span>Copier</span></button><button class="rmh" data-a="rmInv"><i>👥</i><span>Inviter</span></button><button class="rmh" data-a="rmShare"><i>📤</i><span>Partager</span></button>`}</div>${r.g === "cz" ? CZ.cartes(r, env.uid, host, "rm") : `<div class="rmpool">${sp.join("")}</div>`}<div class="rmhr">${cc && host && !pub ? `<button class="rmh" data-a="rmOpt" data-v="c"><i>🌊</i><span>${r.o.h || 3} manches</span></button>` : ""}${r.g === "avb" && me ? `<button class="rmh" data-a="rmMd" data-v="z"><i>${AVB.zeni(zs[r.p.indexOf(me)])}</i><span>Ton Zeni</span></button>` : ""}</div></div>
+${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div>' : ""}${host && bots.length && (r.g === "avb" || r.g === "cz") ? ZIA.reglage(r.o, "rmIq", r.g === "cz") : ""}${chR}<div class="rmbt">${tray}${go}</div></div>`);
     if (RM.scr !== "lobby") RM.scr = "lobby";
     RM.md && rmModal(RM.md);
   }
@@ -1875,6 +1894,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     if (k === "g") {
       t = "Choisir le jeu";
       h = `<div class="rmgg">${Object.keys(GN)
+        .filter((x) => x !== "cz" || CZ.dispo())
         .map((x) => {
           const q = RGI[x] || ["🎮", "", ""];
           return `<button class="rmgc${r.g === x ? " on" : ""}" data-a="rmGame" data-v="${x}" ${RMX[x] < r.p.length ? "disabled" : ""}><i>${q[0]}</i><b>${GN[x]}</b><small>${q[2]}</small></button>`;
@@ -1906,10 +1926,11 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     chess: ["♟️", "Stratégie · 2", "Échec et mat au roi adverse"],
     scrabble: ["🔤", "Mots · 2", "Forme des mots, marque des points"],
     draughts: ["⚪", "Plateau · 2", "Capture tous les pions adverses"],
-    hoho: ["🎴", "Cartes · 2", "Le premier sans cartes gagne"],
+    hoho: ["🎴", "Cartes · 2 à 4", "Le premier sans cartes gagne"],
     airhockey: ["🏒", "Action · 2", "Marque dans le but adverse"],
     billard: ["🎱", "Adresse · 2", "Empoche tes boules"],
     avb: ["🫧", "Quiz · 2 à 8", "Réponds vite et juste"],
+    cz: ["💯", "Clans · 2 à 8", "Devine les réponses des Zeni"],
   };
   const RGR = {
     chess:
@@ -1923,6 +1944,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       "Déplace ton maillet pour frapper le palet et l’envoyer dans le but adverse, tout en protégeant le tien. Le premier à atteindre le score fixé gagne.",
     billard:
       "Vise avec la queue et choisis la force du coup. Empoche toutes les boules de ton groupe, puis la noire, sans faire de faute, pour gagner.",
+    cz: "Zeni a posé une question à 100 Zeni : devinez leurs réponses. Deux clans s’affrontent en 3 manches, et chacun répond à son tour. Plus une réponse est populaire, plus elle vaut de points. À la troisième erreur, l’autre clan a une seule réponse pour voler les points. L’hôte peut ajouter des Zeni dans chaque clan.",
     avb: "25 questions, les mêmes pour tous, chacun sur son téléphone. Tu as 20 secondes : plus tu réponds vite, plus tu marques, et les bonnes réponses de suite donnent un bonus. Une erreur ne retire rien. Classement toutes les 5 questions, puis le podium. Chaque bonne réponse donne une bulle, avec une prime pour les trois premiers.",
   };
   async function rmOpenRoom(g, pub) {
@@ -1955,7 +1977,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       mx: RMX[g] || 2,
       o: Object.assign(
         { h: CC.cfg.H, pub: 0 },
-        g === "chess" ? { col: CH.cfg.col || 0, tc: CH.cfg.tc || 0 } : g === "avb" ? { c: st.get("avb:th", "tout") } : {},
+        g === "chess" ? { col: CH.cfg.col || 0, tc: CH.cfg.tc || 0 } : g === "avb" ? { c: st.get("avb:th", "tout") } : g === "cz" ? CZ.pourSalon(env.uid) : {},
       ),
       at: Date.now(),
     };
@@ -2106,6 +2128,8 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
       ? act.back("soc")
       : g === "avb"
         ? AVB.onglet()
+      : g === "cz"
+        ? CZ.onglet()
       : g && g !== "salon" && GN[g]
         ? act.open(g)
         : act.back("home");
@@ -2114,6 +2138,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     bwStop();
     rmDep = null;
     AVB.arreter();
+    CZ.arreter();
     const env = await rmEnv();
     if (!env) return;
     let r = null;
@@ -2390,6 +2415,28 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
         RM.md = "";
         const m = document.getElementById("rmmd");
         m && m.remove();
+        rmPut(RM.code, r).catch(() => {});
+        rmDraw();
+      },
+      /* Zeni du salon : v = clan (100 Zeni) ou rien ; seul l'hôte en ajoute, chacun peut changer de clan */
+      ...(() => {
+        const hote = (f) => (v) => {
+          const r = RM.r;
+          if (!r || r.h !== RM.env.uid || r.st !== "w" || r.o.pub) return;
+          f(r, v);
+          rmPut(RM.code, r).catch(() => {});
+          rmDraw();
+        };
+        return {
+          rmZp: hote((r, v) => ZIA.ajouter(r, "0" === v ? 0 : "1" === v ? 1 : null)),
+          rmZm: hote((r, v) => ZIA.retirer(r, v)),
+          rmIq: hote((r, v) => (r.o.q = +v)),
+        };
+      })(),
+      rmKl: (v) => {
+        const r = RM.r;
+        if (!r || r.st !== "w" || r.g !== "cz" || (r.h !== RM.env.uid && v !== RM.env.uid)) return;
+        CZ.changer(r, v);
         rmPut(RM.code, r).catch(() => {});
         rmDraw();
       },

@@ -304,6 +304,7 @@ const unDN = (e) => {
   return (t && t.name) || e.nm;
 };
 function unAv(e) {
+  if (e.b && !e.ab && e.z) return `<span class="fr-av zia" aria-hidden="true">${AVB.zeni(e.z)}</span>`; // Zeni ajouté dans un salon (zeni-ia.js)
   if (e.b && !e.ab)
     return `<span class="fr-av em" style="--h:${(47 * e.nm.length) % 360}" aria-hidden="true">${e.e || "🤖"}</span>`;
   const t = e.u && unProf(e.u),
@@ -1612,7 +1613,9 @@ function unActs() {
           a = t.indexOf(e);
         (a >= 0 ? t.splice(a, 1) : t.length < 3 && t.push(e), unHubDraw());
       },
-      unMake: async () => {
+      /* salon commun (rmHostX, carcache/jeu.js) : zs = Zeni du salon, à la place des bots habituels */
+      unMake: async (zs) => {
+        zs = Array.isArray(zs) ? zs : null;
         const e = UN.cfg.fr.slice(0, 3);
         if (!e.length || !SO.uid) return;
         const t = st.get("soc:me", null) || {},
@@ -1629,7 +1632,7 @@ function unActs() {
           h: SO.uid,
           p: a.slice().sort(),
           nms: n,
-          bt: e.length < 3 && UN.cfg.bots ? 1 : 0,
+          bt: zs ? 0 : e.length < 3 && UN.cfg.bots ? 1 : 0,
           at: Date.now(),
         };
         {
@@ -1639,6 +1642,7 @@ function unActs() {
             UNBOT.slice(0, Math.max(0, 4 - q.length)).forEach(([nm, em]) =>
               q.push({ u: "", nm, e: em, b: 1 }),
             );
+          zs && zs.slice(0, 4 - q.length).forEach((x) => q.push({ u: "", nm: x.n, z: x.z, b: 1 }));
           var g = unNew(q, { h: SO.uid, p: o.p, nms: n, bt: o.bt });
           unArm(g, null, !0);
           g.n = 1;
