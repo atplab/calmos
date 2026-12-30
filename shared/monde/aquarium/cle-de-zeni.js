@@ -11,12 +11,11 @@
      palier dont les bulles ont été données (synchronisé, KXT), donc jamais données deux fois.
    - En vente depuis la v2070 (produit pack_cle_zeni, PACKS.cle_zeni des functions, lifePacks de native/calmos-native.js).
      Dans l'artifact, la clé se prend et se rend pour essayer.
-   - ACHATS_OUVERTS = false (boutique/produits.js) : sans la clé, plus rien d'elle ne se voit (cachee). Le chemin garde son côté gratuit
+   - ACHATS_OUVERTS faux (boutique/produits.js) : sans la clé, plus rien d'elle ne se voit (cachee). Le chemin garde son côté gratuit
      sur toute la largeur (.clz.seul) ; une clé payée qui attend garde son bouton « Vérifier mon achat ».
    Dessins : cle-dessins.js. Styles : cle-de-zeni.css. */
 const CLEZ = (() => {
-  const VENTE = ACHATS_OUVERTS,
-    PRIX = "7,49 $",
+  const PRIX = "7,49 $",
     /* prix de lancement (demandé) : du 22 déc. 2026 au 31 janvier 2027 inclus, heure de Toronto. Même date dans functions/index.js
        (Stripe) ; dans l'app Android, c'est l'offre datée de la Play Console, et le prix affiché est celui de Google. */
     LANCE = "4,99 $",
@@ -497,7 +496,7 @@ const CLEZ = (() => {
       b = o.querySelector(".clz-kb"),
       l = b.querySelector("[data-l]");
     o.__prix = x;
-    l.textContent = T(att ? "Vérifier mon achat" : essai() || VENTE ? "Prendre la clé" : "Bientôt");
+    l.textContent = T(att ? "Vérifier mon achat" : essai() || ACHATS_OUVERTS ? "Prendre la clé" : "Bientôt");
     if (att) {
       b.querySelector("em").textContent = "";
       o.querySelector(".clz-ra2").hidden = true;
@@ -607,7 +606,7 @@ const CLEZ = (() => {
       tn = ZJ.enPasse().filter((x) => x.but <= N).length,
       jn = plCle().filter((x) => x.pa <= N).length,
       ji = `<img alt="" src="${src({ k: "j", id: "lotus" })}">`,
-      peut = essai() || VENTE;
+      peut = essai() || ACHATS_OUVERTS;
     const o = document.createElement("div");
     o.className = "clz-vo" + (a ? " ouv" : "") + (calme() ? " clm" : "");
     o.innerHTML =
@@ -691,7 +690,7 @@ const CLEZ = (() => {
   async function acheter(b) {
     if (aLui()) return;
     if (essai()) return donner();
-    if (!VENTE || !shopOn()) return shToast(T("La clé de Zeni arrive bientôt."));
+    if (!shopOn()) return shToast(T("La clé de Zeni arrive bientôt."));
     if (b.dataset.busy) return;
     ((b.dataset.busy = 1), (b.style.opacity = 0.6));
     const r = await (inStore() && window.CalmosBilling ? CalmosBilling.buy("cle_zeni") : fbShop.buy("cle_zeni"));
@@ -780,6 +779,6 @@ const CLEZ = (() => {
   try {
     crediter();
   } catch (x) {}
-  return { VENTE, ouvrir, fermer, pop, carte, donner, crediter, aLui, faut, deLaCle, paires, total, donnees, maj, achatMaj };
+  return { ouvrir, fermer, pop, fermerPop, carte, donner, crediter, aLui, faut, deLaCle, paires, total, donnees, maj, achatMaj };
 })();
 window.CLEZ = CLEZ;

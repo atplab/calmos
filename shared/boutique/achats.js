@@ -42,6 +42,24 @@ const inStore = () => {
 };
 inStore();
 const shopOn = () => ACHATS_OUVERTS && !!window.fbShop && window.fbShop.live && (!inStore() || !!window.CalmosBilling);
+/* achats ouverts ou refermés par un changement de compte (ACHATS_OUVERTS, produits.js) : les écrans déjà ouverts suivent.
+   Refermés : aucune fenêtre de vente ne reste. */
+function achCompte() {
+  const essaie = (f) => {
+    try {
+      f();
+    } catch (x) {}
+  };
+  if (!ACHATS_OUVERTS) {
+    act.shopX();
+    essaie(() => CLEZ.fermerPop(1));
+    essaie(() => BQPOP.fermer());
+    essaie(() => $("#jdsh:not([hidden])") && JD.fermer());
+    essaie(() => ZJE.retour());
+  }
+  essaie(() => CLEZ.maj());
+  essaie(() => BQPOP.maj());
+}
 function buyCredit() {
   const e = +st.get("buy:t", 0) || 0,
     t = Math.max(0, e - (+st.get("buy:b", 0) || 0)),

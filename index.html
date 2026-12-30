@@ -34475,6 +34475,13 @@ try {
     },
     t = "https://www.gstatic.com/firebasejs/10.14.1/",
     a = (window.__fb = { u: null, ready: !1, failed: !1 });
+  /* compte connecté ; si les achats s'ouvrent ou se referment avec lui, les écrans suivent (achCompte, boutique/achats.js) */
+  const compte = (e) => {
+    const av = window.ACHATS_OUVERTS;
+    a.u = e ? e.email || "compte" : null;
+    a.id = e ? e.uid : null;
+    window.ACHATS_OUVERTS !== av && window.achCompte && achCompte();
+  };
   let o = null;
   const n = () =>
     o ||
@@ -34500,13 +34507,9 @@ try {
       } catch (e) {}
       return (
         await c.authStateReady(),
-        (a.u = c.currentUser ? c.currentUser.email || "compte" : null),
-        (a.id = c.currentUser ? c.currentUser.uid : null),
+        compte(c.currentUser),
         (a.ready = !0),
-        n.onAuthStateChanged(c, (e) => {
-          a.u = e ? e.email || "compte" : null;
-          a.id = e ? e.uid : null;
-        }),
+        n.onAuthStateChanged(c, compte),
         { A: o, Au: n, Fs: s, app: r, auth: c, db: i }
       );
     })().catch((e) => {
@@ -120590,12 +120593,26 @@ function skyChap(e) {
   }));
 
 /* INTERRUPTEUR DES ACHATS EN ARGENT RÉEL (v2124, demandé le 24 déc. 2026 : « cache le passe clé et ses trucs et tous les achats, packs,
-   bulles, etc. jusqu'à ce que je dise de les remettre »). false = rien à vendre nulle part, sur Android comme sur le site, et rien
-   ne revient tout seul, même à une date de vente (Pack Polaire, 26 déc.). Pour tout remettre : true, puis pousser.
+   bulles, etc. jusqu'à ce que je dise de les remettre »). ACHATS_TOUS = false : rien à vendre nulle part, sur Android comme sur le site,
+   et rien ne revient tout seul, même à une date de vente (Pack Polaire, 26 déc.). Pour tout remettre à tout le monde, seulement quand
+   il le dit : true, puis pousser.
+   Exception depuis le 30 déc. 2026 (« Mon compte d'abord ») : les achats sont ouverts au seul compte admin (znAdm, conversations.js),
+   connecté, dans l'app Android, pour essayer la clé de Zeni. ACHATS_OUVERTS se lit au moment même : autre compte, déconnecté, compte pas
+   encore connu ou site = fermé. firebase.js appelle achCompte (achats.js) quand il change, pour refaire les écrans.
    Fermé : plus de fenêtre des bulles, d'onglet Packs, de clé de Zeni ni de ses objets (chemin, boutique, jardin, Chez Zeni), et leurs
    lignes de nouveautés sont tues (semaine.js). Reste toujours : ce que le joueur a déjà acheté ou gagné, le côté gratuit du chemin,
    les achats payés en bulles, et la livraison d'un achat déjà payé (livraison.js, calmos-native.js). */
-const ACHATS_OUVERTS = false;
+const ACHATS_TOUS = false;
+Object.defineProperty(window, "ACHATS_OUVERTS", {
+  get() {
+    if (ACHATS_TOUS) return true;
+    try {
+      return !!window.CalmosBilling && znAdm();
+    } catch (x) {
+      return false; /* page pas encore toute chargée */
+    }
+  },
+});
 const SHOPP = [
   ["p1", 100, "0,99 $", ""],
   ["p2", 350, "2,99 $", "+17 %"],
@@ -120783,6 +120800,24 @@ const inStore = () => {
 };
 inStore();
 const shopOn = () => ACHATS_OUVERTS && !!window.fbShop && window.fbShop.live && (!inStore() || !!window.CalmosBilling);
+/* achats ouverts ou refermés par un changement de compte (ACHATS_OUVERTS, produits.js) : les écrans déjà ouverts suivent.
+   Refermés : aucune fenêtre de vente ne reste. */
+function achCompte() {
+  const essaie = (f) => {
+    try {
+      f();
+    } catch (x) {}
+  };
+  if (!ACHATS_OUVERTS) {
+    act.shopX();
+    essaie(() => CLEZ.fermerPop(1));
+    essaie(() => BQPOP.fermer());
+    essaie(() => $("#jdsh:not([hidden])") && JD.fermer());
+    essaie(() => ZJE.retour());
+  }
+  essaie(() => CLEZ.maj());
+  essaie(() => BQPOP.maj());
+}
 function buyCredit() {
   const e = +st.get("buy:t", 0) || 0,
     t = Math.max(0, e - (+st.get("buy:b", 0) || 0)),
@@ -121035,7 +121070,7 @@ function netUI() {
   ));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2219 · gs1472";
+const APPV = "v2221 · gs1474";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -295875,12 +295910,11 @@ const CLEZP = (() => {
      palier dont les bulles ont été données (synchronisé, KXT), donc jamais données deux fois.
    - En vente depuis la v2070 (produit pack_cle_zeni, PACKS.cle_zeni des functions, lifePacks de native/calmos-native.js).
      Dans l'artifact, la clé se prend et se rend pour essayer.
-   - ACHATS_OUVERTS = false (boutique/produits.js) : sans la clé, plus rien d'elle ne se voit (cachee). Le chemin garde son côté gratuit
+   - ACHATS_OUVERTS faux (boutique/produits.js) : sans la clé, plus rien d'elle ne se voit (cachee). Le chemin garde son côté gratuit
      sur toute la largeur (.clz.seul) ; une clé payée qui attend garde son bouton « Vérifier mon achat ».
    Dessins : cle-dessins.js. Styles : cle-de-zeni.css. */
 const CLEZ = (() => {
-  const VENTE = ACHATS_OUVERTS,
-    PRIX = "7,49 $",
+  const PRIX = "7,49 $",
     /* prix de lancement (demandé) : du 22 déc. 2026 au 31 janvier 2027 inclus, heure de Toronto. Même date dans functions/index.js
        (Stripe) ; dans l'app Android, c'est l'offre datée de la Play Console, et le prix affiché est celui de Google. */
     LANCE = "4,99 $",
@@ -296361,7 +296395,7 @@ const CLEZ = (() => {
       b = o.querySelector(".clz-kb"),
       l = b.querySelector("[data-l]");
     o.__prix = x;
-    l.textContent = T(att ? "Vérifier mon achat" : essai() || VENTE ? "Prendre la clé" : "Bientôt");
+    l.textContent = T(att ? "Vérifier mon achat" : essai() || ACHATS_OUVERTS ? "Prendre la clé" : "Bientôt");
     if (att) {
       b.querySelector("em").textContent = "";
       o.querySelector(".clz-ra2").hidden = true;
@@ -296471,7 +296505,7 @@ const CLEZ = (() => {
       tn = ZJ.enPasse().filter((x) => x.but <= N).length,
       jn = plCle().filter((x) => x.pa <= N).length,
       ji = `<img alt="" src="${src({ k: "j", id: "lotus" })}">`,
-      peut = essai() || VENTE;
+      peut = essai() || ACHATS_OUVERTS;
     const o = document.createElement("div");
     o.className = "clz-vo" + (a ? " ouv" : "") + (calme() ? " clm" : "");
     o.innerHTML =
@@ -296555,7 +296589,7 @@ const CLEZ = (() => {
   async function acheter(b) {
     if (aLui()) return;
     if (essai()) return donner();
-    if (!VENTE || !shopOn()) return shToast(T("La clé de Zeni arrive bientôt."));
+    if (!shopOn()) return shToast(T("La clé de Zeni arrive bientôt."));
     if (b.dataset.busy) return;
     ((b.dataset.busy = 1), (b.style.opacity = 0.6));
     const r = await (inStore() && window.CalmosBilling ? CalmosBilling.buy("cle_zeni") : fbShop.buy("cle_zeni"));
@@ -296644,7 +296678,7 @@ const CLEZ = (() => {
   try {
     crediter();
   } catch (x) {}
-  return { VENTE, ouvrir, fermer, pop, carte, donner, crediter, aLui, faut, deLaCle, paires, total, donnees, maj, achatMaj };
+  return { ouvrir, fermer, pop, fermerPop, carte, donner, crediter, aLui, faut, deLaCle, paires, total, donnees, maj, achatMaj };
 })();
 window.CLEZ = CLEZ;
 </script><style id="srecc">/* Histoire en reconstruction (v1794) : chantier sous l'eau à la place de la carte */

@@ -26,6 +26,13 @@ try {
     },
     t = "https://www.gstatic.com/firebasejs/10.14.1/",
     a = (window.__fb = { u: null, ready: !1, failed: !1 });
+  /* compte connecté ; si les achats s'ouvrent ou se referment avec lui, les écrans suivent (achCompte, boutique/achats.js) */
+  const compte = (e) => {
+    const av = window.ACHATS_OUVERTS;
+    a.u = e ? e.email || "compte" : null;
+    a.id = e ? e.uid : null;
+    window.ACHATS_OUVERTS !== av && window.achCompte && achCompte();
+  };
   let o = null;
   const n = () =>
     o ||
@@ -51,13 +58,9 @@ try {
       } catch (e) {}
       return (
         await c.authStateReady(),
-        (a.u = c.currentUser ? c.currentUser.email || "compte" : null),
-        (a.id = c.currentUser ? c.currentUser.uid : null),
+        compte(c.currentUser),
         (a.ready = !0),
-        n.onAuthStateChanged(c, (e) => {
-          a.u = e ? e.email || "compte" : null;
-          a.id = e ? e.uid : null;
-        }),
+        n.onAuthStateChanged(c, compte),
         { A: o, Au: n, Fs: s, app: r, auth: c, db: i }
       );
     })().catch((e) => {
