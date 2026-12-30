@@ -1,8 +1,8 @@
 /* La clé de Zeni (v2069, demandé ; maquette validée le 22 déc. 2026) : les 60 paliers de l'aquarium en un chemin, gratuit à
    gauche, avec la clé à droite. Pas de date limite. Ouvert par le bouton du palier en haut de l'aquarium (act.aqxpt).
    - Gratuit : poisson, un décor sur deux (tableau CHEMIN de niveaux-xp.js), bouteille, aquariums,
-     décors spéciaux et objets de Zeni. Avec la clé : l'autre décor (à acheter en bulles), des bulles (100 par palier, 200 tous
-     les 5, 500 tous les 10, soit 9 000), et des pièces pour habiller Zeni (par = "passe" dans zeni-joueur.js ; but 1 = dès l'achat).
+     décors spéciaux et objets de Zeni. Avec la clé : l'autre décor (à acheter en bulles), des bulles (50 par palier, 100 tous
+     les 5, 300 tous les 10, soit 4 800), et des pièces pour habiller Zeni (par = "passe" dans zeni-joueur.js ; but 1 = dès l'achat).
    - Plantes du jardin (v2096, demandé) : les 20 plantes gratuites à leur palier (JD.ESP, pa), côté gratuit ; quatre plantes de la
      clé (cle: 1 dans JD.ESP) aux paliers 10, 20, 30 et 40, à acheter en bulles dans la boutique du jardin (kind « j »).
    - Règle (la sienne) : un décor passé dans la clé et déjà acheté reste au joueur, copies comprises ; pas acheté = il faut la clé,
@@ -33,7 +33,7 @@ const CLEZ = (() => {
   const deco = (id) => DECO.find((d) => d.id === id);
 
   /* ---------- ce que donne chaque palier ---------- */
-  const bulles = (L) => (L % 10 ? (L % 5 ? 100 : 200) : 500);
+  const bulles = (L) => (L % 10 ? (L % 5 ? 50 : 100) : 300);
   const total = (L) => {
     let s = 0;
     for (let l = 1; l <= L; l++) s += bulles(l);
@@ -532,7 +532,7 @@ const CLEZ = (() => {
       cs = (L, k, tete, i, n, t) => `<button type="button" class="clz-cs" data-c="aller" data-l="${L}" data-k="${k}" data-q="${k}">${tete}<span class="so">${D.soc}${i}</span><b>${n}</b>${t}</button>`,
       cad = `<i class="of">${T("En cadeau")}</i>`,
       tout = [
-        cs(N, "b", "", `<span class="k-b">${D.seau(500)}</span>`, T("{n} bulles", { n: nb(total(N)) }), cad),
+        cs(N, "b", "", `<span class="k-b">${D.seau(300)}</span>`, T("{n} bulles", { n: nb(total(N)) }), cad),
         ...TN.filter((x) => x.but <= N).map((x) => cs(x.but, "z", "", im("z", x.id), T(x.n), cad)),
         ...plCle()
           .filter((x) => x.pa <= N)
@@ -612,8 +612,8 @@ const CLEZ = (() => {
     o.innerHTML =
       `<div class="clz-fe" role="dialog" aria-modal="true" aria-labelledby="clzp">${D.anse}<div class="clz-cd">${scene()}<div class="clz-tx"><h2 id="clzp">${T(a ? "La clé est à toi !" : "La clé de Zeni")}</h2>` +
       (a
-        ? `<p>${N > 1 ? T("Tes {n} premiers cadenas viennent de s’ouvrir. Les décors t’attendent en boutique.", { n: N }) : T("Ton premier cadenas vient de s’ouvrir. Son décor t’attend en boutique.")}</p><ul class="clz-br${["", "", " deux", "", " quatre"][2 + !!tn + !!jn]}">${br(d(16), N, N > 1 ? "décors" : "décor")}${br(D.seau(500), nb(total(N)), "bulles")}${tn ? br(zi("ailes"), tn, tn > 1 ? "tenues" : "tenue") : ""}${jn ? br(ji, jn, jn > 1 ? "plantes" : "plante") : ""}</ul><button type="button" class="clz-kb" data-c="chemin">${D.etiq(322, T("Voir mon chemin"))}</button>${essai() && !UNL() ? `<button type="button" class="clz-lk" data-c="rendre">${T("Rendre la clé (essai)")}</button>` : ""}`
-        : `<p>${T(deco ? "Il te faut la clé de Zeni pour l’acheter. Elle ouvre tous tes cadenas dorés, palier après palier." : "Zeni te confie sa clé. Elle ouvre tous tes cadenas dorés, palier après palier.")}</p><ul class="clz-br quatre">${bb("d", d(20), NMAX, "décors")}${bb("b", D.seau(500), nb(total(NMAX)), "bulles")}${bb("z", zi("c_arcenciel"), ZJ.enPasse().length, "tenues")}${bb("j", ji, plCle().length, "plantes")}</ul>${PLUS()}<div class="clz-ra2" hidden>${T("Prix de lancement jusqu’au 31 janvier")}</div><button type="button" class="clz-kb${peut ? "" : " non"}" data-c="ach" data-cle-achat>${D.etiq(322, `<span data-l>${T(peut ? "Prendre la clé" : "Bientôt")}</span><em></em>`)}</button><small></small><div class="clz-ba"><button type="button" class="clz-sa" data-c="plus">${T("En savoir plus")}</button><button type="button" class="clz-lk" data-c="fin">${T("Plus tard")}</button></div>`) +
+        ? `<p>${N > 1 ? T("Tes {n} premiers cadenas viennent de s’ouvrir. Les décors t’attendent en boutique.", { n: N }) : T("Ton premier cadenas vient de s’ouvrir. Son décor t’attend en boutique.")}</p><ul class="clz-br${["", "", " deux", "", " quatre"][2 + !!tn + !!jn]}">${br(d(16), N, N > 1 ? "décors" : "décor")}${br(D.seau(300), nb(total(N)), "bulles")}${tn ? br(zi("ailes"), tn, tn > 1 ? "tenues" : "tenue") : ""}${jn ? br(ji, jn, jn > 1 ? "plantes" : "plante") : ""}</ul><button type="button" class="clz-kb" data-c="chemin">${D.etiq(322, T("Voir mon chemin"))}</button>${essai() && !UNL() ? `<button type="button" class="clz-lk" data-c="rendre">${T("Rendre la clé (essai)")}</button>` : ""}`
+        : `<p>${T(deco ? "Il te faut la clé de Zeni pour l’acheter. Elle ouvre tous tes cadenas dorés, palier après palier." : "Zeni te confie sa clé. Elle ouvre tous tes cadenas dorés, palier après palier.")}</p><ul class="clz-br quatre">${bb("d", d(20), NMAX, "décors")}${bb("b", D.seau(300), nb(total(NMAX)), "bulles")}${bb("z", zi("c_arcenciel"), ZJ.enPasse().length, "tenues")}${bb("j", ji, plCle().length, "plantes")}</ul>${PLUS()}<div class="clz-ra2" hidden>${T("Prix de lancement jusqu’au 31 janvier")}</div><button type="button" class="clz-kb${peut ? "" : " non"}" data-c="ach" data-cle-achat>${D.etiq(322, `<span data-l>${T(peut ? "Prendre la clé" : "Bientôt")}</span><em></em>`)}</button><small></small><div class="clz-ba"><button type="button" class="clz-sa" data-c="plus">${T("En savoir plus")}</button><button type="button" class="clz-lk" data-c="fin">${T("Plus tard")}</button></div>`) +
       "</div></div></div>";
     document.body.appendChild(o);
     F = o;

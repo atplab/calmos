@@ -2,7 +2,7 @@
 Object.assign(LANGUES.en.mots, {
   "La clé de Zeni": "Zeni’s Key", "Clé de Zeni": "Zeni’s Key", "Clé": "Key", "Prendre la clé": "Get the key", "Gratuit": "Free",
   "Palier {n}": "Tier {n}", "Gratuit, palier {n}": "Free, tier {n}", "Récompenses des paliers": "Tier rewards",
-  "{n} bulles": "{n} bubbles", "+ {n} bulles": "+ {n} bubbles", "100 bulles": "100 bubbles", "200 bulles": "200 bubbles", "500 bulles": "500 bubbles",
+  "{n} bulles": "{n} bubbles", "+ {n} bulles": "+ {n} bubbles", "50 bulles": "50 bubbles", "100 bulles": "100 bubbles", "300 bulles": "300 bubbles",
   "t’attendent déjà": "already waiting for you", "reçues avec ta clé": "received with your key", "T’attend déjà": "Waiting for you", "Avec la clé": "With the key",
   "Bouteille verte": "Green bottle", "Bouteille bleue": "Blue bottle", "Bouteille violette": "Purple bottle", "Bouteille dorée": "Golden bottle",
   "La clé est à toi !": "The key is yours!", "Voir mon chemin": "See my path", "Rendre la clé (essai)": "Give the key back (trial)",

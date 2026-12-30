@@ -65,6 +65,21 @@
         }
         return;
       }
+      /* Bulles retirées d'un compte (v2223, demandé) : liste à part « retraits » [{id, h, n}], ignorée par les anciennes
+         versions. rtr:done voyage avec le compte (synchro-cles.js) : on attend la synchro, donc une seule fois en tout. */
+      if (!(st.get("sync:acc", !1) && !Sy.synced))
+        for (const g of Array.isArray(j.retraits) ? j.retraits : []) {
+          const f = [].concat(st.get("rtr:done", []) || []);
+          if (!moi(g) || !(+g.n > 0) || f.includes(g.id)) continue;
+          st.set("rtr:done", f.concat(g.id));
+          fl = Math.max(0, fl - +g.n);
+          st.set("fl", fl);
+          try {
+            chip();
+          } catch (e) {}
+          shToast((+g.n).toLocaleString("fr-FR") + " bulles retirées de ton compte.");
+          return;
+        }
       for (const g of j.gifts) {
         if (!moi(g) || d.includes(g.id)) continue;
         d.push(g.id);
