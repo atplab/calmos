@@ -1,0 +1,117 @@
+/* Cuisine sur une tablette couchée (« le comptoir est petit », 30 déc. 2026) : les clients à gauche, la cuisine à droite, sur toute la
+   hauteur, comme sur ordinateur (ordinateur.css). Avant, tout restait empilé comme sur un téléphone et le comptoir était réduit à 60 %.
+   Au doigt seulement, téléphone couché compris (la cuisine y sortait de l’écran) ; debout, rien ne change.
+   Si la cuisine dépasse encore, tenir-telephone.js réduit le comptoir (--ktz), comme partout. */
+@media (pointer: coarse) and (min-width: 640px) and (min-height: 320px) and (min-aspect-ratio: 5/4) {
+  #app .kzg.kzg:not(.kzlb) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    column-gap: 22px;
+    max-width: none;
+    padding: 0 max(20px, env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px))
+      max(20px, env(safe-area-inset-left, 0px));
+  }
+  #app .kzg.kzg:not(.kzlb) > #snow {
+    position: fixed;
+  }
+  #app .kzg.kzg:not(.kzlb) > .kzt {
+    grid-column: 1 / -1;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  #app .kzg.kzg:not(.kzlb) > .kzsc {
+    grid-column: 1;
+    grid-row: 2 / 4;
+    width: 100%;
+    max-width: none;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 680px;
+    margin: 0;
+    border-radius: 22px;
+    container-type: size;
+  }
+  #app .kzg.kzg:not(.kzlb) > .kzsc > .kzbg {
+    width: max(100cqw, 100cqh) !important;
+    height: max(100cqw, 100cqh) !important;
+    margin-left: calc(max(100cqw, 100cqh) / -2);
+  }
+  #app .kzg.kzg:not(.kzlb) > .kzm {
+    grid-column: 2;
+    grid-row: 2;
+    width: 100%;
+    max-width: none;
+    margin: 0 0 8px;
+    font-size: 16px;
+  }
+  #app .kzg.kzg:not(.kzlb) > .kzk {
+    grid-column: 2;
+    grid-row: 3;
+    align-self: start;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    gap: 12px;
+    padding: 12px 14px 14px;
+    border-radius: 18px;
+  }
+  #app .kzg:not(.kzlb) .kzgy {
+    width: 92px;
+    height: 112px;
+  }
+  #app .kzg:not(.kzlb) .kznote {
+    font-size: 14.5px !important;
+  }
+  #app .kzg:not(.kzlb) .kzst {
+    font-size: 16px !important;
+  }
+  #app .kzg:not(.kzlb) .kzgr {
+    padding: 7px;
+    gap: 7px;
+  }
+  #app .kzg:not(.kzlb) .kzgs {
+    height: 64px;
+  }
+  #app .kzg:not(.kzlb) .kzpl {
+    justify-content: center;
+    gap: 12px;
+  }
+  #app .kzg:not(.kzlb) .kzpa {
+    max-width: 260px;
+    height: 88px;
+  }
+  #app .kzg:not(.kzlb) .kztr2 {
+    width: 52px;
+    height: 52px;
+    font-size: 22px;
+  }
+  #app .kzg:not(.kzlb) .kzin {
+    gap: 8px;
+  }
+  #app .kzg:not(.kzlb) .kzi {
+    margin: 0;
+    padding: 7px 2px 8px;
+  }
+  #app .kzg:not(.kzlb) .kzi span {
+    width: 42px;
+    height: 42px;
+  }
+  #app .kzg:not(.kzlb) .kzi small {
+    font-size: 13px !important;
+  }
+  /* arcade : les six plats tout prêts */
+  #app .kzg:not(.kzlb) .kzra {
+    gap: 12px;
+  }
+  #app .kzg:not(.kzlb) .kzrd {
+    min-height: min(140px, 24vh);
+    justify-content: center;
+  }
+  #app .kzg:not(.kzlb) .kzrp {
+    width: 104px;
+  }
+}

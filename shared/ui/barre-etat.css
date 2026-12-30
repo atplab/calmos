@@ -1,0 +1,17 @@
+/* Bande derrière l'heure et la batterie (body::before, apparence.css). Le jour, elle prend la couleur claire du ciel : au-dessus d'un jeu
+   au décor sombre, ça faisait une bande turquoise. barre-etat.js pose data-bst : « d » = le décor du jeu monte jusqu'en haut, la bande
+   disparaît ; « c » = la bande prend la couleur du haut du jeu (--bst). La nuit et dans les jeux clairs, rien ne change. */
+body[data-bst="d"]::before {
+  background: none;
+}
+/* « l » = vrai lieu (Escale, Ricochets) : un voile léger, car le ciel peut être clair */
+body[data-bst="l"]::before {
+  background: linear-gradient(rgba(6, 16, 30, 0.5), rgba(6, 16, 30, 0));
+}
+/* page qui défile : le texte passe derrière l'heure, la bande reste, mais sombre */
+html:not(.nsl) body[data-bst="d"]:not(.ctOn)::before {
+  background: rgba(14, 15, 42, 0.86);
+}
+body[data-bst="c"]::before {
+  background: var(--bst);
+}

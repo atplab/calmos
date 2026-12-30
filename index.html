@@ -40291,7 +40291,7 @@ Object.assign(LANGUES.en.mots, {
   "Touche pour repartir": "Tap to go again", "Épave dorée": "Golden wreck", "Lave sous-marine": "Underwater lava", "Nuit phosphorescente": "Glowing night", "Cité engloutie": "Sunken city",
   "Bulle !": "Bubble!", "Courant ! ⚡": "Current! ⚡", "Gel ! ❄": "Freeze! ❄", "Remous ! 🌀": "Swirl! 🌀", "pour débloquer le Mode Rank.": "to unlock Rank mode.",
   "Ramasse les perles, fuis les prédateurs,": "Collect the pearls, flee the predators,", "allume les anémones pour les enfermer.": "light the anemones to trap them.", "‹ Récif": "‹ Reef",
-  "Glisse le doigt pour nager · flèches au clavier ·": "Slide your finger to swim · keyboard arrows ·", "Touche ou glisse pour commencer": "Tap or slide to start", "Touche pour continuer": "Tap to continue",
+  "Glisse le doigt pour nager · flèches au clavier ·": "Slide your finger to swim · keyboard arrows ·", "Glisse le doigt pour nager ·": "Slide your finger to swim ·", "Touche ou glisse pour commencer": "Tap or slide to start", "Touche pour continuer": "Tap to continue",
   "Fuis la marée d’encre ! ·": "Flee the ink tide! ·", "Marée d’encre": "Ink tide", "Remonte sans fin · touche ou glisse pour commencer": "Climb forever · tap or slide to start", "pour finir le niveau.": "to finish the level.",
   "Quatre prédateurs le pourchassent, chacun à sa façon : la": "Four predators chase him, each in its own way: the", "murène": "moray eel", "le suit à la trace, la": "tracks him, the", "méduse": "jellyfish",
   "lui coupe la route, le": "cuts him off, the", "hésite, et le": "hesitates, and the", "garde son coin. Au niveau 10 arrive le": "guards its corner. At level 10 comes the", "anémone lumineuse": "glowing anemone",
@@ -47572,6 +47572,9 @@ Object.assign(LANGUES.en.mots, {
   "Maison jarre": "Jar house", "Maison lanterne": "Lantern house", "Maison casque": "Helmet house", "Maison barque": "Rowboat house", "Maison château": "Castle house", "Maison huître": "Oyster house", "Maison sous-marin": "Submarine house",
   "Les jeux tiennent en entier à l’écran, même sur un petit téléphone. Dans Port-Calmos, les consignes et les boutons ne se cachent plus derrière les barres du téléphone.": "Games now fit fully on screen, even on a small phone. In Port-Calmos, hints and buttons no longer hide behind the phone’s bars.",
   "Les jeux tiennent mieux sur les petits téléphones et avec un affichage agrandi : boutons, titres et niveaux ne se cachent plus. Au billard, à l’air hockey et en mode Noël, les textes se lisent bien en plein jour.": "Games fit better on small phones and with a larger display size: buttons, titles and levels no longer hide. In pool, air hockey and Christmas mode, text is easy to read in daylight.",
+  "Jeux sombres, en plein jour : plus de bande claire en haut de l’écran, derrière l’heure et la batterie.": "Dark games in daytime: no more pale strip at the top of the screen, behind the clock and battery.",
+  "Cuisine, sur une tablette couchée : les clients à gauche, ta cuisine à droite, et tout en plus grand.": "Kitchen, on a tablet held sideways: customers on the left, your kitchen on the right, and everything bigger.",
+  "Motuiles à deux : à la fin, les scores disent bien « Joueur 1 » et « Joueur 2 ».": "Motuiles for two: at the end, scores now read “Player 1” and “Player 2”.",
   "Dames en ligne : tes parties en cours s’affichent bien dans tes conversations et tes défis, au lieu de « terminée ».": "Online checkers: your ongoing games now show properly in your chats and challenges, instead of “finished”.",
   "Port-Calmos : les carrelages, les pavés et les mosaïques sont dans le bon sens, dans les maisons, sur les grandes places et chez Zeni.": "Port-Calmos: tiles, cobblestones and mosaics now face the right way, in the houses, on the main squares and at Zeni’s.",
   "Port-Calmos est tout nouveau : tu aides les poissons à s’installer dans quatre villes, Anse-aux-Bulles, Corail-sur-Mer, Val-Atlante et Belle-Étoile. Il est ouvert à tous, dès le début.": "Port-Calmos is brand new: you help the fish settle into four towns, Anse-aux-Bulles, Corail-sur-Mer, Val-Atlante, and Belle-Étoile. It’s open to everyone, right from the start.",
@@ -72504,7 +72507,7 @@ function scrDraw() {
         .reverse()
         .map((e) => {
           const [t, a, n] = e.split("|");
-          return `<li><b>${+t === o ? "Toi" : esc(s)}</b> ${"-" === a ? "passe son tour" : "~" === a ? "échange des lettres" : "x" === a ? "abandonne" : esc(a) + " · " + n + " pts"}</li>`;
+          return `<li><b>${"loc" === SC.fid ? "Joueur " + (+t + 1) : +t === o ? "Toi" : esc(s)}</b> ${"-" === a ? "passe son tour" : "~" === a ? "échange des lettres" : "x" === a ? "abandonne" : esc(a) + " · " + n + " pts"}</li>`;
         })
         .join("");
       let b;
@@ -73175,7 +73178,7 @@ const SCA = {
       .reverse()
       .map((e) => {
         const [t, a, n] = e.split("|");
-        return `<li><b>${+t === o ? "Toi" : nm}</b> ${"-" === a ? "passe son tour" : "~" === a ? "échange des lettres" : "x" === a ? "abandonne" : esc(a) + " · " + n + " pts"}</li>`;
+        return `<li><b>${"loc" === SC.fid ? "Joueur " + (+t + 1) : +t === o ? "Toi" : nm}</b> ${"-" === a ? "passe son tour" : "~" === a ? "échange des lettres" : "x" === a ? "abandonne" : esc(a) + " · " + n + " pts"}</li>`;
       })
       .join("");
     const d = document.createElement("div");
@@ -121032,7 +121035,7 @@ function netUI() {
   ));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2218 · gs1471";
+const APPV = "v2219 · gs1472";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -138550,7 +138553,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     cur = ID;
     const nb = $("#nav");
     nb && (nb.hidden = !0);
-    app.innerHTML = `<div class="zrg zrr"><canvas class="zrbg"></canvas><div class="zrtp"><button class="back" data-a="zrQ">‹ Récif</button><div class="zrti"><b id="zrlv"></b><small id="zrsc"></small></div><div class="zrlf" id="zrlf"></div></div><div class="zrbox"><canvas id="zrc" aria-label="${NAME}"></canvas><div class="zrov" id="zrov"></div></div><p class="zrhint">Glisse le doigt pour nager · flèches au clavier · <button class="zrjb" data-a="zrJoy">${joyOn() ? "🕹 Joystick : oui" : "🕹 Joystick : non"}</button></p><div class="bzjs zrjs${joyOn() ? " vis" : ""}" id="zrjs" style="left:50%;top:calc(100% - 95px)"><i></i></div></div>`;
+    app.innerHTML = `<div class="zrg zrr"><canvas class="zrbg"></canvas><div class="zrtp"><button class="back" data-a="zrQ">‹ Récif</button><div class="zrti"><b id="zrlv"></b><small id="zrsc"></small></div><div class="zrlf" id="zrlf"></div></div><div class="zrbox"><canvas id="zrc" aria-label="${NAME}"></canvas><div class="zrov" id="zrov"></div></div><p class="zrhint">${Appareil.souris() ? "Glisse le doigt pour nager · flèches au clavier ·" : "Glisse le doigt pour nager ·"} <button class="zrjb" data-a="zrJoy">${joyOn() ? "🕹 Joystick : oui" : "🕹 Joystick : non"}</button></p><div class="bzjs zrjs${joyOn() ? " vis" : ""}" id="zrjs" style="left:50%;top:calc(100% - 95px)"><i></i></div></div>`;
     G = { n, rank, score: 0, lives: 3, chain: 0 };
     bgLoop(app.querySelector(".zrbg"), wOf(n));
     level(n);
@@ -148408,7 +148411,7 @@ body.arhall .arw::after {
       if (e && g) {
         e.querySelectorAll(".scend small").forEach((x) => x.remove());
         const pl = e.querySelectorAll(".scpl small");
-        if (pl.length > 1 && !g.e) {
+        if (pl.length > 1) {
           pl[0].textContent = "Joueur " + (g.t + 1);
           pl[1].textContent = "Joueur " + (2 - g.t);
         }
@@ -198076,6 +198079,9 @@ body.calm #snow {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-30", "f", "📱", "Jeux sombres, en plein jour : plus de bande claire en haut de l’écran, derrière l’heure et la batterie.", "Jeux"],
+    ["2026-12-30", "c", "🍔", "Cuisine, sur une tablette couchée : les clients à gauche, ta cuisine à droite, et tout en plus grand.", "Cuisine"],
+    ["2026-12-30", "f", "🔤", "Motuiles à deux : à la fin, les scores disent bien « Joueur 1 » et « Joueur 2 ».", "Motuiles"],
     ["2026-12-30", "n", "🌟", "Les gardiens de l’océan ont de toutes nouvelles cartes, d’une rareté à part : le Conte. Chaque gardien apaisé dans l’histoire te donne la sienne et une bouteille verte. Les anciennes ont quitté l’album ; si tu as déjà avancé, tes cartes et tes bouteilles t’attendent.", "Cartes"],
     ["2026-12-30", "c", "🍾", "Tu peux maintenant gagner cinq bouteilles par jour en jouant, au lieu de quatre.", "Cartes"],
     ["2026-12-29", "n", "🔤", "Mot du jour : une catégorie te met sur la piste, sans trop en dire.", "Mot du jour"],
@@ -222513,6 +222519,81 @@ window.basLibre = () => innerHeight - (window.NBGARDE ? NBGARDE.nb() : SAB());
   addEventListener("resize", () => ((cle = ""), f < 1 && poser(1), bientot()), !0);
   document.fonts && document.fonts.ready && document.fonts.ready.then(bientot);
 })();
+</script><style>/* Bande derrière l'heure et la batterie (body::before, apparence.css). Le jour, elle prend la couleur claire du ciel : au-dessus d'un jeu
+   au décor sombre, ça faisait une bande turquoise. barre-etat.js pose data-bst : « d » = le décor du jeu monte jusqu'en haut, la bande
+   disparaît ; « c » = la bande prend la couleur du haut du jeu (--bst). La nuit et dans les jeux clairs, rien ne change. */
+body[data-bst="d"]::before {
+  background: none;
+}
+/* « l » = vrai lieu (Escale, Ricochets) : un voile léger, car le ciel peut être clair */
+body[data-bst="l"]::before {
+  background: linear-gradient(rgba(6, 16, 30, 0.5), rgba(6, 16, 30, 0));
+}
+/* page qui défile : le texte passe derrière l'heure, la bande reste, mais sombre */
+html:not(.nsl) body[data-bst="d"]:not(.ctOn)::before {
+  background: rgba(14, 15, 42, 0.86);
+}
+body[data-bst="c"]::before {
+  background: var(--bst);
+}
+</style><script>/* Haut de l'écran des jeux sombres, le jour (30 déc. 2026) : la bande derrière l'heure et la batterie suit le jeu au lieu de rester
+   turquoise (barre-etat.css). Dans l'app Android, l'heure et la batterie passent en blanc sur ces jeux (SystemBars, dans Capacitor
+   depuis la 8, donc sans nouvelle version sur le Play Store), puis reviennent au réglage du téléphone en sortant. */
+(() => {
+  /* jeux et salons dont le décor sombre couvre tout l'écran, barre comprise */
+  const DECOR =
+    "#app > :is(.wlf,.arw,.sjw,.sgw,.vzf,.rclb,.plw,.kzg,.peg,.nbl,.nbg,.zrg),#app > .play:is(.pg-planetes,.pg-quiz),#app > .qzs",
+    /* vrais lieux (Escale, Ricochets) : le ciel peut être clair, un léger voile garde l'heure lisible */
+    LIEU = "#app > .esc,#app > .rcL";
+  const b = document.body;
+  /* couleur du haut d'un fond, si elle est sombre */
+  const fond = (e) => {
+    const m = getComputedStyle(e).backgroundImage.match(/(rgba?|color)\(([^()]*)\)/);
+    if (!m) return "";
+    const v = (m[2].match(/-?\d*\.?\d+(e-?\d+)?/g) || []).map(Number);
+    const [r, g, u] = m[1] === "color" ? v.slice(0, 3).map((x) => x * 255) : v;
+    return 0.299 * r + 0.587 * g + 0.114 * u < 105 ? m[0] : "";
+  };
+  /* décor de Noël des jeux de table, sur tout l'écran (shared/monde/skins-noel.js) */
+  const noel = () => {
+    const x = document.getElementById("xfx");
+    return x && b.classList.contains("g") && getComputedStyle(x).display !== "none" && !!fond(x);
+  };
+  let icones = "";
+  const heure = (s) => {
+    if (s === icones) return;
+    const P = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.SystemBars;
+    if (!P || !P.setStyle) return;
+    icones = s;
+    try {
+      const r = P.setStyle({ style: s, bar: "StatusBar" });
+      r && r.catch && r.catch(() => {});
+    } catch (e) {}
+  };
+  const voir = () => {
+    let k = "",
+      c = "";
+    /* le coloriage est en travaux : il garde sa bande */
+    if (b.dataset.tx === "d" && typeof cur !== "undefined" && cur && cur !== "colorie") {
+      if (document.querySelector(LIEU)) k = "l";
+      else if (document.querySelector(DECOR) || b.classList.contains("ctOn") || noel()) k = "d";
+      else if (b.classList.contains("g") && !b.classList.contains("felt") && (c = fond(b))) k = "c";
+    }
+    (b.dataset.bst || "") !== k && (k ? (b.dataset.bst = k) : delete b.dataset.bst);
+    b.style.getPropertyValue("--bst") !== c && (c ? b.style.setProperty("--bst", c) : b.style.removeProperty("--bst"));
+    /* page posée sous la barre par un vieil Android : elle ne passe pas derrière l'heure, on n'y touche pas */
+    heure(k && parseFloat(getComputedStyle(b, "::before").height) > 0 ? "DARK" : icones ? "DEFAULT" : "");
+  };
+  let der = 0;
+  const bientot = () => {
+    der || (der = requestAnimationFrame(() => ((der = 0), voir())));
+  };
+  const app = document.getElementById("app");
+  app && new MutationObserver(bientot).observe(app, { childList: !0 });
+  new MutationObserver(bientot).observe(b, { attributes: !0, attributeFilter: ["class", "data-tx", "data-rcf"] });
+  document.addEventListener("visibilitychange", () => document.hidden || bientot());
+  bientot();
+})();
 </script>
 <style>@media (pointer: fine) and (min-width: 900px) {
   body:has(#zcc, #zgc, #bzc) #app {
@@ -222855,6 +222936,123 @@ window.basLibre = () => innerHeight - (window.NBGARDE ? NBGARDE.nb() : SAB());
   }
   .souris .kzg.kzg:not(.kzlb) .kzrp {
     width: 112px;
+  }
+}
+</style><style>/* Cuisine sur une tablette couchée (« le comptoir est petit », 30 déc. 2026) : les clients à gauche, la cuisine à droite, sur toute la
+   hauteur, comme sur ordinateur (ordinateur.css). Avant, tout restait empilé comme sur un téléphone et le comptoir était réduit à 60 %.
+   Au doigt seulement, téléphone couché compris (la cuisine y sortait de l’écran) ; debout, rien ne change.
+   Si la cuisine dépasse encore, tenir-telephone.js réduit le comptoir (--ktz), comme partout. */
+@media (pointer: coarse) and (min-width: 640px) and (min-height: 320px) and (min-aspect-ratio: 5/4) {
+  #app .kzg.kzg:not(.kzlb) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    column-gap: 22px;
+    max-width: none;
+    padding: 0 max(20px, env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px))
+      max(20px, env(safe-area-inset-left, 0px));
+  }
+  #app .kzg.kzg:not(.kzlb) > #snow {
+    position: fixed;
+  }
+  #app .kzg.kzg:not(.kzlb) > .kzt {
+    grid-column: 1 / -1;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  #app .kzg.kzg:not(.kzlb) > .kzsc {
+    grid-column: 1;
+    grid-row: 2 / 4;
+    width: 100%;
+    max-width: none;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 680px;
+    margin: 0;
+    border-radius: 22px;
+    container-type: size;
+  }
+  #app .kzg.kzg:not(.kzlb) > .kzsc > .kzbg {
+    width: max(100cqw, 100cqh) !important;
+    height: max(100cqw, 100cqh) !important;
+    margin-left: calc(max(100cqw, 100cqh) / -2);
+  }
+  #app .kzg.kzg:not(.kzlb) > .kzm {
+    grid-column: 2;
+    grid-row: 2;
+    width: 100%;
+    max-width: none;
+    margin: 0 0 8px;
+    font-size: 16px;
+  }
+  #app .kzg.kzg:not(.kzlb) > .kzk {
+    grid-column: 2;
+    grid-row: 3;
+    align-self: start;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    gap: 12px;
+    padding: 12px 14px 14px;
+    border-radius: 18px;
+  }
+  #app .kzg:not(.kzlb) .kzgy {
+    width: 92px;
+    height: 112px;
+  }
+  #app .kzg:not(.kzlb) .kznote {
+    font-size: 14.5px !important;
+  }
+  #app .kzg:not(.kzlb) .kzst {
+    font-size: 16px !important;
+  }
+  #app .kzg:not(.kzlb) .kzgr {
+    padding: 7px;
+    gap: 7px;
+  }
+  #app .kzg:not(.kzlb) .kzgs {
+    height: 64px;
+  }
+  #app .kzg:not(.kzlb) .kzpl {
+    justify-content: center;
+    gap: 12px;
+  }
+  #app .kzg:not(.kzlb) .kzpa {
+    max-width: 260px;
+    height: 88px;
+  }
+  #app .kzg:not(.kzlb) .kztr2 {
+    width: 52px;
+    height: 52px;
+    font-size: 22px;
+  }
+  #app .kzg:not(.kzlb) .kzin {
+    gap: 8px;
+  }
+  #app .kzg:not(.kzlb) .kzi {
+    margin: 0;
+    padding: 7px 2px 8px;
+  }
+  #app .kzg:not(.kzlb) .kzi span {
+    width: 42px;
+    height: 42px;
+  }
+  #app .kzg:not(.kzlb) .kzi small {
+    font-size: 13px !important;
+  }
+  /* arcade : les six plats tout prêts */
+  #app .kzg:not(.kzlb) .kzra {
+    gap: 12px;
+  }
+  #app .kzg:not(.kzlb) .kzrd {
+    min-height: min(140px, 24vh);
+    justify-content: center;
+  }
+  #app .kzg:not(.kzlb) .kzrp {
+    width: 104px;
   }
 }
 </style>

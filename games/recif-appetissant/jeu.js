@@ -426,7 +426,7 @@
     cur = ID;
     const nb = $("#nav");
     nb && (nb.hidden = !0);
-    app.innerHTML = `<div class="zrg zrr"><canvas class="zrbg"></canvas><div class="zrtp"><button class="back" data-a="zrQ">‹ Récif</button><div class="zrti"><b id="zrlv"></b><small id="zrsc"></small></div><div class="zrlf" id="zrlf"></div></div><div class="zrbox"><canvas id="zrc" aria-label="${NAME}"></canvas><div class="zrov" id="zrov"></div></div><p class="zrhint">Glisse le doigt pour nager · flèches au clavier · <button class="zrjb" data-a="zrJoy">${joyOn() ? "🕹 Joystick : oui" : "🕹 Joystick : non"}</button></p><div class="bzjs zrjs${joyOn() ? " vis" : ""}" id="zrjs" style="left:50%;top:calc(100% - 95px)"><i></i></div></div>`;
+    app.innerHTML = `<div class="zrg zrr"><canvas class="zrbg"></canvas><div class="zrtp"><button class="back" data-a="zrQ">‹ Récif</button><div class="zrti"><b id="zrlv"></b><small id="zrsc"></small></div><div class="zrlf" id="zrlf"></div></div><div class="zrbox"><canvas id="zrc" aria-label="${NAME}"></canvas><div class="zrov" id="zrov"></div></div><p class="zrhint">${Appareil.souris() ? "Glisse le doigt pour nager · flèches au clavier ·" : "Glisse le doigt pour nager ·"} <button class="zrjb" data-a="zrJoy">${joyOn() ? "🕹 Joystick : oui" : "🕹 Joystick : non"}</button></p><div class="bzjs zrjs${joyOn() ? " vis" : ""}" id="zrjs" style="left:50%;top:calc(100% - 95px)"><i></i></div></div>`;
     G = { n, rank, score: 0, lives: 3, chain: 0 };
     bgLoop(app.querySelector(".zrbg"), wOf(n));
     level(n);

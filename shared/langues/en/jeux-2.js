@@ -94,7 +94,7 @@ Object.assign(LANGUES.en.mots, {
   "Touche pour repartir": "Tap to go again", "Épave dorée": "Golden wreck", "Lave sous-marine": "Underwater lava", "Nuit phosphorescente": "Glowing night", "Cité engloutie": "Sunken city",
   "Bulle !": "Bubble!", "Courant ! ⚡": "Current! ⚡", "Gel ! ❄": "Freeze! ❄", "Remous ! 🌀": "Swirl! 🌀", "pour débloquer le Mode Rank.": "to unlock Rank mode.",
   "Ramasse les perles, fuis les prédateurs,": "Collect the pearls, flee the predators,", "allume les anémones pour les enfermer.": "light the anemones to trap them.", "‹ Récif": "‹ Reef",
-  "Glisse le doigt pour nager · flèches au clavier ·": "Slide your finger to swim · keyboard arrows ·", "Touche ou glisse pour commencer": "Tap or slide to start", "Touche pour continuer": "Tap to continue",
+  "Glisse le doigt pour nager · flèches au clavier ·": "Slide your finger to swim · keyboard arrows ·", "Glisse le doigt pour nager ·": "Slide your finger to swim ·", "Touche ou glisse pour commencer": "Tap or slide to start", "Touche pour continuer": "Tap to continue",
   "Fuis la marée d’encre ! ·": "Flee the ink tide! ·", "Marée d’encre": "Ink tide", "Remonte sans fin · touche ou glisse pour commencer": "Climb forever · tap or slide to start", "pour finir le niveau.": "to finish the level.",
   "Quatre prédateurs le pourchassent, chacun à sa façon : la": "Four predators chase him, each in its own way: the", "murène": "moray eel", "le suit à la trace, la": "tracks him, the", "méduse": "jellyfish",
   "lui coupe la route, le": "cuts him off, the", "hésite, et le": "hesitates, and the", "garde son coin. Au niveau 10 arrive le": "guards its corner. At level 10 comes the", "anémone lumineuse": "glowing anemone",

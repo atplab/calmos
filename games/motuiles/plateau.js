@@ -507,7 +507,7 @@ function scrDraw() {
         .reverse()
         .map((e) => {
           const [t, a, n] = e.split("|");
-          return `<li><b>${+t === o ? "Toi" : esc(s)}</b> ${"-" === a ? "passe son tour" : "~" === a ? "échange des lettres" : "x" === a ? "abandonne" : esc(a) + " · " + n + " pts"}</li>`;
+          return `<li><b>${"loc" === SC.fid ? "Joueur " + (+t + 1) : +t === o ? "Toi" : esc(s)}</b> ${"-" === a ? "passe son tour" : "~" === a ? "échange des lettres" : "x" === a ? "abandonne" : esc(a) + " · " + n + " pts"}</li>`;
         })
         .join("");
       let b;
@@ -1178,7 +1178,7 @@ const SCA = {
       .reverse()
       .map((e) => {
         const [t, a, n] = e.split("|");
-        return `<li><b>${+t === o ? "Toi" : nm}</b> ${"-" === a ? "passe son tour" : "~" === a ? "échange des lettres" : "x" === a ? "abandonne" : esc(a) + " · " + n + " pts"}</li>`;
+        return `<li><b>${"loc" === SC.fid ? "Joueur " + (+t + 1) : +t === o ? "Toi" : nm}</b> ${"-" === a ? "passe son tour" : "~" === a ? "échange des lettres" : "x" === a ? "abandonne" : esc(a) + " · " + n + " pts"}</li>`;
       })
       .join("");
     const d = document.createElement("div");

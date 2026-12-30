@@ -89,7 +89,7 @@
       if (e && g) {
         e.querySelectorAll(".scend small").forEach((x) => x.remove());
         const pl = e.querySelectorAll(".scpl small");
-        if (pl.length > 1 && !g.e) {
+        if (pl.length > 1) {
           pl[0].textContent = "Joueur " + (g.t + 1);
           pl[1].textContent = "Joueur " + (2 - g.t);
         }
