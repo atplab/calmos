@@ -123,20 +123,24 @@ async function achatPlay(P,produit,token){
     return s==='PURCHASED'?'ok':s==='CANCELLED'?'annule':'attente';
   }
 }
-/* Secours (v2124), éteint tant que CLE_LICENCE est vide. Si la Play Console refuse au serveur le droit de lire les achats (401 / 403 ;
+/* Secours (v2124), éteint quand CLE_LICENCE est vide ; allumé le 30 déc. 2026 avec la clé donnée par Sylvain (Google refuse encore : 401). Si la Play Console refuse au serveur le droit de lire les achats (401 / 403 ;
    Google met jusqu'à 36 h à appliquer un droit, et rembourse au bout de 3 jours), on vérifie le reçu que l'app envoie : Google le signe, et
    personne d'autre ne peut fabriquer cette signature. CLE_LICENCE = clé publique de l'app (pas un secret) : Play Console > Monétiser avec
    Play > Configuration de la monétisation > Licences. Limites : un reçu signé ne dit pas si l'achat a été remboursé depuis ; on n'accepte
    donc que les achats de moins de 3 jours, et playRemboursements reprend les remboursés dès que le droit marche. À vider ensuite. */
-const CLE_LICENCE='';
+const CLE_LICENCE='MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0oiQvlHs/h2TcEolf+tcq1vq8e+8rH/bQxqU8wNmCdnlrU5ebHqRoZiSSEWygDtDOFetX145NuQ0PEqPrzqa2rvTpKdZrYd4TDjYpsm07G3LoLAN14aff2U01MLgLIoek27XO40bwNVcOy8FN811DnzJGa5nX34WVyUzD+33f9i4MxzC8xISNA/l09t2S8TEimZEUtLvsVeS8xY+Jvjg05n1CJJgpTFQOSb4N0kSdJuorZX6bwZvz3bv3HfaAOk9gQDsF+7Q3bCskIkZrG7ciCyD6YTfhEgGb35ggaK9wt1FGY2E3zKZdQIItESRM8jcbnxUyE/diRpQVHUL5xptvQIDAQAB';
+/* rend 'ok', ou pourquoi le reçu ne suffit pas (écrit dans le journal, sans le reçu ni le jeton) */
 function recuSigne(produit,token,recu,sig){
-  if(!CLE_LICENCE||!recu||!sig)return false;
+  if(!CLE_LICENCE)return 'éteint';
+  if(!recu||!sig)return 'pas de reçu';
   try{
     const cle=crypto.createPublicKey({key:Buffer.from(CLE_LICENCE,'base64'),format:'der',type:'spki'});
-    if(!crypto.verify('RSA-SHA1',Buffer.from(recu,'utf8'),cle,Buffer.from(sig,'base64')))return false;
+    if(!crypto.verify('RSA-SHA1',Buffer.from(recu,'utf8'),cle,Buffer.from(sig,'base64')))return 'signature refusée';
     const a=JSON.parse(recu),age=Date.now()-(+a.purchaseTime||0);
-    return a.packageName===PLAY_PKG&&a.productId===produit&&a.purchaseToken===token&&a.purchaseState===0&&age>-6e5&&age<3*864e5;
-  }catch(e){return false}
+    if(a.packageName!==PLAY_PKG||a.productId!==produit||a.purchaseToken!==token)return 'reçu d’un autre achat';
+    if(a.purchaseState!==0)return 'pas encore payé';
+    return age>-6e5&&age<3*864e5?'ok':'plus de 3 jours';
+  }catch(e){return 'clé ou reçu illisible'}
 }
 exports.verifyPlayPurchase=onRequest({cors:true,region:'us-central1',serviceAccount:COMPTE_PLAY},async(req,res)=>{
   if(req.method!=='POST')return res.status(405).send('');
@@ -151,7 +155,10 @@ exports.verifyPlayPurchase=onRequest({cors:true,region:'us-central1',serviceAcco
   try{
     G=play();
     const etat=await achatPlay(G,P.play||'bulles_'+k,token).catch(e=>{
-      if([401,403].includes(stG(e))&&recuSigne(P.play||'bulles_'+k,token,String(req.body.recu||''),String(req.body.sig||''))){info.preuve='signature';return 'ok'}
+      if([401,403].includes(stG(e))){
+        info.secours=recuSigne(P.play||'bulles_'+k,token,String(req.body.recu||''),String(req.body.sig||''));
+        if(info.secours==='ok')return 'ok';
+      }
       throw e;
     });
     if(etat==='attente')return refus(res,402,'unpaid',info);
