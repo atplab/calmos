@@ -1,5 +1,5 @@
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2226 · gs1479";
+const APPV = "v2227 · gs1480";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),

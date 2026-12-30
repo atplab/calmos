@@ -4,6 +4,7 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-30", "n", "🗝️", "La clé de Zeni, les packs et les bulles sont de retour en boutique, dans l’app Android. La fenêtre de la clé montre maintenant ses 20 tenues.", "Aquariums"],
     ["2026-12-30", "f", "🔄", "Tes appareils se passent le mot : un message, un bravo, une nouveauté ou un palier déjà vu sur l’un ne revient plus sur l’autre.", "Partout dans Calmos"],
     ["2026-12-30", "f", "📱", "Jeux sombres, en plein jour : plus de bande claire en haut de l’écran, derrière l’heure et la batterie.", "Jeux"],
     ["2026-12-30", "c", "🍔", "Cuisine, sur une tablette couchée : les clients à gauche, ta cuisine à droite, et tout en plus grand.", "Cuisine"],
