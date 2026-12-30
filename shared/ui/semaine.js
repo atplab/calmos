@@ -4,6 +4,8 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-30", "n", "🌟", "Les gardiens de l’océan ont de toutes nouvelles cartes, d’une rareté à part : le Conte. Chaque gardien apaisé dans l’histoire te donne la sienne et une bouteille verte. Les anciennes ont quitté l’album ; si tu as déjà avancé, tes cartes et tes bouteilles t’attendent.", "Cartes"],
+    ["2026-12-30", "c", "🍾", "Tu peux maintenant gagner cinq bouteilles par jour en jouant, au lieu de quatre.", "Cartes"],
     ["2026-12-29", "n", "🔤", "Mot du jour : une catégorie te met sur la piste, sans trop en dire.", "Mot du jour"],
     ["2026-12-29", "f", "🔎", "Mot du jour : le classement est revenu à sa vraie taille, et les textes se lisent mieux.", "Mot du jour"],
     ["2026-12-29", "f", "🎵", "Plus de petits « tics » dans les musiques : chaque musique de l’app a été réécoutée et corrigée, et elles tiennent même quand le téléphone travaille fort.", "Musique"],

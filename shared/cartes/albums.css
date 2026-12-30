@@ -414,7 +414,7 @@ body:has(.cta) #gtoast {
 }
 .cta-cbar > span {
   display: grid;
-  grid-template-columns: repeat(9, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--n, 9), minmax(0, 1fr));
   gap: 4px;
   padding: 4px;
   border-radius: 99px;
@@ -572,6 +572,22 @@ body:has(.cta) #gtoast {
   transition:
     transform 0.28s ease,
     opacity 0.28s ease;
+}
+.cta-grille > :nth-child(10):last-child {
+  grid-column: 2;
+}
+.cta-c.conte .cta-nom {
+  color: #ffeec2;
+}
+.cta-c.conte:not(.manq) {
+  filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.3)) drop-shadow(0 0 5px rgba(255, 214, 120, 0.35));
+}
+.cta-hist {
+  margin-top: 4px;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #dfe7fb;
 }
 .cta-grille.de-d {
   transform: translateX(40px);

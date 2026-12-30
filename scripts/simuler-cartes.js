@@ -21,7 +21,7 @@ const PROFILS = [
   { nom: "Assidu", niv: [18, 30], pJour: 0.97, aqSem: 4, dons: 0.8, kiosque: true },
   { nom: "Moyen sans Kiosque ni dons", niv: [8, 16], pJour: 0.85, aqSem: 2.5, dons: 0, kiosque: false },
 ];
-const PERM = D.COLL.filter((c) => !c.fin);
+const PERM = D.COLL.filter((c) => !c.fin && !c.h);
 
 function partie(P, graine) {
   const rng = mulberry(graine),
@@ -79,7 +79,7 @@ function partie(P, graine) {
     }
     // Dons d'amis : une carte manquante de « Je cherche » (épiques et légendaires le samedi seulement).
     if (rng() < P.dons) {
-      const m = Object.keys(D.CARTES).filter((id) => !e.n[id] && T.parRarete(jour)[D.CARTES[id].r].includes(id) && (D.CARTES[id].r < 3 || sam));
+      const m = Object.keys(D.CARTES).filter((id) => !D.CARTES[id].h && !e.n[id] && T.parRarete(jour)[D.CARTES[id].r].includes(id) && (D.CARTES[id].r < 3 || sam));
       if (m.length) {
         m.sort((a, b) => D.CARTES[a].r - D.CARTES[b].r);
         const id = m[Math.floor(rng() * Math.min(3, m.length))];
@@ -119,7 +119,7 @@ for (const P of PROFILS) {
   console.log(`\n== ${P.nom} (${P.niv.join("–")} niveaux/jour, ${Math.round(P.pJour * 100)} % des jours, aquarium ${P.aqSem} niv./sem.)`);
   console.log(`bouteilles/sem. ${(moy((r) => r.bout) / sem).toFixed(1)} (jeu ${(moy((r) => r.srcs.jeu) / sem).toFixed(1)}, jour ${(moy((r) => r.srcs.jour) / sem).toFixed(1)}, aquarium ${(moy((r) => r.srcs.aq) / sem).toFixed(1)}, coffres ${(moy((r) => r.srcs.coffre) / sem).toFixed(1)}) · cartes/sem. ${(moy((r) => r.cartes) / sem).toFixed(1)}`);
   const tot = moy((r) => r.cartes);
-  console.log("raretés reçues : " + D.RAR.map((x, i) => `${x.nom} ${((100 * moy((r) => r.parR[i])) / tot).toFixed(1)} %`).join(", "));
+  console.log("raretés reçues : " + D.RAR.slice(0, 5).map((x, i) => `${x.nom} ${((100 * moy((r) => r.parR[i])) / tot).toFixed(1)} %`).join(", "));
   console.log(`filet : ${((100 * moy((r) => r.filet)) / moy((r) => r.bout)).toFixed(1)} bouteilles sur 100 · achats au Kiosque ${moy((r) => r.achats).toFixed(1)} · doublons restants ${moy((r) => r.doublons).toFixed(0)} · bulles du surplus ${(moy((r) => r.bulles) / sem).toFixed(0)}/sem. · cartes possédées à la fin ${moy((r) => r.poss).toFixed(1)}/90`);
   for (const c of D.COLL) {
     const t = R.map((r) => r.fini[c.id]);

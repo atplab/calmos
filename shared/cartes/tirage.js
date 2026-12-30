@@ -33,6 +33,29 @@
   // Id de bouteille unique entre appareils : date en base 36 + 6 caractères au hasard.
   const idBout = (t, rng) =>
     t.toString(36) + Array.from({ length: 6 }, () => Math.floor(rng() * 36).toString(36)).join("");
+  // Anciennes cartes des gardiens (gar1…gar9, retirées le 30 déc. 2026 : elles se gagnent maintenant dans l'histoire).
+  // Celles déjà ouvertes disparaissent (id inconnu) ; dans une bouteille fermée, une carte de même rareté prend la place,
+  // choisie d'après l'id de la bouteille (même résultat sur tous les appareils).
+  const REMPL = [
+    ["rec7", "rec8", "rec9", "bal7", "bal8", "bal9"],
+    ["ric1", "ric2", "ric3", "ric4", "ric5", "ric6"],
+  ];
+  const sansGardiens = (b) => {
+    if (!b || !Array.isArray(b.k) || !b.k.some((id) => /^gar[1-9]$/.test(id))) return b;
+    let h = 7;
+    for (const c of String(b.i)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    const pris = new Set(b.k);
+    return Object.assign({}, b, {
+      k: b.k.map((id) => {
+        if (!/^gar[1-9]$/.test(id)) return id;
+        const L = REMPL[+id[3] > 6 ? 1 : 0];
+        let j = h++ % L.length;
+        for (let i = 0; i < L.length && pris.has(L[j]); i++) j = (j + 1) % L.length;
+        pris.add(L[j]);
+        return L[j];
+      }),
+    });
+  };
   // Remet un état lu (ancien ou venu d'un autre appareil) dans la forme attendue ; null si inutilisable.
   function propre(e) {
     if (!e || typeof e !== "object" || !e.v) return null;
@@ -47,7 +70,7 @@
           if (x > 0) u[id] = x;
           n[id] = Math.min(1 + REGLES.maxDoublons + x, e.n[id] | 0);
         }
-    const b = (Array.isArray(e.b) ? e.b : []).filter(
+    const b = (Array.isArray(e.b) ? e.b : []).map(sansGardiens).filter(
       (x) => x && x.i != null && BOUT[x.c] && Array.isArray(x.k) && x.k.every((id) => CARTES[id]),
     );
     const o = (Array.isArray(e.o) ? e.o : []).filter((x) => x != null).slice(-OUVBOUT);
@@ -62,6 +85,9 @@
     // Étape 7 : c = collections dont le coffre a été donné (une seule fois, tous appareils confondus).
     const cs = (Array.isArray(e.c) ? e.c : []).filter((id) => COLL.some((c) => c.id === id));
     if (cs.length) r.c = [...new Set(cs)].sort();
+    // h = chapitres de l'histoire (1 à 10) dont la bouteille a été donnée (une seule fois, tous appareils confondus).
+    const hs = (Array.isArray(e.h) ? e.h : []).filter((x) => Number.isInteger(x) && x > 0 && x < 11);
+    if (hs.length) r.h = [...new Set(hs)].sort((x, y) => x - y);
     // Étape 8 : u (voir plus haut) ; s = dons envoyés pas encore confirmés [{g: id du don, f: ami, k: carte, t}] ;
     // sx = dons terminés (reçus ou rendus, pour qu'un autre appareil ne les fasse pas revenir) ; r = dons reçus ;
     // dj = { d: jour, s: envoyés, r: reçus } ; dm = { t, l: [cartes demandées] } ; k = Kiosque du jour
@@ -111,6 +137,7 @@
       r.p = Object.assign({}, !x || !y ? x || y : x.d !== y.d ? (x.d > y.d ? x : y) : loin(x) >= loin(y) ? x : y);
     }
     if (a.c || b.c) r.c = [...new Set([...(a.c || []), ...(b.c || [])])].sort();
+    if (a.h || b.h) r.h = [...new Set([...(a.h || []), ...(b.h || [])])].sort((x, y) => x - y);
     // Étape 8.
     if (a.u || b.u) {
       r.u = Object.assign({}, a.u);
@@ -164,7 +191,7 @@
   // Cartes en jeu ce jour-là, rangées par rareté.
   function parRarete(jour) {
     const t = [[], [], [], [], []];
-    for (const c of COLL) if (collActive(c, jour)) for (const id of c.ids) t[CARTES[id].r].push(id);
+    for (const c of COLL) if (!c.h && collActive(c, jour)) for (const id of c.ids) t[CARTES[id].r].push(id);
     return t;
   }
   function enAttente(e) {
@@ -268,6 +295,26 @@
     }
     if (e.c) e.c.sort();
     return { cartes, bulles, finies, coffres };
+  }
+
+  // Cartes de l'histoire : faits = chapitres dont le gardien est apaisé (1 à 10). Ajoute celles qui manquent, une seule
+  // fois chacune, sans hasard, et une bouteille verte par chapitre (même marée pleine). L'id de la bouteille vient du
+  // chapitre : donnée sur deux appareils avant la synchro, elle reste une seule bouteille (« z » : rangée après les ids
+  // datés, donc jamais oubliée de la liste des ouvertes). Renvoie le résultat de gagner + bouteilles, ou null.
+  function histoire(e, faits, opt = {}) {
+    const C = COLL.find((c) => c.h),
+      ids = C.ids.filter((id, i) => faits.includes(i + 1) && !e.n[id]);
+    const bouteilles = [];
+    for (const c of faits) {
+      if ((e.h || []).includes(c)) continue;
+      const b = recevoir(e, "v", "conte:" + c, Object.assign({}, opt, { force: true }));
+      b.i = "zconte" + c;
+      bouteilles.push(b);
+      (e.h = e.h || []).push(c);
+    }
+    if (!ids.length && !bouteilles.length) return null;
+    e.h && e.h.sort((x, y) => x - y);
+    return Object.assign(gagner(e, ids, opt), { bouteilles });
   }
 
   // ---------- étape 6 : sources ----------
@@ -422,7 +469,7 @@
     return { pay, tot };
   }
 
-  const CTT = { progres, prochaine, jouer, nb, gagner, samedi, donnable, jourDons, donner, ranger, finDon, kiosqueJour, troquer, proposer, collActive, alea, pondere, jourDe, nouvelEtat, propre, fusionner, egal, parRarete, couleurJeu, tirer, recevoir, ouvrir, doublons, possedees, kiosque, cadeau, prendreCadeau, couleurCadeau, aquarium, couleurAq };
+  const CTT = { histoire, progres, prochaine, jouer, nb, gagner, samedi, donnable, jourDons, donner, ranger, finDon, kiosqueJour, troquer, proposer, collActive, alea, pondere, jourDe, nouvelEtat, propre, fusionner, egal, parRarete, couleurJeu, tirer, recevoir, ouvrir, doublons, possedees, kiosque, cadeau, prendreCadeau, couleurCadeau, aquarium, couleurAq };
   G.CTT = CTT;
   if (typeof module !== "undefined") module.exports = CTT;
 
@@ -570,6 +617,13 @@
           if (tot && typeof fl !== "undefined") (fl += tot), st.set("fl", fl);
         }
         return r;
+      },
+      // Gardiens apaisés dans l'aventure (av:b = niveaux déjà payés, av:m = le plus loin atteint, jamais remis à zéro).
+      histoire() {
+        const b = st.get("av:b", null),
+          m = st.get("av:m", 0) | 0,
+          faits = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter((c) => m >= c * 10 || (Array.isArray(b) && b.includes(c * 10)));
+        return faits.length ? G.CT.maj((e) => histoire(e, faits)) : null;
       },
       nb: (id) => nb(etat(), id),
       doublons: () => doublons(etat()),

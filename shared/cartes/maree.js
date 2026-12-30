@@ -637,6 +637,7 @@
     if (k === "jour") return "Cadeau du jour";
     if (k === "jeu") return "Gagnée en jouant";
     if (k === "aq" && v) return `Reçue au palier ${v} de l’aquarium`;
+    if (k === "conte" && v) return `Reçue au chapitre ${v} de l’histoire`;
     if (k === "ami" && v) return `Offerte par ${v}`;
     if (k === "col" && window.CTD) {
       const c = CTD.COLL.find((x) => x.id === v);
@@ -998,9 +999,9 @@
   // suivante), un dernier toucher ramène à la marée. Mode calme : fondus d'une seconde (3 temps) ; mouvement réduit :
   // fondus de 0,3 s, rien ne bouge. Tout est tramé avant d'être montré (cadres, rouleau, étoiles, cartes entières) :
   // pendant l'animation, aucun SVG décodé, aucun filtre, aucune écriture dans le DOM hors des touchers.
-  const RCOUL = ["#e3c48a", "#3aa06a", "#2f7fe0", "#8a4fd8", "#e0a92e"]; // couleur de chaque rareté (maquette Parchemins)
-  const RUBAN = ["#b08a52", "#3aa06a", "#2f7fe0", "#8a4fd8", "#d9971a"]; // fond du ruban (texte blanc lisible)
-  const RART = ["commune", "peucommune", "rare", "epique", "legendaire"];
+  const RCOUL = ["#e3c48a", "#3aa06a", "#2f7fe0", "#8a4fd8", "#e0a92e", "#6f8fe0"]; // couleur de chaque rareté (maquette Parchemins)
+  const RUBAN = ["#b08a52", "#3aa06a", "#2f7fe0", "#8a4fd8", "#d9971a", "#2c3f94"]; // fond du ruban (texte blanc lisible)
+  const RART = ["commune", "peucommune", "rare", "epique", "legendaire", "conte"];
   const OUVERTE = { p: "bouteille-cadeau-ouverte-mer", v: "bouteille-verte-ouverte-mer", b: "bouteille-bleue-ouverte-mer", m: "bouteille-violette-ouverte-mer", o: "bouteille-doree-ouverte-mer" };
   const CARTE_R = 144 / 112; // hauteur / largeur d'une carte
   const ROUL_R = 34 / 116; // hauteur / largeur du rouleau horizontal (viewBox -2 -4 116 34)
@@ -1746,7 +1747,7 @@
       `</div><div class="ctm-rbts"><button class="ctm-pap ctm-pouv" data-a="ctmAlbums">Voir mes collections</button><button class="ctm-pre ctm-rferm" data-a="ctmRecapFin">Touche l’écran pour revenir à la marée</button></div>`
     );
   }
-  const BORD = ["#e8dcbf", "#6fd39b", "#8cc1ff", "#c5a6ff", "#ffd77a"]; // bord des vignettes (maquette OuvertureMulti)
+  const BORD = ["#e8dcbf", "#6fd39b", "#8cc1ff", "#c5a6ff", "#ffd77a", "#a9c8ff"]; // bord des vignettes (maquette OuvertureMulti)
   // Coffre d'une collection terminée (donné par CT.ouvrir) : un message par coffre.
   function coffresToast(cs) {
     (cs || []).forEach((c, j) => {
@@ -1786,9 +1787,9 @@
     el.innerHTML = `<div class="ctm-chf" data-a="ctmChancesFin"></div><div class="ctm-chs" role="dialog" aria-modal="true" aria-labelledby="ctm-cht"><div class="ctm-chp"></div><div class="ctm-chh"><h2 id="ctm-cht">Les chances</h2><button class="ctm-chx" data-a="ctmChancesFin" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="ctm-chc"><p>Bouteille gagnée en jouant : 1 tous les ${R.jeuPas} niveaux joués, ${R.jeuMax} par jour au plus. Sa couleur est tirée au hasard :</p><div class="ctm-chl">${CTD.ORDRE.map(
       (c) =>
         `<div>${window.ctMiniBouteille ? ctMiniBouteille(c) : ""}<span>${CTD.BOUT[c].nom} <small>· ${CTD.BOUT[c].n} cartes</small></span><i><b style="width:${Math.round((100 * G[c]) / gm)}%;background:${BARRE[c]}"></b></i><em>${pc(G[c])}</em></div>`,
-    ).join("")}</div><section><h3>Dans chaque bouteille</h3><p>Au moins 1 carte de la rareté indiquée sur la bouteille. Les cartes sont tirées quand tu la reçois.</p><p>Chacune des autres cartes :</p><div class="ctm-chr">${CTD.RAR.map(
+    ).join("")}</div><section><h3>Dans chaque bouteille</h3><p>Au moins 1 carte de la rareté indiquée sur la bouteille. Les cartes sont tirées quand tu la reçois.</p><p>Chacune des autres cartes :</p><div class="ctm-chr">${CTD.RAR.slice(0, 5).map(
       (r, i) => `<span><i style="background:${RCOUL[i]}"></i>${r.nom} <b>${pc((100 * CTD.POIDS[i]) / totP)}</b></span>`,
-    ).join("")}</div><p>Après ${R.filet} bouteilles sans nouvelle carte, la suivante t’en apporte une. Au-delà de ${R.maxDoublons} doublons d’une carte, chaque exemplaire en trop donne des bulles.</p></section><section><h3>Sans hasard</h3><p>Cadeau du jour : une petite (une verte le dimanche). Aquarium : verte à chaque palier, bleue tous les 5, violette tous les 10, dorée aux paliers 50 et 60. Collection terminée : une bouteille en récompense.</p></section></div></div>`;
+    ).join("")}</div><p>Après ${R.filet} bouteilles sans nouvelle carte, la suivante t’en apporte une. Au-delà de ${R.maxDoublons} doublons d’une carte, chaque exemplaire en trop donne des bulles.</p></section><section><h3>Sans hasard</h3><p>Cadeau du jour : une petite (une verte le dimanche). Aquarium : verte à chaque palier, bleue tous les 5, violette tous les 10, dorée aux paliers 50 et 60. Collection terminée : une bouteille en récompense.</p><p>Cartes du conte : jamais dans une bouteille. Chaque gardien apaisé dans l’histoire donne la sienne.</p></section></div></div>`;
     M.el.appendChild(el);
     M.ch = el;
     requestAnimationFrame(() => M && M.ch === el && el.classList.add("on"));

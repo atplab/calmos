@@ -370,6 +370,7 @@ Object.assign(Aventure.prototype, {
       });
       this.cent = null;
     }
+    if (window.ctConte) setTimeout(() => S === this && ctConte.montre(), 5600); /* une fois « Fin » effacé */
   },
   /* on s'en va avant la fin : elle reste à voir */
   coupeFin() {

@@ -12,8 +12,8 @@
      (2/4/8/15/30) ; Zeni propose les doublons (garde ceux que les amis cherchent et les rares et plus), choix à la main
      possible ; permis à tous les âges. */
 (function () {
-  const COUL = ["#e8cf98", "#4fcf8e", "#5aa8ff", "#b07cff", "#ffd98a"];
-  const RNOM = ["Commune", "Peu commune", "Rare", "Épique", "Légendaire"];
+  const COUL = ["#e8cf98", "#4fcf8e", "#5aa8ff", "#b07cff", "#ffd98a", "#a9c8ff"];
+  const RNOM = ["Commune", "Peu commune", "Rare", "Épique", "Légendaire", "Conte"];
   const NOMBT = { p: "petite bouteille", v: "bouteille verte", b: "bouteille bleue", m: "bouteille violette", o: "bouteille dorée" };
   const J14 = 12096e5,
     J1 = 864e5;
@@ -187,7 +187,7 @@
   function liegeE(e) {
     const D = demandes(e),
       R = CTD.REGLES.demandes,
-      manque = CTD.COLL.some((c) => CTT.collActive(c, jour()) && c.ids.some((id) => !CTT.nb(e, id)));
+      manque = CTD.COLL.some((c) => !c.h && CTT.collActive(c, jour()) && c.ids.some((id) => !CTT.nb(e, id)));
     let g = "";
     for (let i = 0; i < R; i++) {
       const id = D[i],
@@ -262,7 +262,7 @@
     const D = demandes(e),
       R = CTD.REGLES.demandes,
       sam = CTT.samedi(jour()),
-      cols = CTD.COLL.filter((c) => CTT.collActive(c, jour()) && c.ids.some((id) => !CTT.nb(e, id)));
+      cols = CTD.COLL.filter((c) => !c.h && CTT.collActive(c, jour()) && c.ids.some((id) => !CTT.nb(e, id)));
     const corps = cols.length
       ? cols
           .map(

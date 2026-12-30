@@ -666,6 +666,7 @@ class Aventure {
   /* comptées tout de suite (gains.js). Celles de la fin attendent : on les voit à la surface, une fois tout dit (final.js) */
   gagneBulles(k) {
     const q = paie(k);
+    if (window.ctConte) ctConte.gagne(k); /* un gardien apaisé donne sa carte (cartes/conte.js) */
     if (k === TOTAL - 1) this.cent = q;
     else this.niv.offre(q);
   }
@@ -867,10 +868,12 @@ class Aventure {
         const z = { ...C.zp };
         C.anime(0.4, (k) => (C.zp = { x: lerp(z.x, q.z.x, k), y: lerp(z.y, q.z.y, k), r: 0 }));
         delete this.r0.dataset.fete;
-        if (OUVRE[ch + 1]) {
+        const suite = () => {
+          if (S !== this || !OUVRE[ch + 1]) return;
           C.tait = { ch: ch + 1, t: C.t };
           this.phrase(OUVRE[ch + 1], { top: "56%" });
-        }
+        };
+        window.ctConte ? ctConte.montre(suite) : suite();
       },
     );
   }

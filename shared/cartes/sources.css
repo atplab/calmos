@@ -25,3 +25,77 @@
 .ctv-aq {
   margin: 4px auto 12px;
 }
+
+/* Carte du conte, gagnée en apaisant un gardien (conte.js). */
+.ctcn {
+  position: fixed;
+  inset: 0;
+  z-index: 9060;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 24px;
+  background: rgba(8, 14, 48, 0.72);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.ctcn.on {
+  opacity: 1;
+}
+.ctcn-c {
+  position: relative;
+  pointer-events: none; /* sa lumière déborde sur le bouton */
+  width: min(66vw, 44dvh, 280px);
+  transform: translateY(26px) scale(0.9);
+  transition: transform 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+.ctcn.on .ctcn-c {
+  transform: none;
+}
+.ctcn-l {
+  position: absolute;
+  inset: -32%;
+  background: radial-gradient(closest-side, rgba(255, 224, 140, 0.5), rgba(255, 224, 140, 0));
+}
+.ctcn p,
+.ctcn-b {
+  position: relative;
+}
+.ctcn p {
+  margin: 0;
+  color: #fff;
+  font: 800 17px/1.3 "Nunito Sans", system-ui, sans-serif;
+  text-align: center;
+}
+.ctcn p.ctcn-v {
+  margin: -8px 0 0;
+  font-size: 14px;
+}
+.ctcn-b {
+  min-width: 170px;
+  min-height: 50px;
+  padding: 0 26px;
+  border: 2px solid #4a2412;
+  border-radius: 18px;
+  background: linear-gradient(#ffe3a3, #ffc25a);
+  box-shadow: 0 5px 0 #c98232;
+  color: #4a2412;
+  font: 900 18px "Nunito Sans", system-ui, sans-serif;
+  cursor: pointer;
+}
+.ctcn-b:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #c98232;
+}
+body.calm .ctcn-c {
+  transition: none;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ctcn-c {
+    transition: none;
+    transform: none;
+  }
+}
