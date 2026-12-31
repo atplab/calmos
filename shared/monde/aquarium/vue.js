@@ -161,8 +161,10 @@
       cancelAnimationFrame(inert);
       P.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now(), dc: !!e.target.closest(".dc.mv"), dd: !!(window.AQDD && AQDD.sur(e)) });
       const ed = typeof aqEd !== "undefined" && aqEd;
-      if (S().z === 1 && !P.get(e.pointerId).dd) {
-        /* vue d'ensemble : rien à toucher, sauf les décors qu'on peut déplacer (v1786, demandé) */
+      /* un animal sous le doigt ou la souris : il répond, dans les deux vues (demandé, 31 déc. 2026), et deux touchers sur lui ne changent pas de vue */
+      P.get(e.pointerId).an = !ed && typeof AQ3 !== "undefined" && !!AQ3.sous && !!AQ3.sous(e);
+      if (S().z === 1 && !P.get(e.pointerId).dd && !P.get(e.pointerId).an) {
+        /* vue d'ensemble : rien d'autre à toucher, sauf les décors qu'on peut déplacer (v1786, demandé) */
         e.stopPropagation();
         bloquerClic();
       }
@@ -243,7 +245,8 @@
       };
       if (V > 0.05) inert = requestAnimationFrame(pas);
     }
-    if (!g && court && e.type === "pointerup" && !(typeof aqEd !== "undefined" && aqEd)) {
+    if (p.an) tap = null;
+    else if (!g && court && e.type === "pointerup" && !(typeof aqEd !== "undefined" && aqEd)) {
       const n = performance.now();
       /* délai entre le 1er lâcher et le 2e appui (comme Android), pas entre les deux lâchers */
       if (tap && p.t0 - tap.t < 330 && Math.hypot(p.x - tap.x, p.y - tap.y) < 40) (tap = null), basculer();

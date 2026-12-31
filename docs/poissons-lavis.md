@@ -7,7 +7,7 @@ But : refaire toutes les espèces 3D de l'aquarium dans le style choisi par l'ut
 - Mélange conte + aquarelle, dosage « la moitié ». Corps d'après le VRAI animal, nageoires qui poussent du corps et bougent depuis la racine.
 - Attachant par le caractère (regard, paupières, gestes, petites marques de vécu), pas « mignon » ni bébé ; jamais réaliste au point de faire peur.
 - Aucune nageoire qui passe à travers une autre.
-- La bouche s'arrête AVANT l'œil, comme chez les vrais : `sourire(g, x, y, l…)` finit à x − l ≥ oeil[0] + 0,1 × oeilT / S + 2 ; si l'œil est haut, elle peut seulement passer dessous avec un vrai écart.
+- La bouche s'arrête AVANT l'œil, comme chez les vrais  : `bouche: [x, y, l]` finit à x − 1,06 × l ≥ oeil[0] + 0,1 × oeilT / S ; si l'œil est haut, elle peut seulement passer dessous avec un vrai écart.
 - Aucune nageoire ne passe par la tranche ni ne se replie : le moteur borne le battement de `pect` et de `caud` selon l'angle de vue (`vue` dans moteur.js). Le nom de la nageoire doit donc être le bon.
 - Nageoires LENTES, plus calmes que dans la vraie vie (clown et combattant jugés trop rapides) : `rame` ≤ 4,6 et vitesse de `vie` ≤ 1,5.
 - Aucun décor 3D attaché à un poisson (l'utilisateur a fait retirer l'anémone 3D du clown) : les décors sont peints.
@@ -24,8 +24,8 @@ But : refaire toutes les espèces 3D de l'aquarium dans le style choisi par l'ut
 `id, S, c: [cx, cy]` centre · `ame` caractère · `taille: [min, max]`, `ombre: [l, h]` · `museau` arrondi · `peau: [x, y, l, h]` zone peinte
 `profil: [[x, dos, ventre, largeur/hauteur], …]` de la queue au museau, d'après une vraie photo de profil
 `fond(g, { deg })` dégradé · `pigments, pres, loin` taches d'aquarelle · `voile` 5 couleurs [r,v,b] de la racine au bord · `rayon, rayonA, sec, pli, plein, marge`
-`ecailles: [x0, x1, y0, y1, sombre, clair, pas]` · `iris, cil, paupiere` (= couleur EXACTE de la peau autour de l'œil) · `oeil: [x, y], oeilT, nez: [x, y], levre`
-`motif(g, O, R)` sous les écailles · `dessus(g, O)` par-dessus : ouïe, étoiles d'or, joue, sourire · `poils` sourcils et moustaches
+`ecailles: [x0, x1, y0, y1, sombre, clair, pas]` · `bouche: [x, y, longueur]` (bout du museau, coin vers l'arrière), `levre` couleur du trait, `joue: [x, y, rayon]` où elle rosit · `iris, cil, paupiere` (= couleur EXACTE de la peau autour de l'œil) · `oeil: [x, y], oeilT, nez: [x, y]`
+`motif(g, O, R)` sous les écailles · `dessus(g, O)` par-dessus : ouïe, étoiles d'or, joue (jamais la bouche) · `poils` sourcils et moustaches
 `nageoires: [{ nom, attache, rayons: [[place 0-1, angle°, longueur, courbure], …], n, lobes, creux, pointe, coin, vie: [ampleur, retard au bout, retard d'un rayon à l'autre, vitesse, frémissement, phase], nu, nv }]`
 - `nom` : caud, dos, anale, ventre, pect, corne, pelv (7 au plus, paires comptées deux fois). Attache : `dos: [x0, x1]`, `bas: [x0, x1]` ou `pied: [[x, y], [x, y]]`. Paires : `paire: 1, ecart, mini, decale, z, bombe`. Angles : 0 devant, 90 haut, 180 derrière.
 - `raie: 1, envergure, disque` : animal plat vu de dessus.
@@ -33,6 +33,44 @@ Caractères : `AMIE` (douce, sourcils), `FIER` (ouvre ses voiles), `VIF` (rame, 
 `vivre(K, f, outils)` : ses habitudes. Reprendre celles de l'ancienne espèce (`grep -n "E.<id> = " shared/monde/aquarium/especes-*3d.js`, lire seulement ce bloc) : repos (`K.sigPret`), repas (`f.repas`, `f.repasFin`), visite (`f.vToc`…). Rend `{ avant(dt), geste(a, dt) }`.
 Canaux de `a` : face (vers nous), x y z, rl roulis, pt tangage, ry tour, paup [haut, bas, penché, sourire], reg [x, y], ouvre (nageoires), bou (bouche), src (sourcils).
 `f.jeu = (a, dt) => {…}` : prévu pour les scènes avec un décor ou entre poissons (étape finale) ; `f.jeu = null` pour rendre la main.
+
+## Expressions (toutes les espèces, rien à peindre)
+La bouche est dessinée par le programme du corps (`BOUCHE` dans moteur.js), la mâchoire bouge vraiment. Liste : `MINES` (content, rieur, surpris, boudeur, endormi, gourmand, savoure, souffle).
+Bouche ouverte = vraie ouverture (`MACHOIRE`, sommets du museau) ; bouche ronde = deux lèvres qui s'avancent (`uO`, rayon `rond` dans la fiche). Mettre `bouche` y à la hauteur du bout du museau (milieu dos/ventre de la dernière ligne du profil), sinon elle s'ouvre mal. Barbillons au coin de la bouche. PAS de langue qui sort (refusé deux fois : pas naturel chez un poisson) ; le gourmand gobe, la bouche s'ouvre et se referme. Raie, yeux clos : cils dessinés sur la peau, tournés vers la bouche (`CILS`).
+Aussi branchées : curieux (va voir un décor, ou on l'appelle), timide (touché plusieurs fois de suite), emu (ton retour après 3 jours : yeux mouillés ; la larme sur la joue est rare, une fois sur quatre), baille (va se coucher).
+`f.mine("surpris", 1.2)` ou, dans un geste ou une scène, `a.mine = "surpris"`. Déjà branché : toucher (chaque caractère a les siennes), repas, visite, sieste. `sourire: 0-1` d'un caractère = son visage au repos.
+Contrôle : `python3 outils/poissons/expressions.py id1,id2 sortie.png`.
+
+## Gestes du toucher (demandé : « quelque chose d'unique à chaque poisson »)
+Chaque fiche a `gestes: [{ duree, fais(a, G, o) }, …]` : 2 gestes qui n'existent chez aucune autre espèce, tirés du VRAI animal ou de sa légende, bien visibles (l'animal se déplace, laisse quelque chose derrière lui). Un différent à chaque toucher, puis celui du caractère. `lueur` = couleur de l'onde de lumière.
+`o` : `boucle(a, q, rayon, o)` (lot-1.js), `o.trace`, `o.etoile`, `o.bulle`, `o.lueur(où, force)`, `o.point`, `o.rythme`, `o.fois`, `o.sens`, `o.haut`, `o.bas`. `a.prof` = se mettre de profil.
+Toujours : `f.bond()` répond dans l'instant, même en plein repas, visite ou geste ; tout l'animal est touchable (`f.zone`).
+**On doit comprendre l'histoire sans explication** : « il recule et revient » a été refusé (pas clair). Un objet ou un gag lisible, un début, une chute.
+Objets tenus par un geste : toujours par `o.objet` ou `o.bulle(…, vy 0)`, ils s'effacent seuls si on reclique (avant, ils restaient figés en l'air).
+**Jamais deux fois la même idée** (demandé : trois poissons faisaient une culbute). Un mouvement déjà pris ci-dessous est interdit aux autres, même avec d'autres couleurs. Avant d'écrire un geste : lire cette liste, choisir dans ce que fait le VRAI animal ou dans son nom, puis ajouter la ligne.
+| Espèce | Gestes pris |
+|---|---|
+| koiciel (vieille dame) | le petit somme (ronfle une bulle, sursaute) · le souvenir (petite koï de lumière, émue) · la bulle à souhait (éclate en étoiles) |
+| royal | la grande parade (voiles, tour sur lui-même) · le nid de bulles |
+| clown | le jongleur (3 balles, une sur la tête) · le nez rouge (couine, gonfle en ballon, le soulève, éclate) |
+| raieaur | la boucle d'aurore (SEULE à faire une culbute) · les vagues de lumière |
+
+Idées pour la suite, une par espèce (à compléter d'une deuxième, à montrer sur la pellicule) :
+- Lot 2 : betta, se voit dans la vitre et gonfle face à son reflet · bettagal, une constellation se dessine sur ses voiles · ange, se fige debout comme une feuille, on ne le voit presque plus · gourami, tâte la vitre avec ses longs filaments · rouge, fouille le sable, recrache un caillou, oublie ce qu'il faisait · discus, de tout petits viennent se coller à ses flancs.
+- Lot 3 : neon, s'éteint puis se rallume en morse · cardinal, le banc dessine un cœur · danio, course en zigzag, un tour de bassin · rasbora, tout le banc tourne d'un coup, comme un seul · galaxie, ses points s'allument un à un · hachette, saute hors de l'eau et plane.
+- Lot 4 : platy, petite danse à reculons · molly, broute la vitre et laisse un rond propre · cory, fait un clin d'œil et remue ses moustaches dans le sable · ancistrus, se colle à la vitre, on voit sa ventouse · archer, tire un jet d'eau sur une goutte · flowerhorn, déplace un caillou, pas content du ménage.
+- Lot 5 : chirurgien, fait le mort, couché sur le côté · papillon, nage à reculons, son faux œil devant · gramma, nage la tête en bas sous un plafond imaginaire · devil, change de bleu d'un coup, presque noir, puis revient · mandarin, montée en spirale au crépuscule · perroquet, croque du corail et laisse un petit nuage de sable.
+- Lot 6 : globe, se gonfle trop et flotte sans pouvoir se diriger · coffre, tourne sur place comme un petit hélicoptère · lune, prend un bain de soleil à plat en surface · napoleon, se laisse gratter la bosse · savon, mousse et glisse · ananas, lance une feuille de sa couronne.
+- Lot 7 : rascasse, éventail de peintre qui s'ouvre épine par épine · volant, décolle avec ses ailes · trompette, joue trois notes en bulles · scie, coupe une algue bien droit · urano, disparaît sous le sable, seuls les yeux dépassent · limace, se colle et glisse comme sur une patinoire.
+- Lot 8 : levres, défile en marchant et envoie un baiser · mainrouge, marche sur ses mains et fait coucou · lanterne, éteint tout, on ne voit que sa lampe · channa, monte respirer une gorgée d'air · kombucha, pétille et le bouchon saute · pompidou : lire sa fiche.
+- Lots 9 à 14 : raie, nage en rase-mottes, le sable s'écarte · requinb, avale une grande gorgée de lumière · regalec, se tient debout comme un ruban · hippo, s'accroche par la queue et se balance · dragonf, devient une algue · meduse, pluie de lueurs · pieuvre, change de couleur puis nuage d'encre · tortue, rentre la tête · loutre, casse un coquillage sur son ventre · manchot, glisse sur le ventre · homard, bernard, crabe : troc de coquille, salut des pinces, marche de côté.
+Contrôles : `gestes.py id1,id2` (pellicule) et `toucher.py id1,id2` (vrais clics, 0 perdu attendu).
+
+## Mouvement (ne pas défaire)
+- Bas de l'écran : jamais de `B.y0` seul pour un but près de la vitre, prendre `K.plancher(f, z)` (v2250). Joues : `joue(g, x, y, couleur, r)` sans opacité à soi (0,28, choisi le 31 déc.).
+- Le cap montré passe par un ressort amorti, vitesse limite `tour` du caractère (rad/s) ; place, roulis et tangage passent par `saut()` : tout saut devient une glissade. Ne jamais écrire `f.g.position` ou `f.g.rotation` ailleurs.
+- La queue et les voiles ont du volume (`VOLUME`, ou `volume: [creux, plis]` par nageoire) ; vues de dos, elles passent devant le corps ; ce qui est loin est plus sombre.
+- Contrôle : `python3 outils/poissons/mouvement.py id1,id2` (0 saut attendu). `f.net = 1` = posé ailleurs exprès.
 
 ## Étapes d'un lot (viser peu d'allers-retours)
 1. Lire les blocs des anciennes espèces du lot (couleurs, habitudes, taille) et connaître la vraie silhouette.
@@ -43,7 +81,7 @@ Canaux de `a` : face (vers nous), x y z, rl roulis, pt tangage, ry tour, paup [h
 
 ## Ordre
 - [x] Lot 1 : koiciel, raieaur, clown, royal
-- [ ] **Étape A, avant les lots : expressions.** Aujourd'hui le sourire est PEINT sur la peau (`sourire()` dans `dessus`). Le détacher en petite bouche dessinée par un programme comme l'œil (content, rieur, surpris « o », boudeur, endormi, gourmand), placée par un champ `bouche: [x, y, taille]` ; expressions nommées `f.mine("surpris", durée)` utilisées par toucher, repas, visite, sommeil. Joue qui rosit, larme ou éclat au besoin. Rester sobre : attachant, pas dessin animé.
+- [x] **Étape A : expressions** (v2240, voir « Expressions »). Demande d'origine : aujourd'hui le sourire est PEINT sur la peau (`sourire()` dans `dessus`). Le détacher en petite bouche dessinée par un programme comme l'œil (content, rieur, surpris « o », boudeur, endormi, gourmand), placée par un champ `bouche: [x, y, taille]` ; expressions nommées `f.mine("surpris", durée)` utilisées par toucher, repas, visite, sommeil. Joue qui rosit, larme ou éclat au besoin. Rester sobre : attachant, pas dessin animé.
 - [ ] Lot 2 (voiles) : betta, bettagal, ange, gourami, rouge, discus
 - [ ] Lot 3 (petits bancs, `net: 0.5`) : neon, cardinal, danio, rasbora, galaxie, hachette
 - [ ] Lot 4 (eau douce) : platy, molly, cory, ancistrus, archer, flowerhorn

@@ -30,7 +30,7 @@ with sync_playwright() as p:
     def photo(r, c, box): pg.screenshot(path="/tmp/_pl.png"); o.paste(Image.open("/tmp/_pl.png").convert("RGB").crop(box).resize((W, H), Image.LANCZOS), (W * c, H * r))
     for r, i in enumerate(ESP):
         for c, y in enumerate([-1.57, -0.79, 0, 3.14, 1.57]):
-            pg.evaluate("""([i,y])=>{for(const k in AQ3.anim){const me=k===i;AQ3.anim[k].couche=f=>{f.blink=3;f.vel.set(.02,0,0);f.pos.set(me?0:9,me?.6:9,me?1.4:0);f.yaw=y;f.pitch=f.bank=0;return 0}}}""", [i, y]); time.sleep(1.4)
+            pg.evaluate("""([i,y])=>{for(const k in AQ3.anim){const me=k===i;AQ3.anim[k].couche=f=>{f.blink=3;f.vel.set(.02,0,0);f.pos.set(me?0:9,me?.6:9,me?1.4:0);f.yaw=y;f.pitch=f.bank=0;return 0};if(me)AQ3.anim[k].net=1}}""", [i, y]); time.sleep(1.4)
             photo(r, c, (87, 300, 737, 863))
     pg.evaluate("for(const k in AQ3.anim){AQ3.anim[k].couche=null;AQ3.anim[k].pos.set(0,0,0)}")
     for r, i in enumerate(ESP):
@@ -45,7 +45,7 @@ with sync_playwright() as p:
     pg.evaluate("ids=>AQ3.nourrir(ids,[])", ESP)
     for k in range(60): pg.wait_for_timeout(200); pg.evaluate(PAS, 8)
     print("repas, reste (0 attendu)", pg.evaluate("Object.fromEntries(Object.entries(AQ3.anim).map(([i,f])=>[i,f.mange?f.faim:0]))"))
-    print("3 min de vie", pg.evaluate("""()=>{const t=performance.now();for(let k=0;k<5400;k++)for(const i in AQ3.anim){const f=AQ3.anim[i];f.update(.033);const q=f.g.position,z=q.x+q.y+q.z+f.g.rotation.y;if(!isFinite(z))return 'NaN '+i;if(Math.abs(q.x)>9||Math.abs(q.y)>9)return 'hors du bassin '+i}return 'ok, '+((performance.now()-t)/5400/Object.keys(AQ3.anim).length).toFixed(3)+' ms par poisson et par image'}"""))
+    print("3 min de vie", pg.evaluate("""()=>{const t=performance.now();for(let k=0;k<5400;k++)for(const i in AQ3.anim){const f=AQ3.anim[i];f.update(.033);f.g.updateMatrixWorld();const q=f.g.position,z=q.x+q.y+q.z+f.g.rotation.y;if(!isFinite(z))return 'NaN '+i;if(Math.abs(q.x)>9||Math.abs(q.y)>9)return 'hors du bassin '+i}return 'ok, '+((performance.now()-t)/5400/Object.keys(AQ3.anim).length).toFixed(3)+' ms par poisson et par image'}"""))
     for r, i in enumerate(ESP):
         pg.evaluate("i=>{const c=document.createElement('canvas');c.id='_pl';c.style.cssText='position:fixed;left:0;top:200px;width:412px;height:357px;z-index:99999;background:#bfe6ea';document.body.append(c);AQ3.apercu(c,i)}", i); time.sleep(2.2)
         photo(r, 6, (0, 400, 824, 1114)); pg.evaluate("AQ3.toucherApercu()"); time.sleep(3.2); photo(r, 7, (0, 400, 824, 1114))

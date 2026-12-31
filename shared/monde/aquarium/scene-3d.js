@@ -1200,11 +1200,27 @@ const AQ3 = (() => {
       return zbY;
     };
     const rx = (f, k = 1) => [-B.x * k, B.x * k];
+    /* bas de l'écran (v2250, demandé : « les poissons sont toujours cachés en bas ») : B.y0 est le sol peint, loin derrière ; plus près de la
+       vitre, la même hauteur est SOUS l'écran. bord(z) = hauteur, à cette profondeur, du bas visible (au-dessus des boutons), bassin vu
+       du bas ; plancher(f, z) = le plus bas où l'animal reste entier (demi = ce qui dépasse sous son centre, nageoires comprises). */
+    const pente = () => { const R = fenR(), m = T.MathUtils.clamp((R.bottom - zoneBas()) / (R.height || 1), 0.02, 0.3), b = B.vue; return b ? (b.fy + (2 * m - 1) * b.t * b.hy) / -(b.fz + (2 * m - 1) * b.t * b.hz) : 0; };
+    let pte = 0, pteT = -1e9;
+    const bord = (z) => { const n = performance.now(); if (n - pteT > 1500) (pteT = n), (pte = pente()); return B.vue ? B.vue.y + pte * (B.vue.z - z) : -99; };
+    const demi = (f) => f.demi || (f.demi = f.g && f.sc ? (f.g.updateMatrixWorld(!0), T.MathUtils.clamp(f.g.position.y - new T.Box3().setFromObject(f.g).min.y, 0.15, 1.1)) : 0.4);
+    const plancher = (f, z = f.pos.z) => Math.min(Math.max(B.y0 - 0.2, bord(z) + demi(f)), Math.max(B.y0, B.y1 - 0.3));
+    /* but trop bas : il vise plus haut ; s'il doit toucher le sable (sieste, geste au sol), il y va plus loin, là où on le voit */
+    const visible = (f) => {
+      const g = f.tgt, h = plancher(f, g.z);
+      if (g.y >= h || f.mange || f.lave) return;
+      if ((f.rest || f.mode === "sig") && pte < 0) g.z = Math.max(-5.5, Math.min(g.z, B.vue.z - (g.y - demi(f) - B.vue.y) / pte));
+      else g.y = h;
+    };
     function pickT(f) {
-      const lim = Math.random() < 0.1 ? 0 : zoneBas();
+      const lim = zoneBas();
       let y0 = B.y0;
       for (let i = 0; i < 8; i++) {
-        f.tgt.set(rnd(...rx(f)), rnd(y0, B.y1), rnd(-2.6, 1));
+        const z = rnd(-2.6, 1);
+        f.tgt.set(rnd(...rx(f)), rnd(Math.max(y0, Math.min(plancher(f, z), B.y1)), B.y1), z);
         if (!lim || !C) return;
         const r = fenR();
         zbP.copy(f.tgt).project(C);
@@ -1225,6 +1241,7 @@ const AQ3 = (() => {
       return f.yr;
     }
     function steer(f, dt, turn) {
+      visible(f);
       const d = f.tgt.clone().sub(f.pos), dist = d.length();
       if (dist < 0.35 && f.boost <= 0 && !f.mange && f.mode !== "sig") pickT(f);
       /* repas : sprint, puis élan final sur le flocon */
@@ -1233,7 +1250,8 @@ const AQ3 = (() => {
       if (f.depl && (dist < 1.2 || f.mange)) f.depl = 0;
       if (dist > 0.01) f.vel.lerp(d.normalize().multiplyScalar(sp), 1 - Math.exp(-dt * (f.mange ? (fon ? 5 : 2.2) : 1.1)));
       f.pos.addScaledVector(f.vel, dt);
-      f.pos.y = T.MathUtils.clamp(f.pos.y, f.lave ? B.sy + 0.25 : B.y0 - 0.2, B.y1 + 0.4);
+      /* sorti des limites (fin de visite, sieste, geste) : il y revient en nageant, sans sauter */
+      f.pos.y += T.MathUtils.clamp(T.MathUtils.clamp(f.pos.y, f.lave ? B.sy + 0.25 : f.mange ? Math.max(B.y0 - 0.2, Math.min(plancher(f), f.tgt.y)) : plancher(f), B.y1 + 0.4) - f.pos.y, -0.7 * dt, 0.7 * dt);
       if (Math.hypot(f.vel.x, f.vel.z) > 0.05) f.ty = Math.atan2(-f.vel.z, f.vel.x);
       return face(f, dt, f.ty === undefined ? f.yaw : f.ty, turn);
     }
@@ -1303,6 +1321,7 @@ const AQ3 = (() => {
       bd = best.p.distanceTo(mo);
       /* on vise pour que la bouche (ou les tentacules) arrive sur le flocon */
       f.tgt.copy(best.p).sub(pr);
+      (f.tgt.x = T.MathUtils.clamp(f.tgt.x, -B.x - 1, B.x + 1)), (f.tgt.z = T.MathUtils.clamp(f.tgt.z, -5.5, 3.6)); /* jamais hors du bassin en poursuivant un flocon */
       f.boost = Math.max(f.boost, 0.3);
       if (f.mode) (f.mode = null), (f.rest = !1);
       if (bd < (f.mord || 0.17)) {
@@ -1419,7 +1438,7 @@ const AQ3 = (() => {
       if (vD.length() > mx) vD.setLength(mx);
       f.vel.lerp(vD, 1 - Math.exp(-dt * 2.2));
       f.pos.addScaledVector(f.vel, dt);
-      f.pos.y = T.MathUtils.clamp(f.pos.y, B.y0 - 0.45, B.y1 + 0.4);
+      f.pos.y += T.MathUtils.clamp(T.MathUtils.clamp(f.pos.y, plancher(f), B.y1 + 0.4) - f.pos.y, -1.2 * dt, 1.2 * dt);
       if (Math.hypot(f.vel.x, f.vel.z) > 0.05) f.ty = Math.atan2(-f.vel.z, f.vel.x);
       return face(f, dt, f.ty === undefined ? f.yaw : f.ty, turn);
     }
@@ -1598,15 +1617,52 @@ const AQ3 = (() => {
       c.convertSRGBToLinear();
       return new T.Sprite(new T.SpriteMaterial({ map: glowT, color: c, transparent: !0, depthWrite: !1, blending: add ? T.AdditiveBlending : T.NormalBlending, opacity: 0 }));
     }
+    /* gestes des poissons au lavis : traînée de lumière ou d'étoiles, bulles qui montent (dans la fiche d'adoption et la galerie aussi) */
+    function trace(p, col, sz = 0.2, L = 1.5, o = {}) {
+      if (fxs.length > 150) return;
+      const sp = o.etoile ? new T.Sprite(new T.SpriteMaterial({ map: EMO.star, transparent: !0, depthWrite: !1, fog: !1, opacity: 0 })) : lueur(col, !1); /* couleur posée, pas ajoutée : sinon tout devient blanc devant les fonds clairs */
+      if (o.etoile && col) sp.material.color.set(col).convertSRGBToLinear();
+      sp.position.copy(p);
+      sp.scale.setScalar(0.01);
+      (PV ? PV.S : SF).add(sp);
+      fxs.push({ sp, t: 0, L, d: new V3(rnd(-0.05, 0.05), o.vy === undefined ? rnd(-0.1, 0.04) : o.vy, rnd(-0.04, 0.04)), s: sz, o: o.o || 1 });
+    }
+    /* bulle au bord bleuté : elle se voit devant les fonds clairs comme devant les foncés */
+    let bulT = null;
+    const bulleT = () => bulT || (bulT = tex(128, 128, (g) => {
+      const r = g.createRadialGradient(64, 64, 20, 64, 64, 60);
+      r.addColorStop(0, "rgba(235,250,255,.16)"); r.addColorStop(0.72, "rgba(205,238,255,.34)"); r.addColorStop(0.9, "rgba(120,190,232,.85)"); r.addColorStop(0.96, "rgba(240,252,255,.95)"); r.addColorStop(1, "rgba(200,235,255,0)");
+      g.fillStyle = r; g.beginPath(); g.arc(64, 64, 62, 0, TAU); g.fill();
+      g.fillStyle = "rgba(255,255,255,.95)"; g.beginPath(); g.ellipse(44, 40, 13, 8, -0.6, 0, TAU); g.fill();
+      g.fillStyle = "rgba(255,196,236,.5)"; g.beginPath(); g.ellipse(84, 88, 14, 6, -0.6, 0, TAU); g.fill();
+    }));
+    function bulle(p, sz = 0.1, L = 1.8, vy = 0.35) {
+      if (fxs.length > 150) return;
+      const sp = new T.Sprite(new T.SpriteMaterial({ map: bulleT(), transparent: !0, depthWrite: !1, fog: !1, opacity: 0 }));
+      sp.position.copy(p);
+      sp.scale.setScalar(0.01);
+      (PV ? PV.S : SF).add(sp);
+      fxs.push({ sp, t: 0, L, d: new V3(vy < 0.05 ? 0 : rnd(-0.04, 0.04), vy, 0), s: sz, o: 1, h: 1 });
+      return fxs[fxs.length - 1];
+    }
+    /* petit objet d'un geste (balle, souvenir…) : la fiche le déplace elle-même (q.sp.position, q.s) ; il disparaît tout seul après L secondes */
+    function objet(map, p, sz, L) {
+      const sp = new T.Sprite(new T.SpriteMaterial({ map, transparent: !0, depthWrite: !1, fog: !1, opacity: 0 })), q = { sp, t: 0, L, d: new V3(), s: sz, o: 1, h: 1 };
+      sp.position.copy(p);
+      sp.scale.setScalar(0.01);
+      (PV ? PV.S : SF).add(sp);
+      fxs.push(q);
+      return q;
+    }
     function fxUpd(dt) {
       for (let i = fxs.length - 1; i >= 0; i--) {
         const q = fxs[i];
         q.t += dt;
         const k = q.t / q.L;
         q.sp.position.addScaledVector(q.d, dt * (1 - k));
-        q.sp.scale.setScalar(q.s * (0.3 + k));
-        q.sp.material.opacity = q.o * (1 - k);
-        if (k >= 1) SF.remove(q.sp), q.sp.material.dispose(), fxs.splice(i, 1);
+        q.sp.scale.setScalar(q.h ? q.s * Math.min(1, 0.25 + q.t * 1.6) : q.s * (0.3 + k));
+        q.sp.material.opacity = q.fin ? q.o * Math.max(0, Math.min(1, (q.fin - q.t) / 0.3)) : q.h ? q.o * Math.min(1, (1 - k) * 6) : q.o * (1 - k); /* h : une bulle garde sa taille, puis éclate */
+        if (k >= 1) q.sp.parent && q.sp.parent.remove(q.sp), q.sp.material.dispose(), fxs.splice(i, 1);
       }
       return fxs.length + (vb ? 1 : 0);
     }
@@ -1750,10 +1806,10 @@ const AQ3 = (() => {
         return face(f, dt, f.ty === undefined ? f.yaw : f.ty, 2);
       }
       /* sur place, face à la vitre : la base revient doucement vers le point visé ; dz/dy = gestes */
-      v.b.lerp(v.p, 1 - Math.exp(-dt * 1.5));
+      vS.copy(v.p).sub(v.b).multiplyScalar(1 - Math.exp(-dt * 1.5)), v.b.add(vS.clampLength(0, 0.9 * dt)); /* encore loin : il finit d'arriver en nageant */
       f.vel.set(0, 0, 0);
       const yr = face(f, dt, -Math.PI / 2 + v.ang, 2.4);
-      f.pitch = 0;
+      f.pitch += ((v.ph === "lire" ? 0.06 * Math.sin(v.t * 2.2) : 0) - f.pitch) * Math.min(1, dt * 5);
       v.dz = v.dy = v.dx = 0;
       if (v.ph === "tour") {
         f.vTour && f.vTour(Math.min(1, v.t / 1.2), v);
@@ -1789,7 +1845,6 @@ const AQ3 = (() => {
         }
         if (v.t > 0.3) go("lire");
       } else if (v.ph === "lire") {
-        f.pitch = 0.06 * Math.sin(v.t * 2.2);
         if (v.k < v.sp.length) {
           v.wt -= dt;
           if (v.wt <= 0) {
@@ -1819,10 +1874,10 @@ const AQ3 = (() => {
       return yr;
     }
     return {
-      nageur, /* station de lavage (decors-2-lavage.js) */
+      bord, plancher, nageur, /* station de lavage (decors-2-lavage.js) */
       T, V3, tex, GM, rnd, TAU, G: Gt, B, eye, EG, EM, CHEEK_G, CHEEK_M, SMILE_G, SMILE_M, addRim, emote, burst, burstUpd,
       act, steer, face, pickT, rollAng, blinkUpd, shadowUpd, place, hitOn, food, np, nG, NN,
-      bump, libre, sigPret, bouchePt, aMoi, poussiere, lueur, fxUpd, vieUpd, VIE, onde, propre, marque, visite, visUpd, depart, finVis, bec, SF, calme,
+      trace, bulle, objet, bump, libre, sigPret, bouchePt, aMoi, poussiere, lueur, fxUpd, vieUpd, VIE, onde, propre, marque, visite, visUpd, depart, finVis, bec, SF, calme,
     };
   }
 
@@ -2033,6 +2088,7 @@ const AQ3 = (() => {
       sy = at(0, -1 + 2 * hf, -8.5).y - 0.02;
     BG.position.y = sy + 2.45;
     B.sy = sy;
+    { const F = C.getWorldDirection(new V3()), h = new V3().setFromMatrixColumn(C.matrixWorld, 1); B.vue = { y: C.position.y, z: C.position.z, fy: F.y, fz: F.z, hy: h.y, hz: h.z, t: Math.tan((C.fov * Math.PI) / 360) }; } /* caméra de base, pour bord(z) */
     /* bassin agrandi (AQVUE.taille) : la nage couvre tout le bassin, pas seulement l'écran */
     const tl = (window.AQVUE && AQVUE.taille()) || [1, 1];
     U = { w: 2 * at(1, 0, ZP).x, h: at(0, 1, ZP).y - at(0, -1, ZP).y };
@@ -2128,6 +2184,7 @@ const AQ3 = (() => {
     t.querySelectorAll(".fx.x3").forEach((x) => x.remove());
     crs.forEach((f) => K.finVis(f));
     t.addEventListener("pointerdown", down, !0);
+    t.addEventListener("pointermove", survol, { passive: !0 });
     const e = aqRead();
     (e.w || "nuit") !== wId && theme(e.w || "nuit");
     sync(e);
@@ -2171,9 +2228,11 @@ const AQ3 = (() => {
     f.gesteT = Math.max(0.8, f.busy || 0, f.direct ? 0 : f.pause || 0);
   };
   A.toucher = (f) => {
-    if (f.mange || f.couche) return void ((f.tapQ = 8), (f.joy = 1), K.emote(f, "heart"));
+    f.bond && f.bond(); /* moteur au lavis : quelque chose se passe TOUJOURS, tout de suite, même en plein repas ou en plein geste */
+    if (f.mange || f.couche || f.vis) return void ((f.tapQ = 8), (f.joy = 1), f.vis || K.emote(f, "heart"));
     const reste = Math.max(f.busy || 0, f.pause || 0);
-    if (f.gesteT > 0) (f.tapQ = Math.max(f.gesteT, reste) + 3), (f.wig = Math.max(f.wig || 0, 0.5));
+    if (f.gesteT > 0 && f.change && f.change()) geste(f); /* encore un clic : on passe au geste suivant, sans attendre la fin */
+    else if (f.gesteT > 0) (f.tapQ = Math.max(f.gesteT, reste) + 3), (f.wig = Math.max(f.wig || 0, 0.5)), f.encore && f.encore();
     else if (reste > 0 && !f.direct) (f.tapQ = reste + 3), (f.wig = 1), (f.joy = 1);
     else geste(f);
   };
@@ -2189,6 +2248,8 @@ const AQ3 = (() => {
   let drag = 0, lastCall = null;
   const fenR = () => (cvF && cvF.isConnected ? cvF : tank).getBoundingClientRect();
   function ray(e) {
+    rc.r = rc.r || new T.Raycaster();
+    rc.n = rc.n || new T.Vector2();
     const r = fenR();
     rc.n.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     rc.r.setFromCamera(rc.n, C);
@@ -2206,6 +2267,7 @@ const AQ3 = (() => {
     if (best !== lastCall) (lastCall = best), K.emote(best, "bang"), (best.mode = null), (best.rest = !1);
     best.tgt.set(T.MathUtils.clamp(hit.x, -B.x, B.x), T.MathUtils.clamp(hit.y, B.y0, B.y1), 0);
     best.boost = 1.5;
+    best.appel = 2;
   }
   const mv = (e) => drag && tank && (ray(e), call());
   const up = () => {
@@ -2215,11 +2277,9 @@ const AQ3 = (() => {
     removeEventListener("pointerup", up);
     removeEventListener("pointercancel", up);
   };
-  function down(e) {
-    if (!tank || !crs.length || sale || (typeof aqEd !== "undefined" && aqEd) || tank.closest(".gdn")) return;
-    if (e.target.closest("button,a,input,.aqstw,.a3q,.cj,.cjplg")) return; /* au jardin, on ne touche pas aux poissons de l'autre côté */
-    rc.r = rc.r || new T.Raycaster();
-    rc.n = rc.n || new T.Vector2();
+  /* l'animal sous le pointeur (le corps d'abord, puis tout ce qui est assez près) */
+  function trouver(e) {
+    const mini = tank.classList.contains("aqov") ? 24 : 44; /* vue d'ensemble : tout est petit, il faut garder de l'eau à toucher */
     ray(e);
     let hs = rc.r.intersectObjects(hits, !1);
     if (!hs.length) {
@@ -2227,22 +2287,53 @@ const AQ3 = (() => {
       const r = fenR(), v = new V3(), w = new V3();
       let bf = null, bd = 1e9;
       crs.forEach((f) => {
+        if (f.zone) {
+          /* poissons au lavis : tout l'animal compte, du nez au bout de la queue et des voiles, là où on le VOIT */
+          const Z = f.zone(), P = (q) => (v.copy(q).project(C), [(v.x * 0.5 + 0.5) * r.width + r.left, (-v.y * 0.5 + 0.5) * r.height + r.top]), a = P(Z[0]), b = P(Z[1]), h = P(Z[2]), l = P(Z[3]);
+          const R = Math.max(mini, 0.6 * Math.hypot(h[0] - l[0], h[1] - l[1])), ux = b[0] - a[0], uy = b[1] - a[1], q = Math.max(0, Math.min(1, ((e.clientX - a[0]) * ux + (e.clientY - a[1]) * uy) / (ux * ux + uy * uy || 1)));
+          const d = Math.hypot(e.clientX - a[0] - ux * q, e.clientY - a[1] - uy * q);
+          return void (d < R && d < bd && ((bd = d), (bf = f)));
+        }
         v.copy(f.pos).project(C);
         w.copy(f.pos).add(new V3(0.45 * (f.sc || 1), 0, 0)).project(C);
         const x = (v.x * 0.5 + 0.5) * r.width + r.left, y = (-v.y * 0.5 + 0.5) * r.height + r.top;
-        const R = Math.max(34, Math.abs(w.x - v.x) * 0.5 * r.width * 1.1), d = Math.hypot(e.clientX - x, e.clientY - y);
+        const R = Math.max(mini, Math.abs(w.x - v.x) * 0.5 * r.width * 1.1), d = Math.hypot(e.clientX - x, e.clientY - y);
         if (v.z < 1 && d < R && d < bd) (bd = d), (bf = f);
       });
       if (bf) hs = [{ object: { userData: { c: bf } } }];
     }
-    if (hs.length) {
+    return hs.length ? hs[0].object.userData.c : null;
+  }
+  /* souris : la main apparaît au-dessus d'un animal, et il regarde le curseur ; on sait ainsi qu'il répond (demandé, 31 déc. 2026) */
+  /* vue.js : y a-t-il un animal ici ? */
+  A.sous = (e) => {
+    if (!tank || !C || !crs.length || sale || tank.closest(".gdn") || e.target.closest("button,a,input,.aqstw,.a3q,.cj,.cjplg")) return null;
+    ray(e);
+    return trouver(e);
+  };
+  let svT = 0;
+  function survol(e) {
+    if (e.pointerType !== "mouse" || drag || !tank || !crs.length || sale || (typeof aqEd !== "undefined" && aqEd) || tank.closest(".gdn")) return;
+    const n = performance.now();
+    if (n - svT < 70) return;
+    svT = n;
+    let f = null;
+    if (!e.target.closest("button,a,input,.aqstw,.a3q,.cj,.cjplg")) ray(e), (f = trouver(e));
+    tank.style.cursor = f ? "pointer" : "";
+    if (f && !f.vis && f.regarde) f.regarde(rc.r.ray);
+  }
+  function down(e) {
+    if (!tank || !crs.length || sale || (typeof aqEd !== "undefined" && aqEd) || tank.closest(".gdn")) return;
+    if (e.target.closest("button,a,input,.aqstw,.a3q,.cj,.cjplg")) return; /* au jardin, on ne touche pas aux poissons de l'autre côté */
+    ray(e);
+    const f = trouver(e);
+    if (f) {
       e.stopPropagation();
       e.preventDefault();
       const sw = (ev) => (ev.stopPropagation(), ev.preventDefault());
       addEventListener("click", sw, { capture: !0, once: !0 });
       setTimeout(() => removeEventListener("click", sw, !0), 700);
-      const f = hs[0].object.userData.c;
-      if (f.vis) return void (f.vis.ph === "lire" && K.depart(f));
+      if (f.vis) return void (f.vis.ph === "lire" ? K.depart(f) : f.bond && f.bond());
       A.toucher(f);
       try {
         sfx(560 + (hs_(f.cid) % 9) * 70, 0.18);
@@ -2362,7 +2453,7 @@ const AQ3 = (() => {
         n.wait -= dt;
         continue;
       }
-      const bas = n.p.z < -3.6 ? B.sy + 0.12 : Math.max(B.sy + 0.12, B.y0 - 0.1), garde = n.own && n.own.mange && A.anim[n.own.cid];
+      const bas = n.p.z < -3.6 ? B.sy + 0.12 : Math.max(B.sy + 0.12, B.y0 - 0.1, K.bord(n.p.z) + 0.35), garde = n.own && n.own.mange && A.anim[n.own.cid];
       if (n.eat || (n.sol += n.p.y <= bas && !garde ? dt : 0) > 7) {
         F.splice(i, 1);
         continue;
@@ -2473,7 +2564,7 @@ const AQ3 = (() => {
     const bx = new T.Box3().setFromObject(f.g);
     amis.forEach((o) => (o.g.updateMatrixWorld(!0), bx.expandByObject(o.g)));
     const c = bx.getCenter(new V3()), sz = bx.getSize(new V3());
-    PV = { cv, R, S, Cp, f, c, sz, t: 0, last: 0, raf: 0, n: 0, w: 0, h: 0 };
+    PV = { gp: new V3(), cv, R, S, Cp, f, c, sz, t: 0, last: 0, raf: 0, n: 0, w: 0, h: 0 };
     const taille = () => {
       const w = cv.clientWidth || 300, h = cv.clientHeight || 200;
       if (w === PV.w && h === PV.h) return;
@@ -2492,7 +2583,7 @@ const AQ3 = (() => {
       Cp.updateProjectionMatrix();
     };
     const image = (dt) => {
-      const P = PV, f = P.f, lent = calme();
+      const P = PV, f = P.f, lent = calme() && !(P.joie > 0);
       P.t += dt;
       /* geste du toucher : pendant ~3 s l'animal fait SON geste (moteur laissé libre), sinon il nage sur place */
       const libreT = P.joie > 0;
@@ -2519,14 +2610,16 @@ const AQ3 = (() => {
         const w = Math.min(1, (P.j0 - P.joie) / 0.35, P.joie / 0.35), L = 0.22 * Math.max(sz.x, sz.y);
         const cl = (v) => Math.max(-L, Math.min(L, v * 0.45));
         const r = f.g.rotation;
-        f.g.position.set(bx + cl(f.pos.x) * w, by + cl(f.pos.y) * w, bz + cl(f.pos.z) * 0.5 * w);
+        const gp = f.direct ? P.gp.copy(f.g.position) : f.pos;
+        f.g.position.set(bx + cl(gp.x) * w, by + cl(gp.y) * w, bz + cl(gp.z) * 0.5 * w);
         f.g.rotation.set(rx + (r.x - rx) * w, ry + (r.y - P.y0) * w, rz + (r.z - rz) * w);
-        if (!P.joie) f.pos.set(0, 0, 0);
+        if (!P.joie) f.pos.set(0, 0, 0), P.q && ((P.q = 0), P.toucher());
       } else {
         f.g.position.set(bx, by, bz);
         f.g.rotation.set(rx, ry, rz);
       }
       suivreA(lent ? 0 : dt, t);
+      if (P.fx || libreT) P.fx = K.fxUpd(dt);
       R.render(S, Cp);
     };
     const boucle = (now) => {
@@ -2539,13 +2632,18 @@ const AQ3 = (() => {
       taille();
       image(dt);
       /* mode calme : une seule image, puis plus rien */
-      if (calme() && ++PV.n > 1) cancelAnimationFrame(PV.raf), (PV.raf = 0);
+      if (calme() && !(PV.joie > 0) && !PV.fx && ++PV.n > 1) cancelAnimationFrame(PV.raf), (PV.raf = 0);
     };
     PV.raf = requestAnimationFrame(boucle);
     PV.caler = () => (taille(), image(0));
     PV.toucher = () => {
-      if (!PV || calme() || PV.joie > 0.5) return !1;
-      PV.joie = PV.j0 = PV.f.duree || 3; /* le temps de son geste */
+      if (!PV) return !1;
+      /* animations réduites : rien ne bouge tout seul, mais un clic voulu joue le geste */
+      if (calme() && !PV.raf) (PV.n = 0), (PV.last = 0), (PV.raf = requestAnimationFrame(boucle));
+      if (PV.joie > 0.5 && !(PV.f.direct && !(PV.f.busy > 0)) && !(PV.f.change && PV.f.change())) return PV.f.bond && (PV.f.bond(), (PV.q = 1)), !1; /* le geste suivant part dès que celui-ci finit */
+      const suite = PV.joie > 0; /* un geste après l'autre : pas de retour à la pose de départ entre les deux */
+      PV.joie = PV.f.duree || 3; /* le temps de son geste */
+      PV.j0 = PV.joie + (suite ? 1 : 0);
       /* le moteur repart de sa position et de son cap actuels */
       PV.f.pause = 0;
       PV.f.pos.set(0, 0, 0);
@@ -2560,7 +2658,10 @@ const AQ3 = (() => {
     };
     return !0;
   };
+  A.ecran = (p) => { const r = fenR(), v = p.clone().project(C); return [(v.x * 0.5 + 0.5) * r.width + r.left, (-v.y * 0.5 + 0.5) * r.height + r.top]; }; /* outils/poissons */
   A.apercuVue = (v) => PV && (PV.vue = v);
+  A.apercuPoisson = () => PV && PV.f;
+  A.apercuPoint = (p) => { const v = PV.f.g.localToWorld(new V3(...p)).project(PV.Cp); return [(v.x + 1) / 2, (1 - v.y) / 2]; }; /* outils/poissons */
   /* photos pour la galerie : un animal seul, rendu une fois sur fond transparent, copié dans la toile c */
   let PH = null;
   A.photo = (c, id) => {
