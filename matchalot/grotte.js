@@ -227,7 +227,7 @@ MCL.mondes.grotte = function (self) {
     { nom: 'Les vers à deux', geste: 'ver', lieu: 15, rappel: 'Ils vivent <b>par deux</b> : un seul alignement peut servir aux deux voisins !', musique: 'manchot', sortes: 'sctp', vers: 2, buts: [{ t: 'ver' }],
       v: ['..___..', '._____.', '_QQ_TT_', '_______', '._RR__.', '_______', '_PP_QQ_', '._____.', '..___..'],
       h: ['..__...__..', '.____.____.', '_QQ_____TT_', '___________', '_PP_____QQ_', '.____.____.', '..__...__..'],
-      difficile: { mot: 'Cette fois, ils <b>changent d’envie</b> à chaque bouchée. Leur bulle te dit la suivante !', change: 1, devine: 1, vers: 3,
+      difficile: { mot: 'Cette fois, ils <b>changent d’envie</b> à chaque bouchée !', change: 1, vers: 3,
         v: ['..___..', '._____.', '_QQ_TT_', '_______', '._____.', '_______', '_PP_QQ_', '._____.', '..___..'] } },
     { nom: 'Les fleurs de cristal', geste: 'corail', a: 52, lieu: 8, rappel: 'Aligne des pièces <b>à côté</b> des boutons : ils fleurissent en deux fois !', musique: 'manchot', sortes: 'sctpa', dessins: Object.fromEntries([0, 1, 2].flatMap(a => [0, 1, 2].map(b => ['cor' + a + b, 'fleur' + a + b]))), mots: ['fleur à ouvrir', 'fleurs à ouvrir'], buts: [{ t: 'corail' }],
       v: ['.__.__.', 'C_____C', '___C___', 'C_____C', '._____.', 'C_____C', '___C___', 'C_____C', '.__.__.'],

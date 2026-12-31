@@ -123625,7 +123625,7 @@ function netUI() {
   ));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2240 · gs1493";
+const APPV = "v2241 · gs1494";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -205475,6 +205475,7 @@ body.calm #snow {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-31", "f", "🐬", "Les dauphins et les autres pièces spéciales ne sautent plus quand tu fais un alignement. La nuit, les vers montrent seulement ce qu’ils veulent maintenant.", "Matchalot"],
     ["2026-12-31", "c", "🧩", "Dix-neuf jeux ont chacun leur décor peint : des bambous pour Sudoku, une forêt enneigée pour Mots cachés, des dunes pour 2048. Les plateaux prennent la couleur du lieu, de jour comme de nuit.", "Jeux"],
     ["2026-12-31", "c", "🎋", "Dans le salon de réflexion, chaque jeu a son lieu : une grille dans un jardin de bambous pour Sudoku, des fils bien droits pour Relie les points, une image à finir pour Nonogramme.", "Jeux"],
     ["2026-12-31", "f", "🧵", "Les petits messages ne font plus bouger le plateau pendant une partie.", "Jeux"],

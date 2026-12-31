@@ -165,7 +165,7 @@ MCL.mondes.recif = function (self) {
     { nom: 'Les vers plumeaux', geste: 'ver', a: 11, lieu: 0, lecon: ['Ce ver veut des <b>{piece}</b> : aligne-les à côté de lui, <b>deux fois</b> !', 'Chaque ver veut <b>la pièce dessinée</b> sur son tube !'], musique: 'nouvelle', sortes: 'sctp', vers: 2, buts: [{ t: 'ver' }],
       v: ['..___..', '._____.', '_______', '_Q_R_T_', '._____.', '_______', '_R___P_', '___T___'],
       h: ['...__.__...', '._________.', '___________', '_Q___T___R_', '.____.____.', '__P__T__Q__', '___________'],
-      difficile: { mot: 'Cette fois, les vers <b>changent d’envie</b> à chaque bouchée. Leur bulle te dit la suivante !', change: 1, devine: 1, vers: 4 } },
+      difficile: { mot: 'Cette fois, les vers <b>changent d’envie</b> à chaque bouchée !', change: 1, vers: 4 } },
     { nom: 'Les huîtres du récif', geste: 'huitre', a: 12, lieu: 1, fete: ['nage', 'clown'], rappel: 'Aligne des pièces <b>à côté</b> d’une huître, deux fois : elle s’ouvre !', musique: 'poulpe', suite: { v: 5, h: 0 }, buts: [{ t: 'huitre' }],
       v: ['._____.', '_______', '_O___O_', '_______', '___.___', '___.___', '_______', '_O___O_', '_______'],
       h: ['.._______..', '___________', '_O___O___O_', '___________', '__._____.__', '_O___O___O_', '.._______..'],

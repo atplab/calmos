@@ -37,7 +37,7 @@
     { nom: 'Les vers du mât', geste: 'ver', a: 34, lieu: 3, rappel: 'Ce ver veut des <b>{piece}</b> : aligne-les à côté de lui !', musique: 'capitaine', sortes: 'sctp', vers: 3, mat: { v: 3, h: 3 }, buts: [{ t: 'ver' }],
       v: ['..___..', '___T___', '_Q___R_', '_______', '.__P__.', '_______', '___Q___', '_______', '.__T__.'],
       h: ['.._______..', '___P___Q___', '___________', '_Q___T___R_', '___________', '___T___P___', '.._______..'],
-      difficile: { mot: 'Cette fois, les vers <b>changent d’envie</b> à chaque bouchée. Leur bulle te dit la suivante !', change: 1, devine: 1, vers: 4 } },
+      difficile: { mot: 'Cette fois, les vers <b>changent d’envie</b> à chaque bouchée !', change: 1, vers: 4 } },
     { nom: 'Le collier perdu', geste: 'but', a: 35, lieu: 4, fete: ['nage', 'filou', 'filou'], rappel: 'Aligne des <b>perles</b> pour refaire le collier !', musique: 'cale', nb: { v: 32, h: 32 }, buts: [{ t: 'piece', k: 'p', n: 32 }],
       v: ['.__.__.', '_______', '_______', '_______', '_______', '_______', '._____.', '..___..'],
       h: ['.____.____.', '___________', '___________', '___________', '._________.', '.._______..', '....___....'],
