@@ -884,7 +884,7 @@ const AQ3 = (() => {
     cA = caustTex(26, 256, 0.04);
     cB = caustTex(14, 256, 0.05);
     [cA, cB].forEach((t) => (t.wrapS = t.wrapT = T.RepeatWrapping));
-    const sandG = new T.PlaneGeometry(70, 36, 90, 44);
+    const sandG = new T.PlaneGeometry(70, 36, 60, 24);
     {
       const p = sandG.attributes.position;
       for (let i = 0; i < p.count; i++) {
@@ -1828,8 +1828,19 @@ const AQ3 = (() => {
 
   /* ---------- animaux : synchronisés avec l'aquarium (catalogue inchangé) ---------- */
   const BANC = { cardinal: 3, danio: 3, hachette: 3, galaxie: 2 }; /* nombre de compagnons du meneur */
-  function sync(e) {
+  /* qui nage ici : les poissons du joueur ; dans Calmos copie, plus ou moins ceux mis ou retirés pour essayer (galerie.js).
+     L'essai est noté à part (aq:essai) : les vrais poissons, leurs repas et leurs noms ne changent pas. */
+  A.voulus = (e) => {
     const on = new Set(aqOn(e).map((x) => x.id).filter((id) => A.especes[id]));
+    if (true === window.__artf) {
+      const X = st.get("aq:essai", {}) || {};
+      for (const id in X) A.especes[id] && (X[id] ? on.add(id) : on.delete(id));
+    }
+    return on;
+  };
+  A.refaire = () => tank && sync(aqRead());
+  function sync(e) {
+    const on = A.voulus(e);
     for (const id in A.anim)
       if (!on.has(id)) {
         const f = A.anim[id];
@@ -1844,7 +1855,8 @@ const AQ3 = (() => {
         });
         delete A.anim[id];
       }
-    on.forEach((id) => {
+    /* poissons au lavis (lavis/) : peints par petites étapes, une par image, pour ouvrir l'aquarium sans à-coup */
+    const creer = (id) => {
       if (A.anim[id]) return;
       try {
         const f = A.especes[id](K);
@@ -1865,15 +1877,35 @@ const AQ3 = (() => {
       } catch (x) {
         console.warn("AQ3", id, x);
       }
+    };
+    const pas = [];
+    on.forEach((id) => {
+      const E = A.especes[id];
+      if (A.anim[id] || !E.etapes || E.pret) return creer(id);
+      pas.push(() => E.pret || pas.unshift(...E.etapes(K)), () => (creer(id), A.anim[id] && (A.anim[id].popT = Gt.value), faims()));
     });
-    hung = {};
-    try {
-      const h = aqHg(e), g = aqGain(e, h).g;
-      h.forEach((x, i) => A.anim[x.id] && (hung[x.id] = g[i]));
-    } catch (x) {}
-    labs.innerHTML = Object.keys(hung)
-      .map((id) => `<span class="a3hg" data-id="${id}"><i>+${hung[id]} 🫧</i></span>`)
-      .join("");
+    const faims = () => {
+      hung = {};
+      try {
+        const h = aqHg(e), g = aqGain(e, h).g;
+        h.forEach((x, i) => A.anim[x.id] && (hung[x.id] = g[i]));
+      } catch (x) {}
+      labs.innerHTML = Object.keys(hung)
+        .map((id) => `<span class="a3hg" data-id="${id}"><i>+${hung[id]} 🫧</i></span>`)
+        .join("");
+    };
+    faims();
+    const tour = (A.tourS = (A.tourS || 0) + 1);
+    const suite = () => {
+      if (tour !== A.tourS || !pas.length) return;
+      try {
+        pas.shift()();
+      } catch (x) {
+        console.warn("AQ3 lavis", x);
+      }
+      requestAnimationFrame(suite);
+    };
+    pas.length && requestAnimationFrame(suite);
   }
   /* point du monde (profondeur z) sous un point de l'écran (px CSS) ; bornes de nage (décor Patinoire) */
   A.monde = (x, y, z = 0) => {
@@ -2130,6 +2162,29 @@ const AQ3 = (() => {
   );
 
   /* ---------- toucher : réaction, appel en glissant le doigt ---------- */
+  /* Toucher un animal = voir SON geste (v2239, demandé : trop souvent, seulement des cœurs).
+     Libre ou au repos : tout de suite. Déjà en plein geste : il le refait juste après. Pris par une habitude : dès qu'il a fini.
+     Le cœur seul reste pour le repas et la sieste, et le geste suit s'il se libère. f.direct (moteur au lavis) : toujours prêt. */
+  const geste = (f) => {
+    f.tapQ = 0;
+    f.tap();
+    f.gesteT = Math.max(0.8, f.busy || 0, f.direct ? 0 : f.pause || 0);
+  };
+  A.toucher = (f) => {
+    if (f.mange || f.couche) return void ((f.tapQ = 8), (f.joy = 1), K.emote(f, "heart"));
+    const reste = Math.max(f.busy || 0, f.pause || 0);
+    if (f.gesteT > 0) (f.tapQ = Math.max(f.gesteT, reste) + 3), (f.wig = Math.max(f.wig || 0, 0.5));
+    else if (reste > 0 && !f.direct) (f.tapQ = reste + 3), (f.wig = 1), (f.joy = 1);
+    else geste(f);
+  };
+  A.apresUpdate = (f, dt) => {
+    /* minuterie « occupé » : bien des espèces la posent sans jamais la redescendre. Elles restaient occupées pour toujours après
+       un toucher (cœurs seulement, plus d'habitudes, bassin gardé à pleine vitesse) : si elle n'a pas bougé, on la descend ici. */
+    if (f.busy > 0 && f.busy === f.busyV) f.busy = Math.max(0, f.busy - dt);
+    f.busyV = f.busy;
+    f.gesteT > 0 && (f.gesteT -= dt);
+    if (f.tapQ > 0 && (f.tapQ -= dt) > 0 && !f.vis && !f.mange && !f.couche && !(f.gesteT > 0) && (f.direct || !(f.pause > 0 || f.busy > 0))) geste(f);
+  };
   const rc = { r: null, n: null };
   let drag = 0, lastCall = null;
   const fenR = () => (cvF && cvF.isConnected ? cvF : tank).getBoundingClientRect();
@@ -2188,9 +2243,7 @@ const AQ3 = (() => {
       setTimeout(() => removeEventListener("click", sw, !0), 700);
       const f = hs[0].object.userData.c;
       if (f.vis) return void (f.vis.ph === "lire" && K.depart(f));
-      /* occupé (geste, repas…) : il réagit tout de suite et fera son geste dès qu'il est libre */
-      if (f.pause > 0 || f.busy > 0) (f.tapQ = 3), (f.wig = 1), (f.joy = 1), K.emote(f, "heart");
-      else f.tap();
+      A.toucher(f);
       try {
         sfx(560 + (hs_(f.cid) % 9) * 70, 0.18);
         vib(10);
@@ -2455,12 +2508,15 @@ const AQ3 = (() => {
       /* nage sur place : léger balancement de profil, petite houle, un peu de trois quarts */
       const k = lent ? 0 : 1, t = P.t;
       /* toucher : joie visible quelle que soit l'espèce (petit bond + tour sur lui-même), en plus de son geste */
-      const rx = 0.05 * Math.sin(t * 0.8) * k, ry = -0.32 + 0.22 * Math.sin(t * 0.45) * k, rz = 0.04 * Math.sin(t * 0.9 + 1) * k;
+      /* galerie (galerie.js) : P.vue = { y, x, z } tourné, penché et grossi au doigt */
+      const V = P.vue, kv = V && V.pris ? 0 : k;
+      if (V && Math.abs(V.z - (P.vz || 1)) > 0.001) (P.vz = V.z), (Cp.zoom = V.z), Cp.updateProjectionMatrix();
+      const rx = 0.05 * Math.sin(t * 0.8) * kv + (V ? V.x : 0), ry = -0.32 + 0.22 * Math.sin(t * 0.45) * kv + (V ? V.y : 0), rz = 0.04 * Math.sin(t * 0.9 + 1) * k;
       const bx = -c.x, by = -c.y + 0.04 * sz.y * Math.sin(t * 1.1) * k, bz = -c.z;
       if (libreT) {
         P.joie = Math.max(0, P.joie - dt);
         /* fondu d'entrée et de sortie (0,35 s) ; ses déplacements restent dans le cadre */
-        const w = Math.min(1, (3 - P.joie) / 0.35, P.joie / 0.35), L = 0.22 * Math.max(sz.x, sz.y);
+        const w = Math.min(1, (P.j0 - P.joie) / 0.35, P.joie / 0.35), L = 0.22 * Math.max(sz.x, sz.y);
         const cl = (v) => Math.max(-L, Math.min(L, v * 0.45));
         const r = f.g.rotation;
         f.g.position.set(bx + cl(f.pos.x) * w, by + cl(f.pos.y) * w, bz + cl(f.pos.z) * 0.5 * w);
@@ -2489,7 +2545,7 @@ const AQ3 = (() => {
     PV.caler = () => (taille(), image(0));
     PV.toucher = () => {
       if (!PV || calme() || PV.joie > 0.5) return !1;
-      PV.joie = 3;
+      PV.joie = PV.j0 = PV.f.duree || 3; /* le temps de son geste */
       /* le moteur repart de sa position et de son cap actuels */
       PV.f.pause = 0;
       PV.f.pos.set(0, 0, 0);
@@ -2503,6 +2559,70 @@ const AQ3 = (() => {
       return !0;
     };
     return !0;
+  };
+  A.apercuVue = (v) => PV && (PV.vue = v);
+  /* photos pour la galerie : un animal seul, rendu une fois sur fond transparent, copié dans la toile c */
+  let PH = null;
+  A.photo = (c, id) => {
+    if (!A.ok || !A.especes[id]) return !1;
+    const avant = new Set(SF.children);
+    try {
+      const f = A.especes[id](K);
+      SF.children.filter((o) => !avant.has(o)).forEach((o) => SF.remove(o));
+      const i = crs.indexOf(f);
+      i >= 0 && crs.splice(i, 1);
+      for (let j = hits.length - 1; j >= 0; j--) if (hits[j].userData.c === f) hits.splice(j, 1);
+      if (A.imgs > 0) return 2; /* son dessin arrive : la galerie redemande un peu plus tard */
+      if (!PH) {
+        const R = new T.WebGLRenderer({ canvas: document.createElement("canvas"), antialias: !0, alpha: !0, preserveDrawingBuffer: !0, powerPreference: "low-power" });
+        R.outputEncoding = T.sRGBEncoding;
+        R.setClearColor(0, 0);
+        const S = new T.Scene(), d = new T.DirectionalLight(0xfff4e2, 1.1), r = new T.DirectionalLight(0x9fdcff, 0.5);
+        d.position.set(2, 7, 5);
+        r.position.set(-4, 3, -5);
+        S.add(new T.HemisphereLight(0xd6f2ff, 0x4a6a58, 0.9), d, r);
+        PH = { R, S, C: new T.PerspectiveCamera(30, 1, 0.1, 80), n: 0 };
+      }
+      f.yaw = f.bank = f.pitch = 0;
+      f.pause = 9;
+      f.blink = 9;
+      for (let k = 0; k < 90; k++) f.vel.set(0, 0, 0), f.pos.set(0, 0, 0), (f.yaw = 0), f.update(0.033);
+      f.g.position.set(0, 0, 0);
+      f.g.rotation.set(0, 0, 0);
+      f.g.updateMatrixWorld(!0);
+      const { R, S, C } = PH, b = new T.Box3().setFromObject(f.g), m = b.getCenter(new V3()), z = b.getSize(new V3());
+      R.setSize(c.width, c.height, !1);
+      C.aspect = c.width / c.height;
+      const h = 2 * Math.tan((C.fov * Math.PI) / 360), D = Math.max(z.y / 0.8 / h, Math.max(z.x, z.z * 0.8) / 0.86 / (h * C.aspect)) + z.z * 0.3;
+      /* un animal plat (raie) se penche pour montrer son dos */
+      f.g.rotation.set(z.y < 0.3 * Math.max(z.x, z.z) && z.z > 0.7 * z.x ? 0.75 : 0, -0.2, 0);
+      f.g.position.copy(m).multiplyScalar(-1);
+      C.position.set(0, D * 0.1, D);
+      C.lookAt(0, 0, 0);
+      C.near = D / 20;
+      C.far = D * 4;
+      C.updateProjectionMatrix();
+      S.add(f.g);
+      R.render(S, C);
+      S.remove(f.g);
+      const g = c.getContext("2d");
+      g.clearRect(0, 0, c.width, c.height);
+      g.drawImage(R.domElement, 0, 0);
+      f.dispose && f.dispose();
+      ++PH.n > 11 && A.finPhotos(); /* rend la mémoire des images au téléphone toutes les 12 photos */
+      return !0;
+    } catch (x) {
+      console.warn("AQ3 photo", id, x);
+      SF.children.filter((o) => !avant.has(o)).forEach((o) => SF.remove(o));
+      return !1;
+    }
+  };
+  A.finPhotos = () => {
+    if (!PH) return;
+    try {
+      PH.R.dispose(), PH.R.forceContextLoss();
+    } catch (x) {}
+    PH = null;
   };
   A.toucherApercu = () => PV && PV.toucher && PV.toucher();
   /* boîte agrandie ou réduite : redessiné tout de suite, sinon l'animal est étiré jusqu'à l'image suivante (v2125) */
@@ -2538,7 +2658,7 @@ const AQ3 = (() => {
     if (t !== tank) attach(t);
     raf = requestAnimationFrame(loop);
     /* aperçu d'adoption ouvert : le bassin, caché dessous, ne calcule plus rien */
-    if (PV || document.hidden || t.closest(".gdn") || document.querySelector(".clz.plein")) return void (last = 0); // v2086 : chemin des paliers
+    if (PV || A.fige || document.hidden || t.closest(".gdn") || document.querySelector(".clz.plein")) return void (last = 0); // v2086 : chemin des paliers
     if (doigt || agite || dirtyB) (doigt = 0), (actT = now);
     /* la coquille de Zeni s'ouvre ou se ferme (jardin/coquille.js) : l'aquarium garde, du début à la fin, son rythme de repos, animaux et fond
        compris (v2189 ; arrêter le fond puis le faire repartir donnait mal à la tête) ; il ne lit pas la mise en page en chemin */
@@ -2593,8 +2713,7 @@ const AQ3 = (() => {
     if (sale) return void (frontOn && (RF.clear(), (frontOn = 0)));
     crs.forEach((f) => {
       f.update(dt);
-      /* geste du toucher mis en attente pendant qu'il était occupé */
-      if (f.tapQ > 0 && (f.tapQ -= dt) > 0 && !(f.pause > 0 || f.busy > 0) && !f.vis && !f.mange) (f.tapQ = 0), f.tap();
+      A.apresUpdate(f, dt);
     });
     emoUpd(dt);
     haloUpd();

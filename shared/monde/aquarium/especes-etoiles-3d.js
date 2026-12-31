@@ -17,8 +17,10 @@
     const im = new Image();
     t.anisotropy = 4;
     att.n++;
+    AQ3.imgs = (AQ3.imgs || 0) + 1; /* dessins encore en chemin (photos de la galerie) */
     const fini = () => {
       t.needsUpdate = !0;
+      AQ3.imgs--;
       --att.n || att.q.splice(0).forEach((f) => f());
     };
     im.onload = () => {
