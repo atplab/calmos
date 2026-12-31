@@ -38,6 +38,7 @@
   function libre() {
     const o = q("#peov");
     if ("peche" !== cur || !o || !o.hidden || (window.GUIDE && GUIDE.occupe()) || q("[aria-modal=true]")) return !1;
+    if (1 === peWd() && window.PELA) return "chasse" === (PELA.etat() || {}).etat;
     if (5 === peWd()) return "chasse" === ((window.PENU && PENU.etat()) || {}).etat;
     return "idle" === ((window.PETU && PETU()) || {}).st;
   }

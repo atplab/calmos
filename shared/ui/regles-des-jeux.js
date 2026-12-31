@@ -546,6 +546,20 @@
       ],
       t: "Regarde la bulle du client avant de commencer.",
     },
+    /* le Lac (Pêche, monde 1), refait en déc. 2026 */
+    "peche-lac": {
+      n: "Pêche : Lac",
+      i: "peche",
+      g: "Pêcher les poissons du lac, la nuit, dans la barque de Zeni.",
+      s: [
+        ["rod", "Lance", "Touche l’eau : le poisson qui passe par là vient mordre."],
+        ["tap", "Appuie, relâche", "Zeni te le dit dans sa bulle. « Appuie » : garde le doigt posé, il remonte. « Relâche » : il tire, lève le doigt."],
+        ["target", "Garde tes lucioles", "Si tu relâches trop tard, une luciole s’envole du fil. Sans luciole, le poisson s’échappe."],
+        ["star", "Le lac s’éclaire", "De temps en temps, l’eau devient claire un instant : c’est le moment de choisir ton poisson."],
+        ["find", "Almanach et doublons", "Une nouvelle espèce entre dans ton almanach pour toujours. Tes prises vont dans ton panier, à vendre contre des bulles."],
+      ],
+      t: "Cinq bons relâchés de suite font revenir une luciole.",
+    },
     /* la Mer de nuages (Pêche, monde 5) a ses propres gestes ; i = logo du jeu */
     "peche-nuages": {
       n: "Pêche : Mer de nuages",
@@ -755,6 +769,7 @@
     if (m[a]) return m[a];
     let c = typeof cur === "string" ? cur : "";
     if (c === "peche" && peWd() === 5) return "peche-nuages";
+    if (c === "peche" && peWd() === 1 && !peXm()) return "peche-lac";
     if (a === "arRu") {
       try {
         c = st.get("ar:sel", "brick");

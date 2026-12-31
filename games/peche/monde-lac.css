@@ -1,0 +1,252 @@
+/* Pêche, monde Lac (1), « au clair de lune » : la bulle de Zeni, le témoin sous le doigt et les boutons, par-dessus le canevas (monde-lac.js). */
+.peg.pewd1 {
+  background: #0b1a34;
+}
+.pewd1 .pet {
+  background: linear-gradient(rgba(10, 21, 48, 0.55), rgba(10, 21, 48, 0));
+}
+/* « Règles » descend avec le carnet et le panier, comme aux Nuages */
+.peg.pewd1 .pet .rlb {
+  position: fixed;
+  right: max(14px, env(safe-area-inset-right, 0px));
+  bottom: calc(20px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)));
+  transition: opacity 0.3s;
+}
+.peg.pewd1:has(.laprise) .pet .rlb {
+  visibility: hidden;
+}
+.pewd1 > #snow {
+  display: none !important;
+}
+.pewd1 .pehud,
+.pewd1 .peln,
+.pewd1 .pefl,
+.pewd1 .pezn,
+.pewd1 .peup {
+  display: none;
+}
+.lac {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  opacity: 0;
+  transition: opacity 0.45s;
+}
+.lapret .lac {
+  opacity: 1;
+}
+.pewd1 .pedk {
+  top: auto;
+  bottom: calc(14px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)));
+  width: 52px;
+  height: 52px;
+  transition: opacity 0.3s;
+}
+.pewd1 .pedk[data-a="peBook"] {
+  left: max(14px, env(safe-area-inset-left, 0px)) !important;
+}
+.pewd1 .pedk[data-a="peBag"] {
+  left: calc(max(14px, env(safe-area-inset-left, 0px)) + 66px) !important;
+}
+.laprise .pedk {
+  opacity: 0;
+  pointer-events: none;
+}
+/* Zeni dit une seule chose à la fois, au-dessus de lui */
+.labulle {
+  --f: #fff6e2;
+  --t: #2b3557;
+  position: absolute;
+  z-index: 3;
+  padding: 12px 16px 14px;
+  border-radius: 26px;
+  background: var(--f);
+  color: var(--t);
+  text-align: center;
+  pointer-events: none;
+  box-shadow: 0 6px 20px rgba(6, 16, 38, 0.4);
+  transition:
+    background-color 0.35s,
+    color 0.35s,
+    opacity 0.25s;
+}
+.labulle::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--q) - 11px);
+  bottom: -13px;
+  border: 11px solid transparent;
+  border-top: 15px solid var(--f);
+  border-bottom: 0;
+  transition: border-color 0.35s;
+}
+.labulle[data-cote]::after {
+  left: -13px;
+  bottom: 14px;
+  border: 9px solid transparent;
+  border-right: 15px solid var(--f);
+  border-left: 0;
+}
+.labulle.vide {
+  opacity: 0;
+}
+.laordre {
+  display: block;
+  font-size: 34px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+.labulle .pem {
+  min-height: 0;
+  color: inherit;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.3;
+  text-shadow: none;
+  text-wrap: balance;
+}
+/* pendant la remontée : le seul mot de la consigne */
+.labulle.tiens .pem,
+.labulle.lache .pem,
+.labulle .pem.vide,
+.labulle .pem:empty {
+  display: none;
+}
+.labulle.tiens,
+.lapad.tiens {
+  --f: #a9e8d0;
+  --t: #0e4436;
+}
+.labulle.lache,
+.lapad.lache {
+  --f: #f8b09b;
+  --t: #5c1e12;
+}
+.lapad {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: calc(24px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)));
+  width: 132px;
+  height: 132px;
+  margin-left: -66px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: radial-gradient(circle at 34% 24%, rgba(255, 255, 255, 0.69) 0 6%, rgba(255, 255, 255, 0) 18%);
+  background-color: var(--f);
+  box-shadow:
+    0 6px 22px rgba(6, 16, 38, 0.47),
+    inset 0 0 0 2px rgba(255, 255, 255, 0.4);
+  transition: background-color 0.35s;
+}
+.laordre[hidden],
+.lapad[hidden],
+.lasouffle[hidden] {
+  display: none;
+}
+.lapad > svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+.lapad circle {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.35);
+  stroke-width: 7;
+}
+.lapad .latour {
+  stroke: #fff;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+}
+.lamain {
+  display: grid;
+  transition:
+    transform 0.35s,
+    opacity 0.35s;
+}
+.lamain svg {
+  width: 46px;
+  height: 56px;
+}
+.lapad.tiens:not(.tenu) .lamain {
+  animation: labat 1.8s ease-in-out infinite;
+}
+.lapad.lache .lamain {
+  transform: translateY(-12px);
+  opacity: 0.45;
+}
+@keyframes labat {
+  50% {
+    transform: translateY(7px);
+  }
+}
+/* un petit mot à part (lucioles), près de la ligne */
+.lasouffle {
+  position: absolute;
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  padding: 7px 15px;
+  border-radius: 18px;
+  background: rgba(20, 40, 77, 0.9);
+  color: #f3ffb8;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.lasouffle.va {
+  animation: lasouffle 2.1s ease-out both;
+}
+@keyframes lasouffle {
+  0% {
+    opacity: 0;
+    margin-top: 10px;
+  }
+  12%,
+  72% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    margin-top: -26px;
+  }
+}
+/* carte de prise et almanach : la nuit du lac */
+.pewd1 .peov {
+  background: rgba(7, 17, 39, 0.6);
+}
+.pewd1 .pecard .pefi {
+  width: min(230px, 82%);
+}
+.pewd1 .pefi svg {
+  overflow: visible;
+}
+@media (max-height: 480px) {
+  .lapad {
+    left: auto;
+    right: calc(24px + env(safe-area-inset-right, 0px));
+    width: 104px;
+    height: 104px;
+  }
+  .pewd1 .pecard .pefi {
+    width: 130px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lac,
+  .lamain,
+  .labulle {
+    transition: none;
+  }
+  .lapad .lamain,
+  .lasouffle.va {
+    animation: none !important;
+  }
+}

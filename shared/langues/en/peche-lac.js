@@ -1,0 +1,20 @@
+/* Anglais : le Lac (Pêche, monde 1), refait en déc. 2026 : textes, tutoriel et règles (games/peche/monde-lac.js). */
+Object.assign(LANGUES.en.mots, {
+  "Le lac, la nuit : touche l’eau pour pêcher": "The lake at night: tap the water to fish", "Appuie": "Hold", "Relâche": "Let go",
+  "Touche l’eau pour lancer ta ligne.": "Tap the water to cast your line.", "Touche l’eau, plus bas.": "Tap the water, lower down.",
+  "Le lac s’éclaire ! Choisis ton poisson.": "The lake lights up! Pick your fish.", "Quelle force !": "So strong!",
+  "Une luciole s’envole": "A firefly flies off", "Plus qu’une luciole": "One firefly left", "Une luciole revient": "A firefly returns",
+  "Sans luciole, il s’échappe !": "No fireflies left, so it got away!", "Il a replongé. Relance ta ligne !": "It dove back in. Cast again!",
+  "Il mord ! <b>Garde le doigt appuyé</b> pour le remonter.": "It’s biting! <b>Keep your finger down</b> to reel it in.",
+  "Il mord ! <b>Garde le bouton enfoncé</b> pour le remonter.": "It’s biting! <b>Hold the button down</b> to reel it in.",
+  "Il tire : <b>relâche</b> !": "It’s pulling: <b>let go</b>!",
+  "Appuie, relâche… Suis ce que je dis dans ma <b>bulle</b>.": "Hold, let go… Just follow my <b>speech bubble</b>.",
+  "Pêche : Lac": "Fishing: Lake", "Pêcher les poissons du lac, la nuit, dans la barque de Zeni.": "Catch the lake’s fish at night, from Zeni’s rowboat.",
+  "Touche l’eau : le poisson qui passe par là vient mordre.": "Tap the water: the fish passing by comes to bite.",
+  "Appuie, relâche": "Hold, let go",
+  "Zeni te le dit dans sa bulle. « Appuie » : garde le doigt posé, il remonte. « Relâche » : il tire, lève le doigt.": "Zeni tells you in his bubble. “Hold”: keep your finger down and it comes up. “Let go”: it’s pulling, lift your finger.",
+  "Garde tes lucioles": "Keep your fireflies",
+  "Si tu relâches trop tard, une luciole s’envole du fil. Sans luciole, le poisson s’échappe.": "Let go too late and a firefly leaves the line. With none left, the fish gets away.",
+  "Le lac s’éclaire": "The lake lights up", "De temps en temps, l’eau devient claire un instant : c’est le moment de choisir ton poisson.": "Now and then the water turns clear for a moment: that’s your chance to pick your fish.",
+  "Cinq bons relâchés de suite font revenir une luciole.": "Five good releases in a row bring a firefly back.",
+});

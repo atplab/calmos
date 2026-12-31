@@ -1783,7 +1783,7 @@
     }
     var _b = peBg;
     peBg = function () {
-      return !peXm() && 2 === peWd() ? bg2() : 3 === peWd() ? bg3() : 4 === peWd() && window.PECU ? PECU.bg() : 5 === peWd() && window.PENU ? PENU.bg() : _b();
+      return !peXm() && 2 === peWd() ? bg2() : 3 === peWd() ? bg3() : 4 === peWd() && window.PECU ? PECU.bg() : 5 === peWd() && window.PENU ? PENU.bg() : !peXm() && 1 === peWd() && window.PELA ? PELA.bg() : _b();
     };
     var _p = pePlay;
     pePlay = function () {
@@ -1819,6 +1819,7 @@
           w4 && window.PECU && PECU.monter(sc);
         } catch (x) {}
         5 === w && window.PENU && PENU.monter(sc);
+        1 === w && !peXm() && window.PELA && PELA.monter(sc);
         if (w2) {
           sc.classList.add("pewd2");
           var pg = document.getElementById("peg");

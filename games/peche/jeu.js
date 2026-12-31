@@ -568,7 +568,7 @@ function pePlay() {
         } catch (x) {}
       }
       (h(),
-        sfx("l" === e.r ? 990 : 784, 0.35),
+        (!peXm() && 1 === peWd()) || sfx("l" === e.r ? 990 : 784, 0.35), // le Lac a son propre son de prise (son-lac.js)
         vib("l" === e.r ? [40, 60, 40, 60, 80] : [20, 30, 20]),
         g(""));
       let cm = "";
@@ -579,7 +579,7 @@ function pePlay() {
       ((o.hidden = !1),
         (o.innerHTML = `<div class="pecard pr${e.r}"><small style="color:${t.c}">${t.n}${n ? " · nouveau !" : ""}</small>${5 === e.wd && window.PENU ? PENU.prise(e) : `<div class="pefi">${fishSVG(e)}</div><h2>${e.n}</h2>`}<p>${(n ? "Nouvelle espèce dans l’almanach ! Ta prise va dans ton panier. Vends-la " : "Doublon : il va dans ton panier. Vends-le ") + t.v + " 🫧" + (e.aq ? (n ? " ou offre-la à l’aquarium" : " ou offre-le à l’aquarium") : "") + "."}</p>${cm}<button class="btn" data-a="peOk">Dans le panier</button></div>`));
     },
-    // Mer de nuages (monde-nuages.js) : elle a sa propre remontée ; la prise, le coffre, le panier et l'almanach restent ceux d'ici
+    // Lac (monde-lac.js) et Mer de nuages (monde-nuages.js) : ils ont leur propre remontée ; la prise, le coffre, le panier et l'almanach restent ceux d'ici
     NU = (window.PEPR = {
       prise: (e) => ((l.fish = e), A(), NU.dort()),
       dort: () => (l.st = "nuages"),
@@ -652,6 +652,7 @@ function pePlay() {
         const e = $("#peov");
         e && ((e.hidden = !0), (e.innerHTML = ""));
         if (window.PECMD && PECMD.recompense()) return void PEC();
+        if (!peXm() && 1 === peWd() && window.PELA) return void PELA.encore();
         msg(peXm() ? "Touche un trou dans la glace pour relancer." : 5 === peWd() ? "Touche une autre ombre." : "Touche le lac pour relancer.");
       },
       peBag: () => L(),
