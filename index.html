@@ -123103,7 +123103,7 @@ function netUI() {
   ));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2232 · gs1485";
+const APPV = "v2233 · gs1486";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -133870,7 +133870,6 @@ if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && !(win
     fm: 0,
     q: 0,
     cfg: { n: 1, lv: 1, H: 3 },
-    unsub: null,
   };
   const shuf = (a) => {
     for (let i = a.length - 1; i > 0; i--) {
@@ -134338,7 +134337,7 @@ if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && !(win
       CC.mo = 0;
       return !0;
     }
-    return S.seq > C.seq || S.hole > C.hole || (S.st !== C.st && S.st === "play" && S.hole >= C.hole);
+    return S.seq > C.seq; // seq monte à chaque coup et à chaque manche ; le document peut être en retard sur les liens
   }
   function ccSc(h, all) {
     let t = 0;
@@ -134967,12 +134966,11 @@ if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && !(win
   function ccCommit() {
     const S = CC.S;
     S.seq++;
-    if (CC.on)
-      CC.on.db
-        .collection("cc")
-        .doc(CC.on.code)
-        .set({ j: J(S) })
-        .catch(() => gToast("Connexion instable…"));
+    if (CC.on) {
+      S.at = Date.now();
+      CC.on.mien = S.seq;
+      ccDiffuse(S);
+    }
     ccShow();
     ccNext();
   }
@@ -135019,11 +135017,10 @@ if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && !(win
     CC.mt = null;
     CC.q = 0;
     CC.fm = 0;
-    if (CC.unsub) {
-      try {
-        CC.unsub();
-      } catch (e) {}
-      CC.unsub = null;
+    if (CC.on) {
+      const o = CC.on;
+      ccSourd(o);
+      setTimeout(() => ccCoupe(o), 1500); // le temps que le dernier message parte
     }
     CC.on = null;
     CC.S = null;
@@ -135065,30 +135062,242 @@ if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && !(win
     CC.paid = 0;
     CC.gain = 0;
     CC.me = r.p.findIndex((p) => p.u === env.uid);
-    CC.on = { db: env.db, code, host: r.h === env.uid, uid: env.uid };
+    /* hu = l'hôte du départ ; L = liens de l'hôte { uid: { st, n } } ; st, n1 = lien de l'invité ; un = écoute du document */
+    CC.on = {
+      db: env.db,
+      ref: env.db.collection("cc").doc(code),
+      code,
+      host: r.h === env.uid,
+      uid: env.uid,
+      hu: r.h,
+      L: {},
+      st: 0,
+      base: ("cc" + code + ((r.at || 0) % 1e6).toString(36) + "k").toLowerCase(),
+    };
     cur = "carcache";
     theme("carcache");
     app.innerHTML = `<div class="top stk"><button class="back" data-a="ccQuit">‹ Quitter</button></div><section class="glass story pt-carcache"><i>🐚</i><h2>Manche en cours…</h2><p>Mise en place de la partie.</p></section>`;
-    CC.unsub = env.db
-      .collection("cc")
-      .doc(code)
-      .onSnapshot(
-        (d) => {
-          let S = null;
-          try {
-            S = JSON.parse(d.data().j);
-          } catch (e) {}
-          if (!S) return;
-          if (!CC.on) return;
-          if (ccAcc(S)) {
-            CC.S = S;
-            ccShow();
-            ccNext();
-          }
-        },
-        () => gToast("Connexion perdue"),
-      );
+    ccEcoute();
+    if (!window.AHNET || !AHNET.dispo()) return;
+    if (CC.on.host) r.p.forEach((p, k) => p.u && p.u !== env.uid && ccRelie(p.u, k, 0));
+    else CC.me >= 0 && ccRejoint(CC.me, 0);
   }
+
+  /* ───────── Liens directs (v2232) ─────────
+     AHNET (games/air-hockey/reseau.js), comme le Duel de clans (games/quiz/cent-zeni.js), pour épargner Firestore.
+     La partie commence tout de suite par cc/<CODE> ; pendant ce temps l'hôte se relie à chaque invité, et chacun quitte le
+     document dès que son lien s'ouvre. L'hôte fait suivre les coups. Un invité sans lien (réseau fermé, version plus
+     vieille) garde le document, et l'hôte l'écrit pour lui. Hôte muet plus de 10 s ou parti : les invités reviennent au
+     document. Messages « ctl » : S = état (f = à prendre quoi qu'il en soit), h = battement de l'hôte, q = un invité
+     quitte, x = l'hôte quitte. */
+  const ccGens = (S) => S.pl.map((p, i) => (p.u && p.u !== CC.on.uid && S.bot[i] < 0 ? p.u : "")).filter(Boolean),
+    ccLie = (u) => !!(CC.on.L[u] && CC.on.L[u].st),
+    ccTous = () => !!CC.S && ccGens(CC.S).every(ccLie);
+  /* un état reçu : une vraie partie où je joue, et rien que des nombres là où l'écran attend des nombres */
+  function ccLire(S) {
+    try {
+      const N = (x) => (Number.isFinite(+x) ? +x : 0),
+        C = (c) => ({ v: N(c.v), u: c.u ? 1 : 0 }),
+        n = S.pl.length;
+      if (n < 2 || n > 8 || S.hands.length !== n || S.bot.length !== n || S.tot.length !== n) return null;
+      if (!["play", "hole", "end"].includes(S.st) || !S.hands.every((h) => h.length === 8)) return null;
+      if (!S.pl.some((p) => p.u === CC.on.uid)) return null;
+      ["n", "H", "hole", "seq", "gid", "turn", "end", "left", "at"].forEach((k) => k in S && (S[k] = N(S[k])));
+      if (S.n !== n || !(S.turn >= 0 && S.turn < n)) return null;
+      S.pl = S.pl.map((p) => ({ n: String(p.n || ""), e: String(p.e || ""), u: String(p.u || "") }));
+      ["bot", "tot", "deck", "disc"].forEach((k) => (S[k] = S[k].map(N)));
+      S.hist = S.hist.map((l) => l.map(N));
+      S.hands = S.hands.map((h) => h.map(C));
+      S.ph = S.ph === "p" ? "p" : "d";
+      S.dr = S.dr ? { v: N(S.dr.v), f: S.dr.f === "t" ? "t" : "d" } : null;
+      delete S.pk;
+      return S;
+    } catch (e) {
+      return null;
+    }
+  }
+  function ccRecoit(S) {
+    CC.on.vu = Date.now();
+    CC.S = S;
+    ccShow();
+    ccNext();
+  }
+  const ccEcrit = (S, o) => (o || CC.on).ref.set({ j: J(S) }).catch(() => gToast("Connexion instable…"));
+  function ccDoc(d) {
+    let S = null;
+    try {
+      S = ccLire(JSON.parse(d.data().j));
+    } catch (e) {}
+    if (!S) return;
+    const o = CC.on;
+    if (ccAcc(S)) {
+      ccRecoit(S);
+      if (o.host) (ccEnvoie(S), ccTous() && ccSourd(o));
+    } else if (S.gid === CC.S.gid && S.seq < CC.S.seq && CC.S.seq === o.mien) ccEcrit(CC.S); // mon dernier coup s'est perdu avec le lien
+  }
+  function ccEcoute() {
+    const o = CC.on;
+    if (!o || o.un) return;
+    o.vu = Date.now();
+    o.un = o.ref.onSnapshot(
+      (d) => {
+        o === CC.on && !(d.metadata || {}).fromCache && ccDoc(d);
+      },
+      () => o === CC.on && gToast("Connexion perdue"),
+    );
+  }
+  function ccSourd(o) {
+    const f = o.un;
+    o.un = null;
+    try {
+      f && f();
+    } catch (e) {}
+  }
+  function ccCoupe(o) {
+    try {
+      o.n1 && o.n1.fermer();
+      for (const u in o.L) o.L[u].n && o.L[u].n.fermer();
+    } catch (e) {}
+  }
+  /* aux invités reliés, sauf celui de qui ça vient */
+  const ccEnvoie = (S, sauf) => ccGens(S).forEach((u) => u !== sauf && ccLie(u) && CC.on.L[u].n.envoyerCtl({ t: "S", S }));
+  function ccDiffuse(S) {
+    const o = CC.on;
+    if (o.host) {
+      ccEnvoie(S);
+      ccTous() ? ccSourd(o) : ccEcrit(S);
+    } else {
+      o.st && o.n1 && o.n1.envoyerCtl({ t: "S", S });
+      (!o.st || o.muet) && ccEcrit(S);
+    }
+  }
+  /* message d'un lien ; u = l'invité (chez l'hôte) */
+  function ccEntend(m, u) {
+    const o = CC.on;
+    if (!m) return;
+    if (!u) {
+      o.vuH = Date.now();
+      if (m.t === "x") {
+        // l'hôte quitte : la suite se joue par le document
+        const n = o.n1;
+        ((o.st = 0), (o.n1 = null), (o.muet = 0));
+        n && n.fermer();
+        const S = ccLire(m.S);
+        S && CC.S && ccAcc(S) && ccRecoit(S);
+        return ccEcoute();
+      }
+      if (o.muet) {
+        o.muet = 0;
+        ccSourd(o);
+        CC.S && o.n1 && o.n1.envoyerCtl({ t: "S", S: CC.S }); // ce qui s'est joué pendant son silence
+      }
+    } else if (m.t === "q") {
+      const S = CC.S,
+        i = S ? S.pl.findIndex((p) => p.u === u) : -1;
+      if (i < 0 || S.bot[i] >= 0) return;
+      S.bot[i] = 1;
+      return ccCommit();
+    }
+    const S = m.t === "S" && ccLire(m.S),
+      C = CC.S;
+    if (!S) return;
+    if (!C || ccAcc(S) || (m.f && !u && (S.seq !== C.seq || S.at !== C.at))) {
+      ccRecoit(S);
+      if (u) (ccEnvoie(S, u), ccTous() || ccEcrit(S));
+    } else if (u && (S.gid !== C.gid || S.seq < C.seq || S.at !== C.at)) CC.on.L[u].n.envoyerCtl({ t: "S", S: C, f: 1 }); // en retard, ou deux coups en même temps : celui de l'hôte compte
+  }
+  /* hôte : un lien par invité */
+  function ccRelie(u, i, essai) {
+    const o = CC.on,
+      l = (o.L[u] = o.L[u] || { st: 0, n: null });
+    AHNET.creer({
+      code: o.base + i,
+      moi: o.uid,
+      ami: u,
+      db: o.db,
+      libre: 1,
+      onOuvert: () => {
+        if (o !== CC.on || !l.n) return;
+        l.st = 1;
+        CC.S && l.n.envoyerCtl({ t: "S", S: CC.S });
+        ccTous() && ccSourd(o);
+      },
+      onCtl: (m) => o === CC.on && l.n && ccEntend(m, u),
+      onFermer: (r) => {
+        if (o !== CC.on) return;
+        ((l.st = 0), (l.n = null));
+        if (!CC.S || !ccGens(CC.S).includes(u)) return; // parti : un Zeni a pris sa place
+        ccEcoute();
+        if (r !== "perdu") return;
+        ccEcrit(CC.S);
+        essai < 3 && setTimeout(() => o === CC.on && !l.n && ccRelie(u, i, essai + 1), 600);
+      },
+    })
+      .then((n) => (o === CC.on ? (l.n = n) : n.fermer()))
+      .catch(() => {});
+  }
+  /* invité : le lien vers l'hôte */
+  function ccRejoint(i, essai) {
+    const o = CC.on;
+    let ouvert = 0;
+    AHNET.rejoindre({
+      code: o.base + i,
+      moi: o.uid,
+      ami: o.hu,
+      db: o.db,
+      libre: 1,
+      attente: essai ? 18000 : 25000,
+      onOuvert: () => {
+        if (o !== CC.on || !o.n1) return;
+        ((ouvert = o.st = 1), (o.vuH = Date.now()), (o.muet = 0));
+        ccSourd(o);
+        CC.S && o.n1.envoyerCtl({ t: "S", S: CC.S });
+      },
+      onCtl: (m) => o === CC.on && ccEntend(m),
+      onFermer: () => {
+        if (o !== CC.on) return;
+        ((o.st = 0), (o.n1 = null), (o.muet = 0));
+        ccEcoute();
+        ouvert && essai < 3 && CC.S && ccGens(CC.S).includes(o.hu) && setTimeout(() => o === CC.on && ccRejoint(i, essai + 1), 800);
+      },
+    })
+      .then((n) => (o === CC.on ? (o.n1 = n) : n.fermer()))
+      .catch(() => {});
+  }
+  /* chaque seconde : l'hôte dit qu'il est là (4 s), l'invité s'en assure (10 s). Sans lien, si rien ne bouge depuis 2 min,
+     une relecture du document (avant la v2232 : toutes les 20 s, pour tous) */
+  setInterval(() => {
+    const o = CC.on,
+      t = Date.now();
+    if (!o || document.hidden) return;
+    if (o.host && t - (o.hb || 0) > 4000) {
+      o.hb = t;
+      for (const u in o.L) o.L[u].st && o.L[u].n.envoyerCtl({ t: "h" });
+    }
+    if (o.st && !o.muet && t - o.vuH > 10000) {
+      o.muet = 1;
+      CC.S && CC.S.seq === o.mien && ccEcrit(CC.S);
+      ccEcoute();
+    }
+    if (o.un && CC.S && t - o.vu > 12e4 && !(CC.S.st === "play" && CC.S.turn === CC.me)) ccRelis();
+  }, 1000);
+  function ccRelis() {
+    const o = CC.on;
+    o.vu = Date.now();
+    o.ref
+      .get()
+      .then((d) => o === CC.on && ccDoc(d))
+      .catch(() => {});
+  }
+  /* retour dans l'app : la liaison a pu se figer ; relire une fois */
+  let ccCache = 0;
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) return void (ccCache = Date.now());
+    const o = CC.on;
+    if (!o) return;
+    if (o.un) (ccSourd(o), ccEcoute());
+    else if (Date.now() - ccCache > 8000) ccRelis();
+  });
 
   /* ───────── Menu du jeu ───────── */
   const ccNomLv = (n) => n.replace(/^(.*?)( \d+)?$/, (m, a, b) => T(a) + (b || ""));
@@ -136377,15 +136586,19 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
         }
         const on = CC.on,
           S = CC.S;
-        if (on && S && S.st === "play") {
-          S.bot[CC.me] = 1;
-          S.seq++;
-          try {
-            on.db
-              .collection("cc")
-              .doc(on.code)
-              .set({ j: J(S) });
-          } catch (e) {}
+        if (on && S && CC.me >= 0) {
+          // un Zeni prend la place (aussi entre deux manches) ; l'hôte relié le note lui-même, sinon par le document
+          if (!on.host && on.st && !on.muet && on.n1) on.n1.envoyerCtl({ t: "q" });
+          else {
+            S.bot[CC.me] = 1;
+            S.seq++;
+            S.at = Date.now();
+            if (ccGens(S).length) {
+              ccEcrit(S, on);
+              if (on.host) for (const u in on.L) on.L[u].st && on.L[u].n.envoyerCtl({ t: "x", S });
+              else on.n1 && on.n1.envoyerCtl({ t: "q" });
+            }
+          }
         }
         const code = on && on.code;
         ccStop();
@@ -136424,51 +136637,6 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
   window.ccHub = ccHub;
   /* tutoriel (games/carcache/tuto.js) : état de la partie en cours */
   window.CCTU = () => CC;
-  setInterval(async () => {
-    try {
-      const on = CC.on,
-        S = CC.S;
-      if (!on || !S || document.hidden || (S.st === "play" && S.turn === CC.me)) return;
-      const d = await on.db.collection("cc").doc(on.code).get();
-      if (CC.on !== on) return;
-      let N = null;
-      try {
-        N = JSON.parse(d.data().j);
-      } catch (e) {}
-      if (N && CC.S && ccAcc(N)) {
-        CC.S = N;
-        ccShow();
-        ccNext();
-      }
-    } catch (e) {}
-  }, 2e4);
-  document.addEventListener("visibilitychange", () => {
-    try {
-      const on = CC.on;
-      if (document.hidden || !on) return;
-      try {
-        CC.unsub && CC.unsub();
-      } catch (e) {}
-      CC.unsub = on.db
-        .collection("cc")
-        .doc(on.code)
-        .onSnapshot(
-          (d) => {
-            let S = null;
-            try {
-              S = JSON.parse(d.data().j);
-            } catch (e) {}
-            if (!S || !CC.on) return;
-            if (ccAcc(S)) {
-              CC.S = S;
-              ccShow();
-              ccNext();
-            }
-          },
-          () => {},
-        );
-    } catch (e) {}
-  });
   const _sb = window.socBody;
   if (typeof _sb === "function")
     window.socBody = function () {
@@ -200451,6 +200619,7 @@ body.calm #snow {
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
     ["2026-12-30", "n", "🌙", "Pêche : le Lac est tout nouveau. Zeni pêche en barque au clair de lune, avec 104 poissons redessinés, des lucioles, et sa propre musique de nuit.", "Pêche"],
+    ["2026-12-30", "c", "🐚", "Carcaché en ligne : les coups passent directement d’un téléphone à l’autre. Si un ami quitte entre deux manches, un Zeni prend sa place.", "Carcaché"],
     ["2026-12-30", "f", "⌨️", "100 Zeni ont dit : le clavier ne cache plus ce que tu écris ni le bouton OK.", "Quiz"],
     ["2026-12-30", "n", "💯", "Nouveau jeu dans le Quiz : « 100 Zeni ont dit ». Devine les réponses les plus populaires, en solo ou en Duel de clans, avec des amis ou des Zeni.", "Quiz"],
     ["2026-12-30", "n", "🌙", "Dans un salon, l’hôte peut ajouter des Zeni à HoHo, à « À vos bulles ! » et à « 100 Zeni ont dit ».", "Social"],
