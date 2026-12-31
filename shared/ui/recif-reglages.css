@@ -2,48 +2,50 @@
    recif-parties.js derrière, bulles et plaquette nacrée ; bleu nuit la nuit. Page : reglages-v2.js ; notifications :
    modules-demarrage.js. */
 
-/* ---------- couleurs : jour, puis nuit ---------- */
+/* ---------- couleurs : jour, puis nuit (teinte de la mer peinte, ni blanche ni vive : « Le lieu du jeu », 29 déc. 2026) ---------- */
 body[data-rcr],
 :is(#ntp, #ntt, #cvnt) {
-  --ri: #0b2f4a;
-  --ri2: #2b5472;
-  --rp: linear-gradient(#fff, #e3f0f7);
-  --rps: 0 5px 0 #a9cbdb, 0 14px 26px rgba(3, 22, 40, 0.28);
-  --rl: #c3dbe7; /* filet */
-  --rc: #dcebf3; /* case */
-  --rk: #143a59; /* texte d'une case */
-  --rs: #0f7f83; /* choisi */
-  --rso: 0 3px 0 #0a565c;
-  --rsw: #1f9a94;
-  --rn: #fdfeff; /* pilule nacrée */
-  --rno: 0 4px 0 #6fb4cc;
-  --rni: #0b2f4a;
-  --ra: #0f6f73;
+  --tt: #fff; /* titres posés sur la mer, toujours foncée en haut */
+  --tto: 0 1px 2px rgba(8, 14, 34, 0.55), 0 0 7px rgba(8, 14, 34, 0.4);
+  --ri: #06242f;
+  --ri2: #17414f;
+  --rp: linear-gradient(#cbe2ea, #b4d2dc);
+  --rps: 0 5px 0 #5b8fa1, 0 14px 26px rgba(3, 22, 40, 0.28);
+  --rl: #87b0be; /* filet */
+  --rc: #dfeef3; /* case */
+  --rk: #0b303d; /* texte d'une case */
+  --rs: #0b6a75; /* choisi */
+  --rso: 0 3px 0 #06454d;
+  --rsw: #0f7b80;
+  --rn: linear-gradient(150deg, #3f8096, #336f84 55%); /* boutons du haut */
+  --rno: inset 0 1.5px 0 rgba(255, 255, 255, 0.3), 0 4px 0 #1f5163;
+  --rni: #fff;
+  --ra: #06505c;
 }
 body[data-rcr][data-tx="n"],
 body[data-tx="n"] :is(#ntp, #ntt, #cvnt) {
   --ri: #fff;
-  --ri2: #b7d3e9;
-  --rp: #0b2947;
-  --rps: 0 5px 0 #04162a, 0 12px 26px #00102a99, inset 0 0 0 1.5px #8fc4ea59;
-  --rl: #8fc4ea40;
-  --rc: #143a60;
-  --rk: #e6f2fc;
+  --ri2: #bdd7e2;
+  --rp: linear-gradient(#17404f, #0f3543);
+  --rps: 0 5px 0 #04151d, 0 12px 26px #00102a99, inset 0 1.5px 0 #3b6675;
+  --rl: #7fb0c240;
+  --rc: #0a2935;
+  --rk: #e6f2f7;
   --rs: #17807c;
   --rso: 0 3px 0 #0a4b4e;
   --rsw: #23a09a;
-  --rn: #17426b;
-  --rno: 0 4px 0 #04162a, inset 0 0 0 1px #8fc4ea59;
+  --rn: linear-gradient(150deg, #265a6d, #1d4b5d 55%);
+  --rno: inset 0 1.5px 0 rgba(255, 255, 255, 0.2), 0 4px 0 #04151d;
   --rni: #fff;
   --ra: #8fe0d8;
 }
 
 /* ---------- la page ---------- */
 body[data-rcr]:not(#zz):not(#zy):not(#zx):has(#app :is(.rg2, .oth)) {
-  background: #d3f1f2 !important;
+  background: #336b81 !important;
 }
 body[data-rcr]:not(#zz):not(#zy):not(#zx)[data-tx="n"]:has(#app :is(.rg2, .oth)) {
-  background: #1a63b4 !important;
+  background: #1b4b73 !important;
 }
 body[data-rcr]:not(#zz):not(#zy):not(#zx) :is(#tint, #pat, #snow) {
   display: none !important;
@@ -59,11 +61,12 @@ body[data-rcr]:not(#zz):not(#zy):not(#zx) #app > header.pfh {
   gap: 10px;
 }
 body[data-rcr]:not(#zz):not(#zy):not(#zx) #app > header.pfh h1 {
-  color: var(--ri);
+  color: var(--tt);
   font-size: 30px;
-  text-shadow: none;
+  text-shadow: var(--tto);
 }
 body[data-rcr]:not(#zz):not(#zy):not(#zx) header.pfh .chip,
+body[data-rcr]:not(#zz):not(#zy):not(#zx):not([data-rct]) #app > .top :is(.back, .chip, .hb),
 body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2 .rg2-go {
   background: var(--rn) !important;
   border: 0 !important;
@@ -94,8 +97,8 @@ body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2 .rg2-tab.on {
   border: 0;
   background: none;
   box-shadow: none;
-  color: var(--ri);
-  text-shadow: none;
+  color: var(--tt);
+  text-shadow: var(--tto);
 }
 body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2-tab > span {
   position: relative;
@@ -140,6 +143,7 @@ body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2-tab.on b {
   white-space: nowrap;
   background: var(--rs);
   color: #fff;
+  text-shadow: none;
 }
 /* la plaquette */
 body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2 .rg2-p {
@@ -203,6 +207,10 @@ body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2 .rg2-pls button.on {
   background: var(--rs);
   box-shadow: var(--rso);
   color: #fff;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2 .rg2-pls button small {
+  color: inherit;
+  opacity: 0.85;
 }
 /* liens vers un autre écran : une ligne et sa flèche */
 body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2 .rg2-st {
@@ -309,8 +317,8 @@ body[data-rcr]:not(#zz):not(#zy):not(#zx) .rg2 button:focus-visible {
 
 /* ---------- notifications : le panneau et les bandeaux d'arrivée ----------
    Aux couleurs de la page ouverte (demande de Naka, 24 déc. 2026 : « dans le style de sa page pour pas ça clash »).
-   Bassin, Social, Réglages : nacre du Récif, comme leurs plaquettes (couleurs ci-dessus). Jeux : le violet de ses boutons ;
-   dans un lobby ou une partie : les couleurs du jeu (--t* de RCF.peindre). Histoire : ivoire et brun. */
+   Bassin, Histoire, Social, Réglages : la teinte de la mer peinte, comme leurs plaquettes (couleurs ci-dessus). Jeux : le violet de ses boutons ;
+   dans un lobby ou une partie : les couleurs du jeu (--t* de RCF.peindre). */
 body[data-xt="games"][data-tx] :is(#ntp, #ntt, #cvnt),
 body[data-rct][data-tx] :is(#ntp, #ntt, #cvnt) {
   --ri: #fff;
@@ -324,18 +332,6 @@ body[data-rct][data-tx] :is(#ntp, #ntt, #cvnt) {
   --rni: #fff;
   --ra: #fff;
   --rvo: rgba(24, 20, 66, 0.55);
-}
-body[data-xt="daily"][data-tx]:not([data-rct]) :is(#ntp, #ntt, #cvnt) {
-  --ri: #4e2410;
-  --ri2: #6b3a20;
-  --rp: linear-gradient(#fffdf6, #f6ecd9);
-  --rps: 0 5px 0 #d98f45, 0 14px 26px rgba(40, 16, 6, 0.3);
-  --rc: #f3e4cb;
-  --rn: #fff8ea;
-  --rno: 0 4px 0 #d98f45;
-  --rni: #4e2410;
-  --ra: #8a3a18;
-  --rvo: rgba(6, 41, 63, 0.55);
 }
 body:not(#zz):not(#zy):not(#zx) .ntp {
   background: var(--rvo, rgba(6, 41, 63, 0.55));
@@ -457,5 +453,8 @@ body[data-rct][data-tx] #cvnt {
   --rfb: var(--tf, #434383);
 }
 body[data-tx="n"] #cvnt {
-  --rfb: #0b2947;
+  --rfb: #0f3543;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx):not([data-rct]) #app > .top .back svg {
+  stroke: var(--rni);
 }

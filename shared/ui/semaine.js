@@ -4,6 +4,10 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-31", "c", "🧩", "Dix-neuf jeux ont chacun leur décor peint : des bambous pour Sudoku, une forêt enneigée pour Mots cachés, des dunes pour 2048. Les plateaux prennent la couleur du lieu, de jour comme de nuit.", "Jeux"],
+    ["2026-12-31", "c", "🎋", "Dans le salon de réflexion, chaque jeu a son lieu : une grille dans un jardin de bambous pour Sudoku, des fils bien droits pour Relie les points, une image à finir pour Nonogramme.", "Jeux"],
+    ["2026-12-31", "f", "🧵", "Les petits messages ne font plus bouger le plateau pendant une partie.", "Jeux"],
+    ["2026-12-31", "c", "🌊", "Les fenêtres, les panneaux et les petites pages prennent le style de la mer, de jour comme de nuit.", "Navigation"],
     ["2026-12-31", "n", "🎨", "Aquarium : la Koï céleste, la Raie aurore, le Poisson-clown et le Betta royal ont été redessinés, avec un regard, des nageoires qui ondulent et leur propre caractère.", "Aquariums"],
     ["2026-12-31", "f", "🐠", "Aquarium : touche un poisson et il fait son animation. Avant, il ne montrait souvent que des cœurs.", "Aquariums"],
     ["2026-12-30", "c", "🃏", "HoHo en ligne : les coups passent directement d’un téléphone à l’autre. Tu peux toujours quitter la table et reprendre la partie plus tard.", "HoHo"],

@@ -63,9 +63,6 @@ body[data-tx="n"] {
 :is(.fen-effacer, .fw-effacer) {
   --y: min(160px, 17vh);
 }
-:is(.fen-bienvenue, .fw-bienvenue) {
-  --y: 110px;
-}
 :is(.fen-annonce, .fw-annonce) {
   --y: min(104px, 12vh);
 }
@@ -102,10 +99,10 @@ body[data-tx="n"] .fen-effacer .fen-v {
 /* Voile du code : une couleur unie. Un dégradé avec var() est recalculé à chaque changement de taille de la page, donc
    redessiné quand le clavier s'ouvre, et le téléphone montrait la page claire derrière pendant deux images (vidéo de Naka du
    24 déc. à 16 h 37). Une couleur unie n'a rien à redessiner. */
-.fen-code .fen-v {
+:is(.fen-code, .fen-saisie) .fen-v {
   background: rgba(38, 120, 148, 0.38);
 }
-body[data-tx="n"] .fen-code .fen-v {
+body[data-tx="n"] :is(.fen-code, .fen-saisie) .fen-v {
   background: rgba(6, 27, 84, 0.48);
 }
 /* même raison : le dégradé du ciel n'a pas de var(), seule sa hauteur en a une */
@@ -261,12 +258,13 @@ body:not(#zz):not(#zy):not(#zx) .fenw .glass {
 }
 /* la page cachée derrière ne bouge pas sous le doigt */
 @media (pointer: coarse) {
-  html:has(> body > :is(.fenw:not(.out), #mar)) {
+  html:has(> body > :is(.fenw:not(.out), #mar)),
+  html:has(> body > #app > .fenw:not(.out)) {
     overflow: hidden;
   }
 }
 /* la boîte qui défile : même montage que la boutique de l'aquarium, le navigateur fait tout */
-body:not(#zz):not(#zy):not(#zx) .fenw > :is(.rlp, .sfc, .fam-card, .ccbox) {
+body:not(#zz):not(#zy):not(#zx) .fenw > :is(.rlp, .sfc, .fam-card, .ccbox, .fen-b) {
   position: relative;
   flex: 1 1 0;
   min-height: 0;
@@ -312,7 +310,7 @@ body:not(#zz):not(#zy):not(#zx) .fenw::after {
 body:not(#zz):not(#zy):not(#zx) .fenw.desc::after {
   opacity: 0.94;
 }
-body:not(#zz):not(#zy):not(#zx) .fenw > :is(.rlp, .sfc, .ccbox) > * {
+body:not(#zz):not(#zy):not(#zx) .fenw > :is(.rlp, .sfc, .ccbox, .fen-b) > * {
   flex-shrink: 0;
 }
 body:not(#zz):not(#zy):not(#zx) .fenw ::-webkit-scrollbar {
@@ -329,7 +327,6 @@ body:not(#zz):not(#zy):not(#zx) .fenw :is(h1, h2) {
 }
 /* l'ardoise : un fond plein pour lire */
 body:not(#zz):not(#zy):not(#zx) .fenw .fen-a,
-body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .apl,
 body:not(#zz):not(#zy):not(#zx) .fw-boutique .shpi,
 body:not(#zz):not(#zy):not(#zx) .fw-boutique .shad,
 body:not(#zz):not(#zy):not(#zx) .fw-age .fam-check,
@@ -406,7 +403,6 @@ body:not(#zz):not(#zy):not(#zx) #app:has(> .oth) > .btn::before {
 /* corail : le geste sans risque */
 body:not(#zz):not(#zy):not(#zx) .fw-effacer [data-a="rstNo"],
 body:not(#zz):not(#zy):not(#zx) .fw-annonce [data-a="avanGo"],
-body:not(#zz):not(#zy):not(#zx) .fw-bienvenue [data-a="apSet"],
 body:not(#zz):not(#zy):not(#zx)[data-fcs] #soc .soc-i .btn {
   max-width: 324px !important;
   min-height: 72px !important;
@@ -420,7 +416,6 @@ body:not(#zz):not(#zy):not(#zx)[data-fcs] #soc .soc-i .btn {
 }
 body:not(#zz):not(#zy):not(#zx) .fw-effacer [data-a="rstNo"]::before,
 body:not(#zz):not(#zy):not(#zx) .fw-annonce [data-a="avanGo"]::before,
-body:not(#zz):not(#zy):not(#zx) .fw-bienvenue [data-a="apSet"]::before,
 body:not(#zz):not(#zy):not(#zx)[data-fcs] #soc .soc-i .btn::before {
   content: "";
   display: block !important;
@@ -733,8 +728,7 @@ body:not(#zz):not(#zy):not(#zx) .fenw .lnk {
 }
 /* petit mot tout en haut : un peu plus bas dans l'eau, là où elle est foncée */
 body:not(#zz):not(#zy):not(#zx) .fw-effacer > .sfc,
-body:not(#zz):not(#zy):not(#zx) .fw-annonce > .sfc,
-body:not(#zz):not(#zy):not(#zx) .fw-bienvenue > .sfc {
+body:not(#zz):not(#zy):not(#zx) .fw-annonce > .sfc {
   padding-top: 24px !important;
 }
 /* ---------- tout effacer : rien ne bouge, et le geste sûr est le plus visible ---------- */
@@ -966,191 +960,6 @@ body:not(#zz):not(#zy):not(#zx) #apsc button {
 }
 body:not(#zz):not(#zy):not(#zx) #apsc button:active {
   transform: translateY(3px);
-}
-/* ---------- bienvenue ---------- */
-body:not(#zz):not(#zy):not(#zx) .fw-bienvenue > .sfc {
-  text-align: center;
-}
-body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .apw > small {
-  display: block;
-  margin: 0;
-  font-weight: 900;
-  font-size: 14px;
-  letter-spacing: 0.04em;
-  color: #fff;
-  opacity: 1;
-}
-body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .sfc > h2 {
-  font-size: 28px;
-  margin: 2px 0 3px;
-}
-body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .apwt,
-body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .apd2 {
-  margin: 0 6px 12px;
-  font-weight: 800;
-  font-size: 16px;
-  line-height: 1.4;
-  color: #fff;
-  opacity: 1;
-}
-body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .apwh {
-  display: none;
-}
-body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .apl {
-  gap: 0;
-  margin: 0;
-  padding: 5px 14px;
-  text-align: left;
-}
-body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .apl li {
-  align-items: center;
-  gap: 12px;
-  padding: 7px 0;
-}
-body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .apl li + li {
-  border-top: 1.5px solid var(--faf);
-}
-body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .apl li > i {
-  flex: none;
-  width: 32px;
-  font-size: 26px;
-  line-height: 1;
-  text-align: center;
-}
-body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .apl li > i svg {
-  display: block;
-  width: 32px;
-  height: 32px;
-  overflow: visible;
-}
-body:not(#zz):not(#zy):not(#zx):not([data-tx="n"]) .fw-bienvenue .nvc {
-  display: none;
-}
-body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .apl li > i:has(.cbub) {
-  height: 30px;
-  background: var(--fbul) center / contain no-repeat;
-}
-body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .apl li > i .cbub {
-  display: none;
-}
-body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .apl b {
-  font-weight: 900;
-  font-size: 15.5px;
-  line-height: 1.22;
-}
-body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .apl span {
-  font-weight: 700;
-  font-size: 13.5px;
-  line-height: 1.28;
-  color: var(--fad);
-  opacity: 1;
-}
-body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .apt2 span {
-  font-size: 14.5px;
-  line-height: 1.4;
-  color: var(--fat);
-}
-body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .cmch {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  align-items: stretch;
-  margin: 20px 0 0;
-  padding: 0;
-  background: none;
-  border: 0;
-  text-align: left;
-}
-body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .cmch > b {
-  grid-column: 1 / -1;
-  margin: 0 0 0 6px;
-  font-weight: 900;
-  font-size: 16px;
-  color: #fff;
-}
-body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .cmc {
-  order: 0;
-  width: auto;
-  min-width: 0;
-  display: block;
-  margin: 0;
-  padding: 11px 13px 13px;
-  border: 0;
-  border-radius: 24px 21px 25px 22px;
-  background: linear-gradient(#ffffff, #dbeaf2);
-  box-shadow: 0 4px 0 #7fb0c6;
-  color: #0b2f4a;
-  text-align: left;
-  transform: none;
-}
-body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .cmc.on {
-  background: #0c6d74;
-  /* l'anneau blanc fait tout le tour, bord du bas compris */
-  box-shadow:
-    0 4px 0 #07434a,
-    0 0 0 3px #fff,
-    0 4px 0 3px #fff;
-  color: #fff;
-}
-body:not(#zz):not(#zy):not(#zx)[data-tx="n"] .fw-bienvenue .cmc {
-  background: linear-gradient(#24608f, #123a63);
-  box-shadow:
-    0 4px 0 #04162a,
-    inset 0 0 0 1.6px #8fc4ea;
-  color: #fff;
-}
-body:not(#zz):not(#zy):not(#zx)[data-tx="n"] .fw-bienvenue .cmc.on {
-  background: #fff;
-  box-shadow:
-    0 4px 0 #8fb8ca,
-    0 0 0 3px #8fe6df,
-    0 4px 0 3px #8fe6df;
-  color: #0b2f4a;
-}
-body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .cmc > i {
-  display: none;
-}
-body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .cmc b {
-  display: block;
-  font-weight: 900;
-  font-size: 16px;
-  line-height: 1.2;
-  color: inherit;
-}
-body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .cmc small {
-  display: block;
-  margin-top: 4px;
-  font-weight: 700;
-  font-size: 13.5px;
-  line-height: 1.3;
-  color: inherit;
-  opacity: 1;
-}
-body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .cmrec {
-  display: block;
-  width: max-content;
-  margin: 4px 0 0;
-  padding: 2px 9px;
-  border-radius: 11px;
-  background: #ffe08a;
-  color: #4a2a08;
-  font: 900 12px/1.3 "Nunito Sans", system-ui, sans-serif;
-}
-body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .cmn {
-  grid-column: 1 / -1;
-  text-align: center;
-  font-weight: 700;
-  font-size: 13.5px;
-  color: #fff;
-  opacity: 1;
-}
-body:not(#zz):not(#zy):not(#zx) .fw-bienvenue .note {
-  margin: 10px 6px 0;
-  font-weight: 700;
-  font-size: 13.5px;
-  line-height: 1.4;
-  color: #fff;
-  opacity: 1;
 }
 /* ---------- âge et protection familiale : trois galets pareils, aucun mis en avant ---------- */
 body:not(#zz):not(#zy):not(#zx) .fw-age .fam-card {
@@ -1701,7 +1510,7 @@ body:not(#zz):not(#zy):not(#zx) #rmov.fw-code.bas #rmno {
   :is(.fen, .fenw) {
     --y: 46px;
   }
-  :is(.fen-bienvenue, .fw-bienvenue, .fen-age, .fw-age) {
+  :is(.fen-age, .fw-age) {
     --y: 84px;
   }
 }
@@ -1721,7 +1530,7 @@ body:not(#zz):not(#zy):not(#zx)[data-fcs="court"] #soc .soc-i {
   margin-top: 10px !important;
 }
 @media (min-width: 700px) {
-  body:not(#zz):not(#zy):not(#zx) .fenw > :is(.rlp, .sfc, .fam-card, .ccbox) {
+  body:not(#zz):not(#zy):not(#zx) .fenw > :is(.rlp, .sfc, .fam-card, .ccbox, .fen-b) {
     width: 480px;
   }
   body:not(#zz):not(#zy):not(#zx) .fenw::after {
@@ -1735,7 +1544,7 @@ body:not(#zz):not(#zy):not(#zx)[data-fcs="court"] #soc .soc-i {
 }
 /* ces calques existent du début à la fin : créés ou enlevés en route, le téléphone montre un trou 2 ou 3 images (v2085) */
 .fen.vit .fen-e,
-body:not(#zz):not(#zy):not(#zx) .fen.vit + .fenw {
+body:not(#zz):not(#zy):not(#zx) .fen.vit ~ .fenw {
   will-change: transform;
 }
 .fen.vit :is(.fen-v, .fen-h) {
@@ -1775,22 +1584,25 @@ body:not(#zz):not(#zy):not(#zx) .fen.vit + .fenw {
 }
 /* la fenêtre fait le même trajet que l'eau, au même rythme (.fen-e : 102 % de sa hauteur) : elle arrive et repart avec elle,
    jamais avant ni après. Le mouvement est sur la fenêtre, jamais sur la boîte qui défile. */
-body:not(#zz):not(#zy):not(#zx) .fen.monte + .fenw {
+body:not(#zz):not(#zy):not(#zx) .fen.monte ~ .fenw {
   animation: fenm 0.55s cubic-bezier(0.2, 0.85, 0.3, 1) backwards !important;
 }
 body:not(#zz):not(#zy):not(#zx) .fenw.out {
   pointer-events: none;
 }
-body:not(#zz):not(#zy):not(#zx) .fen.baisse + .fenw.out {
+body:not(#zz):not(#zy):not(#zx) .fen.baisse ~ .fenw.out {
   animation: fend 0.38s cubic-bezier(0.5, 0, 0.8, 0.45) both !important;
 }
 body:not(#zz):not(#zy):not(#zx) .fenw.out :is(*, *::before, *::after) {
   animation: none !important;
 }
 /* la page cachée derrière se repose, et Zeni et le poisson flottent d'une seule pièce : rien ne se redessine pendant qu'on défile */
-.fnon :is(#app, #nav, #xdeco, #xfx, .fen svg) *,
-.fnon :is(#app, #nav, #xdeco, #xfx, .fen svg) *::before,
-.fnon :is(#app, #nav, #xdeco, #xfx, .fen svg) *::after,
+.fnon #app > :not(.fen, .fenw),
+.fnon #app > :not(.fen, .fenw)::before,
+.fnon #app > :not(.fen, .fenw)::after,
+.fnon :is(#app > :not(.fen, .fenw), #nav, #xdeco, #xfx, .fen svg) *,
+.fnon :is(#app > :not(.fen, .fenw), #nav, #xdeco, #xfx, .fen svg) *::before,
+.fnon :is(#app > :not(.fen, .fenw), #nav, #xdeco, #xfx, .fen svg) *::after,
 .fnon #xdeco::before,
 .fnon #xdeco::after {
   animation-play-state: paused !important;
@@ -1824,8 +1636,8 @@ body:not(#zz):not(#zy):not(#zx) .fenw .rlp > * {
 }
 @media (prefers-reduced-motion: reduce) {
   .fen *,
-  body:not(#zz):not(#zy):not(#zx) .fen.monte + .fenw,
-  body:not(#zz):not(#zy):not(#zx) .fen.baisse + .fenw.out,
+  body:not(#zz):not(#zy):not(#zx) .fen.monte ~ .fenw,
+  body:not(#zz):not(#zy):not(#zx) .fen.baisse ~ .fenw.out,
   body:not(#zz):not(#zy):not(#zx) #rmov.fw-code .rmcs > i::after {
     animation: none !important;
   }

@@ -114,13 +114,13 @@ html:has(#srec) {
   width: min(86vw, 340px);
   padding: 16px 18px 15px;
   border-radius: 22px;
-  background: rgba(255, 252, 244, 0.94);
-  border: 3px solid #fff;
+  background: linear-gradient(#fff, #e9f2f8);
+  border: 0;
   box-shadow:
-    0 3px 0 #c97a2a,
+    0 4px 0 #7fb0c6,
     0 10px 26px rgba(8, 30, 60, 0.28);
   text-align: center;
-  color: #4e2410;
+  color: #0b2f4a;
 }
 .srcd b {
   display: block;
@@ -132,7 +132,7 @@ html:has(#srec) {
   margin-top: 6px;
   font-size: 14.5px;
   line-height: 1.35;
-  color: #7a4a2a;
+  color: #35546b;
 }
 .srcd::before {
   content: "";

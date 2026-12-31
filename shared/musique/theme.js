@@ -37,6 +37,7 @@ function theme(e, t, m) {
     xmMus((!!t || a) && "neige" !== e));
   const s = ALL.find((t) => t.id === e),
     n = document.body.style;
+  document.body.dataset.jeu = s ? e : ""; // la couleur des boutons (recif-parties.js)
   if (
     (n.setProperty("--a", t ? "#d9453d" : s ? s.a : "#a99cf0"),
     n.setProperty("--b", t ? "#1f8a52" : s ? s.b : "#5458AB"),

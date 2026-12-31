@@ -69,6 +69,53 @@
     flow: "Relie les points de même couleur par un fil, sans croiser les autres, et remplis toute la grille.",
     nono: "Colorie les cases grâce aux chiffres des lignes et des colonnes pour faire apparaître l’image.",
   };
+  /* Chaque jeu en grand, dans le lieu de ses parties (choix de Naka du 29 déc. 2026) : SALONS (salons-images.js, peint par outils/lieux-jeux/
+     rendu-salons.js) = [fond, fond large, objet], jour et nuit ; le sol du fond et le bas de l'objet se posent au-dessus du titre (reflexion-decor.css).
+     Mode Noël et fêtes : l'ancienne page. */
+  const LARGE = matchMedia("(min-width: 700px) and (orientation: landscape), (min-width: 1100px)");
+  const objet = (id, n) => {
+    if (!SALONS[id][2]) return `<span class="rfskl rflg">${ico(id)}</span>`; // Tournade : son logo, Naka refait le jeu (31 déc.)
+    const h = id === "flow" && window.flLogo ? flLogo() : "";
+    return h.includes("rfskl") ? h : `<img alt="" decoding="sync" src="${SALONS[id][2][n]}">`; // un skin de Relie les points : sa petite image, dans un carré arrondi
+  };
+  const decor = () => {
+    const w = app.querySelector(".rfl");
+    if (!w) return;
+    const oui = !RCF.noel(),
+      nb = $("#nav"),
+      n = document.body.dataset.tx === "n" ? 1 : 0,
+      id = w.dataset.g;
+    w.classList.toggle("rfd", oui);
+    nb && (nb.hidden = oui);
+    let place = w.querySelector(":scope > .rfde");
+    if (!oui) return place && place.remove();
+    if (!place) {
+      place = document.createElement("div");
+      place.className = "rfde";
+      place.setAttribute("aria-hidden", "true");
+      w.querySelector(".rfst").before(place);
+    }
+    const g = LARGE.matches ? 1 : 0,
+      k = [id, n, g, id === "flow" && window.flSkin ? flSkin().cur : ""].join(),
+      v = [...place.children],
+      der = v[v.length - 1];
+    place.dataset.k = k; // ce qu'on veut voir : un lieu arrivé trop tard ne se pose pas
+    if (der && der.dataset.k === k) return;
+    const l = document.createElement("div");
+    l.className = "rfdl" + (g ? " rflr" : "");
+    l.dataset.k = k;
+    l.innerHTML = `<img class="rffo" alt="" decoding="sync" src="${SALONS[id][g][n]}"><div class="rfob">${objet(id, n)}</div>`;
+    /* le nouveau lieu apparaît par-dessus l'ancien (fondu en CSS), une fois ses images prêtes */
+    v.slice(0, -1).forEach((x) => x.remove());
+    const poser = () => {
+      if (place.dataset.k !== k || !place.isConnected) return;
+      place.append(l);
+      der && setTimeout(() => der.remove(), 420);
+    };
+    if (!der) return poser();
+    Promise.all([...l.querySelectorAll("img")].map((i) => (i.decode ? i.decode().catch(() => {}) : 0))).then(poser);
+  };
+  window.rfDecor = decor;
   let LV = "";
   const heroH = (id, opt) => {
     const g = G(id);
@@ -79,10 +126,15 @@
         : `<div class="rfpn"><div class="rfart">${ico(id)}</div></div>`;
     return `<div class="rfst" data-g="${id}">${pn}<h2>${esc(g.n)}</h2><p class="rft">${esc(g.t || "")}</p><p class="rfs">${esc(RD[id] || g.s || "")}</p><div class="rfopt">${opt}</div></div>`;
   };
+  /* un onglet = la tuile de son jeu */
+  const teinte = (k) => {
+    const c = RCF.couleurs(k);
+    return `--oh:${c.h};--oc:${c.c};--of:${c.f}`;
+  };
   const tabs = (id) =>
     RG.map(
       (k) =>
-        `<button role="tab" data-a="rfSel" data-v="${k}" aria-selected="${k === id}" class="${lk(k) ? "lk" : ""}"><i>${ico(k)}</i><span>${esc(G(k).n)}</span>${lk(k) ? `<em>${LKI}</em>` : ""}</button>`,
+        `<button role="tab" data-a="rfSel" data-v="${k}" aria-selected="${k === id}" class="${lk(k) ? "lk" : ""}" style="${teinte(k)}"><i>${ico(k)}</i><span>${esc(G(k).n)}</span>${lk(k) ? `<em>${LKI}</em>` : ""}</button>`,
     ).join("");
   const frame = (id, h) =>
     `<div class="rfl" data-g="${id}" style="--ga:${G(id).a};--gb:${G(id).b}">${[
@@ -130,6 +182,7 @@
       app.innerHTML = frame(id, nw);
       window.scrollTo(0, 0);
     }
+    decor();
   };
   const sheet = (t, h) => {
     const o = $("#vzsh");
@@ -266,6 +319,14 @@
     d && d.remove();
     return _h.apply(this, arguments);
   };
+  /* la liste des difficultés du Sudoku s'ouvre par-dessus la page : toucher à côté la referme */
+  document.addEventListener("click", (e) => {
+    const o = app.querySelector(".rfd .sddw.open");
+    o && !o.parentElement.contains(e.target) && o.classList.remove("open");
+  });
+  /* le jour tombe ou se lève pendant qu'on est dans le salon */
+  new MutationObserver(decor).observe(document.body, { attributes: !0, attributeFilter: ["data-tx"] });
+  LARGE.addEventListener ? LARGE.addEventListener("change", decor) : addEventListener("resize", decor); // la tablette tourne
   try {
     cur === null && document.querySelector(".tile") && home();
   } catch (e) {}

@@ -1,0 +1,156 @@
+/* Petites pages en style Récif (choix de Naka du 24 déc. 2026, « Les petites pages ») : À propos, Le carnet du soir, Respire un
+   instant. L'eau vient de recif-parties.js
+   (body[data-rcr="p"], dès qu'un morceau de l'écran porte la classe rcpg), les couleurs --r* de recif-reglages.css. */
+body[data-rcr]:not(#zz):not(#zy):not(#zx)[data-rcr="p"] {
+  background: #336b81 !important;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx)[data-rcr="p"][data-tx="n"] {
+  background: #1b4b73 !important;
+}
+/* ---------- le titre du haut, sur l'eau ---------- */
+body[data-rcr]:not(#zz):not(#zy):not(#zx)[data-rcr="p"] #app > .top .tl:not(.tlk) {
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--tt) !important;
+  text-shadow: var(--tto) !important;
+}
+/* ---------- plaquettes ---------- */
+body[data-rcr]:not(#zz):not(#zy):not(#zx)[data-rcr="p"] #app > .glass {
+  margin-bottom: 18px;
+  background: var(--rp) !important;
+  border: 0 !important;
+  border-radius: 28px 25px 30px 26px / 26px 30px 25px 29px !important;
+  box-shadow: var(--rps) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  color: var(--ri) !important;
+  text-shadow: none !important;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx)[data-rcr="p"] #app > .glass::before,
+body[data-rcr]:not(#zz):not(#zy):not(#zx)[data-rcr="p"] #app > .glass::after {
+  display: none !important;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx)[data-rcr="p"] #app > .glass :is(h2, h3, b, p, li, span, summary, small, em, label, i) {
+  text-shadow: none !important;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx)[data-rcr="p"] #app > .glass :is(h2, h3) {
+  color: var(--ri) !important;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx)[data-rcr="p"] #app > .glass :is(p, li, .note, small, em) {
+  color: var(--ri2) !important;
+  opacity: 1;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx)[data-rcr="p"] #app > .glass :is(p, li) b {
+  color: var(--ri);
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx)[data-rcr="p"] #app > .glass a:not(.btn) {
+  color: var(--ra) !important;
+  font-weight: 800;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx)[data-rcr="p"] #app > .story > i,
+body[data-rcr]:not(#zz):not(#zy):not(#zx)[data-rcr="p"] #app > .story > summary > i {
+  background: var(--rc);
+  border: 0;
+  box-shadow: none;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx)[data-rcr="p"] #app > .story .gdc {
+  color: var(--ri) !important;
+}
+/* ---------- boutons : corail pour le geste principal, galet plein pour les autres ---------- */
+body[data-rcr]:not(#zz):not(#zy):not(#zx)[data-rcr="p"] #app > .glass .btn,
+body[data-rcr]:not(#zz):not(#zy):not(#zx)[data-rcr="p"] #app > .btn {
+  min-height: 60px;
+  max-width: 324px;
+  margin: 14px auto 0;
+  padding: 7px 22px 14px;
+  background: var(--fcor) 50% 50% / 100% 100% no-repeat !important;
+  border: 0 !important;
+  border-radius: 28px;
+  box-shadow: none !important;
+  color: #4a0f1c !important;
+  text-shadow: none !important;
+  font:
+    700 20px/1.12 Fraunces,
+    Georgia,
+    serif;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx)[data-rcr="p"] #app > .glass .btn.alt {
+  min-height: 48px;
+  padding: 10px 22px 12px;
+  background: var(--rc) !important;
+  border-radius: 20px 23px 19px 24px !important;
+  box-shadow: 0 3px 0 var(--rl) !important;
+  color: var(--rk) !important;
+  font:
+    900 16px/1.15 "Nunito Sans",
+    system-ui,
+    sans-serif;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx)[data-rcr="p"] #app > .glass .lnk {
+  color: var(--ri) !important;
+  opacity: 1;
+}
+/* ---------- choix, interrupteurs, listes ---------- */
+body[data-rcr]:not(#zz):not(#zy):not(#zx)[data-rcr="p"] #app .seg {
+  background: var(--rc);
+  border: 0;
+  border-radius: 19px;
+  box-shadow: none;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx)[data-rcr="p"] #app .seg button {
+  background: none;
+  border: 0;
+  border-radius: 16px;
+  box-shadow: none;
+  color: var(--rk);
+  font-weight: 900;
+  text-shadow: none;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx)[data-rcr="p"] #app .seg button.on {
+  background: var(--rs);
+  box-shadow: var(--rso);
+  color: #fff;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx)[data-rcr="p"] #app .glass .tg {
+  background: none;
+  border: 0;
+  border-top: 1.5px solid var(--rl);
+  box-shadow: none;
+  color: var(--ri);
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx)[data-rcr="p"] #app .glass .tg > span {
+  color: var(--ri) !important;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx)[data-rcr="p"] #app .glass .tg > i {
+  background: #7d9bb0;
+  border: 0;
+  box-shadow: none;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx)[data-rcr="p"] #app .glass .tg.on > i {
+  background: var(--rsw);
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx)[data-rcr="p"] #app .glass .tg > i::after {
+  background: #fff;
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx)[data-rcr="p"] #app .glass select {
+  background: var(--rc);
+  border: 0;
+  border-radius: 16px;
+  box-shadow: 0 3px 0 var(--rl);
+  color: var(--rk);
+  font-weight: 800;
+}
+/* ---------- le carnet du soir ---------- */
+body[data-rcr]:not(#zz):not(#zy):not(#zx)[data-rcr="p"] #app > .story .big {
+  color: var(--ri) !important;
+}
+/* ---------- respire un instant : une bulle de mer, le texte foncé dessus de jour comme de nuit ---------- */
+body[data-rcr]:not(#zz):not(#zy):not(#zx)[data-rcr="p"] .br-o {
+  background: radial-gradient(circle at 35% 28%, #fff, #b9f0ef 38%, #62c6d0 82%, #47b0bf);
+  box-shadow: 0 0 0 9px rgba(98, 198, 208, 0.28);
+}
+body[data-rcr]:not(#zz):not(#zy):not(#zx)[data-rcr="p"] .br-t,
+body[data-rcr]:not(#zz):not(#zy):not(#zx)[data-rcr="p"] .br-t :is(b, span) {
+  color: #0b2f4a;
+}

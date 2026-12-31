@@ -1,0 +1,770 @@
+/* Panneaux et fenêtres dessinés dans un jeu ou une page, « Avec la marée » en CSS seulement (choix de Naka, 24 déc. 2026) :
+   Fusion à gogo et Galacfish (#gflp), Boule de neige (#nblp), le lecteur de musique (#plo), l'Entretien du bassin (.aqsh),
+   la Pêche (#peov), les fins de partie (.unend), le joker de Motuiles (.scjo). Leur code les montre et les cache comme avant ;
+   ici, la nappe d'eau monte du bas, avec la même vague que les autres fenêtres (--vag, préparée par fenetres-maree.js), et le
+   titre reste en haut, sur l'eau, pendant que la liste défile dessous. */
+body {
+  --nap: linear-gradient(#146788 8px, #115c7d 70px, #0d5577 200px, #0a4767 640px);
+  --napv: rgba(12, 74, 104, 0.42);
+}
+body[data-tx="n"] {
+  --nap: linear-gradient(#184fa3 8px, #103f8c 88px, #0a2d6e 190px, #071f55 300px, #051743 640px);
+  --napv: rgba(4, 16, 60, 0.55);
+}
+body:not(#zz):not(#zy):not(#zx) :where(#gflp, #nblp, #plo, .aqsh:not(.bq2), #peov > :is(.pebag, .pecard), .unend > section, .scjo > .scjc) {
+  --pl: max(16px, calc(50% - 210px));
+  position: fixed;
+  top: auto;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 60;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  min-height: 0;
+  max-height: calc(100% - 34px - max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px)));
+  margin: 0;
+  padding: 0 var(--pl) calc(max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)) + 28px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  background:
+    var(--vag, none) 0 0 / 384px 112px repeat-x,
+    var(--nap) 0 88px / 100% 100% no-repeat !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #fff !important;
+  font-family: "Nunito Sans", system-ui, sans-serif;
+  font-weight: 700;
+  text-align: left;
+  text-shadow: none !important;
+  --gts: transparent;
+  --gts2: transparent;
+  /* le calque existe du début à la fin : pas de trou à l'arrivée (règle de la v2085) */
+  transform: none;
+  will-change: transform;
+  animation: eaum 0.5s cubic-bezier(0.2, 0.85, 0.3, 1) backwards !important;
+}
+body:not(#zz):not(#zy):not(#zx) :where(#gflp, #nblp)[hidden] {
+  display: none;
+}
+body:not(#zz):not(#zy):not(#zx) :where(#gflp, #nblp).out {
+  animation: eaud 0.24s cubic-bezier(0.5, 0, 0.8, 0.45) both !important;
+}
+@keyframes eaum {
+  from {
+    transform: translate3d(0, 102%, 0);
+  }
+}
+@keyframes eaud {
+  to {
+    transform: translate3d(0, 102%, 0);
+  }
+}
+@R.calm :where(#gflp, #nblp, #plo, #peov > *, .unend > section, .scjo > .scjc) {
+  animation-duration: 0.01s !important;
+}
+/* la page derrière, un peu foncée */
+body:not(#zz):not(#zy):not(#zx) :where(#peov, .unend, .scjo, #plbd) {
+  background: var(--napv) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+body:not(#zz):not(#zy):not(#zx) :where(#peov, .unend, .scjo) {
+  position: fixed;
+  z-index: 60;
+  padding: 0;
+}
+/* ---------- titre : sur l'eau, il reste en haut ---------- */
+body:not(#zz):not(#zy):not(#zx) :where(#gflp h3, #nblp h3, #plo .plh, .aqsh:not(.bq2) .aqsht, #peov .pealh, #peov .pebag > .pebh) {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  margin: 0 calc(-1 * var(--pl)) 10px !important;
+  padding: 58px calc(var(--pl) + 6px) 8px !important;
+  background:
+    var(--vag, none) 0 0 / 384px 112px repeat-x,
+    var(--nap) 0 88px / 100% 900px no-repeat !important;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: #fff !important;
+  font:
+    700 28px/1.1 Fraunces,
+    Georgia,
+    serif;
+  letter-spacing: 0;
+  text-shadow: none !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+body:not(#zz):not(#zy):not(#zx) #gflp h3 small {
+  padding-top: 7px;
+  color: #ffe9a8;
+  font:
+    900 14.5px/1.2 "Nunito Sans",
+    system-ui,
+    sans-serif;
+  text-shadow: none;
+}
+body:not(#zz):not(#zy):not(#zx) :where(#peov .pecard, .unend > section, .scjc) > :first-child {
+  display: block;
+  margin-top: 66px !important;
+}
+body:not(#zz):not(#zy):not(#zx) :where(#peov, .unend) h2 {
+  margin: 0;
+  font:
+    700 28px/1.12 Fraunces,
+    Georgia,
+    serif;
+  color: #fff !important;
+  text-shadow: none;
+}
+body:not(#zz):not(#zy):not(#zx) .scjc > b {
+  margin: 0 6px 14px;
+  font:
+    700 25px/1.15 Fraunces,
+    Georgia,
+    serif;
+  color: #fff;
+}
+/* fermer */
+body:not(#zz):not(#zy):not(#zx) :where(#gflp .gfx, #nblp .nblx, #plo .plcl, .aqsh:not(.bq2) .aqx, #peov .pealx, #peov .pealq) {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0 !important;
+  border-radius: 50% 46% 52% 48% / 48% 52% 46% 50% !important;
+  background: linear-gradient(#ffffff, #dbeaf2) !important;
+  box-shadow: 0 4px 0 #8fb8ca !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: #0b2f4a !important;
+  font:
+    900 19px/1 "Nunito Sans",
+    system-ui,
+    sans-serif !important;
+  text-shadow: none !important;
+  cursor: pointer;
+}
+body:not(#zz):not(#zy):not(#zx)[data-tx="n"] :where(#gflp .gfx, #nblp .nblx, #plo .plcl, .aqsh:not(.bq2) .aqx, #peov .pealx, #peov .pealq) {
+  background: linear-gradient(#24608f, #123a63) !important;
+  box-shadow:
+    0 4px 0 #04162a,
+    inset 0 0 0 1.6px #8fc4ea !important;
+  color: #fff !important;
+}
+/* Boule de neige : la croix est écrite avant le titre */
+body:not(#zz):not(#zy):not(#zx) #nblp .nblx {
+  position: sticky;
+  top: 56px;
+  z-index: 4;
+  float: right;
+  margin: 56px 0 -102px 8px;
+}
+body:not(#zz):not(#zy):not(#zx) #nblp h3 {
+  padding-right: calc(var(--pl) + 62px) !important;
+}
+/* ---------- ardoises ---------- */
+body:not(#zz):not(#zy):not(#zx) #gflp :is(.gflg, .gfkt, .plobj, .gfam, .fr-i, .gfal),
+body:not(#zz):not(#zy):not(#zx) #nblp :is(.nblg, .nbam, .nbrr),
+body:not(#zz):not(#zy):not(#zx) #plo :is(.plgd, .plbgb, .plg),
+body:not(#zz):not(#zy):not(#zx) .aqsh:not(.bq2) #aql,
+body:not(#zz):not(#zy):not(#zx) #peov :is(.pebkg, .pebr, .peor),
+body:not(#zz):not(#zy):not(#zx) .unend > section > .fen-a,
+body:not(#zz):not(#zy):not(#zx) .scjc .scjg {
+  box-sizing: border-box;
+  margin: 0 0 14px;
+  padding: 14px 15px 16px;
+  background: linear-gradient(var(--fa1), var(--fa2)) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border: 0 !important;
+  border-radius: 26px 22px 28px 23px / 23px 27px 22px 26px !important;
+  box-shadow:
+    0 5px 0 var(--fae),
+    inset 0 0 0 1.5px var(--fal) !important;
+  color: var(--fat) !important;
+  text-shadow: none !important;
+}
+body:not(#zz):not(#zy):not(#zx) :where(#gflp :is(.gflg, .gfkt, .plobj, .gfam, .fr-i, .gfal), #nblp :is(.nblg, .nbam, .nbrr), #plo :is(.plgd, .plbgb, .plg), .aqsh:not(.bq2) #aql, #peov :is(.pebkg, .pebr, .peor)) :is(b, p, span, h4, em) {
+  color: inherit;
+  opacity: 1;
+  text-shadow: none !important;
+}
+body:not(#zz):not(#zy):not(#zx) :where(#gflp :is(.gfkt, .plobj, .gfam, .fr-i, .gfal), #nblp .nbam, #plo :is(.plgd, .plbgb, .plg), .aqsh:not(.bq2) #aql, #peov :is(.pebkg, .pebr)) :is(small, p span, .note) {
+  color: var(--fad) !important;
+  opacity: 1 !important;
+  text-shadow: none !important;
+}
+/* phrases posées sur l'eau foncée */
+body:not(#zz):not(#zy):not(#zx) :where(#gflp, #nblp) > .note,
+body:not(#zz):not(#zy):not(#zx) #gflp > h4,
+body:not(#zz):not(#zy):not(#zx) #peov :is(.kzsm, .pecard > p, .pecard .note, .pebkh),
+body:not(#zz):not(#zy):not(#zx) .unend > section > :is(.note, .unrw),
+body:not(#zz):not(#zy):not(#zx) :where(.gfwh, .nbwh) {
+  margin: 0 6px 11px !important;
+  color: #fff !important;
+  font-family: "Nunito Sans", system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: 0;
+  text-transform: none;
+  opacity: 1;
+  text-shadow: none !important;
+}
+body:not(#zz):not(#zy):not(#zx) :where(.gfwh, .nbwh) :is(b, span, small),
+body:not(#zz):not(#zy):not(#zx) #gflp > h4 small {
+  color: #fff !important;
+  font-size: 14.5px;
+  opacity: 1;
+}
+body:not(#zz):not(#zy):not(#zx) .gfwh.cur b {
+  color: #ffe9a8 !important;
+}
+/* ---------- niveaux ---------- */
+body:not(#zz):not(#zy):not(#zx) :where(#gflp, #nblp) .lv {
+  height: auto;
+  min-height: 50px;
+  aspect-ratio: auto;
+  border: 0 !important;
+  border-radius: 15px 18px 14px 19px / 17px 14px 18px 15px !important;
+  background: var(--fk1) !important;
+  box-shadow: 0 3px 0 var(--fk2) !important;
+  color: var(--fkt) !important;
+  text-shadow: none !important;
+  opacity: 1 !important;
+  animation: none !important;
+  font:
+    900 17px/1.1 "Nunito Sans",
+    system-ui,
+    sans-serif;
+}
+body:not(#zz):not(#zy):not(#zx) :where(#gflp, #nblp) .lv.d {
+  background: var(--fch) !important;
+  box-shadow: 0 3px 0 var(--fch2) !important;
+  color: #fff !important;
+}
+body:not(#zz):not(#zy):not(#zx) :where(#gflp, #nblp) .lv:is(.nx, .cur) {
+  background: linear-gradient(#ffb4a4, #f58088) !important;
+  box-shadow: 0 3px 0 #a83e52 !important;
+  color: #4a0f1c !important;
+}
+body:not(#zz):not(#zy):not(#zx) :where(#gflp, #nblp) .lv em {
+  font-size: 11px;
+  color: inherit !important;
+}
+body:not(#zz):not(#zy):not(#zx) :where(#gflp, #nblp) .lv em :is(i, u):not(.on) {
+  color: inherit;
+  opacity: 0.45;
+}
+body:not(#zz):not(#zy):not(#zx) :where(#gflp, #nblp) .lv.d em {
+  color: #ffe08a !important;
+}
+body:not(#zz):not(#zy):not(#zx) :where(#gflp, #nblp) .lv em i.on {
+  color: #ffe08a;
+  text-shadow: none;
+  opacity: 1;
+}
+/* ---------- petits choix (mondes de l'almanach, raretés) ---------- */
+body:not(#zz):not(#zy):not(#zx) :where(#gflp .amt button, #peov .pealw, #peov .pealc, #plo .plga) {
+  border: 0 !important;
+  border-radius: 16px 19px 15px 20px / 18px 15px 19px 16px !important;
+  background: linear-gradient(#ffffff, #dbeaf2) !important;
+  box-shadow: 0 3px 0 #8fb8ca !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: #0b2f4a !important;
+  text-shadow: none !important;
+  opacity: 1;
+  font-weight: 900;
+}
+body:not(#zz):not(#zy):not(#zx)[data-tx="n"] :where(#gflp .amt button, #peov .pealw, #peov .pealc, #plo .plga) {
+  background: linear-gradient(#24608f, #123a63) !important;
+  box-shadow:
+    0 3px 0 #04162a,
+    inset 0 0 0 1.4px #8fc4ea88 !important;
+  color: #fff !important;
+}
+body:not(#zz):not(#zy):not(#zx) :where(#gflp .amt button, #peov .pealw, #peov .pealc).on {
+  background: #fff !important;
+  box-shadow:
+    0 3px 0 #8fb8ca,
+    0 0 0 3px #8fe6df !important;
+  color: #0c5a60 !important;
+}
+/* ---------- boutons ---------- */
+body:not(#zz):not(#zy):not(#zx) :where(#gflp, #nblp, #plo, .aqsh:not(.bq2), #peov, .unend > section, .scjc) .btn {
+  position: relative;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100% !important;
+  max-width: 324px !important;
+  min-height: 60px !important;
+  box-sizing: border-box;
+  margin: 12px auto 0 !important;
+  padding: 7px 22px 14px !important;
+  border: 0 !important;
+  border-radius: 28px !important;
+  background: var(--fcor) 50% 50% / 100% 100% no-repeat !important;
+  box-shadow: none !important;
+  color: #4a0f1c !important;
+  font:
+    700 21px/1.12 Fraunces,
+    Georgia,
+    serif !important;
+  text-shadow: none !important;
+  opacity: 1;
+}
+body:not(#zz):not(#zy):not(#zx) :where(#gflp, #nblp, #plo, .aqsh:not(.bq2), #peov, .unend > section, .scjc) .btn.alt {
+  max-width: 316px !important;
+  background: var(--fgal) 50% 50% / 100% 100% no-repeat !important;
+  color: var(--fgt) !important;
+  font:
+    900 18px/1.18 "Nunito Sans",
+    system-ui,
+    sans-serif !important;
+}
+body:not(#zz):not(#zy):not(#zx) :where(#gflp, #nblp, #plo, .aqsh:not(.bq2), #peov, .unend > section, .scjc) .btn:active {
+  transform: translateY(3px);
+}
+body:not(#zz):not(#zy):not(#zx) :where(#peov, .aqsh:not(.bq2), #gflp, #nblp) :is(.sb, #aql .btn) {
+  flex: none;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: auto !important;
+  min-height: 40px !important;
+  margin: 0 !important;
+  padding: 7px 14px !important;
+  border: 0 !important;
+  border-radius: 20px 18px 21px 17px !important;
+  background: linear-gradient(#128086, #0c666d) !important;
+  box-shadow: 0 4px 0 #083f46 !important;
+  color: #fff !important;
+  font:
+    900 14px/1.15 "Nunito Sans",
+    system-ui,
+    sans-serif !important;
+  text-shadow: none !important;
+  opacity: 1;
+}
+body:not(#zz):not(#zy):not(#zx) :where(#peov, .aqsh:not(.bq2), #gflp, #nblp) .sb[disabled] {
+  background: var(--fk1) !important;
+  box-shadow: 0 3px 0 var(--fk2) !important;
+  color: var(--fad) !important;
+}
+body:not(#zz):not(#zy):not(#zx) :where(#gflp, #nblp, #plo, .aqsh, #peov, .unend, .scjo) button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+/* ---------- Fusion à gogo, Galacfish ---------- */
+body:not(#zz):not(#zy):not(#zx) #gflp .plobj > div {
+  padding: 10px 0;
+  border: 0;
+}
+body:not(#zz):not(#zy):not(#zx) #gflp .plobj > div + div {
+  border-top: 1.5px solid var(--faf);
+}
+body:not(#zz):not(#zy):not(#zx) #gflp .plobj p {
+  font-size: 14.5px;
+}
+body:not(#zz):not(#zy):not(#zx) #gflp .plobj b {
+  font-size: 16px;
+  font-weight: 900;
+}
+body:not(#zz):not(#zy):not(#zx) #gflp .gfkg {
+  gap: 12px;
+}
+body:not(#zz):not(#zy):not(#zx) #gflp .gfkt.on {
+  box-shadow:
+    0 5px 0 var(--fae),
+    0 0 0 3px #8fe6df !important;
+}
+/* ---------- Boule de neige ---------- */
+body:not(#zz):not(#zy):not(#zx) #nblp .nbam {
+  margin-bottom: 10px;
+  padding: 10px 13px 12px 10px;
+}
+body:not(#zz):not(#zy):not(#zx) #nblp .nbam small {
+  color: var(--fac) !important;
+  font-weight: 800;
+}
+body:not(#zz):not(#zy):not(#zx) #nblp .nbam span {
+  color: var(--fad);
+}
+/* ---------- musique ---------- */
+body:not(#zz):not(#zy):not(#zx) #plo .plp {
+  min-height: 0;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  text-shadow: none;
+  isolation: auto;
+}
+body:not(#zz):not(#zy):not(#zx) #plo .plp {
+  display: block;
+}
+body:not(#zz):not(#zy):not(#zx) #plo .plh {
+  --pl: max(16px, calc(50vw - 210px));
+}
+body:not(#zz):not(#zy):not(#zx) #plo .plh > span,
+body:not(#zz):not(#zy):not(#zx) #plo .plh::before,
+body:not(#zz):not(#zy):not(#zx) #plo .plbga {
+  display: none;
+}
+body:not(#zz):not(#zy):not(#zx) #plo .plh b {
+  flex: 1;
+  font: inherit;
+  text-align: left;
+}
+body:not(#zz):not(#zy):not(#zx) #plo .plcl svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 3;
+}
+body:not(#zz):not(#zy):not(#zx) #plo .plnow {
+  margin: 0 6px 18px;
+}
+body:not(#zz):not(#zy):not(#zx) #plo :is(.plti b, .plti span, .plt, .plt span) {
+  color: #fff !important;
+  opacity: 1 !important;
+}
+body:not(#zz):not(#zy):not(#zx) #plo .plct button {
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  border-radius: 50% 46% 52% 48% / 48% 52% 46% 50%;
+  background: linear-gradient(#ffffff, #dbeaf2);
+  box-shadow: 0 4px 0 #8fb8ca;
+  color: #0b2f4a;
+}
+body:not(#zz):not(#zy):not(#zx) #plo .plct .plbig {
+  width: 70px;
+  height: 70px;
+  background: linear-gradient(#ffb4a4, #f27079);
+  box-shadow: 0 5px 0 #a83e52;
+  color: #4a0f1c;
+}
+body:not(#zz):not(#zy):not(#zx) #plo .plct svg {
+  width: 26px;
+  height: 26px;
+}
+body:not(#zz):not(#zy):not(#zx) #plo .plgt {
+  margin: 0 6px 10px;
+}
+body:not(#zz):not(#zy):not(#zx) #plo .plgt h3 {
+  color: #fff;
+  font:
+    700 21px/1.1 Fraunces,
+    Georgia,
+    serif;
+}
+body:not(#zz):not(#zy):not(#zx) #plo .plgs:not(.all) {
+  margin: 0 calc(-1 * max(16px, calc(50vw - 210px))) 6px;
+  padding: 5px max(16px, calc(50vw - 210px)) 10px;
+}
+body:not(#zz):not(#zy):not(#zx) #plo .plg {
+  margin: 0;
+  padding: 7px 7px 9px;
+  border-radius: 20px 17px 21px 18px / 18px 21px 17px 20px !important;
+  color: var(--fat) !important;
+}
+body:not(#zz):not(#zy):not(#zx) #plo .plg.on {
+  box-shadow:
+    0 5px 0 var(--fae),
+    0 0 0 3px #8fe6df !important;
+}
+body:not(#zz):not(#zy):not(#zx) #plo .plg .plgc {
+  outline: 0;
+  box-shadow: none;
+}
+body:not(#zz):not(#zy):not(#zx) #plo .plgs.all {
+  grid-template-columns: repeat(auto-fill, 110px);
+}
+body:not(#zz):not(#zy):not(#zx) #plo .plgh b {
+  color: inherit;
+}
+body:not(#zz):not(#zy):not(#zx) #plo .plr {
+  color: var(--fat);
+}
+body:not(#zz):not(#zy):not(#zx) #plo .plr.on {
+  background: var(--fk1);
+}
+body:not(#zz):not(#zy):not(#zx) #plo .pln {
+  color: var(--fad);
+}
+body:not(#zz):not(#zy):not(#zx) #plo .pleq u {
+  background: var(--fch);
+}
+body:not(#zz):not(#zy):not(#zx) #plo .plgd .plhe {
+  color: var(--fad);
+  opacity: 1;
+}
+body:not(#zz):not(#zy):not(#zx) #plo .plhe.on {
+  color: #d9930f;
+}
+body:not(#zz):not(#zy):not(#zx) #plo .plti .plhe.on {
+  color: #ffd978;
+}
+body:not(#zz):not(#zy):not(#zx) #plo .plgsh {
+  background: var(--fk1);
+  color: var(--fkt);
+}
+body:not(#zz):not(#zy):not(#zx) #plo .plgsh.on {
+  background: var(--fch);
+  color: #fff;
+}
+body:not(#zz):not(#zy):not(#zx) #plo .plgo {
+  background: linear-gradient(#ffb4a4, #f27079);
+  box-shadow: 0 4px 0 #a83e52;
+  color: #4a0f1c;
+}
+/* ---------- Entretien du bassin ---------- */
+body:not(#zz):not(#zy):not(#zx) #aqsh:not(.bq2) {
+  z-index: 13;
+  translate: 0 104%;
+  animation: none !important;
+}
+body:not(#zz):not(#zy):not(#zx) #aqsh.open:not(.bq2) {
+  translate: 0 0;
+}
+body:not(#zz):not(#zy):not(#zx) .aqsh:not(.bq2) .aqsht::before {
+  display: none;
+}
+body:not(#zz):not(#zy):not(#zx) .aqsh:not(.bq2) .aqtc {
+  margin: 0;
+  font: inherit;
+  color: #fff;
+}
+body:not(#zz):not(#zy):not(#zx) .aqsh:not(.bq2) #aql > .aqc {
+  color: var(--fat);
+}
+/* ---------- Pêche ---------- */
+body:not(#zz):not(#zy):not(#zx) #peov .pebag {
+  transform: none;
+}
+body:not(#zz):not(#zy):not(#zx) #peov .pebag > * + .pebkh {
+  margin-top: 16px !important;
+}
+body:not(#zz):not(#zy):not(#zx) #peov .pealh {
+  display: block;
+}
+body:not(#zz):not(#zy):not(#zx) #peov .pealh .pebh {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 10px;
+}
+body:not(#zz):not(#zy):not(#zx) #peov .pebh h2 {
+  flex: 1;
+}
+body:not(#zz):not(#zy):not(#zx) #peov .pealq {
+  margin-left: 0;
+}
+body:not(#zz):not(#zy):not(#zx) #peov .pealq + .pealx {
+  margin-left: 0;
+}
+body:not(#zz):not(#zy):not(#zx) #peov .pealt {
+  margin: 0 0 9px;
+}
+body:not(#zz):not(#zy):not(#zx) #peov .pealp {
+  height: 22px;
+  margin: 0 0 9px;
+  background: #06293f;
+}
+body:not(#zz):not(#zy):not(#zx) #peov .pealp i {
+  background: linear-gradient(#22a39c, #128086);
+}
+body:not(#zz):not(#zy):not(#zx) #peov .pealp b {
+  font:
+    900 13px/22px "Nunito Sans",
+    system-ui,
+    sans-serif;
+  text-shadow: none;
+}
+body:not(#zz):not(#zy):not(#zx) #peov .pealr {
+  gap: 8px;
+  padding: 0 2px 5px;
+}
+body:not(#zz):not(#zy):not(#zx) #peov .pealc {
+  padding: 8px 13px;
+  font-size: 14px;
+}
+body:not(#zz):not(#zy):not(#zx) #peov .pebkh {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  font-size: 16px;
+  font-weight: 900;
+}
+body:not(#zz):not(#zy):not(#zx) #peov .pebkh :is(small, em) {
+  color: #fff !important;
+  opacity: 1;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+body:not(#zz):not(#zy):not(#zx) #peov .pebkg {
+  display: grid;
+  gap: 9px;
+  padding: 11px 11px 14px;
+}
+body:not(#zz):not(#zy):not(#zx) #peov .pebki {
+  background: var(--fk1);
+  border-radius: 15px 18px 14px 19px / 17px 14px 18px 15px;
+  color: var(--fkt);
+}
+body:not(#zz):not(#zy):not(#zx) #peov .pebki small {
+  color: var(--fkt) !important;
+  font-size: 12px;
+  font-weight: 800;
+}
+body:not(#zz):not(#zy):not(#zx) #peov .pebr {
+  margin-bottom: 10px;
+  padding: 9px 12px 11px 10px;
+}
+body:not(#zz):not(#zy):not(#zx) #peov .pebr .pebt2 small {
+  color: var(--fad) !important;
+}
+/* probabilités : une seule ardoise par groupe, une ligne par objet */
+body:not(#zz):not(#zy):not(#zx) #peov .peor {
+  margin: 0;
+  padding: 7px 16px 7px 11px;
+  border-radius: 0 !important;
+  background: var(--fa1) !important;
+  box-shadow: none !important;
+}
+body:not(#zz):not(#zy):not(#zx) #peov .peor + .peor {
+  border-top: 1.5px solid var(--faf) !important;
+}
+body:not(#zz):not(#zy):not(#zx) #peov :not(.peor) + .peor {
+  padding-top: 13px;
+  border-radius: 26px 22px 0 0 / 23px 27px 0 0 !important;
+}
+body:not(#zz):not(#zy):not(#zx) #peov .peor:not(:has(+ .peor)) {
+  margin-bottom: 16px;
+  padding-bottom: 13px;
+  border-radius: 0 0 28px 23px / 0 0 22px 26px !important;
+  box-shadow: 0 5px 0 var(--fae) !important;
+}
+body:not(#zz):not(#zy):not(#zx) #peov :not(.peor) + .peor:not(:has(+ .peor)) {
+  border-radius: 26px 22px 28px 23px / 23px 27px 22px 26px !important;
+}
+body:not(#zz):not(#zy):not(#zx) #peov .pewc {
+  margin: 0 0 12px;
+  border: 0;
+  border-radius: 26px 22px 28px 23px / 23px 27px 22px 26px;
+  box-shadow: 0 5px 0 rgba(3, 20, 40, 0.55);
+}
+body:not(#zz):not(#zy):not(#zx) #peov .pewc.on {
+  box-shadow:
+    0 5px 0 rgba(3, 20, 40, 0.55),
+    0 0 0 3px #fff;
+}
+body:not(#zz):not(#zy):not(#zx) #peov .pewc :is(small, em) {
+  opacity: 1;
+}
+/* une prise, un coffre : le nom et le bouton au milieu */
+body:not(#zz):not(#zy):not(#zx) :where(#peov, .fw-info) .pecard {
+  text-align: center;
+}
+body:not(#zz):not(#zy):not(#zx) #peov .pecard small {
+  color: #ffe9a8 !important;
+  font-weight: 900;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+}
+body:not(#zz):not(#zy):not(#zx) #peov .pecard > p {
+  max-width: 330px;
+  margin: 8px auto 6px !important;
+  text-align: center;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-info .pecard {
+  max-width: none;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+  animation: none;
+  color: #fff;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-info .pecard > :first-child {
+  margin-top: 6px !important;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-info .pecard small {
+  color: #ffe9a8 !important;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-info .pecard p {
+  margin: 8px 10px;
+  color: #fff;
+  font-size: 16px;
+}
+/* ---------- fins de partie ---------- */
+body:not(#zz):not(#zy):not(#zx) .unend > section {
+  text-align: center;
+}
+body:not(#zz):not(#zy):not(#zx) .unend > section > .unrw {
+  font:
+    700 24px/1.2 Fraunces,
+    Georgia,
+    serif;
+}
+body:not(#zz):not(#zy):not(#zx) .unend > section .chrow {
+  display: block;
+  margin: 0;
+}
+body:not(#zz):not(#zy):not(#zx) .unend > .vw {
+  background: none;
+}
+body:not(#zz):not(#zy):not(#zx) .unend:has(> .vw) {
+  background: rgba(10, 10, 30, 0.45) !important;
+  padding: 20px;
+}
+body:not(#zz):not(#zy):not(#zx) .unend > section .hmb {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px auto 0;
+  padding: 9px 20px 11px;
+  border: 0;
+  border-radius: 21px 19px 22px 18px;
+  background: linear-gradient(#128086, #0c666d);
+  box-shadow: 0 4px 0 #083f46;
+  color: #fff;
+  font:
+    900 15.5px/1.2 "Nunito Sans",
+    system-ui,
+    sans-serif;
+}
+/* ---------- joker de Motuiles : ses lettres gardent leur bois clair ---------- */
+body:not(#zz):not(#zy):not(#zx) .scjc .scjg {
+  padding: 14px 13px 17px;
+}
+body:not(#zz):not(#zy):not(#zx) #gflp .amt {
+  background: none;
+  padding: 4px 4px 9px;
+}
+body:not(#zz):not(#zy):not(#zx) #gflp .gfam:empty {
+  display: none;
+}

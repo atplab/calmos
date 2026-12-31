@@ -8,6 +8,8 @@
     /* vrais lieux (Escale, Ricochets) : le ciel peut être clair, un léger voile garde l'heure lisible */
     LIEU = "#app > .esc,#app > .rcL";
   const b = document.body;
+  /* « Le lieu du jeu » (recif-parties.js, reflexion.js) : le haut des décors peints est toujours foncé, dans les parties, les Réglages et le salon de Réflexion */
+  const peint = () => ((b.dataset.rcf || b.dataset.rcr) && document.getElementById("rcfd")) || document.querySelector("#app > .rfl.rfd");
   /* couleur du haut d'un fond, si elle est sombre */
   const fond = (e) => {
     const m = getComputedStyle(e).backgroundImage.match(/(rgba?|color)\(([^()]*)\)/);
@@ -36,7 +38,9 @@
     let k = "",
       c = "";
     /* le coloriage est en travaux : il garde sa bande */
-    if (b.dataset.tx === "d" && typeof cur !== "undefined" && cur && cur !== "colorie") {
+    const jeu = typeof cur !== "undefined" && cur;
+    if (b.dataset.tx === "d" && jeu !== "colorie" && peint()) k = "d";
+    else if (b.dataset.tx === "d" && jeu && jeu !== "colorie") {
       if (document.querySelector(LIEU)) k = "l";
       else if (document.querySelector(DECOR) || b.classList.contains("ctOn") || noel()) k = "d";
       else if (b.classList.contains("g") && !b.classList.contains("felt") && (c = fond(b))) k = "c";
@@ -52,7 +56,7 @@
   };
   const app = document.getElementById("app");
   app && new MutationObserver(bientot).observe(app, { childList: !0 });
-  new MutationObserver(bientot).observe(b, { attributes: !0, attributeFilter: ["class", "data-tx", "data-rcf"] });
+  new MutationObserver(bientot).observe(b, { attributes: !0, attributeFilter: ["class", "data-tx", "data-rcf", "data-rcr"] });
   document.addEventListener("visibilitychange", () => document.hidden || bientot());
   bientot();
 })();

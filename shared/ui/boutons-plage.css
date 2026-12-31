@@ -1,142 +1,173 @@
-/* Boutons « galets de sable » (piste A de la maquette « Calmos – Boutons façon plage ») : même sable à grain
-   irrégulier, même encre brune et même ombre dorée que la barre de navigation (barre-plage.css).
-   Barre du haut des jeux et des lobbies, boutons de la page Jeux, boutons du lobby de Fusion à gogo.
+/* Boutons de l'app (barre du haut des jeux et des salons, page Jeux, salons, Histoire). Une seule recette, trois habits, par variables :
+   - une page de l'app (Bassin, Histoire, Social…) : galet nacré du Récif, bleu nuit la nuit ;
+   - un salon ou une partie (body[data-rct], recif-parties.js) : tuile à la couleur du jeu, le décor ne change pas (choix de Naka,
+     24 déc. 2026, « Décor gardé, boutons en tuiles ») ;
    Les icônes de bulles (🫧) et la pastille de notification restent celles de l'app. */
-body:not(#zz):not(#zy) :is(.back, .chip, .hb, .tl.tlk, .rlb, .rmkb, .pealb, .wlsm, .rfpl, .ntb, .fv, .mplk, .gfl-i, .gfl-b, .vzb),
-body:not(#zz):not(#zy) .wcard .wh > svg {
-  background:
-    radial-gradient(circle at 16% 30%, rgba(138, 74, 34, 0.4) 0 1px, transparent 1.7px),
-    radial-gradient(circle at 64% 74%, rgba(255, 246, 226, 0.95) 0 1px, transparent 1.7px),
-    radial-gradient(circle at 84% 24%, rgba(196, 116, 62, 0.45) 0 1.1px, transparent 1.8px),
-    radial-gradient(circle at 38% 82%, rgba(138, 74, 34, 0.3) 0 0.8px, transparent 1.4px),
-    radial-gradient(circle at 30% 52%, rgba(255, 246, 226, 0.85) 0 0.8px, transparent 1.4px),
-    radial-gradient(circle at 74% 44%, rgba(138, 74, 34, 0.28) 0 0.7px, transparent 1.3px),
-    radial-gradient(circle at 52% 16%, rgba(196, 116, 62, 0.35) 0 0.8px, transparent 1.4px),
-    linear-gradient(180deg, #ffe8c9, #f5be92) !important;
+body {
+  --bf: linear-gradient(#ffffff, #dbeaf2); /* fond */
+  --bb: #ffffff; /* bord */
+  --be: #0b2f4a; /* encre */
+  --bo: 0 4px 0 #8fb8ca, 0 6px 9px rgba(3, 30, 50, 0.2); /* épaisseur */
+  --bp: 0 1px 0 #8fb8ca; /* appuyé */
+  --bj: #ffd16a; /* étoile, cloche */
+  --br: #2b8ba6; /* petit rond de « Passer » */
+  --brc: 20px 24px 21px 25px / 22px 19px 24px 20px; /* arrondi */
+}
+body[data-tx="n"] {
+  --bf: linear-gradient(#24608f, #123a63);
+  --bb: #8fc4ea;
+  --be: #ffffff;
+  --bo: 0 4px 0 #04162a, 0 6px 9px rgba(0, 10, 26, 0.3);
+  --bp: 0 1px 0 #04162a;
+}
+body[data-rct]:not(#zz) {
+  --bf: linear-gradient(150deg, var(--th), var(--tc) 55%);
+  --bb: var(--tf);
+  --be: #ffffff;
+  --bo: inset 0 1.5px 0 rgba(255, 255, 255, 0.3), 0 3px 0 var(--tf);
+  --bp: inset 0 1.5px 0 rgba(255, 255, 255, 0.3), 0 1px 0 var(--tf);
+  --br: var(--tf);
+  --brc: 16px 20px 17px 21px / 18px 15px 20px 16px;
+}
+body:not(#zz):not(#zy) :is(.back, .chip, .hb, .tl.tlk, .rlb, .rmkb, .pealb, .wlsm, .rfpl, .ntb, .fv, .mplk, .gfl-i, .gfl-b, .vzb) {
+  background: var(--bf) !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
-  border: 1.6px solid #4a2210 !important;
-  border-radius: 18px 22px 19px 23px / 20px 17px 22px 18px !important;
-  box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.85),
-    0 3px 0 #c97a2a,
-    0 5px 8px rgba(40, 16, 6, 0.28) !important;
-  color: #4e2410 !important;
+  border: 1.6px solid var(--bb) !important;
+  border-radius: var(--brc) !important;
+  box-shadow: var(--bo) !important;
+  color: var(--be) !important;
   text-shadow: none !important;
   font-weight: 900 !important;
   opacity: 1 !important;
   filter: none !important;
 }
-/* grain placé différemment d'un bouton à l'autre : pas de motif répété */
-body:not(#zz):not(#zy) :is(.chip, .hb, .rlb, .gfl-b, .vzb:nth-of-type(2), .fv:nth-of-type(even)) {
-  background-position:
-    11% 8%, -9% 14%, 6% -12%, 17% 3%, -14% 9%, 4% 18%, -6% -4%, 0 0 !important;
-}
 body:not(#zz):not(#zy) :is(.back, .chip, .hb, .tl.tlk, .rlb, .rmkb, .pealb, .wlsm, .rfpl, .ntb, .fv, .mplk, .gfl-i, .gfl-b, .vzb):active {
   transform: translateY(2px);
-  box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.85),
-    0 1px 0 #c97a2a,
-    0 2px 4px rgba(40, 16, 6, 0.25) !important;
+  box-shadow: var(--bp) !important;
 }
-/* icônes au trait (flèche retour, cloche, étoile, flèches) en encre brune */
+/* icônes au trait (flèche retour, cloche, étoile, flèches) à l'encre du bouton */
 body:not(#zz):not(#zy) :is(.ntb, .fv, .mplk, .gfl-i, .gfl-b, .vzb, .rlb, .rfpl) svg {
-  color: #4a2210 !important;
-  stroke: #4a2210 !important;
+  color: var(--be) !important;
+  stroke: var(--be) !important;
 }
 /* cloche : remplie de jaune comme les icônes de la barre */
 body:not(#zz):not(#zy) .ntb svg path:first-child {
-  fill: #ffd16a !important;
+  fill: var(--bj) !important;
 }
-/* étoile des catégories : petit galet ; favori = étoile jaune */
+/* étoile des catégories ; favori = étoile jaune */
 body:not(#zz):not(#zy) .fv svg path {
   fill: none !important;
   stroke-width: 1.9 !important;
   stroke-linejoin: round;
 }
 body:not(#zz):not(#zy) .fv[aria-pressed="true"] svg path {
-  fill: #ffd16a !important;
+  fill: var(--bj) !important;
 }
-/* badge « Nouveau ! » : pastille brique, comme l'onglet actif */
+/* badge « Nouveau ! » : corail */
 body:not(#zz):not(#zy) .gnwb {
-  background: #9a3420 !important;
+  background: #b9374c !important;
   background-image: none !important;
   color: #fff !important;
-  border: 1.4px solid #4a2210 !important;
+  border: 1.4px solid #fff !important;
   border-radius: 10px 13px 11px 14px !important;
-  box-shadow: 0 2px 0 #5e1d10 !important;
+  box-shadow: 0 2px 0 #7d1f31 !important;
   text-shadow: none !important;
 }
-/* bouton du mode Noël : contour brun et ombre des galets */
+/* bouton du mode Noël : il garde ses couleurs de Noël */
 body:not(#zz):not(#zy) .xmtg {
-  border: 1.6px solid #4a2210 !important;
+  border: 1.6px solid #fff !important;
   border-radius: 18px 22px 19px 23px / 20px 17px 22px 18px !important;
   box-shadow:
     inset 0 1.5px 0 rgba(255, 255, 255, 0.35),
-    0 3px 0 #5e2f14,
-    0 5px 8px rgba(40, 16, 6, 0.25) !important;
+    0 3px 0 rgba(8, 26, 46, 0.55) !important;
 }
-/* Mot du jour : la flèche devient un petit galet rond */
-body:not(#zz):not(#zy) .wcard .wh > svg {
-  width: 36px !important;
-  height: 36px !important;
-  flex: 0 0 36px;
-  padding: 8px;
-  box-sizing: border-box;
-  fill: none !important;
-  stroke: #4a2210 !important;
-  stroke-width: 3 !important;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 1 !important;
-}
-/* lobby de Fusion à gogo : onglets de mode comme les genres de la barre, « Jouer » doré */
+/* salons de Fusion à gogo et de Galacfish : le mode choisi est blanc, « Jouer » aussi */
 body:not(#zz):not(#zy) .pltabs > button {
-  background: rgba(255, 250, 240, 0.78) !important;
-  border: 1.6px solid #4a2210 !important;
+  background: var(--bf) !important;
+  border: 1.6px solid var(--bb) !important;
   border-radius: 14px 18px 15px 19px / 16px 13px 18px 14px !important;
-  box-shadow: none !important;
-  color: #4e2410 !important;
+  box-shadow: var(--bo) !important;
+  color: var(--be) !important;
   text-shadow: none !important;
 }
 body:not(#zz):not(#zy) .pltabs > button.on {
-  background: linear-gradient(180deg, #ffe39a, #ffb35c) !important;
-  box-shadow:
-    inset 0 1px 0 #fff,
-    0 3px 0 #c97a2a !important;
+  background: #fff !important;
+  color: var(--tf, #0b2f4a) !important;
 }
 body:not(#zz):not(#zy) .pltabs > button.lk {
-  background: rgba(255, 250, 240, 0.12) !important;
-  border: 1.4px dashed rgba(255, 250, 240, 0.45) !important;
-  color: #f3e6d6 !important;
+  background: var(--tf, #123a63) !important;
+  border: 1.4px dashed rgba(255, 255, 255, 0.6) !important;
+  box-shadow: none !important;
+  color: #fff !important;
 }
 body:not(#zz):not(#zy) .pltabs > button :is(b, small, span, i) {
   color: inherit !important;
   text-shadow: none !important;
 }
 body:not(#zz):not(#zy) .gfl-p {
-  background: linear-gradient(180deg, #ffe39a, #ff9f55) !important;
-  border: 1.6px solid #4a2210 !important;
-  border-radius: 22px 26px 23px 27px / 24px 21px 26px 22px !important;
+  background: #fff !important;
+  border: 0 !important;
+  border-radius: 22px 27px 23px 28px / 25px 22px 27px 23px !important;
   box-shadow:
-    inset 0 1.5px 0 #fff,
-    0 4px 0 #b8611f,
-    0 8px 16px rgba(255, 160, 90, 0.3) !important;
-  color: #4e2410 !important;
+    0 4px 0 var(--tf, #0b2f4a),
+    0 9px 18px rgba(4, 8, 30, 0.35) !important;
+  color: var(--tf, #0b2f4a) !important;
   text-shadow: none !important;
+}
+body:not(#zz):not(#zy) .gfl-p :is(b, small, span) {
+  color: inherit !important;
+  text-shadow: none !important;
+  opacity: 1 !important;
 }
 body:not(#zz):not(#zy) .gfl-p:active {
   transform: translateY(2px);
-  box-shadow:
-    inset 0 1.5px 0 #fff,
-    0 2px 0 #b8611f !important;
+  box-shadow: 0 2px 0 var(--tf, #0b2f4a) !important;
 }
 body:not(#zz):not(#zy) :is(.gfl-i, .gfl-b, .vzb) :is(b, small, span, em) {
   color: inherit !important;
   text-shadow: none !important;
+  opacity: 1 !important;
 }
 body:not(#zz):not(#zy) :is(.gfl-i, .gfl-b, .vzb)::after {
   display: none !important;
+}
+/* le bouton choisi dans un salon (Niveau ou Libre, Échecs et Dames) : blanc */
+body[data-rct]:not(#zz):not(#zy) .vzb.on {
+  background: #fff !important;
+  color: var(--tf) !important;
+}
+body[data-rct]:not(#zz):not(#zy) .vzb.on svg {
+  color: var(--tf) !important;
+  stroke: var(--tf) !important;
+}
+/* salons à grands boutons (arcade, société, cartes, salle de jeux) : « Jouer » blanc, les autres en tuile */
+body[data-rct]:not(#zz):not(#zy) .vzbig {
+  background: #fff !important;
+  border: 0 !important;
+  border-radius: 22px 27px 23px 28px / 25px 22px 27px 23px !important;
+  box-shadow:
+    0 4px 0 var(--tf),
+    0 9px 18px rgba(4, 8, 20, 0.35) !important;
+  color: var(--tf) !important;
+  text-shadow: none !important;
+}
+body[data-rct]:not(#zz):not(#zy) .vzpill {
+  background: var(--bf) !important;
+  border: 1.6px solid var(--bb) !important;
+  border-radius: 18px 22px 19px 23px / 20px 17px 22px 18px !important;
+  box-shadow: var(--bo) !important;
+  color: #fff !important;
+  text-shadow: none !important;
+}
+body[data-rct]:not(#zz):not(#zy) :is(.vzbig, .vzpill) :is(b, small, span) {
+  color: inherit !important;
+  opacity: 1 !important;
+  text-shadow: none !important;
+}
+body[data-rct]:not(#zz):not(#zy) :is(.vzbig, .vzpill):active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--tf) !important;
 }
 /* ---- v1724 : panneau et bandeau de notifications ---- */
 body:not(#zz):not(#zy) :is(.ntps, #ntt) {
@@ -233,9 +264,9 @@ body:not(#zz):not(#zy) .tl.tlk > i {
   margin-left: 6px;
   line-height: 0 !important;
   border-radius: 50% !important;
-  background: #9a3420 !important;
-  border: 1.4px solid #4a2210 !important;
-  box-shadow: 0 1.5px 0 #5e1d10 !important;
+  background: var(--br) !important;
+  border: 1.4px solid rgba(255, 255, 255, 0.55) !important;
+  box-shadow: none !important;
   font-size: 0 !important;
   color: transparent !important;
   opacity: 1 !important;
@@ -257,8 +288,8 @@ body:not(#zz):not(#zy) .tl.tlk > i > * {
 body:not(#zz):not(#zy) .hb .hbi {
   width: 20px;
   height: 20px;
-  fill: #ffd16a !important;
-  stroke: #4a2210 !important;
+  fill: var(--bj) !important;
+  stroke: var(--be) !important;
   stroke-width: 1.8 !important;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -314,8 +345,7 @@ body:not(#zz):not(#zy) #rmov .rmin:focus {
     inset 0 2px 4px rgba(74, 34, 16, 0.18),
     0 0 0 3px rgba(255, 179, 92, 0.55) !important;
 }
-body:not(#zz):not(#zy) #rmov #rmgo,
-body:not(#zz):not(#zy) .sbar .btn {
+body:not(#zz):not(#zy) #rmov #rmgo {
   background: linear-gradient(180deg, #ffe39a, #ff9f55) !important;
   border: 1.6px solid #4a2210 !important;
   border-radius: 22px 26px 23px 27px / 24px 21px 26px 22px !important;
@@ -334,63 +364,59 @@ body:not(#zz):not(#zy) #rmov #rmno {
   color: #4e2410 !important;
   text-shadow: none !important;
 }
-body:not(#zz):not(#zy) #rmov :is(#rmgo, #rmno):active,
-body:not(#zz):not(#zy) .sbar .btn:active {
+body:not(#zz):not(#zy) #rmov :is(#rmgo, #rmno):active {
   transform: translateY(2px);
 }
-/* Histoire : carnet, musique, barre « Avancer », en-tête */
+/* Histoire : carnet, musique, barre « Avancer », en-tête : galets du Récif */
 body:not(#zz):not(#zy) .sht > :is(.shb, .plfab) {
-  background:
-    radial-gradient(circle at 22% 30%, rgba(138, 74, 34, 0.4) 0 1px, transparent 1.7px),
-    radial-gradient(circle at 70% 72%, rgba(255, 246, 226, 0.95) 0 1px, transparent 1.7px),
-    radial-gradient(circle at 78% 28%, rgba(196, 116, 62, 0.45) 0 1px, transparent 1.7px),
-    linear-gradient(180deg, #ffe8c9, #f5be92) !important;
+  background: var(--bf) !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
-  border: 1.6px solid #4a2210 !important;
+  border: 1.6px solid var(--bb) !important;
   border-radius: 50% !important;
-  box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.85),
-    0 3px 0 #c97a2a,
-    0 5px 8px rgba(40, 16, 6, 0.25) !important;
-  color: #4a2210 !important;
+  box-shadow: var(--bo) !important;
+  color: var(--be) !important;
 }
 body:not(#zz):not(#zy) .sht > :is(.shb, .plfab) svg {
-  color: #4a2210 !important;
-  stroke: #4a2210 !important;
+  color: var(--be) !important;
+  stroke: var(--be) !important;
   opacity: 1 !important;
 }
 body:not(#zz):not(#zy) .sbar {
-  background:
-    radial-gradient(circle at 12% 30%, rgba(138, 74, 34, 0.4) 0 1px, transparent 1.7px),
-    radial-gradient(circle at 38% 74%, rgba(255, 246, 226, 0.95) 0 1px, transparent 1.7px),
-    radial-gradient(circle at 57% 24%, rgba(196, 116, 62, 0.45) 0 1.1px, transparent 1.8px),
-    radial-gradient(circle at 86% 64%, rgba(138, 74, 34, 0.3) 0 0.9px, transparent 1.5px),
-    linear-gradient(180deg, #ffe8c9, #f5be92) !important;
+  background: var(--bf) !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
-  border: 1.6px solid #4a2210 !important;
+  border: 1.6px solid var(--bb) !important;
   border-radius: 22px 26px 23px 27px / 24px 21px 26px 22px !important;
-  box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.85),
-    0 3px 0 #c97a2a,
-    0 6px 12px rgba(40, 16, 6, 0.25) !important;
-  color: #4e2410 !important;
+  box-shadow: var(--bo) !important;
+  color: var(--be) !important;
 }
 body:not(#zz):not(#zy) .sbar :not(.btn) {
-  color: #4e2410 !important;
+  color: var(--be) !important;
   text-shadow: none !important;
 }
+body:not(#zz):not(#zy) .sbar .btn {
+  background: linear-gradient(#128086, #0c666d) !important;
+  border: 0 !important;
+  border-radius: 22px 26px 23px 27px / 24px 21px 26px 22px !important;
+  box-shadow: 0 4px 0 #083f46 !important;
+  color: #fff !important;
+  text-shadow: none !important;
+  font-weight: 900 !important;
+}
+body:not(#zz):not(#zy) .sbar .btn:active {
+  transform: translateY(2px);
+}
 body:not(#zz):not(#zy) .sbar .btn.low {
-  background: rgba(255, 250, 240, 0.6) !important;
-  box-shadow: 0 2px 0 #c97a2a !important;
-  color: rgba(78, 36, 16, 0.55) !important;
+  background: #5b7f92 !important;
+  box-shadow: 0 3px 0 #3c5a6a !important;
+  color: #fff !important;
 }
 body:not(#zz):not(#zy) .xmfl.xmmd {
-  border: 1.6px solid #4a2210 !important;
+  border: 1.6px solid #fff !important;
   box-shadow:
     inset 0 1.5px 0 rgba(255, 255, 255, 0.35),
-    0 3px 0 #5e2f14 !important;
+    0 3px 0 rgba(8, 26, 46, 0.55) !important;
 }
 /* v1793 : le bouton « Niveau N ⏭ » ne rétrécit pas sous son contenu (le rond rouge débordait ou s'écrasait) */
 body:not(#zz):not(#zy) .tl.tlk {
@@ -410,4 +436,54 @@ body:not(#zz):not(#zy) .tl.tlk {
     padding-left: 12px !important;
     padding-right: 12px !important;
   }
+}
+/* ---------- salon à plusieurs, en attente des joueurs (carcache/jeu.js, rmDraw) : décor et bulles gardés, boutons en tuiles à la
+   couleur du jeu (peindre()), code sur des tuiles blanches, « Lancer la partie » en tuile blanche comme « Jouer » ---------- */
+body:not(#zz):not(#zy) .rmfs :is(.rmh, .rmpb:not(.st)) {
+  background: linear-gradient(150deg, var(--th, #2f72b4), var(--tc, #1f4f8a) 55%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 1.6px solid var(--tf, #0f2c52);
+  border-radius: 16px 20px 17px 21px / 18px 15px 20px 16px;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.3),
+    0 3px 0 var(--tf, #0f2c52);
+  color: #fff;
+  text-shadow: none;
+  opacity: 1;
+}
+body:not(#zz):not(#zy) .rmfs :is(.rmh, .rmpb:not(.st)):active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--tf, #0f2c52);
+}
+body:not(#zz):not(#zy) .rmfs .rmh.on {
+  background: #fff;
+  color: var(--tc, #1f4f8a);
+}
+body:not(#zz):not(#zy) .rmfs:not(.sea) .rmcode span {
+  background: linear-gradient(#fff, #e3eef6);
+  border-radius: 14px 17px 13px 18px / 16px 13px 18px 14px;
+  box-shadow: 0 4px 0 var(--tf, #0f2c52);
+  color: var(--tc, #1f4f8a);
+}
+body:not(#zz):not(#zy) .rmfs .rmbig {
+  background: linear-gradient(#fff, #e3eef6);
+  border: 1.6px solid var(--tf, #0f2c52);
+  border-radius: 24px 29px 25px 30px / 28px 24px 30px 25px;
+  box-shadow: 0 5px 0 var(--tf, #0f2c52);
+  color: var(--tc, #1f4f8a);
+  font-weight: 900;
+  text-shadow: none;
+}
+body:not(#zz):not(#zy) .rmfs .rmbig:disabled {
+  opacity: 1;
+  background: #d5e1ea;
+  color: #3d5568;
+}
+body:not(#zz):not(#zy) .rmfs .rmpb:not(.st) i {
+  background: rgba(255, 255, 255, 0.2);
+}
+body:not(#zz):not(#zy) .rmfs .rmpb:not(.st) small {
+  color: #fff;
+  opacity: 1;
 }

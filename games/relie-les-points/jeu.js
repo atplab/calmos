@@ -270,7 +270,7 @@ function pFlow(e) {
     E.addEventListener("lostpointercapture", L));
   const T = (e) => {
     u ||
-      (e.ok.every(Boolean) && e.f === n && ((u = !0), E.classList.add("won"), msg((SK && SK.w) || "Toute la grille brille ✦"), setTimeout(win, 1300)));
+      (e.ok.every(Boolean) && e.f === n && ((u = !0), E.classList.add("won"), setTimeout(win, 1300)));
   };
   ((act.hint = () => {
     if (u) return;

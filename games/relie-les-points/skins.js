@@ -109,7 +109,6 @@
       pipe: lum,
       dot: phD,
       boat: boat,
-      w: "Tous les phares brillent ✦",
     },
   };
   window.flSkG = () => GS[flSkin().cur] || null;
@@ -181,6 +180,7 @@
         pk = l.querySelector(".flskp");
       pn && (pn.innerHTML = flLogo());
       pk && (pk.outerHTML = flPick());
+      window.rfDecor && rfDecor(); // le logo sur la butte du village
     }
     document.querySelectorAll(".chip").forEach((c) => /🫧/.test(c.textContent) && (c.textContent = "🫧 " + FLX()));
   };

@@ -143,11 +143,11 @@ body {
   background: linear-gradient(
       180deg,
       color-mix(in srgb, var(--sk-t) calc(var(--gs, 1) * 100%), #080c20) 0,
-      color-mix(in srgb, color-mix(in srgb, var(--sk-t) 55%, var(--sk-b)) calc(var(--gs, 1) * 100%), #10143c)
+      color-mix(in srgb, color-mix(in srgb, var(--sk-t) 55%, var(--sk-b)) calc(var(--gs, 1) * 100%), #0d1a42)
         50%,
-      color-mix(in srgb, color-mix(in srgb, var(--sk-t) 15%, var(--sk-b)) calc(var(--gs, 1) * 100%), #1c1648)
+      color-mix(in srgb, color-mix(in srgb, var(--sk-t) 15%, var(--sk-b)) calc(var(--gs, 1) * 100%), #0f2653)
         85%,
-      color-mix(in srgb, var(--sk-b) calc(var(--gs, 1) * 100%), #2a1c52) 100%
+      color-mix(in srgb, var(--sk-b) calc(var(--gs, 1) * 100%), #133262) 100%
     )
     fixed;
 }

@@ -337,21 +337,25 @@
   box-sizing: border-box;
   padding: 10px 14px;
   border-radius: 16px;
-  background: linear-gradient(180deg, #8a64e6, #6a48c8);
+  /* tuile à la couleur de Motuiles, comme ses boutons */
+  background: linear-gradient(150deg, var(--tc, #86602f), var(--td, #7a562a) 55%);
   color: #fff;
   font-family: var(--scf, inherit);
   font-weight: 600;
   font-size: 13.5px;
   line-height: 1.35;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  box-shadow: 0 10px 24px rgba(40, 20, 90, 0.4);
+  border: 1.6px solid var(--tf, #755029);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.3),
+    0 3px 0 var(--tf, #755029),
+    0 10px 22px rgba(20, 12, 4, 0.35);
   transform-origin: var(--tx, 90%) calc(100% + 12px);
   animation: scPopI 0.42s cubic-bezier(0.22, 1.2, 0.36, 1) both;
   cursor: pointer;
   text-shadow: none;
 }
 .scpop b {
-  color: #ffe08a;
+  color: #fff2c9;
 }
 .scpop::after {
   content: "";
@@ -360,9 +364,9 @@
   bottom: -8px;
   width: 16px;
   height: 16px;
-  background: #6a48c8;
-  border-right: 1px solid rgba(255, 255, 255, 0.3);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+  background: var(--tc, #86602f);
+  border-right: 1.6px solid var(--tf, #755029);
+  border-bottom: 1.6px solid var(--tf, #755029);
   border-radius: 0 0 4px 0;
   transform: rotate(45deg);
 }
@@ -430,8 +434,8 @@
   top: -8px;
   border-right: 0;
   border-bottom: 0;
-  border-left: 1px solid rgba(255, 255, 255, 0.3);
-  border-top: 1px solid rgba(255, 255, 255, 0.3);
+  border-left: 1.6px solid var(--tf, #755029);
+  border-top: 1.6px solid var(--tf, #755029);
   border-radius: 4px 0 0 0;
-  background: #8a64e6;
+  background: var(--tc, #86602f);
 }

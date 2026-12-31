@@ -277,7 +277,7 @@
   white-space: nowrap;
 }
 /* v1972–v1973 : fenêtre « Bravo, tu as eu la déco de la semaine » (deco-semaine.js, bravo()) : fond sous l'eau
-   (rayons, bulles, sable et algues), titre Fraunces, nom sur une plaque de sable, boutons galets de sable de l'app. */
+   (rayons, bulles, sable et algues), titre Fraunces, nom sur une plaquette blanche, boutons de la marée. */
 #dsbv .dsbv { text-align: center; position: relative; overflow: hidden; padding: 22px 20px 74px; color: #f2fbff;
   background: linear-gradient(180deg, #4fb6d2 0%, #2a8bb3 30%, #17648f 64%, #0f456d 100%) !important;
   -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
@@ -303,14 +303,12 @@ body.calm #dsbv .dsbv-b:nth-of-type(2) { bottom: 140px; } body.calm #dsbv .dsbv-
 #dsbv .dsbv-i .ds-art { width: 100%; height: 100%; }
 #dsbv h2 { margin: 0 0 2px; font-family: Fraunces, Georgia, serif; font-size: 30px; font-weight: 800; color: #fff; text-shadow: 0 2px 0 rgba(6, 40, 66, .35); }
 #dsbv p { margin: 0 0 8px; }
-#dsbv .dsbv-n { display: inline-block; margin: 2px 0 10px; padding: 7px 16px; font-size: 17px; color: #4e2410;
-  background: radial-gradient(circle at 16% 30%, rgba(138, 74, 34, .35) 0 1px, transparent 1.7px), radial-gradient(circle at 70% 70%, rgba(255, 246, 226, .95) 0 1px, transparent 1.7px), linear-gradient(180deg, #ffe8c9, #f5be92);
-  border: 1.4px solid rgba(74, 34, 16, .45); border-radius: 12px; box-shadow: inset 0 1.5px 0 rgba(255,255,255,.7); font-family: Fraunces, Georgia, serif; }
+#dsbv .dsbv-n { display: inline-block; margin: 2px 0 10px; padding: 7px 16px; font-size: 17px; color: #0b2f4a;
+  background: #fff; border: 0; border-radius: 16px 19px 15px 20px / 18px 15px 20px 16px; box-shadow: 0 3px 0 #7fb0c6; font-family: Fraunces, Georgia, serif; }
 #dsbv .note { margin-bottom: 14px; color: #d8f2fb; font-size: 14px; }
-#dsbv .dsbv .btn { display: block; width: 100%; padding: 13px 14px; font-size: 17px; font-weight: 900; color: #4e2410;
-  background: radial-gradient(circle at 16% 30%, rgba(138, 74, 34, .4) 0 1px, transparent 1.7px), radial-gradient(circle at 64% 74%, rgba(255, 246, 226, .95) 0 1px, transparent 1.7px), radial-gradient(circle at 84% 24%, rgba(196, 116, 62, .45) 0 1.1px, transparent 1.8px), linear-gradient(180deg, #ffe8c9, #f5be92);
-  border: 1.6px solid #4a2210; border-radius: 18px 22px 19px 23px / 20px 17px 22px 18px;
-  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.85), 0 3px 0 #c97a2a, 0 5px 8px rgba(40,16,6,.28); text-shadow: none; }
-#dsbv .dsbv .btn:active { transform: translateY(2px); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.85), 0 1px 0 #c97a2a, 0 2px 4px rgba(40,16,6,.25); }
-#dsbv .dsbv .dsbv-p { margin-top: 10px; color: #f2fbff; background: rgba(220, 248, 255, .16); border-color: rgba(220, 248, 255, .7); box-shadow: 0 3px 0 rgba(6, 40, 66, .45); }
+/* boutons de la marée : corail pour « voir », galet blanc pour l'autre (couleurs de recif-galets.css) */
+#dsbv .dsbv .btn { display: block; width: 100%; min-height: 58px; padding: 9px 14px 15px; font: 700 19px/1.15 Fraunces, Georgia, serif; color: #4a0f1c;
+  background: var(--fcor) 50% 50% / 100% 100% no-repeat; border: 0; border-radius: 28px; box-shadow: none; text-shadow: none; }
+#dsbv .dsbv .btn:active { transform: translateY(2px); box-shadow: none; }
+#dsbv .dsbv .dsbv-p { margin-top: 8px; color: #0b2f4a; background-image: var(--fbla); font: 900 17px/1.15 "Nunito Sans", system-ui, sans-serif; }
 #dsbv .dsbv .lnk { display: block; margin: 12px auto 0; color: #e8f8ff; }

@@ -1,0 +1,632 @@
+/* Les parties sans plaquette d'origine : plaquette claire le jour, bleu nuit la nuit, filet doré et puits du plateau, boutons en tuiles
+   (mélange 3 de la page « Calmos, ancien style », choix de Naka du 24 déc. 2026, 21 h 59). Sudoku, Relie les points (les skins
+   gardent leur plateau), Nonogramme, Jeu de mots, Anagramme, Mots cachés, Mots croisés, Mot du jour.
+   body[data-rcm] vient de recif-parties.js, en plus de data-rcf (l'eau, le titre, --rpu et --rpo : le puits). */
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) {
+  --li: rgba(108, 70, 12, 0.6); /* filet doré */
+  --cla: linear-gradient(var(--l1), var(--l2)); /* lettre posée */
+  --clo: 0 3px 0 var(--l4);
+  --cle: var(--cv); /* case vide */
+  --clb: var(--cvb); /* son bord */
+  --tou: linear-gradient(var(--l1), var(--l2)); /* touche du clavier */
+  --toi: var(--enc);
+  --tob: var(--l3);
+  --too: 0 3px 0 var(--l4);
+  --tui: linear-gradient(150deg, var(--th), var(--tc) 55%);
+  --tuo: inset 0 1.5px 0 rgba(255, 255, 255, 0.3), 0 3px 0 var(--tf);
+  --tur: 16px 20px 17px 21px / 18px 15px 20px 16px;
+  --pla: var(--rp); /* plaquette */
+  --plb: var(--rh);
+  --plo: 0 5px 0 var(--rb), 0 16px 28px rgba(8, 14, 34, 0.36);
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw)[data-tx="n"] {
+  --li: rgba(232, 196, 120, 0.7);
+  --tou: var(--cv);
+  --toi: #fff;
+  --tob: var(--cvb);
+  --too: 0 3px 0 var(--rb);
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) #app > section.glass.play {
+  padding: 16px 14px 18px !important;
+  background: var(--pla) !important;
+  box-shadow:
+    inset 0 0 0 5px var(--plb),
+    inset 0 0 0 6.5px var(--li),
+    var(--plo) !important;
+  color: var(--ri) !important;
+}
+/* nombre de coups, en or */
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .cps {
+  margin: 0 0 12px;
+  font: italic 600 15px/1.2 Fraunces, Georgia, serif;
+  color: var(--br) !important;
+  text-shadow: none;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .cps > i {
+  background: currentColor;
+  opacity: 0.8;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .cps .cpn > b {
+  color: inherit;
+  font-weight: 700;
+}
+/* petits boutons des jeux, en tuile */
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .sdnp :is(.sdte, .npw, .sdnt),
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .nnt.nnx,
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .shf,
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .cc > button:not(.cq),
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .cdz button {
+  background: var(--tui) !important;
+  border: 1.6px solid var(--tf) !important;
+  border-radius: var(--tur) !important;
+  box-shadow: var(--tuo) !important;
+  color: #fff !important;
+  text-shadow: none !important;
+  opacity: 1;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .sdnp :is(.sdte, .npw, .sdnt):active,
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .nnt.nnx:active,
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .shf:active,
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .cc > button:not(.cq):active,
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .cdz button:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.3),
+    0 1px 0 var(--tf) !important;
+}
+
+/* ---------- Sudoku : les cases gardent leur taille, la plaquette va presque d'un bord à l'autre ---------- */
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) #app > section.glass.play.pg-sudoku {
+  margin-inline: -3px !important;
+  padding: 14px 11px !important;
+  box-shadow:
+    inset 0 0 0 2.5px var(--plb),
+    inset 0 0 0 3.8px var(--li),
+    var(--plo) !important;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .pg-sudoku .cps {
+  margin-bottom: 12px;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .pg-sudoku .sd:not(.sdnb) {
+  width: fit-content;
+  margin-inline: auto;
+  border-radius: 9px;
+  background: var(--rpu);
+  box-shadow: 0 0 0 5px var(--rpu);
+}
+/* grille noir et blanc : elle reste telle quelle, dans le puits */
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .pg-sudoku .sd.sdnb {
+  box-shadow: 0 0 0 4px var(--rpu);
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .lit {
+  margin: 4px 0 14px;
+  color: var(--ri);
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .pg-sudoku .sd.sd:not(.sdnb):not(.sdpxr) .sd-c {
+  --cf: var(--l2);
+  background: var(--cf) !important;
+  color: #12489a !important;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .pg-sudoku .sd.sd:not(.sdnb):not(.sdpxr) .sd-c.rel {
+  --cf: var(--cv);
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .pg-sudoku .sd.sd:not(.sdnb):not(.sdpxr) .sd-c.gv {
+  --cf: var(--gva);
+  color: var(--enc) !important;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .pg-sudoku .sd.sd:not(.sdnb):not(.sdpxr) .sd-c.gv.rel {
+  --cf: var(--gvb);
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .pg-sudoku .sd.sd:not(.sdnb):not(.sdpxr) .sd-c[style*="--pc"] {
+  background: color-mix(in srgb, var(--pc) 13%, var(--cf)) !important;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw)[data-tx="n"] .pg-sudoku .sd.sd:not(.sdnb):not(.sdpxr) .sd-c {
+  --cf: var(--rv);
+  color: #a8dcff !important;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw)[data-tx="n"] .pg-sudoku .sd.sd:not(.sdnb):not(.sdpxr) .sd-c.rel {
+  --cf: var(--cv);
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw)[data-tx="n"] .pg-sudoku .sd.sd:not(.sdnb):not(.sdpxr) .sd-c.gv {
+  --cf: var(--gva);
+  color: #fff !important;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw)[data-tx="n"] .pg-sudoku .sd.sd:not(.sdnb):not(.sdpxr) .sd-c.gv.rel {
+  --cf: var(--gvb);
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .pg-sudoku .sd.sd.sd:not(.sdnb):not(.sdpxr) .sd-c.sd-c.same {
+  background: #ffdf9b !important;
+  color: var(--enc) !important;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw)[data-tx="n"] .pg-sudoku .sd.sd.sd:not(.sdnb):not(.sdpxr) .sd-c.sd-c.same {
+  background: #7a5a16 !important;
+  color: #fff !important;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .pg-sudoku .sd.sd.sd:not(.sdnb):not(.sdpxr) .sd-c.sd-c.bad {
+  background: #fbd3cd !important;
+  color: #a81f14 !important;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw)[data-tx="n"] .pg-sudoku .sd.sd.sd:not(.sdnb):not(.sdpxr) .sd-c.sd-c.bad {
+  background: #5a1f2b !important;
+  color: #ffb4a8 !important;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .pg-sudoku .sd.sd.sd:not(.sdnb):not(.sdpxr) .sd-c.sd-c.sel {
+  background: var(--l1) !important;
+  box-shadow: 0 0 0 2.5px var(--tc) !important;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw)[data-tx="n"] .pg-sudoku .sd.sd.sd:not(.sdnb):not(.sdpxr) .sd-c.sd-c.sel {
+  background: #86c5df !important;
+  box-shadow: 0 0 0 2.5px #fff !important;
+  color: #0b3c8a !important;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .pg-sudoku .sd.sd.sd:not(.sdnb):not(.sdpxr) .sd-c.sd-c.sel.bad {
+  color: #a3160e !important;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .pg-sudoku .sd.sd:not(.sdnb):not(.sdpxr) .sd-c .sdno i {
+  color: var(--ri2);
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .pg-sudoku .sd.sd:not(.sdnb):not(.sdpxr) .sd-c.sel .sdno i {
+  color: var(--enc);
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .sdnp .sdd {
+  color: var(--ri);
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .sdnp :is(.sdte, .npw, .npx, .sdnt) {
+  font:
+    900 14px/1 "Nunito Sans",
+    system-ui,
+    sans-serif;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .sdnp .npx {
+  background: linear-gradient(150deg, #bb4433, #a33525 55%) !important;
+  border: 1.6px solid #6d1f14 !important;
+  border-radius: var(--tur) !important;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.3),
+    0 3px 0 #6d1f14 !important;
+  color: #fff !important;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .sdnp .sdnt.on {
+  background: var(--l1) !important;
+  color: var(--tc) !important;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .sdnp .sdnt b {
+  box-shadow: inset 0 0 0 1.5px #fff;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .sdnp .sdnt.on b {
+  background: var(--tc);
+  box-shadow: none;
+}
+
+/* ---------- Nonogramme : la page a déjà ses petites marges ---------- */
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) #app > section.glass.play.pg-nono {
+  margin-inline: 2px !important;
+  padding-inline: 13px !important;
+}
+
+/* ---------- Relie les points : le plateau « Actuel » devient le puits de la plaquette, les skins gardent le leur ---------- */
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) #flskbg {
+  display: none !important;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) #app > section.glass.play.pg-flow {
+  margin-inline: 4px !important;
+  padding-inline: 12px !important;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .flw {
+  margin: 0 auto 2px;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .flv {
+  border-radius: 14px;
+  background: var(--rpu);
+  box-shadow: none;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .flg {
+  stroke: var(--gr);
+}
+/* ---------- Nonogramme ---------- */
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .nnp {
+  gap: 10px;
+  margin: 0 0 12px;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .nnt {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .nnt[data-t="1"] {
+  --c: var(--ple) !important;
+  border: 2px solid var(--clb);
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .nnt.on {
+  border: 2px solid #fff !important;
+  box-shadow:
+    0 0 0 3px var(--tc),
+    0 5px 0 var(--tf) !important;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .nnw {
+  padding: 0;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .nng {
+  border-radius: 9px;
+  background: var(--rpu);
+  box-shadow: 0 0 0 6px var(--rpu);
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .nnw:has(.nng) {
+  overflow: visible;
+  padding-top: 6px;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .nnk:not([style]):not(:empty) {
+  background: var(--l2);
+  color: var(--enc);
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .nnk.ok {
+  opacity: 0.62;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .nnc {
+  background: var(--l2);
+  border-color: var(--l3);
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .nnc.pl {
+  background: var(--ple) !important;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .nnc.nbr {
+  border-right-color: var(--cvb);
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .nnc.nbb {
+  border-bottom-color: var(--cvb);
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .nnc.x::after {
+  color: var(--enc2);
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw)[data-tx="n"] .nnk:not([style]):not(:empty) {
+  background: var(--cv);
+  color: #fff;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw)[data-tx="n"] .nnc {
+  background: var(--rv);
+  border-color: var(--cvb);
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw)[data-tx="n"] .nnc.nbr {
+  border-right-color: var(--l3);
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw)[data-tx="n"] .nnc.nbb {
+  border-bottom-color: var(--l3);
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw)[data-tx="n"] .nnc.x::after {
+  color: var(--l3);
+}
+
+/* ---------- lettres trouvées et cases vides des jeux de mots, dans le puits ---------- */
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) :is(.rw, .agr) {
+  margin: 0 0 14px;
+  padding: 16px 10px 18px;
+  border-radius: 16px;
+  background: var(--rpu);
+  box-shadow: var(--rpo);
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) :is(.rw i, .agr i) {
+  background: var(--cle) !important;
+  border: 1.4px solid var(--clb) !important;
+  box-shadow: none !important;
+  color: var(--ri) !important;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) :is(.rw i:is(.on, :not(:empty)), .agr i:is(.on, .ok)) {
+  background: var(--cla) !important;
+  border: 1.5px solid var(--l3) !important;
+  box-shadow: var(--clo) !important;
+  color: var(--enc) !important;
+  text-shadow: none !important;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .agr i.rv {
+  background: #ffe6b0 !important;
+  border-color: #c79a45 !important;
+  color: #2e1d05 !important;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .whl {
+  border: 0 !important;
+  background: var(--rpu) !important;
+  box-shadow:
+    inset 0 3px 5px rgba(8, 14, 34, 0.25),
+    0 0 0 3px var(--plb),
+    0 0 0 4.5px var(--li) !important;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw)[data-tx="n"] .whl {
+  background: #04162a !important;
+  box-shadow:
+    0 0 0 3px var(--plb),
+    0 0 0 4.5px var(--li) !important;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .whl b {
+  background: var(--cla) !important;
+  border: 1.5px solid var(--l3) !important;
+  box-shadow: var(--clo) !important;
+  color: var(--enc) !important;
+  text-shadow: none !important;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .whl b.s {
+  background: #ffd98a !important;
+  border-color: #a8741c !important;
+  box-shadow: 0 3px 0 #a8741c !important;
+  color: #2e1d05 !important;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .whl polyline {
+  stroke: #d99a2b;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw)[data-tx="n"] .whl polyline {
+  stroke: #ffd98a;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .shf {
+  left: 0;
+  top: 0;
+  width: 48px;
+  height: 44px;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .shf svg {
+  color: #fff !important;
+  stroke: #fff !important;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .pv {
+  color: var(--ri);
+  text-shadow: none;
+}
+
+/* ---------- Mots cachés ---------- */
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .sg {
+  margin: 0 0 14px;
+  padding: 12px 4px;
+  border-radius: 16px;
+  background: var(--rpu);
+  box-shadow: var(--rpo);
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .sg .sc {
+  color: var(--ri) !important;
+  text-shadow: none;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .sg .sc.f {
+  background: var(--tc) !important;
+  border-radius: 12px;
+  color: #fff !important;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .sg .sc.st {
+  background: #ffd98a !important;
+  border-radius: 12px;
+  color: #2e1d05 !important;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .sw {
+  font-weight: 800;
+  font-size: 15px;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .sw span {
+  color: var(--ri);
+  opacity: 1;
+  text-shadow: none;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .sw span.d {
+  opacity: 0.74;
+}
+
+/* ---------- Mots croisés ---------- */
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .cg {
+  margin: 0 0 12px;
+  padding: 12px 0;
+  border-radius: 16px;
+  background: var(--rpu);
+  box-shadow: var(--rpo);
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .cg .cl {
+  background: var(--cle) !important;
+  border: 1px solid var(--clb) !important;
+  color: var(--ri) !important;
+  text-shadow: none !important;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .cg .cl.g {
+  background: linear-gradient(var(--l1), var(--l2)) !important;
+  border-color: var(--l3) !important;
+  color: var(--enc) !important;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .cg .cl.on {
+  background: #bfe9e2 !important;
+  border-color: var(--tc) !important;
+  color: var(--enc) !important;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .cg .cl.cur {
+  background: #ffd98a !important;
+  border-color: #a8741c !important;
+  color: var(--enc) !important;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .cg sup {
+  color: inherit !important;
+  font-weight: 800;
+  opacity: 1;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .cc {
+  margin: 0 0 12px;
+  padding: 5px !important;
+  border: 0 !important;
+  border-radius: 18px !important;
+  background: var(--rc) !important;
+  box-shadow: var(--rcl) !important;
+  color: var(--ri) !important;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .cc .cq {
+  color: inherit !important;
+  font-weight: 700;
+  text-shadow: none;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .cc > button:not(.cq) {
+  width: 42px;
+  height: 42px;
+}
+/* claviers : touches nacrées le jour, bleu nuit la nuit */
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .kb button,
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .wk .kk:not(.no, .pr, .ok) {
+  background: var(--tou) !important;
+  border: 1.5px solid var(--tob) !important;
+  box-shadow: var(--too) !important;
+  color: var(--toi) !important;
+  text-shadow: none !important;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) :is(.kb button, .wk .kk):active {
+  transform: translateY(2px);
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .kb button:disabled {
+  opacity: 0.42;
+  box-shadow: none !important;
+}
+
+/* ---------- Mot du jour ---------- */
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .top.stk > .tl[data-nom=""]::before {
+  display: none;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .top.stk > .tl[data-nom=""] {
+  font: 700 18px/1.15 Fraunces, Georgia, serif !important;
+}
+/* les touches gardent leur largeur */
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) #app > section.glass.play.pg-wordle {
+  margin-inline: -10px !important;
+  padding: 12px 10px 14px !important;
+  box-shadow:
+    inset 0 0 0 3px var(--plb),
+    inset 0 0 0 4.5px var(--li),
+    var(--plo) !important;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) #app .wdh :is(#m, #wdn) {
+  color: var(--tt) !important;
+  text-shadow: var(--tto) !important;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .pg-wordle .wd2-sab {
+  display: none !important;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .pg-wordle .wd2-fr {
+  padding: 11px;
+  border: 0 !important;
+  border-radius: 16px !important;
+  background: var(--rpu) !important;
+  box-shadow: var(--rpo) !important;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .pg-wordle .wrd .t:not(.ty, .no, .pr, .ok, .gh) {
+  background: var(--cv);
+  border: 1.4px solid var(--clb);
+  color: var(--ri);
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw)[data-tx="n"] .pg-wordle .wrd .t:not(.ty, .no, .pr, .ok, .gh) {
+  background: var(--cle);
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .pg-wordle .wrd .t.ty:not(.no, .pr, .ok) {
+  background: var(--cla);
+  border: 1.5px solid var(--l3);
+  box-shadow: var(--clo);
+  color: var(--enc) !important;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .pg-wordle :is(.wrd .t, .wk .kk).no {
+  background: #6b7690 !important;
+  border-color: #515b74 !important;
+  box-shadow: 0 3px 0 #475068 !important;
+  color: #fff !important;
+  opacity: 1;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .pg-wordle :is(.wrd .t, .wk .kk).pr {
+  background: #f2c65e !important;
+  border-color: #a8741c !important;
+  box-shadow: 0 3px 0 #a8741c !important;
+  color: #2e1d05 !important;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .pg-wordle :is(.wrd .t, .wk .kk).ok {
+  background: #2f8059 !important;
+  border-color: #1c5539 !important;
+  box-shadow: 0 3px 0 #1c5539 !important;
+  color: #fff !important;
+}
+
+/* ---------- Mot du jour fini : le résultat, puis le tiroir des amis, à la couleur du lieu au lieu du bois ---------- */
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .wd2 .wdres :is(h2, p, p.big, p.note) {
+  color: var(--ri) !important;
+  text-shadow: none !important;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .wd2 .wdres p.note {
+  color: var(--ri2) !important;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .wdt {
+  --d1: var(--cv);
+  --d2: var(--gva);
+  --tx: var(--enc);
+  --sub: var(--ri2);
+  --rk: var(--enc);
+  --tb: rgba(20, 24, 40, 0.13);
+  --on: #fff;
+  --off: var(--enc);
+  --chb: var(--cvb);
+  --me: var(--l2);
+  --mx: var(--cvb);
+  --m0: #6b7690;
+  --hl: rgba(255, 255, 255, 0.6);
+  --s: var(--l3);
+  --sh: var(--l1);
+  --num: var(--enc);
+  --ami: rgba(31, 138, 134, 0.18);
+  --amit: #0c4f4c;
+  border-left: 0;
+  border-right: 0;
+  background: linear-gradient(var(--d1), var(--d2));
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw)[data-tx="n"] .wdt {
+  --d1: var(--rv);
+  --d2: var(--rc);
+  --tx: #fff;
+  --sub: var(--ri2);
+  --rk: var(--ri2);
+  --tb: rgba(255, 255, 255, 0.1);
+  --on: var(--gvb);
+  --off: #fff;
+  --chb: var(--cvb);
+  --me: rgba(255, 255, 255, 0.12);
+  --mx: var(--cvb);
+  --m0: #7d88a3;
+  --hl: rgba(255, 255, 255, 0.14);
+  --s: var(--gvb);
+  --sh: var(--l3);
+  --num: #fff;
+  --ami: rgba(143, 255, 226, 0.18);
+  --amit: #a9f2e2;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .wdt-vg .l {
+  stroke: var(--li);
+  stroke-width: 1.6;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .wdt-pod .s {
+  stroke: var(--enc2);
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .wdt-l.moi {
+  box-shadow: inset 0 0 0 1.5px var(--tc);
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .wdt-ok {
+  border-color: var(--tf);
+  background: var(--tui);
+  box-shadow: var(--tuo);
+  color: #fff;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .wdt :is(.wdt-mt i, .wdt-gd i) {
+  border-color: var(--cvb);
+  box-shadow: 0 2px 0 rgba(10, 14, 30, 0.35);
+}
+/* le tiroir reste à l'intérieur du filet doré */
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .wd2 .wdt {
+  margin: 30px -5px -8px;
+  border-radius: 0 0 18px 18px;
+}
+body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) .wdt-vg {
+  left: 0;
+  width: 100%;
+}
+
+/* ---------- écran large : le puits reste autour des lettres au lieu de traverser la page ---------- */
+@media (min-width: 700px) {
+  body[data-rcm]:not(#zz):not(#zy):not(#zx):not(#zw) :is(.rw, .agr, .sg, .cg) {
+    width: fit-content;
+    min-width: 340px;
+    max-width: 100%;
+    box-sizing: border-box;
+    margin-inline: auto;
+    padding-inline: 26px;
+  }
+}

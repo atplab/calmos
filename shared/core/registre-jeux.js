@@ -56,9 +56,9 @@ const G = [
     ic: "⊞",
     a: "#86c5df",
     b: "#2f6d8f",
-    t: "La grille du givre",
+    t: "Le jardin des chiffres",
     s: "Sur la vitre de la cabane, une grille de chiffres s’est dessinée. Chaque ligne, chaque colonne et chaque carré doivent contenir une seule fois les chiffres de 1 à 9.",
-    w: "Chaque chiffre a trouvé sa place. La grille du givre est complète.",
+    w: "Chaque chiffre a trouvé sa place. Le jardin des chiffres est complet.",
   },
   {
     id: "caches",
@@ -150,7 +150,7 @@ const G = [
     b: "#5a3a9a",
     t: "Les fils de couleur",
     s: "Relie chaque paire de points de même couleur avec un fil, sans croiser les autres fils. Remplis toute la grille pour terminer.",
-    w: "Tous les fils sont reliés, la grille brille de toutes ses couleurs.",
+    w: "Tous les points sont reliés.",
   },
   {
     id: "nono",

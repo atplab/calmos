@@ -141,10 +141,12 @@ const MAR = (() => {
      les titres se lisent près de la surface. Le haut du dessin est 50 px au-dessus du niveau moyen. */
   /* prettier-ignore */
   const H2 = { douce: houle([[8, 1, 0.75, 1], [4, 2, 3.3, 1.1], [1.8, 5, 1.2, 1.1]]), plate: houle([[2.6, 1, 0.75, 1], [1.3, 2, 3.3, 1]]) };
+  /* prettier-ignore */
+  const eauFen = (n) => (n ? C.n : { ...C.d, l3: [["#b5eef0", 0.42], ["#3aa6bd", 0.8], ["#17708f", 0.97], ["#146788", 1]] });
+  /* la crête seule, une adresse d'image : les panneaux dessinés en CSS (fenetres-eau.css) ont la même vague */
+  const crete = (n) => /url\(&quot;(.*?)&quot;\)/.exec(bande(3, eauFen(n), 112, { h: H2.douce, y0: 50, g: 0.72 }))[1];
   const mer = (o = {}) => {
-    const n = document.body.dataset.tx === "n",
-      /* prettier-ignore */
-      c = n ? C.n : { ...C.d, l3: [["#b5eef0", 0.42], ["#3aa6bd", 0.8], ["#17708f", 0.97], ["#146788", 1]] },
+    const c = eauFen(document.body.dataset.tx === "n"),
       h = o.plate ? H2.plate : H2.douce;
     return (
       bande(2, c, 110, { h, y0: 50, g: o.plate ? 0.3 : 0.5 }) +
@@ -355,6 +357,7 @@ const MAR = (() => {
   });
   return {
     mer,
+    crete,
     fond: decorFond,
     rayons: decorRayons,
     bulle,

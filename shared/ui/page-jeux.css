@@ -40,7 +40,7 @@ body:not(#zz):not(#zy):not(#zx) #app .tile.xmo {
 body:not(#zz):not(#zy):not(#zx) #app .tile.ici {
   box-shadow:
     0 0 0 3px #ffd86b,
-    0 6px 0 3px #c97a2a !important;
+    0 6px 0 3px var(--f) !important;
 }
 body:not(#zz):not(#zy):not(#zx) #app .motif {
   position: absolute !important;

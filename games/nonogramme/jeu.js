@@ -2262,6 +2262,7 @@
         v = g[i];
       c.style.background = v > 0 ? (done ? col(S[i]) : "#f2f0fa") : "";
       c.classList.toggle("x", v < 0);
+      c.classList.toggle("pl", v > 0 && !done);
     };
     const okL = (a, C) => {
       const r = clue(a);

@@ -64,6 +64,8 @@ const msg = (e) => {
   const t = $("#" + mt);
   t &&
     ((t.textContent = e),
+    /* parties à décor peint (recif-parties.js) : data-b relance le fondu à chaque message ; une phrase fixe ne rend jamais sa hauteur, le plateau ne bouge pas */
+    t.dataset.p && ((t.dataset.b = "1" === t.dataset.b ? "2" : "1"), "fixe" === t.dataset.p && (t.style.minHeight = t.offsetHeight + "px")),
     "m-aq" === mt &&
       (clearTimeout(msg._t),
       (msg._t = setTimeout(() => {

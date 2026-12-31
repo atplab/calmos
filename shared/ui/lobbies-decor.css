@@ -215,8 +215,7 @@ body:not(#zz):not(#zy):not(#zx) .rclb :is(.rclj, .rcli, .rcls):active {
   transform: translateY(2px);
   box-shadow: 0 1px 0 var(--tf);
 }
-body:not(#zz):not(#zy):not(#zx) .rclb :is(.rclj, .rcli, .rcls, .rcll):focus-visible,
-body:not(#zz):not(#zy):not(#zx) .rclv button:focus-visible {
+body:not(#zz):not(#zy):not(#zx) .rclb :is(.rclj, .rcli, .rcls, .rcll):focus-visible {
   outline: 3px solid #fff;
   outline-offset: 5px;
 }
@@ -252,38 +251,4 @@ body:not(#zz):not(#zy):not(#zx) .rclb .top.stk :is(.back, .chip) {
     padding: 12px 32px 32px;
     background: none;
   }
-}
-
-/* ---------- la feuille ---------- */
-.rclv .vzsp {
-  background: linear-gradient(#17405c, #0e2b42);
-  border-color: #8fc4ea66;
-  scrollbar-width: thin;
-}
-body:not(#zz):not(#zy):not(#zx) .rclv .vzsx {
-  position: sticky;
-  top: -16px;
-  z-index: 2;
-  margin: -16px -16px 8px;
-  padding: 14px 16px 8px;
-  background: #17405c;
-}
-body:not(#zz):not(#zy):not(#zx) .rclv :is(h2, p, b, summary) {
-  color: #fff;
-}
-body:not(#zz):not(#zy):not(#zx) .rclv .rclq p {
-  margin: 0 0 12px;
-  font-size: 15.5px;
-  line-height: 1.5;
-  color: #dce9f6;
-}
-body:not(#zz):not(#zy):not(#zx) .rclv .rclq p.rclc {
-  font-weight: 700;
-  color: #b7d3e9;
-}
-body:not(#zz):not(#zy):not(#zx) .rclv .rclq a {
-  color: #9fdcf5;
-}
-body:not(#zz):not(#zy):not(#zx) .rclv .rclq li {
-  margin: 6px 0;
 }

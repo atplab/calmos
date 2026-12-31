@@ -2,7 +2,7 @@ function quote() {
   ((cur = "quote"), nv("soc"));
   let e = di % Q.length;
   const t = () => {
-    app.innerHTML = `<div class="top stk">${bk("soc")}<div class="chip">🫧 ${FLX()}</div></div><section class="glass story"><h2>Le carnet du soir</h2><p class="big">«&nbsp;${Q[e]}&nbsp;»</p><button class="btn alt" data-a="nq">Une autre pensée</button></section>`;
+    app.innerHTML = `<div class="top stk">${bk("soc")}<div class="chip">🫧 ${FLX()}</div></div><section class="glass story rcpg"><h2>Le carnet du soir</h2><p class="big">«&nbsp;${Q[e]}&nbsp;»</p><button class="btn alt" data-a="nq">Une autre pensée</button></section>`;
   };
   ((act.nq = () => {
     ((e = (e + 1) % Q.length), t());

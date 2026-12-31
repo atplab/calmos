@@ -61,10 +61,10 @@ Object.assign(LANGUES.en.mots, {
   "Dans la forêt, chaque lanterne garde un souvenir. Retrouve les paires pour les rallumer.":
     "In the forest, each lantern keeps a memory. Find the pairs to light them again.",
   "Les lanternes se rallument une à une, très doucement.": "The lanterns light up one by one, very gently.",
-  "La grille du givre": "The frost grid",
+  "Le jardin des chiffres": "The number garden",
   "Sur la vitre de la cabane, une grille de chiffres s’est dessinée. Chaque ligne, chaque colonne et chaque carré doivent contenir une seule fois les chiffres de 1 à 9.":
     "A grid of numbers has formed on the cabin window. Each row, column and square must contain the numbers 1 to 9 exactly once.",
-  "Chaque chiffre a trouvé sa place. La grille du givre est complète.": "Every number found its place. The frost grid is complete.",
+  "Chaque chiffre a trouvé sa place. Le jardin des chiffres est complet.": "Every number found its place. The number garden is complete.",
   "Les mots sous la neige": "Words under the snow",
   "Sous la neige fraîche, des mots se cachent dans la grille : à l’endroit, à l’envers, vers le haut ou vers le bas. Retrouve-les un à un. Les mots se lisent à l’horizontale, à la verticale ou en diagonale, dans les deux sens : glisse ton doigt sur le mot, ou touche sa première puis sa dernière lettre.":
     "Under the fresh snow, words hide in the grid: forwards, backwards, up or down. Find them one by one. Words read across, down or diagonally, in both directions: slide your finger along the word, or tap its first and then its last letter.",
@@ -99,7 +99,7 @@ Object.assign(LANGUES.en.mots, {
   "Les fils de couleur": "The colored threads",
   "Relie chaque paire de points de même couleur avec un fil, sans croiser les autres fils. Remplis toute la grille pour terminer.":
     "Connect each pair of same-colored dots with a thread, without crossing the other threads. Fill the whole grid to finish.",
-  "Tous les fils sont reliés, la grille brille de toutes ses couleurs.": "All the threads are connected and the grid shines in every color.",
+  "Tous les points sont reliés.": "All the dots are connected.",
   "Les images cachées": "The hidden pictures",
   "Les chiffres de chaque ligne et colonne indiquent les groupes de cases de chaque couleur, dans l’ordre. Colorie la grille pour faire apparaître l’image.":
     "The numbers on each row and column show the groups of squares of each color, in order. Color the grid to reveal the picture.",

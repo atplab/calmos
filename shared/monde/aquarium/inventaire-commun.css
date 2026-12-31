@@ -34,6 +34,9 @@
 #aqzm{display:none;position:fixed;z-index:11;right:max(14px,env(safe-area-inset-right,0px));top:calc(150px + env(safe-area-inset-top,0px));width:84px;gap:6px;flex-wrap:wrap}
 body:has(.tank.ed) #aqzm{display:flex}
 #aqzm .btn{flex:0 0 calc(50% - 3px);min-height:0;padding:6px 0;font-size:22px;line-height:1.1;border-radius:18px}
+/* galets nacrés du Récif, comme les boutons du haut du Bassin (couleurs de boutons-plage.css) */
+body:not(#zz):not(#zy) :is(.btn.aqedb,#aqzm .btn){background:var(--bf)!important;border:1.6px solid var(--bb)!important;box-shadow:var(--bo)!important;color:var(--be)!important;text-shadow:none!important;font-weight:900}
+body:not(#zz):not(#zy) :is(.btn.aqedb,#aqzm .btn):active{transform:translateY(2px);box-shadow:var(--bp)!important}
 .tank.ed .dc.mv.drag,.tank.ed .dc.mv.sel{z-index:50}
 .tank.ed .dc.sel{outline-style:solid;outline-color:#fff;background:rgba(255,255,255,.16)}
 /* le groupe .pg des plantes ne doit pas hériter du .pg des Réglages */

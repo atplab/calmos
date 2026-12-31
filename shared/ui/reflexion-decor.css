@@ -1,0 +1,745 @@
+/* Lobby « Jeux de réflexion » : chaque jeu en grand dans le lieu de ses parties, quatre onglets en tuiles (choix de Naka du 29 déc. 2026, d'après
+   son mélange 3 et « Le lieu du jeu »). Seulement hors mode Noël et fêtes (.rfd, posé par reflexion.js) ; images : salons-images.js ; couleurs
+   --bas, --en, --en2, --od, --ol de chaque jeu : lieux-couleurs.css. */
+body:has(.rfl.rfd) #flskbg {
+  display: none;
+}
+body:not(#zz):not(#zy):not(#zx) .rfl.rfd {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  padding: 0 !important;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  background: var(--bas) !important;
+  color: var(--en) !important;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd :is(.rfsn, .rfpn),
+body:not(#zz):not(#zy):not(#zx) .rfd.rfl::before,
+body:not(#zz):not(#zy):not(#zx) .rfd.rfl::after {
+  display: none !important;
+}
+/* ---------- le lieu et le jeu ----------
+   .rfde = la place libre entre les onglets et le titre ; son bas est le sol. Le fond (390 × 750, sol à 640) remplit la largeur et monte derrière
+   le haut de l'écran ; l'objet (390 × 276, sol à 250) tient dans la place libre. Rien ne bouge, seul le changement de jeu est un fondu. */
+body:not(#zz):not(#zy):not(#zx) .rfd > .rfde {
+  position: relative;
+  z-index: 0;
+  flex: 1 1 0;
+  min-height: 128px;
+  margin: 6px 0 0;
+  contain: layout;
+  pointer-events: none;
+}
+.rfde > .rfdl {
+  position: absolute;
+  inset: 0;
+}
+.rfdl > .rffo {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 390 / 750;
+  margin-bottom: -28.2%;
+}
+.rfdl > .rfob {
+  position: absolute;
+  inset: 0;
+  bottom: calc(-26 * min(100vw / 390, 1.6px));
+  container-type: size;
+}
+.rfob > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+/* le nouveau lieu apparaît par-dessus l'ancien : seulement de l'opacité, jouée par le navigateur */
+.rfdl + .rfdl {
+  animation: rfdi 0.35s ease both;
+}
+@keyframes rfdi {
+  from {
+    opacity: 0;
+  }
+}
+/* un skin de Relie les points : sa petite image, posée au même endroit */
+.rfob > .rfskl {
+  --u: min(calc(100cqw / 390), calc(100cqh / 276));
+  position: absolute;
+  left: 50%;
+  bottom: calc(40 * var(--u));
+  display: block;
+  width: calc(176 * var(--u));
+  height: calc(176 * var(--u));
+  margin-left: calc(-88 * var(--u));
+  border-radius: calc(36 * var(--u));
+  overflow: hidden;
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.6),
+    0 8px 20px rgba(20, 8, 30, 0.35);
+}
+.rfob > .rfskl svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* Tournade, en attendant son nouveau jeu : son logo, posé sur le sol avec son ombre */
+.rfob > .rflg {
+  bottom: calc(4 * var(--u));
+  width: calc(184 * var(--u));
+  height: calc(184 * var(--u));
+  margin-left: calc(-92 * var(--u));
+  border-radius: 0;
+  overflow: visible;
+  box-shadow: none;
+}
+.rfob > .rflg::before {
+  content: "";
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: calc(2 * var(--u));
+  height: calc(20 * var(--u));
+  background: radial-gradient(closest-side, rgba(8, 22, 34, 0.45), rgba(8, 22, 34, 0));
+}
+.rfob > .rflg svg {
+  position: relative;
+}
+/* ---------- le haut ---------- */
+body:not(#zz):not(#zy):not(#zx) .rfd > .rftp {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  margin: 0 !important;
+  padding: 14px 16px 0 !important;
+  padding-top: calc(max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px)) + 14px) !important;
+}
+/* le haut reste foncé derrière le titre, quelle que soit la hauteur de l'écran */
+body:not(#zz):not(#zy):not(#zx) .rfd > .rftp::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 160px;
+  background: linear-gradient(rgba(6, 12, 30, 0.34), rgba(6, 12, 30, 0.3) 45%, rgba(6, 12, 30, 0));
+  pointer-events: none;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd .rfti b {
+  color: #fff !important;
+  text-shadow: 0 1px 2px rgba(8, 14, 34, 0.55), 0 0 7px rgba(8, 14, 34, 0.4) !important;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd .rfti small {
+  color: #f2f6fb !important;
+  font-weight: 700;
+  opacity: 1 !important;
+  text-shadow: 0 1px 2px rgba(8, 14, 34, 0.55), 0 0 7px rgba(8, 14, 34, 0.4) !important;
+}
+/* ---------- les quatre jeux : une tuile chacun, à la couleur du jeu ; celle du jeu choisi est claire ---------- */
+body:not(#zz):not(#zy):not(#zx) .rfd > .rfsel {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: flex;
+  gap: 6px !important;
+  width: 100%;
+  max-width: 560px;
+  box-sizing: border-box;
+  margin: 12px auto 0 !important;
+  padding: 0 10px 4px !important;
+  border: 0 !important;
+  background: none !important;
+  overflow: visible;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd > .rfsel button {
+  position: relative;
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  width: auto !important;
+  height: auto !important;
+  min-height: 80px;
+  margin: 0 !important;
+  padding: 7px 2px 8px !important;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  border: 1.6px solid var(--of) !important;
+  border-radius: 16px 20px 17px 21px / 18px 15px 20px 16px !important;
+  background: linear-gradient(150deg, var(--oh), var(--oc) 55%) !important;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.3),
+    0 3px 0 var(--of) !important;
+  color: #fff !important;
+  opacity: 1 !important;
+  filter: none !important;
+  text-align: center;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd > .rfsel button[aria-selected="true"] {
+  background: linear-gradient(#fbfdfe, #e3ebf1) !important;
+  color: var(--of) !important;
+}
+body:not(#zz):not(#zy):not(#zx)[data-tx="n"] .rfd > .rfsel button[aria-selected="true"] {
+  background: linear-gradient(#e9eef4, #cfd9e3) !important;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd > .rfsel button::before,
+body:not(#zz):not(#zy):not(#zx) .rfd > .rfsel button::after {
+  display: none !important;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd > .rfsel button i,
+body:not(#zz):not(#zy):not(#zx) .rfd > .rfsel button i svg {
+  flex: none;
+  display: block;
+  width: 34px !important;
+  height: 34px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+/* un nom long passe sur deux lignes et garde toujours de la place autour de lui */
+body:not(#zz):not(#zy):not(#zx) .rfd > .rfsel button span {
+  display: block;
+  width: calc(100% - 8px);
+  margin: auto 0;
+  white-space: normal !important;
+  text-wrap: balance;
+  font:
+    900 11.5px/1.08 "Nunito Sans",
+    system-ui,
+    sans-serif !important;
+  letter-spacing: -0.2px !important;
+  overflow-wrap: normal !important;
+  hyphens: none !important;
+  color: inherit !important;
+  opacity: 1 !important;
+  text-shadow: none !important;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd > .rfsel button em {
+  color: #fff;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd > .rfsel button[aria-selected="true"] em {
+  color: var(--of);
+}
+/* ---------- le bas : titre, Jouer, modes, niveaux, règles, skins ---------- */
+body:not(#zz):not(#zy):not(#zx) .rfd > .rfst {
+  position: relative;
+  z-index: 1;
+  display: block;
+  flex: none;
+  box-sizing: border-box;
+  max-width: none;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 28px 22px 24px !important;
+  padding-bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)) + 24px) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  text-align: center;
+  background: none !important;
+  box-shadow: none !important;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd > .rfst::before,
+body:not(#zz):not(#zy):not(#zx) .rfd > .rfst::after {
+  display: none !important;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd > .rfst > * {
+  max-width: 420px;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd > .rfst > h2 {
+  margin: 0 auto 4px !important;
+  font:
+    700 32px/1.1 Fraunces,
+    Georgia,
+    serif !important;
+  color: var(--en) !important;
+  text-shadow: none !important;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd .rfst .rft {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 0 !important;
+  margin-bottom: 8px !important;
+  font:
+    600 17px/1.2 Fraunces,
+    Georgia,
+    serif !important;
+  color: var(--od) !important;
+  opacity: 1 !important;
+  text-shadow: none !important;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd .rfst .rft::before,
+body:not(#zz):not(#zy):not(#zx) .rfd .rfst .rft::after {
+  content: "";
+  flex: none;
+  width: 24px;
+  height: 2px;
+  background: var(--ol) !important;
+  opacity: 1;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd .rfst .rfs {
+  margin-top: 0 !important;
+  margin-bottom: 13px !important;
+  padding: 0 !important;
+  font-weight: 600;
+  font-size: 15px !important;
+  line-height: 1.38 !important;
+  color: var(--en2) !important;
+  opacity: 1 !important;
+  text-shadow: none !important;
+  text-wrap: balance;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd .rfopt {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 15px 10px;
+  width: auto;
+  padding: 0;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd .rfopt > .rfgo {
+  order: -1;
+  flex: 0 0 100%;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  min-height: 60px;
+  margin: 0 !important;
+  padding: 6px 16px !important;
+  border: 0 !important;
+  border-radius: 22px 27px 23px 28px / 25px 22px 27px 23px !important;
+  background: linear-gradient(150deg, var(--th), var(--tc) 55%) !important;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.3),
+    0 4px 0 var(--tf) !important;
+  color: #fff !important;
+  font:
+    900 21px/1.15 "Nunito Sans",
+    system-ui,
+    sans-serif !important;
+  text-shadow: none !important;
+  animation: none !important;
+}
+body:not(#zz):not(#zy):not(#zx)[data-tx="n"] .rfd .rfopt > .rfgo {
+  background: linear-gradient(#e9eef4, #cfd9e3) !important;
+  box-shadow: 0 4px 0 var(--tf) !important;
+  color: var(--tf) !important;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd .rfgo small {
+  display: block;
+  margin: 1px 0 0;
+  font-weight: 800;
+  font-size: 13.5px;
+  line-height: 1.2;
+  color: inherit !important;
+  opacity: 1 !important;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd .rfgo:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--tf) !important;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd .rfnote {
+  order: -1;
+  flex: 0 0 100%;
+  margin: 0;
+  font-size: 14px;
+  color: var(--en2) !important;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd .rfrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: auto;
+  margin: 0;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd .rfmd {
+  width: auto;
+  margin: 0;
+  padding: 0;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd .rfmd > small:not(.sdrfl) {
+  display: none !important;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd .rfseg:not(.sddw) {
+  display: flex;
+  gap: 4px;
+  width: auto;
+  height: 44px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 4px !important;
+  border: 0 !important;
+  border-radius: 19px 23px 20px 24px / 21px 18px 23px 19px !important;
+  background: var(--tf) !important;
+  box-shadow: none !important;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd .rfseg:not(.sddw) button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  min-height: 0 !important;
+  min-width: 0 !important;
+  margin: 0;
+  padding: 0 13px !important;
+  border: 0 !important;
+  border-radius: 16px 20px 17px 21px / 18px 15px 20px 16px !important;
+  background: none !important;
+  box-shadow: none !important;
+  color: #fff !important;
+  font:
+    900 14.5px/1 "Nunito Sans",
+    system-ui,
+    sans-serif !important;
+  text-shadow: none !important;
+  white-space: nowrap;
+  opacity: 1;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd .rfseg:not(.sddw) button.on {
+  background: #fff !important;
+  color: var(--tf) !important;
+}
+/* petites tuiles : Niveaux, Règles, sans fin, Difficulté */
+body:not(#zz):not(#zy):not(#zx) .rfd :is(.rfpl, .rfinf button, .sdrfc:has(.sddw)) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: auto;
+  min-width: 0;
+  min-height: 44px;
+  height: auto;
+  margin: 0 !important;
+  padding: 0 16px !important;
+  background: linear-gradient(150deg, var(--th), var(--tc) 55%) !important;
+  border: 1.6px solid var(--tf) !important;
+  border-radius: 16px 20px 17px 21px / 18px 15px 20px 16px !important;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.3),
+    0 3px 0 var(--tf) !important;
+  color: #fff !important;
+  font:
+    900 15.5px/1 "Nunito Sans",
+    system-ui,
+    sans-serif !important;
+  text-shadow: none !important;
+  opacity: 1;
+}
+/* trois boutons : toujours sur une ligne */
+body:not(#zz):not(#zy):not(#zx) .rfd .rfrow:has(> :nth-child(3)) {
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd .rfrow:has(> :nth-child(3)) > .rfpl {
+  padding: 0 12px !important;
+  white-space: nowrap;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd :is(.rfpl, .rfinf button):active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.3),
+    0 1px 0 var(--tf) !important;
+}
+/* la difficulté du Sudoku : une seule tuile ; la liste s'ouvre par-dessus, sans rien pousser */
+body:not(#zz):not(#zy):not(#zx) .rfd .sdrfc:has(.sddw) {
+  position: relative;
+  flex-direction: row;
+  gap: 0;
+  padding: 0 !important;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd .sdrfc .sdrfl {
+  margin: 0;
+  padding: 0 0 0 14px;
+  font: inherit !important;
+  color: inherit !important;
+  letter-spacing: 0;
+  text-transform: none;
+  opacity: 1 !important;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd .rfseg.sddw {
+  position: static;
+  display: flex;
+  height: 41px;
+  margin: 0;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd .rfseg.sddw::after {
+  right: 15px;
+  top: 21px;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd .sddw .sddb {
+  height: 41px;
+  min-height: 0 !important;
+  margin: 0;
+  padding: 0 34px 0 7px !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  color: #fff !important;
+  font:
+    900 15.5px/1 "Nunito Sans",
+    system-ui,
+    sans-serif !important;
+  text-shadow: none !important;
+  opacity: 1 !important;
+}
+/* toute la tuile ouvre la liste */
+body:not(#zz):not(#zy):not(#zx) .rfd .sddw .sddb::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd .sddw .sddl {
+  display: block;
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 9px);
+  z-index: 3;
+  width: 232px;
+  padding: 7px;
+  box-sizing: border-box;
+  border-radius: 22px;
+  background: var(--rp);
+  box-shadow:
+    0 0 0 1.5px var(--ol),
+    0 14px 30px rgba(3, 22, 40, 0.4);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition:
+    opacity 0.18s,
+    transform 0.18s,
+    visibility 0s 0.18s;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd .sddw.open .sddl {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.18s,
+    transform 0.18s;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd .sddl > div {
+  padding: 0 !important;
+  overflow: visible;
+  gap: 3px;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd .sddl button {
+  min-height: 44px !important;
+  margin: 0;
+  padding: 6px 14px !important;
+  border: 0 !important;
+  border-radius: 15px !important;
+  background: none !important;
+  box-shadow: none !important;
+  color: var(--en) !important;
+  font:
+    800 15px/1.2 "Nunito Sans",
+    system-ui,
+    sans-serif !important;
+  text-align: left;
+  text-shadow: none !important;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd .sddl button small {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--en2) !important;
+  opacity: 1;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd .sddl button.on,
+body:not(#zz):not(#zy):not(#zx) .rfd .sddl button.on small {
+  background: var(--tc) !important;
+  color: #fff !important;
+}
+/* le chronomètre (grille noir et blanc) */
+body:not(#zz):not(#zy):not(#zx) .rfd .sdrfc:not(:has(.sddw)) {
+  flex: 0 0 100%;
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd .sdrfc:not(:has(.sddw)) .sdrfl {
+  padding: 0;
+  font:
+    800 15px/1 "Nunito Sans",
+    system-ui,
+    sans-serif !important;
+  color: var(--en) !important;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd .rfinf {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 10px;
+  width: auto;
+  margin: 0;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd .rfinf small {
+  flex: 0 0 100%;
+  font-size: 13.5px;
+  color: var(--en2) !important;
+  opacity: 1;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd .rflk {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin: 0;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 20px;
+  background: rgba(20, 24, 40, 0.12) !important;
+  color: var(--en) !important;
+  font-weight: 800;
+  opacity: 1;
+}
+body:not(#zz):not(#zy):not(#zx)[data-tx="n"] .rfd .rflk {
+  background: rgba(255, 255, 255, 0.13) !important;
+}
+/* skins de Relie les points */
+body:not(#zz):not(#zy):not(#zx) .rfd .flskp {
+  --flska: var(--ol);
+  flex: 0 0 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--en) !important;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd .flskp > small {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+body:not(#zz):not(#zy):not(#zx) .rfd .flski {
+  color: var(--en) !important;
+  opacity: 1;
+  font:
+    700 12px/1.15 "Nunito Sans",
+    system-ui,
+    sans-serif;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd .flski[aria-pressed="true"] {
+  font-weight: 900;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd .flski em {
+  font-size: 11.5px;
+  color: var(--od) !important;
+  opacity: 1;
+}
+body:not(#zz):not(#zy):not(#zx) .rfd button:focus-visible {
+  outline: 3px solid var(--ol);
+  outline-offset: 4px;
+}
+@media (max-width: 374px) {
+  body:not(#zz):not(#zy):not(#zx) .rfd > .rfsel {
+    gap: 5px !important;
+    padding: 0 8px 4px !important;
+  }
+  body:not(#zz):not(#zy):not(#zx) .rfd > .rfsel button span {
+    font-size: 11px !important;
+    letter-spacing: -0.3px !important;
+  }
+  body:not(#zz):not(#zy):not(#zx) .rfd > .rfst {
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+  }
+}
+@media (max-width: 339px) {
+  body:not(#zz):not(#zy):not(#zx) .rfd .rfrow:has(> :nth-child(3)) > .rfpl {
+    padding: 0 10px !important;
+    font-size: 14px !important;
+  }
+  body:not(#zz):not(#zy):not(#zx) .rfd > .rfsel button span {
+    font-size: 9.9px !important;
+    letter-spacing: -0.4px !important;
+  }
+}
+/* petit téléphone : le jeu garde de la place */
+@media (max-height: 660px) and (orientation: portrait) {
+  body:not(#zz):not(#zy):not(#zx) .rfd > .rfsel button {
+    min-height: 70px;
+    padding-top: 5px !important;
+  }
+  body:not(#zz):not(#zy):not(#zx) .rfd > .rfst {
+    padding-top: 22px !important;
+    padding-bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)) + 14px) !important;
+  }
+  body:not(#zz):not(#zy):not(#zx) .rfd .rfopt {
+    gap: 11px 8px;
+  }
+  body:not(#zz):not(#zy):not(#zx) .rfd > .rfst > h2 {
+    font-size: 27px !important;
+  }
+}
+/* ---------- écran large : le lieu partout (1152 × 610, sol à 488), le jeu à gauche, le texte à droite sur une plaquette ---------- */
+@media (min-width: 700px) and (orientation: landscape), (min-width: 1100px) {
+  body:not(#zz):not(#zy):not(#zx) .rfd > .rfde {
+    position: fixed;
+    inset: 0;
+    min-height: 0;
+    margin: 0;
+  }
+  .rfdl.rflr > .rffo {
+    inset: 0;
+    height: 100%;
+    margin: 0;
+    aspect-ratio: auto;
+    object-fit: cover;
+    object-position: 50% 100%;
+  }
+  .rfdl.rflr > .rfob {
+    inset: 176px auto 0 3vw;
+    bottom: calc(max(20vh, 10.6vw) - 36px);
+    width: 48vw;
+  }
+  body:not(#zz):not(#zy):not(#zx) .rfd > .rfst {
+    width: min(43vw, 520px);
+    margin: auto 4vw auto auto !important;
+    padding: 20px 26px 24px !important;
+    border-radius: 28px 25px 30px 26px / 26px 30px 25px 29px !important;
+    background: var(--bas) !important;
+    box-shadow: 0 10px 30px rgba(6, 12, 30, 0.35) !important;
+  }
+}
+body.calm .rfdl + .rfdl {
+  animation-duration: 0.001s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rfdl + .rfdl {
+    animation-duration: 0.001s;
+  }
+}

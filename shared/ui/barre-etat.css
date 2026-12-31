@@ -15,3 +15,7 @@ html:not(.nsl) body[data-bst="d"]:not(.ctOn)::before {
 body[data-bst="c"]::before {
   background: var(--bst);
 }
+/* Réglages et petites pages : la page défile derrière l'heure, la bande a la couleur du haut de la mer peinte */
+html:not(.nsl) body[data-bst="d"][data-rcr]:not(.ctOn)::before {
+  background: rgba(50, 92, 111, 0.95);
+}

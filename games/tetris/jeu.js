@@ -317,7 +317,7 @@ function pTeconta(e) {
         o.fill(),
         (o.fillStyle = c),
         o.fill(),
-        (o.strokeStyle = RCF.clair() ? "rgba(11,47,74,.5)" : "rgba(255,255,255,.38)"),
+        (o.strokeStyle = "rgba(255,255,255,.38)"),
         (o.lineWidth = 0.04 * n),
         o.stroke(),
         TX &&
@@ -868,7 +868,7 @@ function pTeconta(e) {
           const t = G * F;
           (j.setTransform(1, 0, 0, 1, 0, 0),
             j.clearRect(0, 0, V.width, V.height),
-            (j.fillStyle = RCF.clair() ? "rgba(11,47,74,.2)" : "rgba(255,255,255,.12)"),
+            (j.fillStyle = "rgba(255,255,255,.12)"),
             j.beginPath());
           for (let e = 1; e < s; e++)
             for (let a = 1; a < n; a++)
@@ -943,9 +943,9 @@ function pTeconta(e) {
                 a >= 0 && j.drawImage(J(p.k, G), e * t, a * t, t, t);
               }),
               (j.globalAlpha = 1),
-              /* plaquette du Récif : l'ombre de la pièce en pointillés, lisible sur le puits clair comme la nuit */
+              /* plaquette du Récif : l'ombre de la pièce en pointillés, lisible sur le puits foncé */
               document.body.dataset.rcf &&
-                ((j.strokeStyle = RCF.clair() ? "rgba(11,47,74,.55)" : "rgba(255,255,255,.5)"),
+                ((j.strokeStyle = "rgba(255,255,255,.5)"),
                 (j.lineWidth = 0.06 * t),
                 j.setLineDash([0.14 * t, 0.13 * t]),
                 _(p.k, p.r, p.x, a).forEach(([e, a]) => {

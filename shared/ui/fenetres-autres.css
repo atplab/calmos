@@ -1,0 +1,833 @@
+/* Les autres fenêtres et les panneaux des salons « Avec la marée » (fenetres-maree.js, choix de Naka du 24 déc. 2026 au soir).
+   L'eau, la boîte qui défile, les galets et les ardoises viennent de fenetres-maree.css ; ici, seulement ce que chaque fenêtre
+   contient. Rangement : le titre et une phrase d'intro en blanc sur l'eau foncée, tout le reste sur une ardoise pleine, jamais
+   de texte sur un bouton transparent, jamais d'ombre sous un texte foncé. Aucun texte, prix ou bouton n'a changé. */
+body {
+  --fk1: #d5e6ef; /* petite case sur l'ardoise */
+  --fk2: #a5c6d6; /* son épaisseur */
+  --fkt: #0b2f4a;
+  --fch: #0c6d74; /* choisi */
+  --fch2: #07434a;
+}
+body[data-tx="n"] {
+  --fk1: #1d5583;
+  --fk2: #06203a;
+  --fkt: #ffffff;
+  --fch: #17807c;
+  --fch2: #06312f;
+}
+:is(.fen-pan, .fen-info, .fen-saisie) {
+  bottom: auto;
+  height: var(--h, 100%);
+}
+body:not(#zz):not(#zy):not(#zx) :is(.fw-pan, .fw-info, .fw-saisie) {
+  z-index: 60;
+}
+body:not(#zz):not(#zy):not(#zx) :is(.fw-saisie, .fw-info):is(.fbo, .cmq) {
+  z-index: 10000;
+}
+/* l'écran où l'on tape garde sa hauteur quand le clavier s'ouvre */
+body:not(#zz):not(#zy):not(#zx) .fw-saisie {
+  bottom: auto;
+  height: var(--h, 100%);
+}
+body:not(#zz):not(#zy):not(#zx) .fenw > .fen-b {
+  display: block;
+  text-align: left;
+  font-weight: 700;
+  --soft: var(--fad);
+  --ink: var(--fat);
+  --ink2: var(--fad);
+}
+body:not(#zz):not(#zy):not(#zx) .fenw > .fen-b > :is(h2, h1) {
+  margin: 4px 6px 13px !important;
+  padding: 0;
+  font-size: 30px !important;
+  line-height: 1.1 !important;
+  text-align: left !important;
+  text-wrap: balance;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-info > .fen-b > .fen-i {
+  margin: 2px 6px 4px;
+  font-size: 34px !important;
+  line-height: 1.1;
+}
+/* ---------- titre et croix ---------- */
+body:not(#zz):not(#zy):not(#zx) .fw-pan > .fen-b > :is(.vzsx, .wlsx, .sgsx, .sjsx) {
+  position: static;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 12px;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-pan > .fen-b > :is(.vzsx, .wlsx, .sgsx, .sjsx) :is(h2, b) {
+  flex: 1;
+  min-width: 0;
+  margin: 0 0 0 6px;
+  font:
+    700 29px/1.1 Fraunces,
+    Georgia,
+    serif;
+  color: #fff !important;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-pan > .fen-b > :is(.vzsx, .wlsx, .sgsx, .sjsx) > button,
+body:not(#zz):not(#zy):not(#zx) .fenw .infx,
+body:not(#zz):not(#zy):not(#zx) .fw-info .pealx {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0 !important;
+  border-radius: 50% 46% 52% 48% / 48% 52% 46% 50% !important;
+  background: linear-gradient(#ffffff, #dbeaf2) !important;
+  box-shadow: 0 4px 0 #8fb8ca !important;
+  color: #0b2f4a !important;
+  font:
+    900 19px/1 "Nunito Sans",
+    system-ui,
+    sans-serif !important;
+  text-shadow: none !important;
+  cursor: pointer;
+}
+body:not(#zz):not(#zy):not(#zx)[data-tx="n"] .fw-pan > .fen-b > :is(.vzsx, .wlsx, .sgsx, .sjsx) > button,
+body:not(#zz):not(#zy):not(#zx)[data-tx="n"] .fenw .infx,
+body:not(#zz):not(#zy):not(#zx)[data-tx="n"] .fw-info .pealx {
+  background: linear-gradient(#24608f, #123a63) !important;
+  box-shadow:
+    0 4px 0 #04162a,
+    inset 0 0 0 1.6px #8fc4ea !important;
+  color: #fff !important;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-pan > .fen-b > :is(.vzsx, .wlsx, .sgsx, .sjsx) > button svg,
+body:not(#zz):not(#zy):not(#zx) .fenw .infx svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+/* ---------- phrase d'intro, posée sur l'eau ---------- */
+body:not(#zz):not(#zy):not(#zx) .fw-pan > .fen-b > p,
+body:not(#zz):not(#zy):not(#zx) .fw-pan .rclq > p,
+body:not(#zz):not(#zy):not(#zx) .fw-pan .sgbody > p,
+body:not(#zz):not(#zy):not(#zx) .fw-pan .scskw > p {
+  margin: 0 6px 14px !important;
+  font-weight: 800;
+  font-size: 15.5px;
+  line-height: 1.4;
+  color: #fff !important;
+  opacity: 1;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-pan > .fen-b > p:not(:nth-child(2)) {
+  margin-top: 14px !important;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-pan .rclq > p a {
+  color: #bfeff2;
+}
+/* ---------- ardoises ---------- */
+body:not(#zz):not(#zy):not(#zx) .fw-info > .fen-b > .fen-a {
+  padding: 18px 20px;
+  font-size: 16px;
+  line-height: 1.42;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-pan > .fen-b > :is(.lvg, .plseg, .vzstt, .chgr, .hvs, .ctl, .bisk, .chq, .vzrules, .rcsk),
+body:not(#zz):not(#zy):not(#zx) .fw-pan .rclq > :is(.lvg, .plseg, ul, ol, details),
+body:not(#zz):not(#zy):not(#zx) .fw-pan .alw > div,
+body:not(#zz):not(#zy):not(#zx) .fw-pan .opts > section,
+body:not(#zz):not(#zy):not(#zx) .fw-pan > .fen-b > section,
+body:not(#zz):not(#zy):not(#zx) .fw-pan .sgbody section,
+body:not(#zz):not(#zy):not(#zx) .fw-pan .scski,
+body:not(#zz):not(#zy):not(#zx) .fw-pan .chski,
+body:not(#zz):not(#zy):not(#zx) .fw-pan .dd .dd-l,
+body:not(#zz):not(#zy):not(#zx) .fw-pan .scsx,
+body:not(#zz):not(#zy):not(#zx) .fw-pan .infl {
+  box-sizing: border-box;
+  margin: 0 0 14px;
+  padding: 15px 16px 17px;
+  background: linear-gradient(var(--fa1), var(--fa2)) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border: 0 !important;
+  border-radius: 28px 24px 30px 25px / 25px 29px 24px 28px !important;
+  box-shadow:
+    0 5px 0 var(--fae),
+    inset 0 0 0 1.5px var(--fal) !important;
+  color: var(--fat) !important;
+  text-shadow: none !important;
+}
+/* textes d'une ardoise */
+body:not(#zz):not(#zy):not(#zx) .fenw .fen-a :is(p, span, b, small, strong, em, li, label, summary, h3, h4, td, th, div),
+body:not(#zz):not(#zy):not(#zx) .fw-pan > .fen-b > :not(.vzsx, .wlsx, .sgsx, .sjsx, p, .btn, h2) :is(span, b, small, strong, em, li, label, summary, h3, h4, td, th, i),
+body:not(#zz):not(#zy):not(#zx) .fw-pan :is(.chl, .chdn, .zmini) {
+  color: inherit;
+  text-shadow: none !important;
+}
+body:not(#zz):not(#zy):not(#zx) .fenw .fen-a p {
+  margin: 0 0 10px !important;
+  font-weight: 700;
+  line-height: 1.42;
+  opacity: 1;
+}
+body:not(#zz):not(#zy):not(#zx) .fenw .fen-a > :last-child {
+  margin-bottom: 0 !important;
+}
+body:not(#zz):not(#zy):not(#zx) .fenw .fen-a > :first-child {
+  margin-top: 0 !important;
+}
+body:not(#zz):not(#zy):not(#zx) .fenw :is(.fen-a, .fen-b > section, .sgbody section, .hvs, .ctl, .dd-l, .scsx, .scski, .chski) :is(small, .note) {
+  color: var(--fad) !important;
+  opacity: 1 !important;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-pan :is(.fen-b > section, .sgbody section) h2 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  color: inherit !important;
+  text-align: left;
+}
+/* ---------- boutons : le geste principal en corail, les autres en galet ---------- */
+body:not(#zz):not(#zy):not(#zx) :is(.fw-pan, .fw-info, .fw-saisie) .btn:not(.alt, .dlok) {
+  max-width: 324px !important;
+  min-height: 64px !important;
+  padding: 7px 22px 14px !important;
+  background: var(--fcor) 50% 50% / 100% 100% no-repeat !important;
+  color: #4a0f1c !important;
+  font:
+    700 21px/1.12 Fraunces,
+    Georgia,
+    serif !important;
+}
+body:not(#zz):not(#zy):not(#zx) :is(.fw-pan, .fw-info, .fw-saisie) .btn :is(span, b, small, svg) {
+  color: inherit !important;
+}
+body:not(#zz):not(#zy):not(#zx) :is(.fw-pan, .fw-info, .fw-saisie) .btn[disabled] {
+  background: var(--fgal) 50% 50% / 100% 100% no-repeat !important;
+  color: var(--fad) !important;
+}
+body:not(#zz):not(#zy):not(#zx) .fenw .btn + .btn {
+  margin-top: 8px !important;
+}
+body:not(#zz):not(#zy):not(#zx) .fenw > .fen-b > :is(.chrow, .lvb) {
+  display: block;
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+body:not(#zz):not(#zy):not(#zx) .fenw .btn svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+/* petits boutons sur une ardoise */
+body:not(#zz):not(#zy):not(#zx) .fenw :is(.sb, .rc-go, .ahon-b, .rmrow .btn, .zndl2 > button, .bisk .btn) {
+  flex: none;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: auto !important;
+  max-width: none !important;
+  min-height: 42px !important;
+  box-sizing: border-box;
+  margin: 0 !important;
+  padding: 7px 15px !important;
+  border: 0 !important;
+  border-radius: 21px 19px 22px 18px !important;
+  background: linear-gradient(#128086, #0c666d) !important;
+  box-shadow: 0 4px 0 #083f46 !important;
+  color: #fff !important;
+  font:
+    900 14.5px/1.15 "Nunito Sans",
+    system-ui,
+    sans-serif !important;
+  text-shadow: none !important;
+  opacity: 1;
+}
+body:not(#zz):not(#zy):not(#zx) .fenw :is(.sb, .rc-go, .ahon-b, .bisk .btn) :is(span, b, small, svg) {
+  color: #fff !important;
+}
+body:not(#zz):not(#zy):not(#zx) .fenw :is(.sb:not(.buy), .ahon-b.alt, .bisk .btn.alt),
+body:not(#zz):not(#zy):not(#zx) .fenw :is(.sb, .rc-go, .bisk .btn)[disabled] {
+  background: var(--fk1) !important;
+  box-shadow: 0 3px 0 var(--fk2) !important;
+  color: var(--fkt) !important;
+}
+body:not(#zz):not(#zy):not(#zx) .fenw :is(.sb:not(.buy), .ahon-b.alt) :is(span, b, small, svg) {
+  color: var(--fkt) !important;
+}
+body:not(#zz):not(#zy):not(#zx) .fenw :is(.sb, .rc-go, .ahon-b, .bisk .btn):active {
+  transform: translateY(2px);
+}
+/* ---------- choix ---------- */
+body:not(#zz):not(#zy):not(#zx) .fenw .chgr + .chgr {
+  margin-top: 0;
+}
+body:not(#zz):not(#zy):not(#zx) .fenw .fen-a > .chgr,
+body:not(#zz):not(#zy):not(#zx) .fenw section .chgr {
+  margin: 0 0 14px;
+  padding: 0;
+  background: none;
+}
+body:not(#zz):not(#zy):not(#zx) .fenw .chl {
+  margin: 0 0 9px;
+  font-weight: 900;
+  font-size: 15.5px;
+  letter-spacing: 0;
+  text-transform: none;
+  opacity: 1;
+}
+body:not(#zz):not(#zy):not(#zx) .fenw .chl .chs2 {
+  font-weight: 700;
+  color: var(--fad);
+  opacity: 1;
+}
+body:not(#zz):not(#zy):not(#zx) .fenw .chq {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+body:not(#zz):not(#zy):not(#zx) .fenw :is(.chc, .plseg button, [data-q]) {
+  flex: 1 1 auto;
+  min-width: 0 !important;
+  min-height: 44px !important;
+  box-sizing: border-box;
+  margin: 0 !important;
+  padding: 7px 12px !important;
+  border: 0 !important;
+  border-radius: 17px 20px 16px 21px / 19px 16px 20px 17px !important;
+  background: var(--fk1) !important;
+  box-shadow: 0 3px 0 var(--fk2) !important;
+  color: var(--fkt) !important;
+  font:
+    800 15px/1.2 "Nunito Sans",
+    system-ui,
+    sans-serif !important;
+  text-shadow: none !important;
+  opacity: 1;
+}
+body:not(#zz):not(#zy):not(#zx) .fenw :is(.chc, .plseg button).on {
+  background: var(--fch) !important;
+  box-shadow: 0 3px 0 var(--fch2) !important;
+  color: #fff !important;
+}
+body:not(#zz):not(#zy):not(#zx) .fenw :is(.chc, .plseg button) :is(span, b, small, svg) {
+  color: inherit !important;
+}
+body:not(#zz):not(#zy):not(#zx) .fenw .plseg {
+  display: flex;
+  gap: 8px;
+}
+body:not(#zz):not(#zy):not(#zx) .fenw section .plseg {
+  padding: 0;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+/* ---------- niveaux ---------- */
+body:not(#zz):not(#zy):not(#zx) .fenw .lvg {
+  gap: 9px;
+}
+body:not(#zz):not(#zy):not(#zx) .fenw .lv {
+  border: 0 !important;
+  border-radius: 15px 18px 14px 19px / 17px 14px 18px 15px !important;
+  background: var(--fk1) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: 0 3px 0 var(--fk2) !important;
+  color: var(--fkt) !important;
+  text-shadow: none !important;
+  opacity: 1 !important;
+  font-weight: 900;
+}
+body:not(#zz):not(#zy):not(#zx) .fenw .lv.d {
+  background: var(--fch) !important;
+  box-shadow: 0 3px 0 var(--fch2) !important;
+  color: #fff !important;
+}
+body:not(#zz):not(#zy):not(#zx) .fenw .lv:is(.nx, .cur) {
+  background: linear-gradient(#ffb4a4, #f58088) !important;
+  box-shadow: 0 3px 0 #a83e52 !important;
+  color: #4a0f1c !important;
+}
+body:not(#zz):not(#zy):not(#zx) .fenw .lv :is(span, b, small, em) {
+  color: inherit !important;
+}
+body:not(#zz):not(#zy):not(#zx) .fenw .lv svg {
+  color: currentColor;
+}
+/* ---------- almanachs ---------- */
+body:not(#zz):not(#zy):not(#zx) .fw-pan .alw {
+  display: block;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-pan .alw .alh {
+  margin: 0 0 4px;
+  font:
+    900 14px/1.2 "Nunito Sans",
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.04em;
+  color: var(--fac) !important;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-pan .alw .alc {
+  margin: 0;
+  padding: 10px 0;
+  background: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: inherit !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-pan .alw .alc + .alc {
+  border-top: 1.5px solid var(--faf) !important;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-pan .alw .alc b {
+  font-weight: 900;
+  font-size: 15.5px;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-pan .alw .alc p {
+  margin: 2px 0 0;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--fad) !important;
+  opacity: 1;
+}
+/* ---------- records ---------- */
+body:not(#zz):not(#zy):not(#zx) .fw-pan .vzstt div {
+  background: var(--fk1);
+  box-shadow: 0 3px 0 var(--fk2);
+  color: var(--fkt);
+}
+body:not(#zz):not(#zy):not(#zx) .fw-pan .vzstt small {
+  font-size: 13px;
+  font-weight: 800;
+}
+/* ---------- air hockey, billard : le tiroir « En ligne » est déjà ouvert ---------- */
+body:not(#zz):not(#zy):not(#zx) .fw-pan .dd {
+  margin: 0;
+  padding: 0;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-pan .dd > .dd-h {
+  display: block;
+  width: 100%;
+  margin: 0 0 10px;
+  padding: 0 6px;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  text-align: left;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-pan .dd > .dd-h > svg {
+  display: none;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-pan .dd > .dd-h :is(b, small, span) {
+  color: #fff !important;
+  opacity: 1 !important;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-pan .dd > .dd-h b {
+  font-weight: 900;
+  font-size: 17px;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-pan .dd > .dd-h small {
+  font-weight: 700;
+  font-size: 14.5px;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-pan .dd .dd-l > * {
+  margin: 0;
+  padding: 0;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-pan .dd .dd-l p {
+  color: var(--fat) !important;
+  opacity: 1;
+  font-size: 15px;
+  line-height: 1.42;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-pan .ahon-bt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0;
+}
+/* la liste défile avec la fenêtre, pas dans une deuxième boîte */
+body:not(#zz):not(#zy):not(#zx) .fw-pan .alw {
+  max-height: none;
+  overflow: visible;
+  padding: 0;
+}
+/* skins d'Échecs et de Dames : le titre sur l'eau, chaque skin sur son ardoise */
+body:not(#zz):not(#zy):not(#zx) .fw-pan .sgbody section.chsk {
+  margin: 0;
+  padding: 0;
+  background: none !important;
+  box-shadow: none !important;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-pan .sgbody section.chsk > :is(h2, p) {
+  margin: 0 6px 12px !important;
+  color: #fff !important;
+}
+/* Échecs, Dames, Motuiles : parties en ligne */
+body:not(#zz):not(#zy):not(#zx) .fw-pan .chsow > section {
+  box-sizing: border-box;
+  margin: 0 0 14px;
+  padding: 15px 16px 17px;
+  background: linear-gradient(var(--fa1), var(--fa2)) !important;
+  border: 0 !important;
+  border-radius: 28px 24px 30px 25px / 25px 29px 24px 28px !important;
+  box-shadow:
+    0 5px 0 var(--fae),
+    inset 0 0 0 1.5px var(--fal) !important;
+  color: var(--fat) !important;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-pan .chsow > section :is(b, span, small, p, summary, div) {
+  color: inherit;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-pan section .scsx {
+  margin: 10px 0;
+  padding: 11px 14px;
+  background: var(--fk1) !important;
+  border-radius: 18px 21px 17px 22px !important;
+  box-shadow: none !important;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-pan .fen-b section::before,
+body:not(#zz):not(#zy):not(#zx) .fw-pan .fen-b section::after {
+  display: none;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-pan .fen-b section .rc-t b {
+  font:
+    700 19px/1.15 Fraunces,
+    Georgia,
+    serif;
+}
+/* air hockey, billard : les cartes du salon, une ardoise chacune */
+body:not(#zz):not(#zy):not(#zx) .fw-pan .sjbody > .story {
+  margin: 0 6px 14px;
+  padding: 0;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-pan .sjbody > .story :is(h2, i) {
+  display: none;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-pan .sjbody > .story p {
+  margin: 0 !important;
+  font-weight: 800;
+  font-size: 15.5px;
+  line-height: 1.4;
+  color: #fff !important;
+  opacity: 1;
+}
+/* ---------- petites fenêtres, une par une ---------- */
+body:not(#zz):not(#zy):not(#zx) .fw-info .shph h2 {
+  margin: 4px 6px 13px;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-info .advi {
+  margin: 0 0 4px;
+  text-align: center;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-info .advi ~ h2 {
+  text-align: center !important;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-info > .fen-b > label.fen-a {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  max-width: 316px;
+  margin: 18px auto 0;
+  padding: 11px 17px 13px;
+  font-size: 15px;
+  opacity: 1;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-info label.fen-a input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: #0c6d74;
+}
+/* conditions d'utilisation, nouveautés, parties en cours */
+body:not(#zz):not(#zy):not(#zx) .fw-info .fen-a :is(ul, ol) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-info .fen-a .apl li {
+  display: block;
+  padding: 11px 0;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-info .fen-a .apl li + li {
+  border-top: 1.5px solid var(--faf);
+}
+body:not(#zz):not(#zy):not(#zx) .fw-info .fen-a .apl span {
+  font-size: 14.5px;
+  opacity: 1;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-info .fen-a .chgi {
+  margin: 0;
+  padding: 12px 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-info .fen-a .chgi + .chgi {
+  border-top: 1.5px solid var(--faf);
+}
+body:not(#zz):not(#zy):not(#zx) .fw-info .fen-a .mpl {
+  margin: 0;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-info .fen-a .mpl button {
+  background: var(--fk1);
+  box-shadow: 0 3px 0 var(--fk2);
+  border: 0;
+  border-radius: 18px 21px 17px 22px;
+  color: var(--fkt);
+}
+body:not(#zz):not(#zy):not(#zx) .fw-info .fen-a .mpl em {
+  background: var(--fch);
+  color: #fff;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-info .fen-a .mpl em.w {
+  background: none;
+  color: var(--fad);
+}
+/* supprimer le compte : le geste sûr en corail, l'autre en rouge pâle */
+body:not(#zz):not(#zy):not(#zx) .fw-info .dlok {
+  background: var(--frou) 50% 50% / 100% 100% no-repeat !important;
+  color: var(--frt) !important;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-info .dlok[disabled] {
+  opacity: 1 !important;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-info #dlno {
+  background: var(--fcor) 50% 50% / 100% 100% no-repeat !important;
+  color: #4a0f1c !important;
+}
+/* ordre des jeux : le titre reste, la liste défile dans sa boîte (elle avance toute seule quand on glisse un jeu au bord) */
+body:not(#zz):not(#zy):not(#zx) #gordo > .gorc {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+body:not(#zz):not(#zy):not(#zx) #gordo .gorhd {
+  flex: none;
+  margin: 0 0 12px;
+}
+body:not(#zz):not(#zy):not(#zx) #gordo .gorhd h2 {
+  margin: 0 0 0 6px !important;
+  font:
+    700 26px/1.1 Fraunces,
+    Georgia,
+    serif !important;
+}
+body:not(#zz):not(#zy):not(#zx) #gordo .gdone {
+  width: auto !important;
+  min-width: 128px !important;
+  min-height: 52px !important;
+  margin: 0 !important;
+  padding: 5px 20px 11px !important;
+  font-size: 18px !important;
+}
+body:not(#zz):not(#zy):not(#zx) #gordo .fen-a {
+  flex: none;
+  margin: 0 0 12px;
+  padding: 11px 17px 13px;
+}
+body:not(#zz):not(#zy):not(#zx) #gordo .gorp {
+  font-size: 14px;
+}
+body:not(#zz):not(#zy):not(#zx) #gordo .gorp b {
+  background: var(--fk1);
+}
+body:not(#zz):not(#zy):not(#zx) #gordo .gorl {
+  flex: 1 1 0;
+  min-height: 0;
+  align-content: start;
+  gap: 10px !important;
+  margin: 0 !important;
+  padding: 2px 0 12px;
+}
+body:not(#zz):not(#zy):not(#zx) #gordo .gorl li {
+  background: linear-gradient(var(--fa1), var(--fa2));
+  border: 0;
+  border-radius: 22px 19px 23px 20px / 20px 23px 19px 22px;
+  box-shadow: 0 4px 0 var(--fae);
+  color: var(--fat);
+}
+body:not(#zz):not(#zy):not(#zx) #gordo .gorl li.ghid {
+  opacity: 1;
+  background: var(--fk1);
+}
+body:not(#zz):not(#zy):not(#zx) #gordo .gorl li :is(b, .gorh) {
+  color: var(--fat);
+}
+body:not(#zz):not(#zy):not(#zx) #gordo .gorl li small {
+  color: var(--fad);
+  opacity: 1;
+}
+body:not(#zz):not(#zy):not(#zx) #gordo .gorl li button {
+  background: var(--fk1);
+  box-shadow: 0 3px 0 var(--fk2);
+  color: var(--fkt);
+}
+body:not(#zz):not(#zy):not(#zx) #gordo .gorl li.ghid button {
+  background: var(--fa1);
+}
+body:not(#zz):not(#zy):not(#zx) #gordo .gorl li.drag {
+  box-shadow:
+    0 12px 26px rgba(0, 20, 40, 0.5),
+    0 0 0 3px #8fe6df;
+}
+body:not(#zz):not(#zy):not(#zx) #gordo .gorr {
+  flex: none;
+  min-height: 52px !important;
+  margin: 10px auto 0 !important;
+}
+/* choisir le niveau de départ, taper son nom, se connecter */
+body:not(#zz):not(#zy):not(#zx) .fenw .cmqp input[type="number"],
+body:not(#zz):not(#zy):not(#zx) .fw-saisie :is(.ci, .fbc input) {
+  display: block;
+  width: 100%;
+  min-height: 54px;
+  box-sizing: border-box;
+  margin: 0 0 14px !important;
+  padding: 9px 16px !important;
+  border: 0 !important;
+  border-radius: 18px 21px 19px 22px !important;
+  background: #fff !important;
+  box-shadow: 0 4px 0 #7fb0c6 !important;
+  color: #0b2f4a !important;
+  font:
+    800 18px/1.2 "Nunito Sans",
+    system-ui,
+    sans-serif !important;
+  outline: none;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-saisie :is(input[type="number"], .ci, .fbc input):focus {
+  box-shadow:
+    0 4px 0 #7fb0c6,
+    0 0 0 3px #8fe6df !important;
+}
+body:not(#zz):not(#zy):not(#zx) .fw-saisie > .fen-b > p {
+  margin: 0 6px 14px;
+  font-weight: 800;
+  font-size: 15.5px;
+  line-height: 1.4;
+  color: #fff !important;
+  opacity: 1;
+}
+body:not(#zz):not(#zy):not(#zx) .fbo label {
+  margin: 0 6px 6px;
+  font-weight: 900;
+  font-size: 15px;
+  color: #fff;
+}
+body:not(#zz):not(#zy):not(#zx) .fbo form .p {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 324px;
+  min-height: 64px;
+  margin: 6px auto 4px;
+  padding: 7px 22px 14px;
+  border: 0;
+  border-radius: 28px;
+  background: var(--fcor) 50% 50% / 100% 100% no-repeat;
+  box-shadow: none;
+  color: #4a0f1c;
+  font:
+    700 21px/1.12 Fraunces,
+    Georgia,
+    serif;
+}
+body:not(#zz):not(#zy):not(#zx) .fbo .l {
+  display: block;
+  width: auto;
+  margin: 8px auto 0;
+  padding: 9px 16px;
+  background: none;
+  border: 0;
+  color: #fff;
+  font:
+    900 15.5px/1.2 "Nunito Sans",
+    system-ui,
+    sans-serif;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+body:not(#zz):not(#zy):not(#zx) .fbo :is(.e, .o) {
+  margin: 4px 0 12px;
+  padding: 10px 15px;
+  border-radius: 17px 20px 16px 21px;
+  background: #fff;
+  color: #9b1f34;
+  font-weight: 800;
+  font-size: 14.5px;
+  line-height: 1.35;
+}
+body:not(#zz):not(#zy):not(#zx) .fbo .o {
+  color: #0c5a60;
+}
+body:not(#zz):not(#zy):not(#zx) .fbo [hidden] {
+  display: none !important;
+}
+body:not(#zz):not(#zy):not(#zx) .fbo .sp {
+  margin: 10px 0 6px;
+  font-weight: 800;
+  font-size: 14.5px;
+  color: #fff;
+}
+body:not(#zz):not(#zy):not(#zx) .fbo .g {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 324px;
+  min-height: 60px;
+  margin: 0 auto;
+  padding: 6px 22px 12px;
+  border: 0;
+  border-radius: 28px;
+  background: var(--fgal) 50% 50% / 100% 100% no-repeat;
+  box-shadow: none;
+  color: var(--fgt);
+  font:
+    900 16.5px/1.15 "Nunito Sans",
+    system-ui,
+    sans-serif;
+}
+body:not(#zz):not(#zy):not(#zx) .fbo .t {
+  display: block;
+  width: auto;
+  height: auto;
+  margin: 12px 6px 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  font-weight: 700;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #fff !important;
+}
+body:not(#zz):not(#zy):not(#zx) .fbo .t a {
+  color: #fff;
+  font-weight: 900;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
