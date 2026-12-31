@@ -28,6 +28,7 @@ const UN = {
   drvN: -1,
   drvT: 0,
   lastX: 0,
+  on: null, // liens directs (en-ligne-direct.js)
 };
 function unDeck() {
   const e = [];
@@ -946,15 +947,27 @@ async function unCommit(e) {
   const t = UN.g;
   if (((UN.m = ""), UN.loc)) return ((UN.g = unArm(e, t, !1)), unSave(), unAfter(t), unDraw(), !0);
   (((e = unArm(e, t, !0)).n = (t ? t.n : 0) + 1), (e.at2 = Date.now()));
+  const o = UN.on;
+  if (o) {
+    o.rtc && (e.l = Object.assign({}, e.l, { [SO.uid]: 1 }));
+    ((o.S = e), (o.mien = e.n));
+    // hôte, ou lien vers lui : le coup part directement
+    if (o.host || unTenu(o)) return ((UN.g = UN.G[UN.room] = e), unAfter(t), unDraw(), unDiffuse(e), !0);
+    o.cles.push(unCle(e));
+    o.st && o.n1 && o.n1.envoyerCtl({ t: "S", S: e }); // hôte muet : au cas où il revienne
+  }
   const a = UN.subs[UN.room];
   if (!a || !a.ref) return ((UN.m = "Connexion à la partie en cours…"), unDraw(), !1);
+  const n = e;
   ((UN.busy = !0), (UN.g = e), unAfter(t), unDraw());
   try {
     await a.ref.set(e);
   } catch (e) {
-    return ((UN.busy = !1), (UN.g = t), (UN.m = "Le coup n’est pas parti. " + scrWhy(e)), unDraw(), !1);
+    UN.busy = !1;
+    if (UN.g !== n) return !1; // un coup plus récent est arrivé entre-temps
+    return ((UN.g = t), o && (o.S = t), (UN.m = "Le coup n’est pas parti. " + scrWhy(e)), unDraw(), !1);
   }
-  return ((UN.busy = !1), (UN.G[UN.room] = e), !0);
+  return ((UN.busy = !1), UN.g === e && ((UN.G[UN.room] = e), o && ((o.nw = e.n), (o.nid = e.id))), !0);
 }
 function unAfter(e) {
   const t = UN.g;
@@ -1003,7 +1016,7 @@ function unPayN(e) {
   }
 }
 function unTick() {
-  if (!$("#ung")) return (clearInterval(UN.iv), void (UN.iv = 0));
+  if (!$("#ung")) return (clearInterval(UN.iv), unDelie(), void (UN.iv = 0));
   unTimers();
   const e = UN.g;
   if (!e || "play" !== e.st || UN.busy || (UN.pk >= 0 && UN.loc)) return;
@@ -1019,6 +1032,12 @@ function unTick() {
     a = e.t,
     s = e.S[a];
   if (UN.loc) return void (s.b && e.dl && t >= e.dl && unCommit(unBotMove(e, a)));
+  const lk = UN.on;
+  if (lk) {
+    if (t - (lk.tk || t) > 4e3) lk.cal = t + 1200; // l'appli dormait : les nouvelles d'abord
+    lk.tk = t;
+    if (t < lk.cal) return;
+  }
   if (UN.drvN === e.n && t - UN.drvT < 4e3) return;
   const n = e.h === SO.uid,
     o = e.S.filter((e) => !e.b && e.u).map((e) => e.u),
@@ -1027,6 +1046,7 @@ function unTick() {
       ((UN.drvN = e.n), (UN.drvT = t), unCommit(a));
     };
   if (a === UN.me && !s.b) return void (e.dl && t >= e.dl && ((UN.pk = -1), r(unAuto(e, a))));
+  if (unTenu(lk)) return; // relié à l'hôte : c'est lui qui joue pour les Zeni et les absents
   const l = n ? 0 : i < 0 ? 9e9 : 4500 + 2500 * i;
   s.b ? t >= e.dl + l && r(unBotMove(e, a)) : t >= e.dl + 1500 + l && r(unAuto(e, a));
 }
@@ -1320,7 +1340,7 @@ const unTile = () => {
   const e = unMine().filter(([e, t]) =>
     "lobby" === t.st
       ? t.h !== SO.uid && !unJoined(t, e, SO.uid)
-      : t.t === t.S.findIndex((e) => e.u === SO.uid),
+      : t.S[t.t].u === SO.uid && !t.S[t.t].b,
   );
   return e.length ? ("lobby" === e[0][1].st ? "Invitation au HoHo" : "À toi de jouer") : "";
 };
@@ -1338,7 +1358,8 @@ function unClean(e, t) {
     e.p.length > 4 ||
     !e.p.every((e) => "string" == typeof e && SOK.test(e)) ||
     unGid(e.p) !== t ||
-    e.p.indexOf(e.h) < 0
+    e.p.indexOf(e.h) < 0 ||
+    ("rc" in e && !/^(hh[a-z0-9]{6,18})?$/.test(e.rc))
     ? null
     : "lobby" === e.st ||
         "off" === e.st ||
@@ -1361,8 +1382,18 @@ async function unWatch(e) {
   try {
     const a = await scrDb();
     if (!a) throw 0;
-    const s = (t.ref = a.collection("sc").doc(e));
-    t.un = s.onSnapshot(
+    t.ref = a.collection("sc").doc(e);
+    unOuir(e);
+  } catch (t) {
+    (delete UN.subs[e], (UN.err[e] = scrWhy(t)));
+  }
+}
+/* écoute sc/<gid> (coupée pendant que les liens directs suffisent : unOreille) */
+function unOuir(e) {
+  const s = UN.subs[e];
+  if (!s || !s.ref || s.un) return;
+  try {
+    s.un = s.ref.onSnapshot(
       (t) => {
         if ((t.metadata || {}).fromCache && !t.exists) return;
         let a = null;
@@ -1370,6 +1401,7 @@ async function unWatch(e) {
           try {
             a = unClean(t.data(), e);
           } catch (e) {}
+        if (UN.on && UN.on.gid === e && UN.g && a && a.S) return ((UN.err[e] = 0), unDocVient(a));
         ((UN.G[e] = a),
           (UN.got[e] = !0),
           (UN.err[e] = 0),
@@ -1380,7 +1412,7 @@ async function unWatch(e) {
       (t) => {
         (delete UN.subs[e],
           (UN.err[e] = scrWhy(t)),
-          "room" === UN.scr && UN.room === e && ((UN.m = UN.err[e]), unRoomDraw()));
+          !UN.on && "room" === UN.scr && UN.room === e && ((UN.m = UN.err[e]), unRoomDraw()));
       },
     );
   } catch (t) {
@@ -1438,7 +1470,7 @@ function unRoom(e) {
     window.scrollTo(0, 0));
 }
 function unRoomSync(e) {
-  if (!e || "lobby" === e.st || "off" === e.st) return ((UN.g = null), unRoomDraw());
+  if (!e || "lobby" === e.st || "off" === e.st) return (unDelie(), (UN.g = null), unRoomDraw());
   const t = UN.g;
   (UN.busy && t && t.id === e.id && e.n < t.n) ||
     (t && t.id === e.id && e.n < t.n) ||
@@ -1450,7 +1482,8 @@ function unRoomSync(e) {
     )),
     t && t.id === e.id && t.n !== e.n ? unAfter(t) : "end" === e.st && unPayN(e),
     e.t !== UN.me && (UN.pk = -1),
-    unDraw());
+    unDraw(),
+    unLie());
 }
 function unRoomDraw() {
   const e = $("#ung");
@@ -1516,7 +1549,7 @@ function unActs() {
         (st.set("hoho:sv", null), unHubDraw());
       },
       unBk: () => {
-        (UN.loc && unSave(), (UN.pk = -1), unHub());
+        (UN.loc && unSave(), unDelie(), (UN.pk = -1), unHub());
       },
       unAgain: async () => {
         if (UN.loc && UN.g && void 0 !== UN.g.sty) {
@@ -1528,11 +1561,15 @@ function unActs() {
         if (!e || e.h !== SO.uid) return;
         const t = unNew(
           e.S.map((e) => (e.ab ? Object.assign({}, e, { b: 0, ab: 0 }) : Object.assign({}, e))),
-          { h: e.h, p: e.p, nms: e.nms, bt: e.bt, n: e.n },
+          { h: e.h, p: e.p, nms: e.nms, bt: e.bt, n: e.n, rc: e.rc || unRc(), l: e.l || {} },
         );
         (unArm(t, null, !0), (t.n = e.n + 1));
         try {
+          const o = UN.on;
+          if (o) (o.cles.push(unCle(t)), (o.nw = t.n), (o.nid = t.id));
           (await unSetDoc(UN.room, t), (UN.g = t), (UN.uc = !1), unDraw());
+          if (o && o === UN.on) ((o.S = t), unEnvoie(o, { t: "S", S: t }), unAutres(t, 1).forEach(unRelie), unOreille());
+          else unLie();
         } catch (e) {
           ((UN.m = "La nouvelle partie n’a pas pu démarrer. " + scrWhy(e)), unDraw());
         }
@@ -1643,7 +1680,7 @@ function unActs() {
               q.push({ u: "", nm, e: em, b: 1 }),
             );
           zs && zs.slice(0, 4 - q.length).forEach((x) => q.push({ u: "", nm: x.n, z: x.z, b: 1 }));
-          var g = unNew(q, { h: SO.uid, p: o.p, nms: n, bt: o.bt });
+          var g = unNew(q, { h: SO.uid, p: o.p, nms: n, bt: o.bt, rc: unRc(), l: {} });
           unArm(g, null, !0);
           g.n = 1;
         }
@@ -1685,7 +1722,7 @@ function unActs() {
           a.length < 2)
         )
           return;
-        const s = unNew(a, { h: t.h, p: t.p, nms: t.nms, bt: t.bt });
+        const s = unNew(a, { h: t.h, p: t.p, nms: t.nms, bt: t.bt, rc: unRc(), l: {} });
         (unArm(s, null, !0), (s.n = 1));
         try {
           (await unSetDoc(e, s), unRoomSync(s));

@@ -4,6 +4,7 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-30", "c", "🃏", "HoHo en ligne : les coups passent directement d’un téléphone à l’autre. Tu peux toujours quitter la table et reprendre la partie plus tard.", "HoHo"],
     ["2026-12-30", "n", "🌙", "Pêche : le Lac est tout nouveau. Zeni pêche en barque au clair de lune, avec 104 poissons redessinés, des lucioles, et sa propre musique de nuit.", "Pêche"],
     ["2026-12-30", "c", "🐚", "Carcaché en ligne : les coups passent directement d’un téléphone à l’autre. Si un ami quitte entre deux manches, un Zeni prend sa place.", "Carcaché"],
     ["2026-12-30", "f", "⌨️", "100 Zeni ont dit : le clavier ne cache plus ce que tu écris ni le bouton OK.", "Quiz"],

@@ -349,7 +349,7 @@
             Object.keys(CH.G || {}).some((e) => CH.G[e] && "me" === chStat(e).k) && e.add("chess");
           } catch (e) {}
           try {
-            unMine().some(([e, t]) => "play" === t.st && t.S && t.S[t.t] && t.S[t.t].u === SO.uid) &&
+            unMine().some(([e, t]) => "play" === t.st && t.S && t.S[t.t] && t.S[t.t].u === SO.uid && !t.S[t.t].b) &&
               e.add("hoho");
           } catch (e) {}
           return e;
@@ -405,7 +405,7 @@
               ic: "🃏",
               n: "HoHo",
               w: "lobby" === a.st ? "salon en attente" : (a.S || []).length + " joueurs",
-              me: "play" === a.st && a.S && a.S[a.t] && a.S[a.t].u === SO.uid,
+              me: "play" === a.st && a.S && a.S[a.t] && a.S[a.t].u === SO.uid && !a.S[a.t].b,
             });
         });
       } catch (e) {}
