@@ -1,0 +1,256 @@
+/* Pêche, monde Cerisiers (2), « Rivière aux pétales » : la bulle de Zeni, le témoin sous le doigt et les boutons, par-dessus le canevas (monde-cerisiers.js). */
+.peg.pewd2 {
+  background: #a9d8cd;
+}
+.pewd2 .pet {
+  background: linear-gradient(rgba(116, 38, 76, 0.62), rgba(116, 38, 76, 0));
+}
+.pewd2 .pet b.pewt {
+  border-color: rgba(255, 255, 255, 0.55);
+  background: rgba(116, 38, 76, 0.45);
+}
+/* « Règles » descend avec le carnet et le panier, comme aux autres mondes */
+.peg.pewd2 .pet .rlb {
+  position: fixed;
+  right: max(14px, env(safe-area-inset-right, 0px));
+  bottom: calc(20px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)));
+  transition: opacity 0.3s;
+}
+.peg.pewd2:has(.ceprise) .pet .rlb {
+  visibility: hidden;
+}
+.pewd2 > #snow {
+  display: none !important;
+}
+.pewd2 .pehud,
+.pewd2 .peln,
+.pewd2 .pefl,
+.pewd2 .pezn,
+.pewd2 .peup {
+  display: none;
+}
+.ceriv {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  opacity: 0;
+  transition: opacity 0.45s;
+}
+.cepret .ceriv {
+  opacity: 1;
+}
+.pewd2 .pedk {
+  top: auto;
+  bottom: calc(14px + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)));
+  width: 52px;
+  height: 52px;
+  transition: opacity 0.3s;
+}
+.pewd2 .pedk[data-a="peBook"] {
+  left: max(14px, env(safe-area-inset-left, 0px)) !important;
+}
+.pewd2 .pedk[data-a="peBag"] {
+  left: calc(max(14px, env(safe-area-inset-left, 0px)) + 66px) !important;
+}
+.ceprise .pedk {
+  opacity: 0;
+  pointer-events: none;
+}
+/* Zeni dit une seule chose à la fois */
+.cebulle {
+  --f: #fffaf2;
+  --t: #4a2438;
+  position: absolute;
+  z-index: 3;
+  padding: 11px 16px 13px;
+  border-radius: 26px;
+  background: var(--f);
+  color: var(--t);
+  text-align: center;
+  pointer-events: none;
+  box-shadow: 0 6px 18px rgba(106, 48, 80, 0.25);
+  transition:
+    background-color 0.35s,
+    color 0.35s,
+    opacity 0.25s;
+}
+.cebulle::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--q) - 11px);
+  bottom: -13px;
+  border: 11px solid transparent;
+  border-top: 15px solid var(--f);
+  border-bottom: 0;
+  transition: border-color 0.35s;
+}
+.cebulle[data-cote]::after {
+  left: auto;
+  right: -13px;
+  bottom: 14px;
+  border: 9px solid transparent;
+  border-left: 15px solid var(--f);
+  border-right: 0;
+}
+.cebulle.vide {
+  opacity: 0;
+}
+.ceordre {
+  display: block;
+  font-size: 32px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+.cebulle .pem {
+  min-height: 0;
+  color: inherit;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.3;
+  text-shadow: none;
+  text-wrap: balance;
+}
+/* pendant la remontée : le seul mot de la consigne */
+.cebulle.suit .pem,
+.cebulle.loin .pem,
+.cebulle .pem.vide,
+.cebulle .pem:empty,
+.ceordre[hidden],
+.cepad[hidden],
+.cesouffle[hidden] {
+  display: none;
+}
+.cebulle.suit {
+  --f: #bdebd2;
+  --t: #0f4a37;
+}
+.cebulle.loin {
+  --f: #ffb9a4;
+  --t: #64200f;
+}
+.cepad {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  top: 0;
+  width: 108px;
+  height: 108px;
+  margin: -54px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: rgba(255, 250, 242, 0.85);
+  box-shadow: 0 6px 18px rgba(42, 106, 100, 0.33);
+}
+.cepad > svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+.cepad circle {
+  fill: none;
+  stroke: #f3cfd9;
+  stroke-width: 8;
+}
+.cepad .cetour {
+  stroke: #e0567f;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+}
+.cemain {
+  display: grid;
+}
+.cemain svg {
+  width: 38px;
+  height: 46px;
+}
+.cepad:not(.tenu) .cemain {
+  animation: ceva 1.7s ease-in-out infinite;
+}
+@keyframes ceva {
+  0%,
+  100% {
+    transform: translateX(-13px);
+  }
+  50% {
+    transform: translateX(13px);
+  }
+}
+/* un petit mot à part (fleurs), près du poisson */
+.cesouffle {
+  position: absolute;
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  padding: 7px 15px;
+  border-radius: 18px;
+  background: rgba(122, 47, 82, 0.92);
+  color: #fff2f6;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.cesouffle.va {
+  animation: lasouffle 2.1s ease-out both; /* monde-lac.css */
+}
+/* carte de prise, panier et almanach : le rose foncé des cerisiers */
+.pewd2 .peov {
+  background: rgba(90, 37, 69, 0.5);
+}
+.pewd2 .pecard,
+.pewd2 .pebag {
+  background: linear-gradient(#a23d66, #6f2549);
+  box-shadow:
+    0 18px 40px rgba(60, 14, 36, 0.4),
+    inset 0 0 0 2px rgba(255, 255, 255, 0.16);
+}
+.pewd2 .pecard.pre {
+  box-shadow:
+    0 0 0 2px #d9a6ff,
+    0 0 26px rgba(217, 166, 255, 0.55);
+}
+.pewd2 .pecard.prl {
+  box-shadow:
+    0 0 0 3px #ffd36b,
+    0 0 40px rgba(255, 210, 110, 0.6);
+}
+.pewd2 .pealh {
+  background: rgba(96, 30, 62, 0.96);
+}
+.pewd2 .pecard .btn,
+.pewd2 .pebag > .btn {
+  color: #5a1a38;
+  background: linear-gradient(#ffeef2, #f8c3d3);
+  box-shadow: 0 4px 0 #d987a3;
+}
+.pewd2 .pecard .pefi {
+  width: min(230px, 82%);
+}
+.pewd2 .pefi svg {
+  overflow: visible;
+}
+@media (max-height: 480px) {
+  .cepad {
+    width: 84px;
+    height: 84px;
+    margin: -42px;
+  }
+  .pewd2 .pecard .pefi {
+    width: 130px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ceriv,
+  .cebulle {
+    transition: none;
+  }
+  .cepad .cemain,
+  .cesouffle.va {
+    animation: none !important;
+  }
+}

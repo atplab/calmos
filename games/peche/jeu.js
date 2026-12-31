@@ -568,7 +568,7 @@ function pePlay() {
         } catch (x) {}
       }
       (h(),
-        (!peXm() && 1 === peWd()) || sfx("l" === e.r ? 990 : 784, 0.35), // le Lac a son propre son de prise (son-lac.js)
+        (!peXm() && peWd() < 3) || sfx("l" === e.r ? 990 : 784, 0.35), // le Lac et les Cerisiers ont leur propre son de prise (son-lac.js, son-cerisiers.js)
         vib("l" === e.r ? [40, 60, 40, 60, 80] : [20, 30, 20]),
         g(""));
       let cm = "";
@@ -579,7 +579,7 @@ function pePlay() {
       ((o.hidden = !1),
         (o.innerHTML = `<div class="pecard pr${e.r}"><small style="color:${t.c}">${t.n}${n ? " · nouveau !" : ""}</small>${5 === e.wd && window.PENU ? PENU.prise(e) : `<div class="pefi">${fishSVG(e)}</div><h2>${e.n}</h2>`}<p>${(n ? "Nouvelle espèce dans l’almanach ! Ta prise va dans ton panier. Vends-la " : "Doublon : il va dans ton panier. Vends-le ") + t.v + " 🫧" + (e.aq ? (n ? " ou offre-la à l’aquarium" : " ou offre-le à l’aquarium") : "") + "."}</p>${cm}<button class="btn" data-a="peOk">Dans le panier</button></div>`));
     },
-    // Lac (monde-lac.js) et Mer de nuages (monde-nuages.js) : ils ont leur propre remontée ; la prise, le coffre, le panier et l'almanach restent ceux d'ici
+    // Lac (monde-lac.js), Cerisiers (monde-cerisiers.js) et Mer de nuages (monde-nuages.js) : ils ont leur propre remontée ; la prise, le coffre, le panier et l'almanach restent ceux d'ici
     NU = (window.PEPR = {
       prise: (e) => ((l.fish = e), A(), NU.dort()),
       dort: () => (l.st = "nuages"),
@@ -653,6 +653,7 @@ function pePlay() {
         e && ((e.hidden = !0), (e.innerHTML = ""));
         if (window.PECMD && PECMD.recompense()) return void PEC();
         if (!peXm() && 1 === peWd() && window.PELA) return void PELA.encore();
+        if (2 === peWd() && window.PECE) return void PECE.encore();
         msg(peXm() ? "Touche un trou dans la glace pour relancer." : 5 === peWd() ? "Touche une autre ombre." : "Touche le lac pour relancer.");
       },
       peBag: () => L(),
@@ -701,6 +702,9 @@ function pePlay() {
           ok = (g) => ("ok" === S.f ? g : "no" === S.f ? !g : !0),
           card = (g, sv, nm, c, or) =>
             `<div class="pebki${g ? "" : " no"}${g && or ? " nuor" : ""}"${g ? ` style="box-shadow:inset 0 0 0 1.5px ${c}"` : ""}><span>${sv}</span><small>${g ? nm : "???"}</small></div>`;
+        // Lac et Cerisiers : un dessin prend quelques ms à calculer la première fois. Les 15 premiers tout de suite, les autres juste après, 3 par image
+        let nd = 0;
+        const dessin = (f) => (S.w < 3 && nd++ >= 15 ? `<svg viewBox="-4 0 154 100" data-pf="${f.id}"></svg>` : fishSVG(f));
         let h = "";
         PER.forEach((r) => {
           if (S.r && S.r !== r.k) return;
@@ -711,7 +715,7 @@ function pePlay() {
           h +=
             `<h3 class="pebkh${5 === S.w && "l" === r.k ? " nuor" : ""}" style="color:${r.c}">${5 === S.w && "l" === r.k ? `<span>${r.n}</span>` : r.n} <small>${g}/${L.length}</small><em>${r.v} 🫧</em></h3>` +
             (V.length
-              ? `<div class="pebkg${5 === S.w ? " nu" : ""}">${V.map((f) => (f.noms && window.PENU ? PENU.trio(f, t.includes(f.id), r.c) : card(t.includes(f.id), fishSVG(f), f.n + (f.lat ? `<i>${f.lat}</i>` : ""), r.c, 5 === S.w && "l" === r.k))).join("")}</div>`
+              ? `<div class="pebkg${5 === S.w ? " nu" : ""}">${V.map((f) => (f.noms && window.PENU ? PENU.trio(f, t.includes(f.id), r.c) : card(t.includes(f.id), dessin(f), f.n + (f.lat ? `<i>${f.lat}</i>` : ""), r.c, 5 === S.w && "l" === r.k))).join("")}</div>`
               : '<p class="kzsm">Rien ici avec ce filtre.</p>');
         });
         if (1 === S.w && !S.r) {
@@ -727,6 +731,13 @@ function pePlay() {
           `<button class="pealc${cur === v ? " on" : ""}" data-a="${a}" data-v="${v}"${c ? ` style="--c:${c}"` : ""}>${l}</button>`;
         ((e.hidden = !1),
           (e.innerHTML = `<div class="pebag peal"><div class="pealh"><div class="pebh"><h2>Almanach</h2><button class="pealb pealq" data-a="peOdds" aria-label="Probabilités">%</button><button class="pealb pealx" data-a="peBagX" aria-label="Fermer">✕</button></div><div class="pealt">${WL.filter((x) => (4 !== x[0] || peCuF()) && (5 !== x[0] || peNuF())).map((x) => `<button class="pealw${x[0] === S.w ? " on" : ""}${x[4] ? "" : " lk"}" data-a="peAlW" data-v="${x[0]}">${x[4] ? x[2] : "🔒"}<span>${x[1]}</span></button>`).join("")}</div><div class="pealp"><i style="width:${pc}%"></i><b>${got} / ${A.length} · ${pc} %</b></div><div class="pealr">${chip("peAlR", "", S.r, "Toutes")}${PER.map((r) => chip("peAlR", r.k, S.r, r.n, r.c)).join("")}</div></div>${h}</div>`));
+        const reste = [...e.querySelectorAll("svg[data-pf]")],
+          suite = () => {
+            if (!reste.length || !reste[0].isConnected) return;
+            reste.splice(0, 3).forEach((x) => (x.outerHTML = fishSVG(A.find((f) => f.id === x.dataset.pf))));
+            requestAnimationFrame(suite);
+          };
+        requestAnimationFrame(suite);
       },
       peSell: (e) => {
         const t = peBag(),

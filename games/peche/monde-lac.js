@@ -760,6 +760,7 @@
   }
 
   window.PELA = {
+    outils: { nage, film, joue, etoile4 }, // prêtés aux Cerisiers (monde-cerisiers.js)
     bg: () => '<svg class="pebg" aria-hidden="true"></svg>',
     monter,
     /* carte de prise fermée : on ne répète plus la consigne à qui la connaît */

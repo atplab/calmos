@@ -1269,247 +1269,6 @@
     PEF.forEach(function (f) {
       if (f.x) f.wd = 3;
     });
-    function bg2() {
-      var i,
-        o = "";
-      var cl = "";
-      [
-        [40, 64, 84],
-        [310, 44, 74],
-        [170, 112, 96],
-        [352, 150, 60],
-        [66, 170, 72],
-      ].forEach(function (p) {
-        cl +=
-          '<ellipse cx="' +
-          p[0] +
-          '" cy="' +
-          p[1] +
-          '" rx="' +
-          p[2] +
-          '" ry="9" fill="#ffe2a0" opacity=".26"/><ellipse cx="' +
-          (p[0] + p[2] * 0.45) +
-          '" cy="' +
-          (p[1] + 8) +
-          '" rx="' +
-          p[2] * 0.7 +
-          '" ry="6" fill="#ffe2a0" opacity=".18"/>';
-      });
-      var sw = "";
-      [
-        [52, 104],
-        [318, 92],
-        [200, 40],
-      ].forEach(function (p) {
-        sw +=
-          '<path d="M' +
-          p[0] +
-          " " +
-          p[1] +
-          "c8 -12 24 -10 24 2 0 8 -10 9 -13 3M" +
-          (p[0] + 24) +
-          " " +
-          (p[1] + 2) +
-          'h30c8 0 8 -10 0 -10" stroke="#ffe8b8" stroke-width="1.8" fill="none" opacity=".5" stroke-linecap="round"/>';
-      });
-      var pagoda =
-        '<g fill="#2a1020"><path d="M56 304Q104 290 152 304Z"/><rect x="92" y="290" width="16" height="12"/><path d="M78 291H122L113 283H87Z"/><rect x="94" y="277" width="12" height="7"/><path d="M84 278H116L109 270H91Z"/><rect x="96" y="265" width="8" height="6"/><path d="M88 266H112L105 258H95Z"/><rect x="99.2" y="244" width="1.6" height="14"/><circle cx="100" cy="243" r="1.8"/><path d="M132 304V284" stroke="#2a1020" stroke-width="3"/><ellipse cx="132" cy="279" rx="12" ry="5"/><ellipse cx="138" cy="272" rx="9" ry="4"/><ellipse cx="127" cy="270" rx="8" ry="4"/></g>';
-      var bridge =
-        '<path d="M188 306Q232 258 276 306" fill="none" stroke="#b8261e" stroke-width="5"/><path d="M188 301Q232 253 276 301" fill="none" stroke="#e8b030" stroke-width="1.3"/><path d="M200 289V302M214 276V298M232 272V298M250 276V298M264 289V302" stroke="#b8261e" stroke-width="2"/>';
-      var br = "";
-      [
-        [10, 18, 9],
-        [34, 34, 7],
-        [60, 24, 8],
-        [84, 46, 6],
-        [20, 62, 7],
-        [392, 16, 8],
-        [368, 34, 7],
-        [340, 22, 8],
-        [380, 60, 6],
-      ].forEach(function (p, j) {
-        br +=
-          '<circle cx="' +
-          p[0] +
-          '" cy="' +
-          p[1] +
-          '" r="' +
-          p[2] +
-          '" fill="' +
-          (j % 2 ? "#ffb8d0" : "#ffd8e4") +
-          '" opacity=".92"/><circle cx="' +
-          p[0] +
-          '" cy="' +
-          p[1] +
-          '" r="' +
-          p[2] * 0.3 +
-          '" fill="#e8688a"/>';
-      });
-      var pads = "";
-      [
-        [60, 430],
-        [318, 548],
-        [150, 632],
-        [342, 420],
-        [248, 664],
-        [40, 566],
-      ].forEach(function (p, j) {
-        pads +=
-          '<ellipse cx="' +
-          p[0] +
-          '" cy="' +
-          p[1] +
-          '" rx="17" ry="5" fill="#1e6a50" opacity=".92"/>' +
-          (j % 2
-            ? '<path d="M' +
-              (p[0] - 4) +
-              " " +
-              (p[1] - 2) +
-              "q4 -12 8 0q-4 3 -8 0M" +
-              (p[0] + 1) +
-              " " +
-              (p[1] - 2) +
-              'q6 -9 9 0q-5 3 -9 0" fill="#ffb0cc"/><circle cx="' +
-              (p[0] + 3) +
-              '" cy="' +
-              (p[1] - 3) +
-              '" r="1.6" fill="#fff0a8"/>'
-            : "");
-      });
-      var mt =
-          '<path d="M-10 302L60 250 100 272 170 222 228 270 290 244 350 278 410 252V302Z" fill="#9a3c52" opacity=".85"/><path d="M0 302Q80 272 160 302ZM210 302Q310 270 410 302Z" fill="#4a1a30"/>',
-        tor =
-          '<g fill="#c82a20"><rect x="322" y="296" width="5" height="40"/><rect x="356" y="296" width="5" height="40"/><path d="M310 292Q341 282 372 292L370 299H312Z"/><rect x="318" y="306" width="48" height="3.4"/></g>',
-        sun = '<circle cx="296" cy="210" r="44" fill="#e8402a"/>';
-      var refl =
-        '<g mask="url(#p2fm)" opacity=".75"><g transform="translate(0,600) scale(1,-1)" filter="url(#p2d)">' +
-        mt +
-        pagoda +
-        bridge +
-        tor +
-        sun +
-        "</g></g>";
-      var gl = "";
-      for (i = 0; i < 13; i++) {
-        var gy = 306 + i * i * 0.55 + i * 7,
-          gw = 14 + i * 5 + (i % 3) * 6,
-          gx = 296 + ((i * 37) % 23) - 11;
-        gl +=
-          '<path class="perp" style="animation-delay:' +
-          -0.6 * i +
-          's" d="M' +
-          (gx - gw / 2) +
-          " " +
-          gy +
-          "h" +
-          gw +
-          '" stroke="#ffe2a0" stroke-opacity="' +
-          (0.75 - i * 0.045) +
-          '" stroke-width="' +
-          (1.6 + i * 0.2) +
-          '" stroke-linecap="round"/>';
-      }
-      var rp2 = "";
-      for (i = 0; i < 26; i++) {
-        var ry = 312 + Math.pow(i / 26, 1.6) * 380,
-          rl = 18 + (ry - 300) * 0.28 + ((i * 13) % 17),
-          rx = ((i * 97) % 420) - 10;
-        rp2 +=
-          '<path class="perp" style="animation-delay:' +
-          -0.45 * i +
-          's" d="M' +
-          rx +
-          " " +
-          ry.toFixed(1) +
-          "h" +
-          rl.toFixed(1) +
-          '" stroke="#fff0dc" stroke-opacity="' +
-          (0.1 + (ry - 300) / 2600).toFixed(2) +
-          '" stroke-width="' +
-          (0.8 + (ry - 300) / 260).toFixed(1) +
-          '" stroke-linecap="round"/>';
-      }
-      var bam = "";
-      [372, 390].forEach(function (x, j) {
-        bam +=
-          '<rect x="' +
-          x +
-          '" y="0" width="7" height="' +
-          (460 + j * 60) +
-          '" fill="#5a9a3a"/><rect x="' +
-          (x + 5) +
-          '" y="0" width="2" height="' +
-          (460 + j * 60) +
-          '" fill="#3a6a28" opacity=".5"/>';
-        for (var y = 50 + j * 24; y < 440; y += 72)
-          bam += '<rect x="' + (x - 1) + '" y="' + y + '" width="9" height="3" rx="1" fill="#2e5a20"/>';
-      });
-      [
-        [110, 368],
-        [190, 386],
-        [290, 370],
-        [380, 388],
-      ].forEach(function (p) {
-        bam +=
-          '<path d="M' +
-          p[1] +
-          " " +
-          p[0] +
-          'q-26 -2 -38 12q26 4 38 -12z" fill="#4a8a30"/><path d="M' +
-          p[1] +
-          " " +
-          (p[0] + 4) +
-          'q-18 8 -34 4q20 -10 34 -4z" fill="#3a7a28"/>';
-      });
-      return (
-        '<svg class="pebg" viewBox="0 0 400 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="p2s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a1a2e"/><stop offset=".35" stop-color="#b8402e"/><stop offset=".72" stop-color="#f09a4a"/><stop offset="1" stop-color="#ffd890"/></linearGradient><linearGradient id="p2w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0a460"/><stop offset=".07" stop-color="#b8605a"/><stop offset=".22" stop-color="#4e3a5c"/><stop offset=".5" stop-color="#143a4a"/><stop offset="1" stop-color="#04121a"/></linearGradient><radialGradient id="p2m"><stop offset="0" stop-color="#ffe8a8" stop-opacity=".7"/><stop offset="1" stop-color="#ffe8a8" stop-opacity="0"/></radialGradient><filter id="p2d" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.010 0.09" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="16" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="1.4"/></filter><linearGradient id="p2fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="p2fm" maskUnits="userSpaceOnUse" x="0" y="300" width="400" height="230"><rect x="0" y="300" width="400" height="230" fill="url(#p2fg)"/></mask><pattern id="p2sg" width="36" height="18" patternUnits="userSpaceOnUse"><g fill="none" stroke="#a8f0dc" stroke-width=".9"><circle cx="18" cy="18" r="16"/><circle cx="18" cy="18" r="11"/><circle cx="18" cy="18" r="6"/><circle cx="0" cy="9" r="16"/><circle cx="0" cy="9" r="11"/><circle cx="0" cy="9" r="6"/><circle cx="36" cy="9" r="16"/><circle cx="36" cy="9" r="11"/><circle cx="36" cy="9" r="6"/></g></pattern></defs><rect width="400" height="700" fill="url(#p2s)"/>' +
-        cl +
-        sw +
-        '<circle cx="296" cy="210" r="92" fill="url(#p2m)"/><circle cx="296" cy="210" r="44" fill="#e8402a"/><circle cx="296" cy="210" r="44" fill="none" stroke="#ffd890" stroke-width="2" opacity=".6"/>' +
-        mt +
-        '<ellipse cx="200" cy="296" rx="260" ry="12" fill="#ffd8a0" opacity=".3"/>' +
-        pagoda +
-        bridge +
-        '<rect x="0" y="300" width="400" height="400" fill="url(#p2w)"/>' +
-        refl +
-        "" +
-        tor +
-        "" +
-        gl +
-        rp2 +
-        pads +
-        bam +
-        '<path d="M-4 14Q36 28 66 56T112 10M404 10Q366 30 338 56" stroke="#3a1c24" stroke-width="5" fill="none" stroke-linecap="round"/>' +
-        br +
-        "</svg>"
-      );
-    }
-    function pier2() {
-      return (
-        '<svg class="pepi" viewBox="0 0 150 140" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h140l10 8v132H0Z" fill="#5a3a26"/>' +
-        [18, 58, 98, 134]
-          .map(function (e) {
-            return (
-              '<rect x="' +
-              (e - 5) +
-              '" y="6" width="10" height="134" fill="#b8261e"/><rect x="' +
-              (e - 6) +
-              '" y="6" width="12" height="4" fill="#e8b030"/>'
-            );
-          })
-          .join("") +
-        [0, 1, 2, 3, 4, 5]
-          .map(function (t) {
-            return (
-              '<path d="M0 ' +
-              (18 + 20 * t) +
-              'h150" stroke="#2e1a10" stroke-width="2" vector-effect="non-scaling-stroke"/>'
-            );
-          })
-          .join("") +
-        '<path d="M0 0h142" stroke="#c82a20" stroke-width="7" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path d="M0 0h142" stroke="#e8b030" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><svg class="pelmp" viewBox="0 0 40 70" aria-hidden="true"><circle cx="20" cy="30" r="22" fill="#ff9a3a" opacity=".2"/><path d="M10 70L13 62H27L30 70Z" fill="#7a7a82"/><rect x="17" y="40" width="6" height="22" fill="#8a8a92"/><rect x="11" y="28" width="18" height="12" fill="#6a6a72"/><rect x="15" y="31" width="10" height="7" fill="#ffb84a"/><path d="M6 28L20 16 34 28Z" fill="#8a8a92"/><path d="M6 28H34" stroke="#5a5a62" stroke-width="1.5"/><circle cx="20" cy="14" r="2.6" fill="#9a9aa2"/></svg>'
-      );
-    }
     function bg3() {
       var i,
         C = ["#ffd24a", "#ff6aa8", "#5ad8ff", "#8aff9a", "#c89aff", "#ff9a5a"];
@@ -1783,7 +1542,7 @@
     }
     var _b = peBg;
     peBg = function () {
-      return !peXm() && 2 === peWd() ? bg2() : 3 === peWd() ? bg3() : 4 === peWd() && window.PECU ? PECU.bg() : 5 === peWd() && window.PENU ? PENU.bg() : !peXm() && 1 === peWd() && window.PELA ? PELA.bg() : _b();
+      return !peXm() && 2 === peWd() && window.PECE ? PECE.bg() : 3 === peWd() ? bg3() : 4 === peWd() && window.PECU ? PECU.bg() : 5 === peWd() && window.PENU ? PENU.bg() : !peXm() && 1 === peWd() && window.PELA ? PELA.bg() : _b();
     };
     var _p = pePlay;
     pePlay = function () {
@@ -1820,32 +1579,7 @@
         } catch (x) {}
         5 === w && window.PENU && PENU.monter(sc);
         1 === w && !peXm() && window.PELA && PELA.monter(sc);
-        if (w2) {
-          sc.classList.add("pewd2");
-          var pg = document.getElementById("peg");
-          if (pg) pg.classList.add("pewd2");
-          var a = sc.querySelector(".pepi"),
-            b = sc.querySelector(".pelmp");
-          if (a) {
-            a.insertAdjacentHTML("beforebegin", pier2());
-            a.remove();
-          }
-          if (b) b.remove();
-
-          for (var i = 0; i < 12; i++) {
-            var e = document.createElement("i");
-            e.className = "pepet";
-            e.style.left = i * 8 + Math.random() * 6 + "%";
-            e.style.animationDuration = 9 + Math.random() * 7 + "s";
-            e.style.animationDelay = -Math.random() * 14 + "s";
-            sc.appendChild(e);
-          }
-          setTimeout(function () {
-            try {
-              msg("🌸 L’étang aux cerisiers : touche le bassin pour lancer.");
-            } catch (x) {}
-          }, 700);
-        }
+        2 === w && window.PECE && PECE.monter(sc);
         if (w3) {
           sc.classList.add("pewd3");
           var pg3 = document.getElementById("peg");
@@ -1903,7 +1637,7 @@
                 2,
                 "🌸",
                 PE_MN[1],
-                "L’étang aux cerisiers",
+                "La rivière aux pétales",
                 u2,
                 function (f) {
                   return 2 === f.wd;

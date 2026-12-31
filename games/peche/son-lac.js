@@ -199,7 +199,9 @@ const NUITLAC = (() => {
 })();
 
 /* La musique du Lac, comme celle de la Mer de nuages (mnMu) : theme.js l'allume, preferences.js règle sa force. */
-var lcMu = {
+/* Le lecteur d'un monde de la Pêche qui a sa musique à lui (Lac ici, Cerisiers dans son-cerisiers.js).
+   o : moteur (NUITLAC, RIVSON) · monde (numéro) · premier (premier morceau) · rive (écho des bruitages) · pret (réglage à la création, facultatif) */
+const pecheMu = (o) => ({
   on: !1,
   ko: 0,
   T: 0,
@@ -211,7 +213,7 @@ var lcMu = {
   /* vrai si la Pêche ouverte est le Lac (et si ses sons se lisent) */
   veut() {
     try {
-      return this.ko < 2 && "peche" === cur && 1 === peWd() && !peXm();
+      return this.ko < 2 && "peche" === cur && o.monde === peWd() && !peXm();
     } catch (e) {
       return !1;
     }
@@ -242,7 +244,7 @@ var lcMu = {
     return (
       this.P ||
       (this.P = Promise.all(
-        NUITLAC.SONS.map(async (f) => {
+        o.moteur.SONS.map(async (f) => {
           const b = await this.octets(f);
           this.S[f] = await new Promise((ok, non) => {
             const q = AM.decodeAudioData(b, ok, non);
@@ -281,17 +283,17 @@ var lcMu = {
       const g = (this.out = AM.createGain());
       g.gain.value = 0;
       g.connect(mgm);
-      this.L = NUITLAC.creer(AM, g, this.S, {});
-      this.L.profondeur(1, 0.01);
+      this.L = o.moteur.creer(AM, g, this.S, {});
+      o.pret && o.pret(this.L);
     }
-    this.L.etat.on || this.L.jouer(this.L.etat.id || "berge");
+    this.L.etat.on || this.L.jouer(this.L.etat.id || o.premier);
     this.vol(!0);
   },
   taire() {
     const L = this.L,
-      o = this.out;
+      s = this.out;
     this.L = this.out = null;
-    L && (L.debrancher(), setTimeout(() => o.disconnect(), 2700));
+    L && (L.debrancher(), setTimeout(() => s.disconnect(), 3400));
     clearTimeout(this.libre);
     this.libre = setTimeout(() => this.on || this.X || ((this.S = {}), (this.P = null)), 18e4);
   },
@@ -302,7 +304,7 @@ var lcMu = {
     this.out && this.out.gain.setTargetAtTime(e && this.on && !document.hidden ? NVLAC : 0, AM.currentTime, 0.4);
     this.nuit();
   },
-  /* ---------- la nuit et les bruitages : tant que l'écran du Lac est ouvert (monde-lac.js) ---------- */
+  /* ---------- la nuit et les bruitages : tant que l'écran du monde est ouvert (monde-lac.js, monde-cerisiers.js) ---------- */
   ouvert: !1,
   ouvrir() {
     this.ouvert = !0;
@@ -311,9 +313,9 @@ var lcMu = {
   fermer() {
     this.ouvert = !1;
     const X = this.X,
-      o = this.xo;
+      s = this.xo;
     this.X = this.xo = null;
-    X && (X.debrancher(), setTimeout(() => o.disconnect(), 2700));
+    X && (X.debrancher(), setTimeout(() => s.disconnect(), 3400));
   },
   nuit() {
     if (!this.ouvert || typeof AC === "undefined" || !AC || !mg) return;
@@ -322,7 +324,7 @@ var lcMu = {
       this.xo = AC.createGain();
       this.xo.gain.value = NVLAC;
       this.xo.connect(mg);
-      this.X = NUITLAC.creer(AC, this.xo, this.S, { rive: 0.4, accord: () => this.L && this.L.accord(), ton: () => (this.L ? this.L.ton() : 62) });
+      this.X = o.moteur.creer(AC, this.xo, this.S, { rive: o.rive, accord: () => this.L && this.L.accord(), ton: () => (this.L && this.L.ton ? this.L.ton() : 62) });
       this.charger().catch(() => {}); // sans les vraies cordes, il reste l'eau
     }
     this.X && !!this.X.etat.nature !== !!joue && this.X.nature(!!joue);
@@ -335,13 +337,14 @@ var lcMu = {
   /* le lac s'éclaire : la musique s'ouvre un peu, puis revient à la nuit */
   clair(s) {
     const L = this.L;
-    if (!L) return;
+    if (!L || !L.profondeur) return;
     clearTimeout(this.R);
     L.profondeur(0, 2);
     this.R = setTimeout(() => L.profondeur(1, 5), 1e3 * s);
   },
-};
+});
 const NVLAC = 0.74;
+var lcMu = pecheMu({ moteur: NUITLAC, monde: 1, premier: "berge", rive: 0.4, pret: (L) => L.profondeur(1, 0.01) });
 function lcMus(e) {
   lcMu.set(e);
 }

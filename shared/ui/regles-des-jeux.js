@@ -560,6 +560,20 @@
       ],
       t: "Cinq bons relâchés de suite font revenir une luciole.",
     },
+    /* les Cerisiers (Pêche, monde 2), refaits en déc. 2026 */
+    "peche-cerisiers": {
+      n: "Pêche : Cerisiers",
+      i: "peche",
+      g: "Pêcher les 100 poissons de la rivière aux pétales, sur le radeau de Zeni.",
+      s: [
+        ["rod", "Lance", "Touche l’eau : le poisson qui passe par là vient mordre."],
+        ["swipe", "Suis-le", "Glisse le doigt à gauche et à droite, n’importe où sur l’eau. Tant que le poisson reste dans la couronne de fleurs, il remonte."],
+        ["target", "Garde tes fleurs", "S’il reste trop longtemps hors de la couronne, une fleur s’envole. Sans fleur, il file."],
+        ["star", "Le vent se lève", "De temps en temps, un coup de vent écarte les pétales : c’est le moment de choisir ton poisson."],
+        ["find", "Almanach et doublons", "Une nouvelle espèce entre dans ton almanach pour toujours. Tes prises vont dans ton panier, à vendre contre des bulles."],
+      ],
+      t: "Garde-le cinq secondes de suite dans la couronne : une fleur perdue revient.",
+    },
     /* la Mer de nuages (Pêche, monde 5) a ses propres gestes ; i = logo du jeu */
     "peche-nuages": {
       n: "Pêche : Mer de nuages",
@@ -770,6 +784,7 @@
     let c = typeof cur === "string" ? cur : "";
     if (c === "peche" && peWd() === 5) return "peche-nuages";
     if (c === "peche" && peWd() === 1 && !peXm()) return "peche-lac";
+    if (c === "peche" && peWd() === 2) return "peche-cerisiers";
     if (a === "arRu") {
       try {
         c = st.get("ar:sel", "brick");

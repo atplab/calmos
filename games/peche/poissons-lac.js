@@ -1,103 +1,8 @@
 /* Pêche, monde Lac : les 104 poissons redessinés (déc. 2026, style validé sur la planche « Lac au clair de lune » ; la Raie aurore garde
    son dessin), dans le style de la Mer de nuages (écailles, nageoires à rayons, œil, joue, sourire), chacun avec la vraie silhouette de son espèce.
-   Repère 150 × 100, tête à droite. Un dessin n'est calculé qu'au premier besoin. fishSVG les donne partout (almanach, panier, prise, probabilités).
-   La Koï dorée (koidor) est prête aussi, pour la refonte des Cerisiers : pas encore montrée. */
+   Outils : outils-poissons.js (PEDES). Un dessin n'est calculé qu'au premier besoin. fishSVG les donne partout (almanach, panier, prise, probabilités). */
 window.PELACD = (() => {
-  let uid = 0;
-  const lg = (id, a, x2 = 0, y2 = 1) => `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}">${a.map(([o, c, op]) => `<stop offset="${o}" stop-color="${c}"${op == null ? "" : ` stop-opacity="${op}"`}/>`).join("")}</linearGradient>`;
-  const nb = (v) => +v.toFixed(2);
-  /* un trait vivant : le tracé (M, Q, q, C) devient une forme pleine dont l'épaisseur suit pr(t), sans bout carré ni rond */
-  function plume(d, l, pr) {
-    return d.split(/(?=M)/).map((m) => {
-      const T = m.match(/[MQqC]|-?\d*\.?\d+/g), P = []; let x = 0, y = 0, c = "", i = 0;
-      const pts = (n) => { const r = []; for (let k = 0; k < n; k++) r.push([+T[i++], +T[i++]]); return r; };
-      while (i < T.length) {
-        if (/[MQqC]/.test(T[i])) c = T[i++];
-        if (c === "M") { [[x, y]] = pts(1); P.push([x, y]); continue; }
-        let q = pts(c === "C" ? 3 : 2); if (c === "q") q = q.map(([a, b]) => [a + x, b + y]);
-        for (let k = 1; k <= 12; k++) { const t = k / 12, u = 1 - t, B = c === "C" ? [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t] : [u * u, 2 * u * t, t * t], A = [[x, y], ...q]; P.push([0, 1].map((n) => B.reduce((s, b, z) => s + b * A[z][n], 0))); }
-        [x, y] = q[q.length - 1];
-      }
-      const N = P.length - 1, G = [], D = [];
-      P.forEach(([a, b], k) => { const [a0, b0] = P[Math.max(0, k - 1)], [a1, b1] = P[Math.min(N, k + 1)], h = Math.hypot(a1 - a0, b1 - b0) || 1, w = (l * pr(k / N)) / 2; G.push(`${nb(a - ((b1 - b0) / h) * w)} ${nb(b + ((a1 - a0) / h) * w)}`); D.unshift(`${nb(a + ((b1 - b0) / h) * w)} ${nb(b - ((a1 - a0) / h) * w)}`); });
-      return `M${G.join("L")}L${D.join("L")}Z`;
-    }).join("");
-  }
-  const contour = (d, pas = 160) => { /* points tous les ~0,3 le long du corps */
-    const T = d.match(/[MLQC]|-?\d*\.?\d+/g), P = []; let x, y, c, i = 0;
-    while (i < T.length) {
-      if (/[MLQC]/.test(T[i])) c = T[i++];
-      const n = c === "M" || c === "L" ? 1 : c === "Q" ? 2 : 3, A = [[x, y]]; for (let k = 0; k < n; k++) A.push([+T[i++], +T[i++]]);
-      if (c === "M") P.push(A[1]);
-      else if (c === "L") for (let k = 1; k <= pas; k++) P.push([x + ((A[1][0] - x) * k) / pas, y + ((A[1][1] - y) * k) / pas]);
-      else for (let k = 1; k <= pas; k++) { const t = k / pas, u = 1 - t, B = n === 3 ? [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t] : [u * u, 2 * u * t, t * t]; P.push([0, 1].map((m) => B.reduce((s, b, z) => s + b * A[z][m], 0))); }
-      [x, y] = A[n];
-    }
-    return P;
-  };
-  /* attache d'une nageoire : on garde ce qui sort du corps, on évase les deux coins le long du corps et on enfonce la racine dedans */
-  function attache(d, cp, op = {}) {
-    const N = cp.length, F = contour(d, 14), dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-    const L = [F[0]]; for (let i = 1; i < F.length; i++) { const a = F[i - 1], b = F[i], n = Math.ceil(dist(a, b) / 2); for (let k = 1; k <= n; k++) L.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]); }
-    const dedans = ([x, y]) => { let r = false; for (let i = 0, j = N - 1; i < N; j = i++) { const [xi, yi] = cp[i], [xj, yj] = cp[j]; if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) r = !r; } return r; };
-    let O = L.filter((q) => !dedans(q));
-    const pres = (q) => { let i0 = 0, b = 1e9; cp.forEach((c, i) => { const h = dist(c, q); if (h < b) { b = h; i0 = i; } }); return i0; };
-    const lon = (i, sens, l) => { let t = 0; while (t < l) { const j = (i + sens + N) % N; t += dist(cp[i], cp[j]); i = j; } return i; };
-    const ia = pres(O[0]), ib = pres(O[O.length - 1]), av = op.av || ((((ib - ia) % N) + N) % N < N / 2 ? 1 : -1); /* sens de a vers b en passant sous la nageoire */
-    const ev = Math.min(3.600, 1.200 + 0.17 * dist(cp[ia], cp[ib])), fa = cp[lon(ia, -av, ev)], fb = cp[lon(ib, av, ev)];
-    const coupe = (A) => { let i = 0; while (i < A.length / 3 && dist(A[i], A[0]) < ev) i++; return A.slice(i); };
-    O = coupe(O); O = coupe(O.reverse()).reverse();
-    const c = cp.reduce((m, q) => [m[0] + q[0] / N, m[1] + q[1] / N], [0, 0]), vers = (q, l) => { const h = dist(q, c) || 1; return [q[0] + ((c[0] - q[0]) / h) * l, q[1] + ((c[1] - q[1]) / h) * l]; };
-    const t = ([x, y]) => `${nb(x)} ${nb(y)}`, libre = `M${t(vers(fa, 0.3))}Q${t(cp[ia])} ${t(O[0])}L${O.slice(1).map(t).join("L")}Q${t(cp[ib])} ${t(vers(fb, 0.3))}`;
-    return [libre, `${libre}L${t(vers(fb, 7))}L${t(vers(fa, 7))}Z`];
-  }
-  /* deux petites lèvres au bout de la bouche : la ligne passe dans le creux et continue de l'autre côté */
-  function levres(P, d) {
-    const [mx, my] = d.match(/-?\d*\.?\d+/g).map(Number), N = P.length, dans = Math.sign(P.reduce((s, [x, y], i) => s + x * P[(i + 1) % N][1] - P[(i + 1) % N][0] * y, 0)); let i0 = 0, b = 1e9;
-    P.forEach(([x, y], i) => { const h = Math.hypot(x - mx, y - my); if (h < b) { b = h; i0 = i; } });
-    return [[-1, 1.900, 2.400, 1.700, 0.950], [1, 1.800, 2.200, 1.600, 0.950]].map(([sens, dist, a, r, rentre]) => {
-      let i = i0, l = 0; while (l < dist) { const j = (i + sens + N) % N; l += Math.hypot(P[j][0] - P[i][0], P[j][1] - P[i][1]); i = j; }
-      const p = P[(i - 6 + N) % N], q = P[(i + 6) % N], g = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, tx = (q[0] - p[0]) / g, ty = (q[1] - p[1]) / g;
-      const cx = P[i][0] - ty * rentre * dans, cy = P[i][1] + tx * rentre * dans, pt = (u, v) => `${nb(cx + tx * u - ty * v)} ${nb(cy + ty * u + tx * v)}`, w = nb((Math.atan2(ty, tx) * 180) / Math.PI);
-      return `<path d="M${pt(-a, 0)}A${a} ${r} ${w} 1 1 ${pt(a, 0)}A${a} ${r} ${w} 1 1 ${pt(-a, 0)}Z"/>`;
-    });
-  }
-  const FUS = (t) => Math.sin(Math.PI * t) ** 0.7, LEV = (t) => 0.95 - 0.7 * t ** 2.2, BAR = (t) => (0.75 + 0.25 * Math.min(1, t * 6)) * (1 - 0.85 * t);
-  /* rayons des nageoires : ils partent en éventail de toute la base et s'affinent ; un rayon plus pâle entre deux */
-  const rayons = (x, y, pts, c = "#fff", op = 0.5) => {
-    const m = [0, 1].map((n) => pts.reduce((s, p) => s + p[n], 0) / pts.length), L = pts.flatMap((p, i) => (i ? [[(p[0] + pts[i - 1][0]) / 2, (p[1] + pts[i - 1][1]) / 2, 0.55], [...p, 0.95]] : [[...p, 0.95]]));
-    return `<path d="${L.map(([a, b, w]) => { const x0 = x + (a - m[0]) * 0.5, y0 = y + (b - m[1]) * 0.42, h = Math.hypot(a - x0, b - y0) || 1, nx = (-(b - y0) / h) * w * 0.5, ny = ((a - x0) / h) * w * 0.5, cx = (x0 + a) / 2 + (b - y0) * 0.08, cy = (y0 + b) / 2 - (a - x0) * 0.05; return `M${nb(x0 + nx)} ${nb(y0 + ny)}Q${nb(cx + nx)} ${nb(cy + ny)} ${nb(a)} ${nb(b)}Q${nb(cx - nx)} ${nb(cy - ny)} ${nb(x0 - nx)} ${nb(y0 - ny)}Z`; }).join("")}" fill="${c}" opacity="${op}"/>`;
-  };
-  const oeil = (x, y, r, iris) => `<circle cx="${x}" cy="${y + 0.5}" r="${r + 0.9}" fill="#1a2038" opacity=".22"/><circle cx="${x}" cy="${y}" r="${r}" fill="#fffdf6"/><circle cx="${x + r * 0.12}" cy="${y + r * 0.04}" r="${r * 0.78}" fill="${iris}"/><path d="M${x - r * 0.5} ${y + r * 0.35}A${r * 0.78} ${r * 0.78} 0 0 0 ${x + r * 0.75} ${y + r * 0.4}" stroke="#fff" stroke-width="${r * 0.16}" opacity=".45" fill="none" stroke-linecap="round"/><circle cx="${x + r * 0.16}" cy="${y + r * 0.05}" r="${r * 0.48}" fill="#0a0c1c"/><circle cx="${x - r * 0.16}" cy="${y - r * 0.32}" r="${r * 0.27}" fill="#fff"/><circle cx="${x + r * 0.42}" cy="${y + r * 0.34}" r="${r * 0.12}" fill="#fff" opacity=".85"/>`;
-  const taches = (l, c, op = 1) => `<g fill="${c}" opacity="${op}">${l.map(([x, y, a, b, r]) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b || a}"${r ? ` transform="rotate(${r} ${x} ${y})"` : ""}/>`).join("")}</g>`;
-  const eclats = (l, c = "#fff") => `<g fill="${c}">${l.map(([x, y, r]) => `<path d="M${x} ${y - r}Q${x + r * 0.16} ${y - r * 0.16} ${x + r} ${y}Q${x + r * 0.16} ${y + r * 0.16} ${x} ${y + r}Q${x - r * 0.16} ${y + r * 0.16} ${x - r} ${y}Q${x - r * 0.16} ${y - r * 0.16} ${x} ${y - r}Z"/>`).join("")}</g>`;
-  /* C : corps · nag : nageoires derrière le corps [tracé, racine, pointes des rayons, couleurs] · pect : nageoire de devant · ec : taille des écailles (0 = peau lisse) · oh : hauteur de l'ouïe (1 = normale, moins pour les corps fins) */
-  function poisson(o) {
-    const k = "lc" + ++uid, e = o.ec == null ? 6 : o.ec, h = e * 0.82, [ox, oy, or] = o.oeil, gx = ox - or - 5, q = o.oh || 1, n = nb, ouie = (d) => `M${n(gx + 1.5 + d)} ${n(oy - 11 * q)}Q${n(gx - 7 + d)} ${n(oy + 6 * q)} ${n(gx + 4 + d)} ${n(oy + 20 * q)}`;
-    const nag = ([d, r, t, a, b, z], i) => `<use href="#${k}s${i}" fill="url(#${k}n${i})"/><g clip-path="url(#${k}f${i})">${z && z.sr ? "" : rayons(...r, t, o.ray || "#fff", 0.42)}</g><path d="${att[i][0]}" fill="none" stroke="${a || o.n1}" stroke-width=".8" opacity=".5"/>${z && z.nf ? "" : `<g clip-path="url(#${k}f${i})"><use href="#${k}F"/></g>`}`;
-    const cp = contour(o.C), ys = cp.map((p) => p[1]), y0 = nb(Math.min(...ys)), y1 = nb(Math.max(...ys)), lv = o.levres === 0 ? [] : levres(cp, o.bouche.match(/data-m="([^"]+)"/)[1]), clair = (o.bouche.match(/^<path data-m[^>]*>/) || [""])[0];
-    const att = o.nag.map((g) => attache(g[0], cp, g[5]));
-    const defs = `<path id="${k}C" d="${o.C}"/><g id="${k}F" fill="none" stroke="url(#${k}b)" stroke-linejoin="round">${[...Array(9)].map((_, i) => `<use href="#${k}C" stroke-width="${nb(1 + i * 1.350)}" opacity="${nb(0.27 - i * 0.02)}"/>`).join("")}${e ? `<use href="#${k}C" stroke="url(#${k}e)" stroke-width="3.500" opacity=".5"/>` : ""}</g>` + o.nag.map(([d, r, t, a, b], i) => { const [tx, ty] = t[Math.floor(t.length / 2)], m = Math.max(Math.abs(tx - r[0]), Math.abs(ty - r[1])) || 1, vx = (tx - r[0]) / m, vy = (ty - r[1]) / m; return `<linearGradient id="${k}n${i}" x1="${(0.5 - vx / 2).toFixed(2)}" y1="${(0.5 - vy / 2).toFixed(2)}" x2="${(0.5 + vx / 2).toFixed(2)}" y2="${(0.5 + vy / 2).toFixed(2)}"><stop offset="0" stop-color="${a || o.n1}"/><stop offset="1" stop-color="${b || o.n2}"/></linearGradient><path id="${k}s${i}" d="${att[i][1]}"/><clipPath id="${k}f${i}"><use href="#${k}s${i}"/></clipPath>`; }).join("");
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${o.vb || "-4 0 154 100"}"><defs>${defs}<linearGradient id="${k}b" gradientUnits="userSpaceOnUse" x1="0" y1="${y0}" x2="0" y2="${y1}"><stop offset="0" stop-color="${o.dos}"/><stop offset=".42" stop-color="${o.flanc}"/><stop offset=".78" stop-color="${o.ventre}"/></linearGradient><linearGradient id="${k}p" gradientUnits="userSpaceOnUse" x1="${o.pect[1][0] + 1}" y1="${o.pect[1][1] - 1}" x2="${o.pect[2][1][0]}" y2="${o.pect[2][1][1]}"><stop offset="0" stop-color="${o.p1 || o.n1}" stop-opacity="0"/><stop offset=".32" stop-color="${o.p1 || o.n1}" stop-opacity=".92"/><stop offset=".5" stop-color="${o.p1 || o.n1}"/><stop offset="1" stop-color="${o.p2 || o.n2}"/></linearGradient><linearGradient id="${k}r" gradientUnits="userSpaceOnUse" x1="${o.pect[1][0] + 1}" y1="${o.pect[1][1] - 1}" x2="${o.pect[2][1][0]}" y2="${o.pect[2][1][1]}"><stop offset="0" stop-color="${o.p1 || o.n1}" stop-opacity="0"/><stop offset=".32" stop-color="${o.p1 || o.n1}" stop-opacity=".92"/></linearGradient><clipPath id="${k}c"><path d="${o.C}"/>${lv.join("")}</clipPath><clipPath id="${k}q"><path d="${o.pect[0]}"/></clipPath><radialGradient id="${k}j"><stop offset=".15" stop-color="${o.jc || "#ff8f8f"}" stop-opacity=".62"/><stop offset="1" stop-color="${o.jc || "#ff8f8f"}" stop-opacity="0"/></radialGradient><linearGradient id="${k}o" gradientUnits="userSpaceOnUse" x1="0" y1="${oy + 12}" x2="0" y2="${o.bas || 74}"><stop offset="0" stop-color="${o.ombre || "#2a2a5a"}" stop-opacity="0"/><stop offset="1" stop-color="${o.ombre || "#2a2a5a"}" stop-opacity=".15"/></linearGradient>
-    ${e ? `<pattern id="${k}e" width="${e}" height="${n(h)}" patternUnits="userSpaceOnUse">${[["#fff", 0.09, 0.5, 0], [o.dos, 0.07, 0.4, 0.7]].map(([c, w, op, dy]) => `<path d="${[[0, 0], [-0.5, 0.5], [0.5, 0.5], [0, 1], [-0.5, 1.5], [0.5, 1.5]].map(([a, b]) => `M${n(a * e)} ${n(b * h + dy)}q${n(e * 0.1)} ${n(-e * 0.44)} ${n(e / 2)} ${n(-e * 0.46)}q${n(e * 0.4)} ${n(e * 0.02)} ${n(e / 2)} ${n(e * 0.46)}`).join("")}" stroke="${c}" stroke-width="${n(w * e)}" fill="none" opacity="${op}" stroke-linejoin="round"/>`).join("")}</pattern>` : ""}
-    ${o.lueur ? `<radialGradient id="${k}g"><stop offset="0" stop-color="${o.lueur}" stop-opacity=".55"/><stop offset="1" stop-color="${o.lueur}" stop-opacity="0"/></radialGradient>` : ""}</defs>
-    ${o.lueur ? `<ellipse cx="76" cy="51" rx="78" ry="47" fill="url(#${k}g)"/>` : ""}${o.derriere || ""}${o.nag.map(nag).join("")}
-    <g fill="url(#${k}b)">${lv.join("")}<path d="${o.C}"/></g><g clip-path="url(#${k}c)">${o.motif || ""}${e ? `<path d="M0 0H${gx + 8}L${gx + 0.5} ${n(oy - 10 * q)}Q${gx - 7} ${n(oy + 6 * q)} ${gx + 3} ${n(oy + 19 * q)}L${gx + 8} 100H0Z" fill="url(#${k}e)"/>` : ""}${o.motif2 || ""}
-    <g fill="none" stroke="#fff" transform="translate(-1 4)" opacity=".055"><path d="${o.C}" stroke-width="3"/><path d="${o.C}" stroke-width="6"/><path d="${o.C}" stroke-width="9"/><path d="${o.C}" stroke-width="12"/></g><path d="M0 0H154V100H0Z" fill="url(#${k}o)"/><path d="${plume(o.reflet, 3.4, FUS)}" fill="#fff" opacity=".26"/>
-    ${o.ouie === 0 ? "" : `<path d="${plume(ouie(0), 2.1, FUS)}" fill="${o.dos}" opacity=".6"/><path d="${plume(ouie(1.9), 1.7, FUS)}" fill="#fff" opacity=".3"/>`}</g>
-    <ellipse cx="${o.joue[0]}" cy="${o.joue[1]}" rx="6" ry="3.800" fill="url(#${k}j)" clip-path="url(#${k}c)"/><g clip-path="url(#${k}c)">${clair}</g>${o.barbes || ""}<g clip-path="url(#${k}c)">${o.bouche.slice(clair.length)}</g>
-    <g clip-path="url(#${k}c)"><path d="${o.pect[0]}" fill="${o.dos}" opacity=".2" transform="translate(-1.200 2.200)"/></g><path d="${o.pect[0]}" fill="url(#${k}p)"/><g clip-path="url(#${k}q)">${rayons(...o.pect[1], o.pect[2], "#fff", 0.45)}</g><path d="${o.pect[0]}" fill="none" stroke="url(#${k}r)" stroke-width=".9" opacity=".8"/>
-    ${oeil(ox, oy, or, o.iris)}${o.devant || ""}</svg>`;
-  }
-  /* bouche : part du bout du museau, s'affine vers le coin, petit pli au coin, lèvre claire dessous (toujours coupée au bord du corps) */
-  const bouche = (d, c = "#6a3040", l = 1.5, ext = 2.500 /* 0 : bouche sous le museau, elle finit en pointe le long du bord */) => {
-    const T = d.match(/-?\d*\.?\d+/g).map(Number), rel = d.includes("q"), [x, y] = T, cx = rel ? x + T[2] : T[2], cy = rel ? y + T[3] : T[3], ex = rel ? x + T[4] : T[4], ey = rel ? y + T[5] : T[5];
-    const h = Math.hypot(cx - x, cy - y) || 1, sx = nb(x - ((cx - x) / h) * ext), sy = nb(y - ((cy - y) / h) * ext), D = `M${sx} ${sy}Q${nb(cx)} ${nb(cy)} ${nb(ex)} ${nb(ey)}`;
-    const g = Math.hypot(ex - cx, ey - cy) || 1, tx = (ex - cx) / g, ty = (ey - cy) / g, pli = `M${nb(ex + ty * 1.7)} ${nb(ey - tx * 1.7)}Q${nb(ex + tx * 1.3)} ${nb(ey + ty * 1.3)} ${nb(ex - ty * 1.5)} ${nb(ey + tx * 1.5)}`;
-    return `<path data-m="${x} ${y}" d="${plume(D, 1.700, FUS)}" fill="#fff" opacity=".45" transform="translate(.3 1.700)"/><path d="${plume(D, l, ext ? LEV : (t) => LEV(t) * Math.min(1, 0.1 + t * 4.500))}${plume(pli, 0.9, FUS)}" fill="${c}"/>`;
-  };
-  /* barbillon : large à la racine, fin au bout */
-  const barbe = (d, c, l = 2.2) => `<path d="${plume(d, l, BAR)}" fill="${c}"/>`;
+  const { lg, nb, plume, contour, levres, FUS, LEV, rayons, oeil, taches, eclats, poisson, bouche, barbe } = PEDES;
 
   const brochet = () => poisson({
     C: "M145 51.500C139 45 127 43.500 117 39.500C102 33.500 80 33 60 36.500C46 39 34 43 25 46Q17 50.5 25 55C34 58 47 63.500 63 66C84 69 106 67 120 61.500C130 58 141 58.500 145 54.500Q146.500 53 145 51.500Z",
@@ -194,18 +99,6 @@ window.PELACD = (() => {
     oeil: [116, 46.500, 5.2], joue: [120, 57], jc: "#ff9fa8", bouche: bouche("M140.300 53.700Q131.500 60.800 122.900 57", "#33456e", 1.800, 0) + `<circle cx="136" cy="45.800" r=".9" fill="#33456e" opacity=".7"/>`,
   });
 
-  const koidor = () => poisson({
-    C: "M130 55C126 43 108 27 82 26C60 25.500 44 36 32 45Q24 50 32 55C44 63 60 73 82 74C106 75 127 68 130 59Q130.800 57 130 55Z",
-    dos: "#ee8f12", flanc: "#ffcf3f", ventre: "#fffce6", n1: "#ff9d1e", n2: "#fff6cc", ombre: "#9a5208", iris: "#a4560e", ec: 8, ouie: 6, lueur: "#ffd85a",
-    nag: [["M36 45C30 34 20 18 0 12C4 21 6 27 5 33C1 35 -2 38 -4 43C3 44 9 47 13 50C8 55 2 58 -4 60C0 65 3 67 6 69C6 76 3 82 -1 89C18 85 30 68 36 55Z", [33, 50], [[5, 17], [9, 26], [8, 36], [0, 42], [0, 59], [9, 68], [7, 79], [4, 85]]],
-      ["M100 30C96 13 82 5 60 6C54 7 48 10 43 14C50 18 52 25 51 34Z", [78, 31], [[48, 14], [56, 10], [65, 8], [74, 9], [83, 13], [92, 20]]],
-      ["M64 71C60 84 50 92 35 93C41 84 43 76 46 67Z", [55, 71], [[39, 91], [46, 88], [53, 83], [59, 77]]],
-      ["M94 73C92 85 83 92 70 92C75 85 77 79 79 73Z", [87, 74], [[74, 90], [80, 88], [86, 83]]]],
-    motif: `<g fill="#fffdf2" opacity=".92"><path d="M60 24C64 34 74 40 88 36C96 33 98 28 96 22Z"/><path d="M42 42C50 40.500 56 46 54 53.500C52 60 45 61.500 40.500 57.500C37 53 37.500 44.500 42 42Z"/><path d="M66 62C72 56 82 58 84 66L82 78H62Z"/></g>`,
-    reflet: "M58 35Q80 27.500 102 35", pect: ["M99 60C95 74 84 82 68 81C74 70 84 58 99 60Z", [97, 61], [[72, 79], [79, 79], [87, 75]]],
-    oeil: [110, 46.500, 6], joue: [114, 59.500], jc: "#ff7f5a", bouche: bouche("M130 58.500q-5.500 3.500 -11 .5", "#9a4a10"),
-    barbes: barbe("M125.500 60C128 64 127.500 69 124.500 72.500M119.500 59.500C120.500 63.500 118.500 67 115 69", "#ee9a28", 2.100), devant: eclats([[20, 10, 4], [118, 20, 5], [142, 40, 3.500], [108, 88, 4], [24, 92, 3]], "#fff3b0"),
-  });
 
   /* ---------- lot 1 : les 12 communs ---------- */
   const gardon = () => poisson({
@@ -1623,18 +1516,9 @@ window.PELACD = (() => {
     { id: "piranha", n: "Piranha", r: "r", l: 90, d: piranha },
     { id: "silure", n: "Poisson-chat géant", r: "e", l: 128, d: silure },
     { id: "esturgeon", n: "Esturgeon", r: "e", l: 124, d: esturgeon },
-    { id: "koidor", n: "Koï dorée", r: "e", w: 2, l: 112, d: koidor },
   ];
-  const P = Object.fromEntries(L.map((p) => [p.id, p])), FAITS = {};
-  const svg = (id) => FAITS[id] || (FAITS[id] = P[id].d());
-  if (typeof fishSVG === "function") {
-    /* chaque copie a ses dégradés à elle : une copie cachée ne vide pas les autres */
-    let n = 0;
-    const avant = fishSVG;
-    fishSVG = function (e) {
-      return e && P[e.id] && !P[e.id].w && !e.wd ? svg(e.id).replace(/lc(?=\d)/g, `lk${(++n).toString(36)}_`).replace("<svg ", '<svg aria-hidden="true" ') : avant.apply(this, arguments);
-    };
-  }
+  const P = Object.fromEntries(L.map((p) => [p.id, p])), svg = PEDES.album(Object.fromEntries(L.map((p) => [p.id, p.d])));
+  PEDES.partout((e) => P[e.id] && !e.wd, svg);
   /* l = longueur dans l'eau, en pixels d'un écran de 384 */
   return { a: (id) => !!P[id], svg, l: (id) => P[id].l, ids: L.map((p) => p.id) };
 })();

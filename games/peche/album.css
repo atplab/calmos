@@ -15,10 +15,6 @@
   opacity: 0.8;
   font-size: 12px;
 }
-.pewd2 .pet b.pewt {
-  border-color: #e8b030;
-  background: rgba(216, 48, 42, 0.3);
-}
 .pewd3 .pet b.pewt {
   border-color: #ff9ad0;
   background: rgba(255, 106, 168, 0.25);
@@ -41,7 +37,7 @@
   background: linear-gradient(135deg, #2a5aa0, #1a2a6a);
 }
 .pewc.w2 {
-  background: linear-gradient(135deg, #c8302a, #6a1424);
+  background: linear-gradient(135deg, #5fae9f, #c2547c 72%, #e58aa8);
 }
 .pewc.w3 {
   background: linear-gradient(135deg, #a0449a, #3a1a6a);

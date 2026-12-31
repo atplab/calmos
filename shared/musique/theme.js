@@ -33,7 +33,8 @@ function theme(e, t, m) {
     "function" == typeof fgMus && fgMus(PLK && !PLPA ? ["planetes", "fgeau", "fgorb"].includes(PLK) : "planetes" === e && !t && !a),
     "function" == typeof mnMus && mnMus(!(PLK && !PLPA) && "peche" === e && !t && !a && mnMu.veut()), // Mer de nuages : sa musique à elle
     "function" == typeof lcMus && lcMus(!(PLK && !PLPA) && "peche" === e && !t && !a && lcMu.veut()), // Lac : la sienne aussi
-    kzMus(PLK && !PLPA ? "cuisine" === PLK : !(("cuisine" !== e && "peche" !== e) || t || a || ("peche" === e && (("object" == typeof mnMu && mnMu.on) || ("object" == typeof lcMu && lcMu.on))))),
+    "function" == typeof ceMus && ceMus(!(PLK && !PLPA) && "peche" === e && !t && !a && ceMu.veut()), // Cerisiers : la sienne aussi
+    kzMus(PLK && !PLPA ? "cuisine" === PLK : !(("cuisine" !== e && "peche" !== e) || t || a || ("peche" === e && (("object" == typeof mnMu && mnMu.on) || ("object" == typeof lcMu && lcMu.on) || ("object" == typeof ceMu && ceMu.on))))),
     xmMus((!!t || a) && "neige" !== e));
   const s = ALL.find((t) => t.id === e),
     n = document.body.style;

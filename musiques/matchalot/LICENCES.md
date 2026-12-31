@@ -9,3 +9,5 @@ Les notes exactes sont listées dans sons/provenance.json. Elles sont accordées
 Les mélodies, accords et arrangements (page/partitions.js, page/monde-*.js) sont écrits pour Matchalot.
 
 Fonds de la page : lagon et récif viennent du plateau d'essai ; la forêt d'algues est dessinée par gen/foret.py ; l'épave, la grotte bleue et les abysses par gen/trois.py.
+
+Ajoutés le 31 déc. 2026 pour la Pêche (monde Cerisiers, games/peche/son-cerisiers.js), depuis VCSL (CC0) : koto.ogg (Chordophones/Zithers/Dan Tranh/Normal, nuance mf) et shaku.ogg (Aerophones/Edge-blown Aerophones/Baroque Tenor Recorder/Sustain). Fabriqués par outils/koto-shaku.py.

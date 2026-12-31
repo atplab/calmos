@@ -25,7 +25,7 @@ const KXT = [
      fêtes, Galacfish, Cuisine, Bouchons au ponton, Boule de neige, Ricochets) */
   [/^(bz|zr|zc|zg):(lv|best|bw|rkb|sb|xlv|xbest|xbw)$/, "n"],
   [/^(gf:best|gf:ib|gf:rkb|kz:t|kz:t2|kz:ar\d+|cn:b:\d+|nb:echarpe|nb:gardien|rc:emp|sty:end)$/, "n"],
-  [/^(rc:rec|rc:inv|scr:iaw|pe:nuh|pe:lah)$/, "o"],
+  [/^(rc:rec|rc:inv|scr:iaw|pe:nuh|pe:lah|pe:ceh)$/, "o"],
   [/^rc:jrn$/, "p"],
   [/^adv:\d{4}$/, "a"],
   [/^(bz:cur|bz:xcur|scr:iagl|pe:cmdr|aq:mar|rc:reg|xs:on)$/, "r"],

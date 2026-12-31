@@ -7,7 +7,7 @@
 (() => {
   const q = (s) => document.querySelector(s);
   const M = {
-    2: { s: "L’étang aux cerisiers", f: (f) => 2 === f.wd, u: () => peUn() },
+    2: { s: "La rivière aux pétales", f: (f) => 2 === f.wd, u: () => peUn() },
     3: { s: "Les poissons des événements", f: (f) => !!f.x, u: () => peU3() },
     4: { s: "La cuisine du géant", f: (f) => 4 === f.wd, u: () => peCuF() && peU4() && !peCuAp() },
     5: { s: "La mer de nuages", f: (f) => 5 === f.wd, u: () => peNuSorti() && peU5() },
@@ -39,6 +39,7 @@
     const o = q("#peov");
     if ("peche" !== cur || !o || !o.hidden || (window.GUIDE && GUIDE.occupe()) || q("[aria-modal=true]")) return !1;
     if (1 === peWd() && window.PELA) return "chasse" === (PELA.etat() || {}).etat;
+    if (2 === peWd() && window.PECE) return "chasse" === (PECE.etat() || {}).etat;
     if (5 === peWd()) return "chasse" === ((window.PENU && PENU.etat()) || {}).etat;
     return "idle" === ((window.PETU && PETU()) || {}).st;
   }
