@@ -4,6 +4,7 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-31", "f", "🔑", "Ton compte ne se déconnecte plus tout seul quand le serveur est occupé. Si ça arrive quand même, Calmos te propose de te reconnecter.", "Compte"],
     ["2026-12-31", "n", "🌸", "Pêche : les Cerisiers sont tout nouveaux. Sur son radeau, Zeni suit le poisson à travers les pétales, avec 100 poissons redessinés et une musique japonaise.", "Pêche"],
     ["2026-12-31", "f", "🐬", "Les dauphins et les autres pièces spéciales ne sautent plus quand tu fais un alignement. La nuit, les vers montrent seulement ce qu’ils veulent maintenant.", "Matchalot"],
     ["2026-12-31", "c", "🧩", "Dix-neuf jeux ont chacun leur décor peint : des bambous pour Sudoku, une forêt enneigée pour Mots cachés, des dunes pour 2048. Les plateaux prennent la couleur du lieu, de jour comme de nuit.", "Jeux"],

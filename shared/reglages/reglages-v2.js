@@ -173,6 +173,7 @@
     h += `<p class="rg2-aide rg2-acc" id="accs">${accText()}</p>`;
     window.__fb &&
       (h += `<button class="rg2-bt" data-a="${window.__fb.u ? "fbOut" : "fbIn"}">${window.__fb.u ? T("Me déconnecter ({u})", { u: esc(window.__fb.u) }) : T("Se connecter ou créer un compte")}</button>`);
+    window.__artf && !window.__fb && (h += `<button class="rg2-bt" data-a="rcxVoir">Voir « Reconnecte-toi » (copie)</button>`);
     window.CalmosUpdate &&
       (h += bande(
         'data-a="otaCheck"',

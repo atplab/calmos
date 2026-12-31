@@ -33,6 +33,94 @@ try {
     a.id = e ? e.uid : null;
     window.ACHATS_OUVERTS !== av && window.achCompte && achCompte();
   };
+  /* La connexion ne se perd plus toute seule (31 déc. 2026, signalé : « j'ai été déconnecté de mon compte »). À chaque ouverture, le
+     SDK relit le compte sur le serveur et EFFACE la connexion à la moindre réponse d'erreur, même passagère (quota, serveur
+     occupé) ; seule une vraie panne de réseau la garde. Et si le téléphone vide IndexedDB, elle part aussi, sans la progression.
+     - avant le SDK, on relit la connexion enregistrée (ou sa copie, si le téléphone l'a perdue) ;
+     - si le SDK l'efface, on demande au serveur si elle est encore bonne : seul un refus net (mot de passe changé, compte
+       supprimé ou désactivé) la laisse partir. Sinon on la remet : le SDK la reprend tout seul (il relit sa base chaque 0,8 s).
+     La copie (localStorage « fb:cx », jamais synchronisée) part avec « Me déconnecter » et avec le compte supprimé.
+     a.passager = la connexion n'a pas pu être vérifiée : pas de message « Reconnecte-toi » (reconnexion.js). */
+  const CX = "fb:cx",
+    CXK = "firebase:authUser:" + e.apiKey + ":[DEFAULT]",
+    cxBase = (mode, f) =>
+      new Promise((ok) => {
+        setTimeout(ok, 3e3);
+        try {
+          const q = indexedDB.open("firebaseLocalStorageDb", 1);
+          q.onupgradeneeded = () => q.result.createObjectStore("firebaseLocalStorage", { keyPath: "fbase_key" });
+          q.onerror = () => ok();
+          q.onsuccess = () => {
+            const d = q.result;
+            try {
+              const t = d.transaction("firebaseLocalStorage", mode),
+                r = f(t.objectStore("firebaseLocalStorage"));
+              t.oncomplete = () => (d.close(), ok(r.result));
+              t.onerror = t.onabort = () => (d.close(), ok());
+            } catch (x) {
+              (d.close(), ok());
+            }
+          };
+        } catch (x) {
+          ok();
+        }
+      }),
+    cxBon = (v) => (v && v.uid && v.stsTokenManager && v.stsTokenManager.refreshToken ? v : null),
+    cxOublie = () => {
+      try {
+        localStorage.removeItem(CX);
+      } catch (x) {}
+    },
+    cxMet = (v) => cxBase("readwrite", (b) => b.put({ fbase_key: CXK, value: v })),
+    cxLit = async () => {
+      const v = await cxBase("readonly", (b) => b.get(CXK));
+      if (v && cxBon(v.value)) return v.value;
+      try {
+        const c = cxBon(JSON.parse(localStorage.getItem(CX) || "null"));
+        if (c) return (await cxMet(c), c);
+      } catch (x) {}
+      return null;
+    },
+    /* sans le jeton d'accès : il expire en une heure, le SDK en redemande un */
+    cxCopie = (u) => {
+      try {
+        const v = JSON.parse(JSON.stringify(u.toJSON())),
+          j = cxBon(v) && v.stsTokenManager;
+        j && (delete j.accessToken, delete j.expirationTime, localStorage.setItem(CX, JSON.stringify(v)));
+      } catch (x) {}
+    },
+    cxFinie = async (v) => {
+      const fin = new AbortController(),
+        tm = setTimeout(() => fin.abort(), 8e3);
+      try {
+        const r = await fetch("https://securetoken.googleapis.com/v1/token?key=" + e.apiKey, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: "grant_type=refresh_token&refresh_token=" + encodeURIComponent(v.stsTokenManager.refreshToken),
+          signal: fin.signal,
+        });
+        if (r.ok) return !1;
+        const m = (((await r.json()) || {}).error || {}).message || "";
+        return /^(TOKEN_EXPIRED|USER_DISABLED|USER_NOT_FOUND|INVALID_REFRESH_TOKEN|MISSING_REFRESH_TOKEN)/.test(m);
+      } catch (x) {
+        return !1;
+      } finally {
+        clearTimeout(tm);
+      }
+    },
+    cxReprend = async (A, c, v) => {
+      if (c.currentUser || !v) return;
+      if (await cxFinie(v)) return cxOublie();
+      a.passager = !0;
+      if (c.currentUser) return;
+      await cxMet(v);
+      await new Promise((ok) => {
+        const t = setTimeout(() => (f(), ok()), 4e3),
+          f = A.onAuthStateChanged(c, (u) => {
+            u && (clearTimeout(t), (a.passager = !1), setTimeout(() => f(), 0), ok());
+          });
+      });
+    };
   let o = null;
   const n = () =>
     o ||
@@ -42,6 +130,7 @@ try {
           import(t + "firebase-auth.js"),
           import(t + "firebase-firestore.js"),
         ]),
+        cx = await cxLit(),
         r = o.initializeApp(e),
         c = n.getAuth(r),
         i = (() => {
@@ -58,9 +147,13 @@ try {
       } catch (e) {}
       return (
         await c.authStateReady(),
+        await cxReprend(n, c, cx),
         compte(c.currentUser),
         (a.ready = !0),
-        n.onAuthStateChanged(c, compte),
+        n.onAuthStateChanged(c, (u) => {
+          compte(u);
+          u ? ((a.passager = !1), cxCopie(u)) : a.passager || cxOublie();
+        }),
         { A: o, Au: n, Fs: s, app: r, auth: c, db: i }
       );
     })().catch((e) => {
@@ -898,6 +991,8 @@ try {
       return "ok";
     }),
     (a.out = async () => {
+      cxOublie();
+      a.passager = !1;
       try {
         const e = await n();
         await e.Au.signOut(e.auth);

@@ -35390,6 +35390,94 @@ try {
     a.id = e ? e.uid : null;
     window.ACHATS_OUVERTS !== av && window.achCompte && achCompte();
   };
+  /* La connexion ne se perd plus toute seule (31 déc. 2026, signalé : « j'ai été déconnecté de mon compte »). À chaque ouverture, le
+     SDK relit le compte sur le serveur et EFFACE la connexion à la moindre réponse d'erreur, même passagère (quota, serveur
+     occupé) ; seule une vraie panne de réseau la garde. Et si le téléphone vide IndexedDB, elle part aussi, sans la progression.
+     - avant le SDK, on relit la connexion enregistrée (ou sa copie, si le téléphone l'a perdue) ;
+     - si le SDK l'efface, on demande au serveur si elle est encore bonne : seul un refus net (mot de passe changé, compte
+       supprimé ou désactivé) la laisse partir. Sinon on la remet : le SDK la reprend tout seul (il relit sa base chaque 0,8 s).
+     La copie (localStorage « fb:cx », jamais synchronisée) part avec « Me déconnecter » et avec le compte supprimé.
+     a.passager = la connexion n'a pas pu être vérifiée : pas de message « Reconnecte-toi » (reconnexion.js). */
+  const CX = "fb:cx",
+    CXK = "firebase:authUser:" + e.apiKey + ":[DEFAULT]",
+    cxBase = (mode, f) =>
+      new Promise((ok) => {
+        setTimeout(ok, 3e3);
+        try {
+          const q = indexedDB.open("firebaseLocalStorageDb", 1);
+          q.onupgradeneeded = () => q.result.createObjectStore("firebaseLocalStorage", { keyPath: "fbase_key" });
+          q.onerror = () => ok();
+          q.onsuccess = () => {
+            const d = q.result;
+            try {
+              const t = d.transaction("firebaseLocalStorage", mode),
+                r = f(t.objectStore("firebaseLocalStorage"));
+              t.oncomplete = () => (d.close(), ok(r.result));
+              t.onerror = t.onabort = () => (d.close(), ok());
+            } catch (x) {
+              (d.close(), ok());
+            }
+          };
+        } catch (x) {
+          ok();
+        }
+      }),
+    cxBon = (v) => (v && v.uid && v.stsTokenManager && v.stsTokenManager.refreshToken ? v : null),
+    cxOublie = () => {
+      try {
+        localStorage.removeItem(CX);
+      } catch (x) {}
+    },
+    cxMet = (v) => cxBase("readwrite", (b) => b.put({ fbase_key: CXK, value: v })),
+    cxLit = async () => {
+      const v = await cxBase("readonly", (b) => b.get(CXK));
+      if (v && cxBon(v.value)) return v.value;
+      try {
+        const c = cxBon(JSON.parse(localStorage.getItem(CX) || "null"));
+        if (c) return (await cxMet(c), c);
+      } catch (x) {}
+      return null;
+    },
+    /* sans le jeton d'accès : il expire en une heure, le SDK en redemande un */
+    cxCopie = (u) => {
+      try {
+        const v = JSON.parse(JSON.stringify(u.toJSON())),
+          j = cxBon(v) && v.stsTokenManager;
+        j && (delete j.accessToken, delete j.expirationTime, localStorage.setItem(CX, JSON.stringify(v)));
+      } catch (x) {}
+    },
+    cxFinie = async (v) => {
+      const fin = new AbortController(),
+        tm = setTimeout(() => fin.abort(), 8e3);
+      try {
+        const r = await fetch("https://securetoken.googleapis.com/v1/token?key=" + e.apiKey, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: "grant_type=refresh_token&refresh_token=" + encodeURIComponent(v.stsTokenManager.refreshToken),
+          signal: fin.signal,
+        });
+        if (r.ok) return !1;
+        const m = (((await r.json()) || {}).error || {}).message || "";
+        return /^(TOKEN_EXPIRED|USER_DISABLED|USER_NOT_FOUND|INVALID_REFRESH_TOKEN|MISSING_REFRESH_TOKEN)/.test(m);
+      } catch (x) {
+        return !1;
+      } finally {
+        clearTimeout(tm);
+      }
+    },
+    cxReprend = async (A, c, v) => {
+      if (c.currentUser || !v) return;
+      if (await cxFinie(v)) return cxOublie();
+      a.passager = !0;
+      if (c.currentUser) return;
+      await cxMet(v);
+      await new Promise((ok) => {
+        const t = setTimeout(() => (f(), ok()), 4e3),
+          f = A.onAuthStateChanged(c, (u) => {
+            u && (clearTimeout(t), (a.passager = !1), setTimeout(() => f(), 0), ok());
+          });
+      });
+    };
   let o = null;
   const n = () =>
     o ||
@@ -35399,6 +35487,7 @@ try {
           import(t + "firebase-auth.js"),
           import(t + "firebase-firestore.js"),
         ]),
+        cx = await cxLit(),
         r = o.initializeApp(e),
         c = n.getAuth(r),
         i = (() => {
@@ -35415,9 +35504,13 @@ try {
       } catch (e) {}
       return (
         await c.authStateReady(),
+        await cxReprend(n, c, cx),
         compte(c.currentUser),
         (a.ready = !0),
-        n.onAuthStateChanged(c, compte),
+        n.onAuthStateChanged(c, (u) => {
+          compte(u);
+          u ? ((a.passager = !1), cxCopie(u)) : a.passager || cxOublie();
+        }),
         { A: o, Au: n, Fs: s, app: r, auth: c, db: i }
       );
     })().catch((e) => {
@@ -36255,6 +36348,8 @@ try {
       return "ok";
     }),
     (a.out = async () => {
+      cxOublie();
+      a.passager = !1;
       try {
         const e = await n();
         await e.Au.signOut(e.auth);
@@ -38943,6 +39038,12 @@ Object.assign(LANGUES.en.mots, {
   "Supprimer ton compte ?": "Delete your account?",
   "Ton compte et toutes tes données en ligne (progression, bulles, amis, messages) seront supprimés définitivement. Cette action est irréversible.":
     "Your account and all your online data (progress, bubbles, friends, messages) will be permanently deleted. This can’t be undone.",
+  "Reconnecte-toi": "Sign back in",
+  "Ton compte s’est déconnecté tout seul. Ta progression est toujours sur cet appareil.":
+    "Your account was signed out on its own. Your progress is still on this device.",
+  "En te reconnectant, tu retrouves aussi tes amis et tes packs.": "Signing back in also brings back your friends and your packs.",
+  "Me reconnecter": "Sign back in",
+  "La connexion ne marche pas dans Calmos copie.": "Signing in doesn’t work in Calmos copie.",
   "· cache actif :": "· active cache:",
   "Version {v} · cache actif : {c}": "Version {v} · active cache: {c}",
 });
@@ -123655,7 +123756,7 @@ function netUI() {
   ));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2245 · gs1498";
+const APPV = "v2247 · gs1500";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -205524,6 +205625,7 @@ body.calm #snow {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-31", "f", "🔑", "Ton compte ne se déconnecte plus tout seul quand le serveur est occupé. Si ça arrive quand même, Calmos te propose de te reconnecter.", "Compte"],
     ["2026-12-31", "n", "🌸", "Pêche : les Cerisiers sont tout nouveaux. Sur son radeau, Zeni suit le poisson à travers les pétales, avec 100 poissons redessinés et une musique japonaise.", "Pêche"],
     ["2026-12-31", "f", "🐬", "Les dauphins et les autres pièces spéciales ne sautent plus quand tu fais un alignement. La nuit, les vers montrent seulement ce qu’ils veulent maintenant.", "Matchalot"],
     ["2026-12-31", "c", "🧩", "Dix-neuf jeux ont chacun leur décor peint : des bambous pour Sudoku, une forêt enneigée pour Mots cachés, des dunes pour 2048. Les plateaux prennent la couleur du lieu, de jour comme de nuit.", "Jeux"],
@@ -304523,6 +304625,7 @@ body.calm:has(#app .rg2) {
     h += `<p class="rg2-aide rg2-acc" id="accs">${accText()}</p>`;
     window.__fb &&
       (h += `<button class="rg2-bt" data-a="${window.__fb.u ? "fbOut" : "fbIn"}">${window.__fb.u ? T("Me déconnecter ({u})", { u: esc(window.__fb.u) }) : T("Se connecter ou créer un compte")}</button>`);
+    window.__artf && !window.__fb && (h += `<button class="rg2-bt" data-a="rcxVoir">Voir « Reconnecte-toi » (copie)</button>`);
     window.CalmosUpdate &&
       (h += bande(
         'data-a="otaCheck"',
@@ -356975,7 +357078,66 @@ setInterval(() => {
   if (n - depuisF > a * 1000) FILOU.visite();
 }, 1500);
 
-})();</script><script id="clzan">/* La clé de Zeni montrée à l'ouverture de l'app (demandé le 30 déc. 2026 : « un pop up quand les joueurs ouvres l'application, aux
+})();</script><script id="rcx">/* « Reconnecte-toi » (demandé le 31 déc. 2026) : à l'ouverture, un petit message pour un joueur dont le compte s'est déconnecté tout seul.
+   Pour qui : la synchro est restée allumée (« Me déconnecter » l'éteint) et cet appareil a déjà été relié à un compte (sync:uid), mais
+   le serveur ou le téléphone n'a plus sa connexion. Jamais hors ligne, ni pendant le chargement, ni si Firebase n'a pas pu se charger
+   ou vérifier la connexion (__fb.passager, firebase.js), ni sans accès aux comptes (moins de 14 ans, 14–17 ans sans accord).
+   Quand : dans les 3 minutes d'une ouverture, sur une page principale, après 2,5 s sans autre fenêtre. « Plus tard » : pas avant
+   3 jours (cx:nt, sur cet appareil). Calmos copie n'a pas de compte : Réglages › Compte y a un bouton pour voir le message. */
+const RCX = (() => {
+  const T0 = Date.now(),
+    JOURS = 3 * 864e5;
+  let libre = 0;
+  const age = () => {
+    try {
+      const f = JSON.parse(localStorage.getItem("calmos-family-v1") || "null") || {};
+      return "adult" === f.band || ("teen" === f.band && !0 === f.parent);
+    } catch (x) {
+      return !1;
+    }
+  };
+  const perdue = () => {
+    const f = window.__fb;
+    return !!f && f.ready && !f.failed && !f.u && !f.passager && !offl() && !!st.get("sync:acc", !1) && !!st.get("sync:uid", "") && age();
+  };
+  const ferme = () => {
+    const o = document.getElementById("rcxo");
+    o && o.remove();
+  };
+  function montre() {
+    ferme();
+    const o = document.createElement("div");
+    o.id = "rcxo";
+    o.className = "sfr";
+    o.setAttribute("role", "dialog");
+    o.setAttribute("aria-modal", "true");
+    o.setAttribute("aria-labelledby", "rcxt");
+    o.innerHTML = `<div class="glass sfc"><h2 id="rcxt">${T("Reconnecte-toi")}</h2><p>${T("Ton compte s’est déconnecté tout seul. Ta progression est toujours sur cet appareil.")}</p><p>${T("En te reconnectant, tu retrouves aussi tes amis et tes packs.")}</p><button class="btn" data-a="rcxGo">${T("Me reconnecter")}</button><button class="btn alt" data-a="rcxNon">${T("Plus tard")}</button></div>`;
+    o.addEventListener("click", (e) => e.target === o && act.rcxNon());
+    document.body.appendChild(o);
+  }
+  Object.assign(act, {
+    rcxGo() {
+      ferme();
+      window.__fb && __fb.open ? __fb.open() : shToast(T("La connexion ne marche pas dans Calmos copie."));
+    },
+    rcxNon() {
+      ferme();
+      st.set("cx:nt", Date.now());
+    },
+    rcxVoir: montre,
+  });
+  const mt = setInterval(() => {
+    if (!window.__fb || playing || Date.now() - T0 > 18e4 || __fb.u) return clearInterval(mt);
+    if (!perdue() || !ANNONCE.libre()) return void (libre = 0);
+    libre = libre || Date.now();
+    if (Date.now() - libre < 2500) return;
+    clearInterval(mt);
+    Date.now() - (+st.get("cx:nt", 0) || 0) < JOURS || montre();
+  }, 500);
+  return { montre, perdue };
+})();
+</script><script id="clzan">/* La clé de Zeni montrée à l'ouverture de l'app (demandé le 30 déc. 2026 : « un pop up quand les joueurs ouvres l'application, aux
    joueurs plus haut que niveau 5 de l'aquarium ») : la fenêtre de la clé elle-même (CLEZ.pop), une seule fois par joueur.
    Pour qui : palier 6 et plus, là où l'achat est possible (app Android, achats ouverts, prix donné par Google, pas de compte de
    moins de 14 ans ni de 14–17 ans sans accord), sans la clé et sans achat en attente.

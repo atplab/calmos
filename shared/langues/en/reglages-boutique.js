@@ -246,6 +246,12 @@ Object.assign(LANGUES.en.mots, {
   "Supprimer ton compte ?": "Delete your account?",
   "Ton compte et toutes tes données en ligne (progression, bulles, amis, messages) seront supprimés définitivement. Cette action est irréversible.":
     "Your account and all your online data (progress, bubbles, friends, messages) will be permanently deleted. This can’t be undone.",
+  "Reconnecte-toi": "Sign back in",
+  "Ton compte s’est déconnecté tout seul. Ta progression est toujours sur cet appareil.":
+    "Your account was signed out on its own. Your progress is still on this device.",
+  "En te reconnectant, tu retrouves aussi tes amis et tes packs.": "Signing back in also brings back your friends and your packs.",
+  "Me reconnecter": "Sign back in",
+  "La connexion ne marche pas dans Calmos copie.": "Signing in doesn’t work in Calmos copie.",
   "· cache actif :": "· active cache:",
   "Version {v} · cache actif : {c}": "Version {v} · active cache: {c}",
 });
