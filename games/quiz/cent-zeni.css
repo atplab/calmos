@@ -30,12 +30,10 @@
 .cz-t.neuf{animation:cz-tourne .55s ease-out both}
 @keyframes cz-tourne{from{transform:perspective(500px) rotateX(-90deg)}60%{transform:perspective(500px) rotateX(18deg)}to{transform:none}}
 .qzp.cz .cz-bas{margin-top:9px;margin-bottom:auto}
-.cz-infos{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px;font:900 14px Nunito,sans-serif}
+.cz-infos{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:28px;font:900 14px Nunito,sans-serif}
 .cz-air{display:flex;align-items:center;gap:5px}
 .cz-air u{width:21px;height:21px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#bff8ff 40%,#5ad0ff);text-decoration:none}
 .cz-air u.x{background:none;border:2px dashed #aab4f0;transform:scale(.8)}
-.cz-ind{min-height:36px;padding:0 14px;border-radius:99px;border:2px solid #ffd36a;background:rgba(14,16,80,.75);color:#ffe9a8;font:900 13.5px Nunito,sans-serif;cursor:pointer}
-.cz-ind:disabled{opacity:.45;cursor:default}
 .cz-form{display:flex;gap:8px;margin:6px 0 0}
 .cz-form input{flex:1;min-width:0;height:50px;box-sizing:border-box;padding:0 18px;border-radius:25px;border:2px solid #bff8ff;background:#fff;color:#17145a;font:800 17px Nunito,sans-serif}
 .cz-form input::placeholder{color:#66669a;opacity:1}
@@ -114,8 +112,32 @@
 .cz-choix small{display:block;color:#fff !important;opacity:1 !important;margin-top:3px;font:800 13px/1.15 Nunito,sans-serif}
 .cz-choix div{display:flex;justify-content:center;gap:2px;height:50px}
 .cz-choix .avb-z{width:34px;height:48px}
+/* clavier ouvert (caler, cent-zeni.js) : tout tient dans la hauteur visible, le champ et OK au bas */
+/* visibility et non display : les dégradés de tous les Zeni sont dans la foule */
+.qzp.cz.clv .foule{visibility:hidden}
+.qzp.cz.clv .cz-clans{margin-bottom:5px}
+.qzp.cz.clv .cz-f5 em{height:min(26px,88%)}
+.qzp.cz.clv .qzp-dyn{display:flex;flex-direction:column;flex:none;min-height:0;box-sizing:border-box}
+.qzp.cz.clv .cz-pose{margin-top:0}
+.qzp.cz.clv .cz-tab{flex:0 1 178px;min-height:0;margin-top:6px;grid-template-rows:repeat(3,minmax(0,1fr))}
+.qzp.cz.clv .cz-t{min-height:0;overflow:hidden}
+.qzp.cz.clv .cz-t i{width:auto;height:min(32px,88%);aspect-ratio:1}
+.qzp.cz.clv .cz-t b{height:min(34px,88%)}
+.qzp.cz.clv .cz-f5{flex:0 1 220px;min-height:0;display:flex;flex-direction:column;margin-top:6px}
+.qzp.cz.clv .cz-f5 div{flex:1 1 0;min-height:0;height:auto}
+.qzp.cz.clv .cz-f5 .t{display:none}
+.qzp.cz.clv .cz-bas{margin-top:5px;margin-bottom:0}
+.qzp.cz.clv .cz-form{margin-top:4px}
+.qzp.cz.clv2 .cz-pose .qzl-mini{zoom:.66}
+.qzp.cz.clv2 .cz-dit{min-height:0;gap:3px;padding:7px 12px}
+.qzp.cz.clv2 .cz-dit b{font-size:16px}
+.qzp.cz.clv2 .cz-clans>div{height:40px}
+.qzp.cz.clv2 .cz-t span{font-size:13px;line-height:1.02}
+.top.cz-cache{display:none !important}
+.qzp.cz.clv3 .cz-dit b{font-size:15.5px}
+.qzp.cz.clv3 .cz-pose .qzl-mini,.qzp.cz.clv3 .cz-dit::before{display:none}
 /* clavier ouvert, petits écrans : la foule laisse la place */
-@media(max-height:600px){.qzp.cz .foule{display:none}.qzp.cz{padding-bottom:12px}.cz-dit{min-height:78px}.cz-tab{grid-template-rows:repeat(3,42px)}}
+@media(max-height:600px){.qzp.cz .foule{visibility:hidden}.qzp.cz{padding-bottom:12px}.cz-dit{min-height:78px}.cz-tab{grid-template-rows:repeat(3,42px)}}
 @media(max-height:760px){.cz-demo li:last-child{display:none}.cz-choix button{min-height:104px}}
 @media(max-height:660px){.cz .cz-dit b{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.cz-t.neuf,.cz-demo li.va i{animation:none}}

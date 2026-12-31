@@ -8163,12 +8163,10 @@ body.calm .avb-z.jo svg{animation:none}
 .cz-t.neuf{animation:cz-tourne .55s ease-out both}
 @keyframes cz-tourne{from{transform:perspective(500px) rotateX(-90deg)}60%{transform:perspective(500px) rotateX(18deg)}to{transform:none}}
 .qzp.cz .cz-bas{margin-top:9px;margin-bottom:auto}
-.cz-infos{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px;font:900 14px Nunito,sans-serif}
+.cz-infos{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:28px;font:900 14px Nunito,sans-serif}
 .cz-air{display:flex;align-items:center;gap:5px}
 .cz-air u{width:21px;height:21px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#bff8ff 40%,#5ad0ff);text-decoration:none}
 .cz-air u.x{background:none;border:2px dashed #aab4f0;transform:scale(.8)}
-.cz-ind{min-height:36px;padding:0 14px;border-radius:99px;border:2px solid #ffd36a;background:rgba(14,16,80,.75);color:#ffe9a8;font:900 13.5px Nunito,sans-serif;cursor:pointer}
-.cz-ind:disabled{opacity:.45;cursor:default}
 .cz-form{display:flex;gap:8px;margin:6px 0 0}
 .cz-form input{flex:1;min-width:0;height:50px;box-sizing:border-box;padding:0 18px;border-radius:25px;border:2px solid #bff8ff;background:#fff;color:#17145a;font:800 17px Nunito,sans-serif}
 .cz-form input::placeholder{color:#66669a;opacity:1}
@@ -8247,8 +8245,32 @@ body.calm .avb-z.jo svg{animation:none}
 .cz-choix small{display:block;color:#fff !important;opacity:1 !important;margin-top:3px;font:800 13px/1.15 Nunito,sans-serif}
 .cz-choix div{display:flex;justify-content:center;gap:2px;height:50px}
 .cz-choix .avb-z{width:34px;height:48px}
+/* clavier ouvert (caler, cent-zeni.js) : tout tient dans la hauteur visible, le champ et OK au bas */
+/* visibility et non display : les dégradés de tous les Zeni sont dans la foule */
+.qzp.cz.clv .foule{visibility:hidden}
+.qzp.cz.clv .cz-clans{margin-bottom:5px}
+.qzp.cz.clv .cz-f5 em{height:min(26px,88%)}
+.qzp.cz.clv .qzp-dyn{display:flex;flex-direction:column;flex:none;min-height:0;box-sizing:border-box}
+.qzp.cz.clv .cz-pose{margin-top:0}
+.qzp.cz.clv .cz-tab{flex:0 1 178px;min-height:0;margin-top:6px;grid-template-rows:repeat(3,minmax(0,1fr))}
+.qzp.cz.clv .cz-t{min-height:0;overflow:hidden}
+.qzp.cz.clv .cz-t i{width:auto;height:min(32px,88%);aspect-ratio:1}
+.qzp.cz.clv .cz-t b{height:min(34px,88%)}
+.qzp.cz.clv .cz-f5{flex:0 1 220px;min-height:0;display:flex;flex-direction:column;margin-top:6px}
+.qzp.cz.clv .cz-f5 div{flex:1 1 0;min-height:0;height:auto}
+.qzp.cz.clv .cz-f5 .t{display:none}
+.qzp.cz.clv .cz-bas{margin-top:5px;margin-bottom:0}
+.qzp.cz.clv .cz-form{margin-top:4px}
+.qzp.cz.clv2 .cz-pose .qzl-mini{zoom:.66}
+.qzp.cz.clv2 .cz-dit{min-height:0;gap:3px;padding:7px 12px}
+.qzp.cz.clv2 .cz-dit b{font-size:16px}
+.qzp.cz.clv2 .cz-clans>div{height:40px}
+.qzp.cz.clv2 .cz-t span{font-size:13px;line-height:1.02}
+.top.cz-cache{display:none !important}
+.qzp.cz.clv3 .cz-dit b{font-size:15.5px}
+.qzp.cz.clv3 .cz-pose .qzl-mini,.qzp.cz.clv3 .cz-dit::before{display:none}
 /* clavier ouvert, petits écrans : la foule laisse la place */
-@media(max-height:600px){.qzp.cz .foule{display:none}.qzp.cz{padding-bottom:12px}.cz-dit{min-height:78px}.cz-tab{grid-template-rows:repeat(3,42px)}}
+@media(max-height:600px){.qzp.cz .foule{visibility:hidden}.qzp.cz{padding-bottom:12px}.cz-dit{min-height:78px}.cz-tab{grid-template-rows:repeat(3,42px)}}
 @media(max-height:760px){.cz-demo li:last-child{display:none}.cz-choix button{min-height:104px}}
 @media(max-height:660px){.cz .cz-dit b{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.cz-t.neuf,.cz-demo li.va i{animation:none}}
@@ -82247,7 +82269,7 @@ const CZM = (() => {
 if (typeof module === "object") module.exports = CZM;
 
 /* « 100 Zeni ont dit » (jeu de sondage, 4e jeu du Quiz ; maquette validée le 30 déc. 2026, tableau A).
-   En solo : 3 manches (points × 1, × 2, × 3), 3 bulles d'air et un indice par manche, puis la finale (5 questions, 150 points).
+   En solo : 3 manches (points × 1, × 2, × 3), 3 bulles d'air par manche, puis la finale (5 questions, 150 points).
    Duel de clans : deux clans de 1 à 4 (vraies personnes et Zeni de zeni-ia.js) ; chacun répond à son tour ; à la 3e erreur,
    l'autre clan a une réponse pour voler les points. Aucun chrono.
    Une partie = un état S, en JSON. Seul ou contre des Zeni, il reste dans le téléphone. Avec des amis, tout passe par le salon
@@ -82283,7 +82305,7 @@ const CZ = (() => {
 
   /* ---------- règles (sans écran) ---------- */
   const neuve = (o) =>
-    Object.assign({ k: "cz", v: 1, id: Math.random().toString(36).slice(2, 10), n: 0, ph: "m", qs: tire("cz:vu", 3, CZD.m.length), m: 0, vu: [], ga: 0, ra: 0, fin: 0, ind: 0, der: null, dits: [], tr: {} }, o);
+    Object.assign({ k: "cz", v: 1, id: Math.random().toString(36).slice(2, 10), n: 0, ph: "m", qs: tire("cz:vu", 3, CZD.m.length), m: 0, vu: [], ga: 0, ra: 0, fin: 0, der: null, dits: [], tr: {} }, o);
   const auTableau = (S) => S.m % 2;
   const clanActif = (S) => (S.vol ? 1 - auTableau(S) : auTableau(S));
   const parleur = (S) => {
@@ -82327,7 +82349,7 @@ const CZ = (() => {
   };
   const suite = (S0) => {
     const S = copie(S0);
-    Object.assign(S, { der: null, dits: [], vu: [], ga: 0, ra: 0, fin: 0, ind: 0, vol: 0 });
+    Object.assign(S, { der: null, dits: [], vu: [], ga: 0, ra: 0, fin: 0, vol: 0 });
     if (S.m < 2) S.m++;
     else if (S.c) S.ph = "podium";
     else ((S.ph = "f"), (S.f = { ids: tire("cz:vf", 5, CZD.f.length), i: 0, rep: [], mo: 0 }));
@@ -82519,9 +82541,8 @@ const CZ = (() => {
       bas.innerHTML = `<div class="cz-bilan"><b>${t}<small>${d}</small></b><button class="re x-sv x-sv0" data-a="czSuite"><span>${S.m < 2 ? "Manche suivante" : S.c ? "Résultat" : "La finale"}</span>${QZP.chev}</button></div>`;
     } else if (!S.c || aMoi(S)) {
       /* on ne redessine pas le champ pendant une manche : le clavier du téléphone reste ouvert */
-      if (!q1("#czrep")) bas.innerHTML = `<div class="cz-infos"><span class="cz-air"></span><button class="cz-ind" data-a="czIndice">Un indice</button></div>${saisie()}`;
+      if (!q1("#czrep")) bas.innerHTML = `<div class="cz-infos"><span class="cz-air"></span></div>${saisie()}`;
       q1(".cz-air").innerHTML = air;
-      q1(".cz-ind").disabled = !!S.ind || !!S.vol;
       if (S.c) q1("#czrep").placeholder = S.vol ? "À toi de voler !" : "À toi ! Ta réponse";
     } else {
       const a = document.activeElement;
@@ -82580,7 +82601,41 @@ const CZ = (() => {
   function dessiner(neuf) {
     if (!G || !G.S) return;
     ({ m: dessinerManche, f: dessinerFinale, fin: dessinerFin, podium: dessinerPodium })[G.S.ph](neuf);
+    caler();
   }
+
+  /* Clavier ouvert : la question, le tableau, le champ et OK tiennent toujours au-dessus (CLAV, shared/ui/clavier-ecran.js).
+     La scène prend exactement la hauteur visible ; le tableau rapetisse, puis Zeni (clv2) ; sur un très petit écran, Zeni et la
+     barre du haut se cachent (clv3). */
+  function caler() {
+    const p = q1(".qzp.cz"),
+      f = p && p.querySelector(".cz-form"),
+      d = p && p.querySelector(".qzp-dyn");
+    if (!d) return;
+    const C = p.classList,
+      haut = q1("#app .top"),
+      cache = (o) => haut && haut.classList.toggle("cz-cache", o),
+      place = () => Math.max(150, Math.round(CLAV.bas() - d.getBoundingClientRect().top - 8)) + "px";
+    if (!f || !CLAV.ouvert() || !f.contains(document.activeElement)) {
+      if (C.contains("clv")) (C.remove("clv", "clv2", "clv3"), cache(!1), (d.style.height = ""));
+      return;
+    }
+    C.contains("clv") || (C.add("clv"), window.scrollTo(0, 0));
+    if (d.style.height === place() && d.dataset.v === G.vue + f.offsetTop) return;
+    C.remove("clv2", "clv3");
+    cache(!1);
+    d.style.height = place();
+    const T = p.querySelector(".cz-tab, .cz-f5"),
+      serre = () => T.clientHeight / (T.matches(".cz-tab") ? 3 : 5) < (T.matches(".cz-tab") ? 46 : 30);
+    serre() && (C.add("clv2"), T.clientHeight / (T.matches(".cz-tab") ? 3 : 5) < 36 && (C.add("clv3"), cache(!0), (d.style.height = place())));
+    d.dataset.v = G.vue + f.offsetTop;
+  }
+  ["resize", "scroll"].forEach((k) => window.visualViewport && visualViewport.addEventListener(k, caler));
+  addEventListener("resize", caler);
+  document.addEventListener("focusin", (e) => e.target.id === "czrep" && caler());
+  document.addEventListener("focusout", (e) => e.target.id === "czrep" && setTimeout(caler, 60));
+  /* toucher OK ne ferme pas le clavier : le champ garde la main */
+  document.addEventListener("mousedown", (e) => e.target.closest && e.target.closest(".cz-form button") && e.preventDefault());
 
   /* ---------- déroulement ---------- */
   const verse = (n) => n > 0 && ((fl += n), st.set("fl", fl), styGain(n));
@@ -82655,6 +82710,7 @@ const CZ = (() => {
   function tic() {
     if (!G || !G.S) return;
     if (!q1(".qzp.cz")) return arreter(); // un autre écran a pris la place
+    caler();
     const S = G.S,
       dt = Date.now() - G.t;
     if (S.ph === "f" && S.f.i >= 5 && S.f.mo < 5 && dt > 1100) {
@@ -82771,21 +82827,6 @@ const CZ = (() => {
         return commettre(S);
       }
       G.S.fin && commettre(suite(G.S));
-    },
-    czIndice: () => {
-      const S = G && G.S;
-      if (!S || S.ph !== "m" || S.fin || S.ind || !aMoi(S)) return;
-      const R = Q(S).r,
-        k = R.findIndex((_, i) => !S.vu.includes(i)),
-        mot = R[k][0].replace(/^(L’|Le |La |Les |Un |Une |Des |Du |De la |De l’|Se |S’|Ses |Son |Être )/, "");
-      const note = [`Psst… la réponse ${k + 1} commence par « ${mot.slice(0, 2)} ».`, "bon", "ask"];
-      /* l'indice compte dans l'état (un par manche et par clan) mais ne fait pas passer le tour */
-      S.ind = 1;
-      !G.on && !S.c && st.set("cz:p", S);
-      G.note = note;
-      dessiner(null);
-      const i = q1("#czrep");
-      i && i.focus();
     },
     czPasse: () => G && G.S && G.lent && commettre(passe(G.S)),
     czQuit: () => {
@@ -122880,7 +122921,7 @@ function netUI() {
   ));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2229 · gs1482";
+const APPV = "v2230 · gs1483";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -200207,6 +200248,7 @@ body.calm #snow {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-30", "f", "⌨️", "100 Zeni ont dit : le clavier ne cache plus ce que tu écris ni le bouton OK.", "Quiz"],
     ["2026-12-30", "n", "💯", "Nouveau jeu dans le Quiz : « 100 Zeni ont dit ». Devine les réponses les plus populaires, en solo ou en Duel de clans, avec des amis ou des Zeni.", "Quiz"],
     ["2026-12-30", "n", "🌙", "Dans un salon, l’hôte peut ajouter des Zeni à HoHo, à « À vos bulles ! » et à « 100 Zeni ont dit ».", "Social"],
     ["2026-12-30", "f", "🃏", "HoHo en ligne : un salon accueille maintenant jusqu’à 4 joueurs.", "HoHo"],

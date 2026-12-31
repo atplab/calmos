@@ -1,5 +1,5 @@
 /* « 100 Zeni ont dit » (jeu de sondage, 4e jeu du Quiz ; maquette validée le 30 déc. 2026, tableau A).
-   En solo : 3 manches (points × 1, × 2, × 3), 3 bulles d'air et un indice par manche, puis la finale (5 questions, 150 points).
+   En solo : 3 manches (points × 1, × 2, × 3), 3 bulles d'air par manche, puis la finale (5 questions, 150 points).
    Duel de clans : deux clans de 1 à 4 (vraies personnes et Zeni de zeni-ia.js) ; chacun répond à son tour ; à la 3e erreur,
    l'autre clan a une réponse pour voler les points. Aucun chrono.
    Une partie = un état S, en JSON. Seul ou contre des Zeni, il reste dans le téléphone. Avec des amis, tout passe par le salon
@@ -35,7 +35,7 @@ const CZ = (() => {
 
   /* ---------- règles (sans écran) ---------- */
   const neuve = (o) =>
-    Object.assign({ k: "cz", v: 1, id: Math.random().toString(36).slice(2, 10), n: 0, ph: "m", qs: tire("cz:vu", 3, CZD.m.length), m: 0, vu: [], ga: 0, ra: 0, fin: 0, ind: 0, der: null, dits: [], tr: {} }, o);
+    Object.assign({ k: "cz", v: 1, id: Math.random().toString(36).slice(2, 10), n: 0, ph: "m", qs: tire("cz:vu", 3, CZD.m.length), m: 0, vu: [], ga: 0, ra: 0, fin: 0, der: null, dits: [], tr: {} }, o);
   const auTableau = (S) => S.m % 2;
   const clanActif = (S) => (S.vol ? 1 - auTableau(S) : auTableau(S));
   const parleur = (S) => {
@@ -79,7 +79,7 @@ const CZ = (() => {
   };
   const suite = (S0) => {
     const S = copie(S0);
-    Object.assign(S, { der: null, dits: [], vu: [], ga: 0, ra: 0, fin: 0, ind: 0, vol: 0 });
+    Object.assign(S, { der: null, dits: [], vu: [], ga: 0, ra: 0, fin: 0, vol: 0 });
     if (S.m < 2) S.m++;
     else if (S.c) S.ph = "podium";
     else ((S.ph = "f"), (S.f = { ids: tire("cz:vf", 5, CZD.f.length), i: 0, rep: [], mo: 0 }));
@@ -271,9 +271,8 @@ const CZ = (() => {
       bas.innerHTML = `<div class="cz-bilan"><b>${t}<small>${d}</small></b><button class="re x-sv x-sv0" data-a="czSuite"><span>${S.m < 2 ? "Manche suivante" : S.c ? "Résultat" : "La finale"}</span>${QZP.chev}</button></div>`;
     } else if (!S.c || aMoi(S)) {
       /* on ne redessine pas le champ pendant une manche : le clavier du téléphone reste ouvert */
-      if (!q1("#czrep")) bas.innerHTML = `<div class="cz-infos"><span class="cz-air"></span><button class="cz-ind" data-a="czIndice">Un indice</button></div>${saisie()}`;
+      if (!q1("#czrep")) bas.innerHTML = `<div class="cz-infos"><span class="cz-air"></span></div>${saisie()}`;
       q1(".cz-air").innerHTML = air;
-      q1(".cz-ind").disabled = !!S.ind || !!S.vol;
       if (S.c) q1("#czrep").placeholder = S.vol ? "À toi de voler !" : "À toi ! Ta réponse";
     } else {
       const a = document.activeElement;
@@ -332,7 +331,41 @@ const CZ = (() => {
   function dessiner(neuf) {
     if (!G || !G.S) return;
     ({ m: dessinerManche, f: dessinerFinale, fin: dessinerFin, podium: dessinerPodium })[G.S.ph](neuf);
+    caler();
   }
+
+  /* Clavier ouvert : la question, le tableau, le champ et OK tiennent toujours au-dessus (CLAV, shared/ui/clavier-ecran.js).
+     La scène prend exactement la hauteur visible ; le tableau rapetisse, puis Zeni (clv2) ; sur un très petit écran, Zeni et la
+     barre du haut se cachent (clv3). */
+  function caler() {
+    const p = q1(".qzp.cz"),
+      f = p && p.querySelector(".cz-form"),
+      d = p && p.querySelector(".qzp-dyn");
+    if (!d) return;
+    const C = p.classList,
+      haut = q1("#app .top"),
+      cache = (o) => haut && haut.classList.toggle("cz-cache", o),
+      place = () => Math.max(150, Math.round(CLAV.bas() - d.getBoundingClientRect().top - 8)) + "px";
+    if (!f || !CLAV.ouvert() || !f.contains(document.activeElement)) {
+      if (C.contains("clv")) (C.remove("clv", "clv2", "clv3"), cache(!1), (d.style.height = ""));
+      return;
+    }
+    C.contains("clv") || (C.add("clv"), window.scrollTo(0, 0));
+    if (d.style.height === place() && d.dataset.v === G.vue + f.offsetTop) return;
+    C.remove("clv2", "clv3");
+    cache(!1);
+    d.style.height = place();
+    const T = p.querySelector(".cz-tab, .cz-f5"),
+      serre = () => T.clientHeight / (T.matches(".cz-tab") ? 3 : 5) < (T.matches(".cz-tab") ? 46 : 30);
+    serre() && (C.add("clv2"), T.clientHeight / (T.matches(".cz-tab") ? 3 : 5) < 36 && (C.add("clv3"), cache(!0), (d.style.height = place())));
+    d.dataset.v = G.vue + f.offsetTop;
+  }
+  ["resize", "scroll"].forEach((k) => window.visualViewport && visualViewport.addEventListener(k, caler));
+  addEventListener("resize", caler);
+  document.addEventListener("focusin", (e) => e.target.id === "czrep" && caler());
+  document.addEventListener("focusout", (e) => e.target.id === "czrep" && setTimeout(caler, 60));
+  /* toucher OK ne ferme pas le clavier : le champ garde la main */
+  document.addEventListener("mousedown", (e) => e.target.closest && e.target.closest(".cz-form button") && e.preventDefault());
 
   /* ---------- déroulement ---------- */
   const verse = (n) => n > 0 && ((fl += n), st.set("fl", fl), styGain(n));
@@ -407,6 +440,7 @@ const CZ = (() => {
   function tic() {
     if (!G || !G.S) return;
     if (!q1(".qzp.cz")) return arreter(); // un autre écran a pris la place
+    caler();
     const S = G.S,
       dt = Date.now() - G.t;
     if (S.ph === "f" && S.f.i >= 5 && S.f.mo < 5 && dt > 1100) {
@@ -523,21 +557,6 @@ const CZ = (() => {
         return commettre(S);
       }
       G.S.fin && commettre(suite(G.S));
-    },
-    czIndice: () => {
-      const S = G && G.S;
-      if (!S || S.ph !== "m" || S.fin || S.ind || !aMoi(S)) return;
-      const R = Q(S).r,
-        k = R.findIndex((_, i) => !S.vu.includes(i)),
-        mot = R[k][0].replace(/^(L’|Le |La |Les |Un |Une |Des |Du |De la |De l’|Se |S’|Ses |Son |Être )/, "");
-      const note = [`Psst… la réponse ${k + 1} commence par « ${mot.slice(0, 2)} ».`, "bon", "ask"];
-      /* l'indice compte dans l'état (un par manche et par clan) mais ne fait pas passer le tour */
-      S.ind = 1;
-      !G.on && !S.c && st.set("cz:p", S);
-      G.note = note;
-      dessiner(null);
-      const i = q1("#czrep");
-      i && i.focus();
     },
     czPasse: () => G && G.S && G.lent && commettre(passe(G.S)),
     czQuit: () => {
