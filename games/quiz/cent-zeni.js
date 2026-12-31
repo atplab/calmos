@@ -3,9 +3,9 @@
    Duel de clans : deux clans de 1 à 4 (vraies personnes et Zeni de zeni-ia.js) ; chacun répond à son tour ; à la 3e erreur,
    l'autre clan a une réponse pour voler les points. Aucun chrono.
    Une partie = un état S, en JSON. Seul ou contre des Zeni, il reste dans le téléphone. Avec des amis, tout passe par le salon
-   commun (rm/<CODE>, jeu « cz ») : l'état est écrit dans cc/<CODE> (même document que Carcaché, mêmes règles) par celui dont
-   c'est le tour, une écriture par réponse. Les Zeni sont joués par la première vraie personne de la liste ; si elle ne dit
-   plus rien, la suivante prend le relais. Quelqu'un qui quitte est remplacé par un Zeni ; s'il ferme l'app sans prévenir,
+   commun (rm/<CODE>, jeu « cz ») : l'état passe par des liens directs entre les téléphones, et par cc/<CODE> (même document que
+   Carcaché, mêmes règles) au début et pour qui n'a pas de lien : voir « Liens directs » plus bas. Les Zeni sont joués par l'hôte ; s'il ne dit
+   plus rien, la personne suivante prend le relais. Quelqu'un qui quitte est remplacé par un Zeni ; s'il ferme l'app sans prévenir,
    les autres peuvent passer son tour après 40 s.
    Français seulement pour l'instant (dispo) : les questions n'existent pas en anglais. */
 const CZ = (() => {
@@ -402,7 +402,8 @@ const CZ = (() => {
     S.n = G.S.n + 1;
     if (G.on) {
       S.at = Date.now();
-      G.on.ref.set({ j: JSON.stringify(S) }).catch(() => gToast("Connexion perdue"));
+      G.on.mien = S.n;
+      diffuser(S);
     } else if (!S.c) st.set("cz:p", S.ph === "fin" ? null : S);
     recevoir(S);
   }
@@ -434,13 +435,15 @@ const CZ = (() => {
   /* qui fait parler les Zeni : la première vraie personne ; les suivantes prennent le relais si rien ne bouge */
   const conduit = (S, dt) => {
     if (!G.on) return !0;
-    const i = S.c.flat().filter((p) => !p.b).findIndex((p) => p.u === G.uid);
+    const L = S.c.flat().filter((p) => !p.b).map((p) => p.u).sort((a, b) => (b === G.on.hu) - (a === G.on.hu)), // l'hôte d'abord : ses coups vont droit à tous
+      i = L.indexOf(G.uid);
     return i >= 0 && dt > i * 7000;
   };
   function tic() {
     if (!G || !G.S) return;
     if (!q1(".qzp.cz")) return arreter(); // un autre écran a pris la place
     caler();
+    G.on && veiller();
     const S = G.S,
       dt = Date.now() - G.t;
     if (S.ph === "f" && S.f.i >= 5 && S.f.mo < 5 && dt > 1100) {
@@ -463,10 +466,9 @@ const CZ = (() => {
   function arreter() {
     if (!G) return;
     clearInterval(G.iv);
-    try {
-      G.on && G.on.un && G.on.un();
-    } catch (e) {}
+    const o = G.on;
     G = null;
+    o && fermerLiens(o);
   }
   const lancer = (S, uid) => {
     arreter();
@@ -478,35 +480,192 @@ const CZ = (() => {
   /* ---------- avec des amis (salon commun) ---------- */
   /* l'hôte prépare la partie avant de lancer (rmStart, games/carcache/jeu.js) */
   const pourAmis = (r) => ({ j: JSON.stringify(neuve({ id: r.o.id, c: clansDe(r).map((l) => l.map(({ u, n, z, b, q }) => (b ? { u: "", n, z, b: 1, q } : { u, n, z, b: 0 }))), sc: [0, 0], j: [0, 0], vol: 0, at: Date.now() })) });
-  function depart(r, env, code) {
-    arreter();
-    const ref = env.db.collection("cc").doc(code);
-    G = { S: null, uid: env.uid, on: { ref, code, hote: r.h === env.uid }, t: Date.now(), iv: setInterval(tic, 250) };
-    "object" == typeof qzMu && (qzMu.lv = 0);
-    const g = G;
-    ecran(`<div class="cz-pose"><div class="qzl-mini cz-tete">${mini("ask")}</div><div class="cz-dit"><b>Duel de clans</b><span role="status">On installe tout le monde…</span></div></div>`, { titre: "Duel de clans", puce: BU() });
-    g.on.un = ref.onSnapshot(
+  /* Liens directs (AHNET, games/air-hockey/reseau.js, comme « À vos bulles ! »), pour épargner Firestore. La partie commence
+     tout de suite par cc/<CODE> ; pendant ce temps l'hôte se relie à chaque invité, et chacun quitte le document dès que son
+     lien s'ouvre. L'hôte fait suivre les coups. Un invité sans lien direct (réseau fermé, version plus vieille) garde le
+     document, et l'hôte l'écrit pour lui. Hôte muet plus de 10 s (téléphone verrouillé) : les invités reviennent au document. */
+  const gens = (S) => S.c.flat().filter((p) => !p.b && p.u !== G.uid).map((p) => p.u);
+  const lie = (u) => !!(G.on.L[u] && G.on.L[u].st);
+  /* un état reçu : bonne partie, et rien que des nombres là où l'écran attend des nombres */
+  const lire = (S) => {
+    try {
+      if (!S || S.k !== "cz" || S.id !== G.on.id || !S.c.flat().some((p) => p.u === G.uid)) return null;
+      ["n", "m", "ga", "ra", "fin", "vol", "gain", "gagne", "at", "volP"].forEach((k) => k in S && (S[k] = +S[k] || 0));
+      ["sc", "j", "qs", "vu"].forEach((k) => (S[k] = S[k].map((x) => +x || 0)));
+      if (S.der) ((S.der.p = +S.der.p || 0), (S.der.k = +S.der.k));
+      return CZD.m[S.qs[S.m]] ? S : null;
+    } catch (e) {
+      return null;
+    }
+  };
+  const ecrire = (S) => G.on.ref.set({ j: JSON.stringify(S) }).catch(() => gToast("Connexion perdue"));
+  function ecouter() {
+    const o = G.on,
+      g = G;
+    if (o.un) return;
+    o.un = o.ref.onSnapshot(
       (d) => {
         if (g !== G || (d.metadata || {}).fromCache) return;
         let S = null;
         try {
-          S = JSON.parse(d.data().j);
+          S = lire(JSON.parse(d.data().j));
         } catch (e) {}
-        if (!S || S.k !== "cz" || S.id !== r.o.id || !S.c.flat().some((p) => p.u === g.uid)) return;
-        (!g.S || S.n > g.S.n) && recevoir(S);
+        if (!S) return;
+        if (!g.S || S.n > g.S.n) {
+          recevoir(S);
+          o.hote && envoyer(S); // vers les invités reliés
+        } else if (S.n < g.S.n && g.S.n === o.mien) ecrire(g.S); // mon dernier coup s'est perdu avec le lien
       },
-      () => gToast("Connexion perdue"),
+      () => g === G && gToast("Connexion perdue"),
     );
+  }
+  const cesser = () => {
+    const o = G.on;
+    o.un && o.un();
+    o.un = null;
+  };
+  /* aux invités reliés, sauf celui de qui ça vient */
+  const envoyer = (S, sauf) => gens(S).forEach((u) => u !== sauf && lie(u) && G.on.L[u].n.envoyerCtl({ t: "S", S }));
+  function diffuser(S) {
+    const o = G.on;
+    if (o.hote) {
+      envoyer(S);
+      gens(S).some((u) => !lie(u)) && ecrire(S);
+    } else {
+      o.st && o.n1 && o.n1.envoyerCtl({ t: "S", S });
+      (!o.st || o.sourd) && ecrire(S);
+    }
+  }
+  /* message d'un lien ; u = l'invité (chez l'hôte) */
+  function entendre(m, u) {
+    const o = G.on;
+    if (!u) {
+      o.vuH = Date.now();
+      if (o.sourd) ((o.sourd = 0), cesser());
+    }
+    const S = m && m.t === "S" && lire(m.S);
+    if (!S || !G.S) return;
+    if (S.n > G.S.n || (m.f && (S.n !== G.S.n || S.at !== G.S.at))) {
+      recevoir(S);
+      if (u) (envoyer(S, u), gens(S).some((x) => !lie(x)) && ecrire(S));
+    } else if (u && (S.n < G.S.n || S.at !== G.S.at)) G.on.L[u].n.envoyerCtl({ t: "S", S: G.S, f: 1 }); // deux coups en même temps : celui de l'hôte compte
+  }
+  /* hôte : un lien par invité */
+  function relier(u, i, essai) {
+    const g = G,
+      o = G.on,
+      l = (o.L[u] = o.L[u] || { st: 0, n: null });
+    AHNET.creer({
+      code: o.base + i,
+      moi: g.uid,
+      ami: u,
+      db: o.db,
+      libre: 1,
+      onOuvert: () => {
+        if (g !== G) return;
+        l.st = 1;
+        G.S && l.n.envoyerCtl({ t: "S", S: G.S });
+        G.S && gens(G.S).every(lie) && cesser();
+      },
+      onCtl: (m) => g === G && l.n && entendre(m, u),
+      onFermer: (r) => {
+        if (g !== G) return;
+        ((l.st = 0), (l.n = null));
+        if (!G.S || !gens(G.S).includes(u)) return; // parti : un Zeni a pris sa place
+        ecouter();
+        r === "perdu" && ecrire(G.S);
+        r === "perdu" && essai < 3 && G.S.ph === "m" && setTimeout(() => g === G && !l.n && relier(u, i, essai + 1), 600);
+      },
+    })
+      .then((n) => (g === G ? (l.n = n) : n.fermer()))
+      .catch(() => {});
+  }
+  /* invité : le lien vers l'hôte */
+  function rejoindre(i, essai) {
+    const g = G,
+      o = G.on;
+    let ouvert = 0;
+    AHNET.rejoindre({
+      code: o.base + i,
+      moi: g.uid,
+      ami: o.hu,
+      db: o.db,
+      libre: 1,
+      attente: essai ? 18000 : 25000,
+      onOuvert: () => {
+        if (g !== G) return;
+        ((ouvert = o.st = 1), (o.vuH = Date.now()), (o.sourd = 0));
+        cesser();
+        G.S && o.n1.envoyerCtl({ t: "S", S: G.S });
+      },
+      onCtl: (m) => g === G && entendre(m),
+      onFermer: () => {
+        if (g !== G) return;
+        ((o.st = 0), (o.n1 = null), (o.sourd = 0));
+        ecouter();
+        ouvert && essai < 3 && G.S && G.S.ph === "m" && gens(G.S).includes(o.hu) && setTimeout(() => g === G && rejoindre(i, essai + 1), 800);
+      },
+    })
+      .then((n) => (g === G ? (o.n1 = n) : n.fermer()))
+      .catch(() => {});
+  }
+  /* battement, 4 fois par seconde (tic) : l'hôte dit qu'il est là, l'invité s'en assure */
+  function veiller() {
+    const o = G.on,
+      t = Date.now();
+    if (o.hote) {
+      if (t - (o.hb || 0) > 4000) {
+        o.hb = t;
+        for (const u in o.L) o.L[u].st && o.L[u].n.envoyerCtl({ t: "h" });
+      }
+    } else if (o.st && !o.sourd && t - o.vuH > 10000 && G.S.ph === "m") {
+      o.sourd = 1;
+      G.S.n === o.mien && ecrire(G.S);
+      ecouter();
+    }
+  }
+  function depart(r, env, code) {
+    arreter();
+    G = {
+      S: null,
+      uid: env.uid,
+      on: { ref: env.db.collection("cc").doc(code), db: env.db, code, id: r.o.id, hote: r.h === env.uid, hu: r.h, L: {}, st: 0, base: ("cz" + code + ((r.at || 0) % 1e6).toString(36) + "k").toLowerCase() },
+      t: Date.now(),
+      iv: setInterval(tic, 250),
+    };
+    "object" == typeof qzMu && (qzMu.lv = 0);
+    ecran(`<div class="cz-pose"><div class="qzl-mini cz-tete">${mini("ask")}</div><div class="cz-dit"><b>Duel de clans</b><span role="status">On installe tout le monde…</span></div></div>`, { titre: "Duel de clans", puce: BU() });
+    ecouter();
+    if (!AHNET.dispo()) return;
+    const i = r.p.findIndex((p) => p.u === env.uid);
+    if (G.on.hote) r.p.forEach((p, k) => p.u !== env.uid && relier(p.u, k, 0));
+    else i >= 0 && rejoindre(i, 0);
+  }
+  function fermerLiens(o) {
+    try {
+      o.un && o.un();
+      o.n1 && o.n1.fermer();
+      for (const u in o.L) o.L[u].n && o.L[u].n.fermer();
+    } catch (e) {}
   }
   /* quitter une partie entre amis : un Zeni prend la place */
   function partir() {
-    const S = G && G.on && G.S;
+    const S = G && G.on && G.S,
+      o = G && G.on;
+    let N = null;
     if (S && S.ph === "m") {
-      const N = copie(S);
+      N = copie(S);
       N.c.forEach((l) => l.forEach((p) => p.u === G.uid && Object.assign(p, { u: "", b: 1, q: 1 })));
-      if (N.c.flat().some((p) => !p.b)) ((N.n = S.n + 1), (N.at = Date.now()), G.on.ref.set({ j: JSON.stringify(N) }).catch(() => {}));
+      if (N.c.flat().some((p) => !p.b)) {
+        ((N.n = S.n + 1), (N.at = Date.now()));
+        diffuser(N);
+        o.hote && gens(N).every(lie) && ecrire(N); // sans l'hôte, les autres continuent par le document
+      }
     }
-    arreter();
+    if (!G) return;
+    clearInterval(G.iv);
+    G = null;
+    o && setTimeout(() => fermerLiens(o), 500); // le temps que le dernier message parte
   }
 
   /* le formulaire : bouton OK ou touche Envoyer du clavier */

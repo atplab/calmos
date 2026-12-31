@@ -7,7 +7,7 @@
      profil (ah), déjà suivi, le dit tout de suite ;
    - HoHo : salon de 8 h après le dernier coup (unMine), ou fermé (UN.G et un, déjà suivis par unSync) ;
    - Motuiles, échecs, dames, billard : une seule partie par paire d'amis, sans limite de temps ; seule sa fin compte ;
-   - salon par code (Carcaché, quiz…) : rm/<code>, l'hôte donne signe toutes les 15 s (quiz : 10 min).
+   - salon par code (Carcaché, quiz…) : rm/<code>, l'hôte donne signe toutes les 10 min (salon public : 15 s).
    Lectures : air hockey et HoHo 0 ; tour par tour, billard et salon 1 par défi encore possible, à l'ouverture de la
    discussion (tour par tour : suivi gardé pour la session, comme en ouvrant le jeu ; billard et salon : relus au plus toutes les 2 min). */
 (() => {

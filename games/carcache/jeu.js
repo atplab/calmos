@@ -1472,8 +1472,9 @@ ${R(8, "On compte les points", "Additionne les colonnes : les paires comptent 0.
     clearInterval(RM.hb);
     RM.hb = setInterval(() => {
       const r = RM.r;
-      // quiz à 8 : chaque écriture est lue par tous ; un salon privé reste valable 1 h, un signe toutes les 10 min suffit
-      if (r && r.st === "w" && r.h === RM.env.uid && (r.g !== "avb" || Date.now() - r.at > 6e5)) {
+      // chaque signe est lu par tous ; un salon privé reste valable 1 h (20 min dans les discussions) : un signe toutes les
+      // 10 min suffit. Seul un salon public (Carcaché) doit prouver qu'il est vivant toutes les 15 s, pour la liste.
+      if (r && r.st === "w" && r.h === RM.env.uid && ((r.o && r.o.pub) || Date.now() - r.at > 6e5)) {
         r.at = Date.now();
         rmPut(code, r).catch(() => {});
       }
