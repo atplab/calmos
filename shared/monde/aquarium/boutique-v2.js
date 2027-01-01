@@ -264,9 +264,11 @@
     };
     setTimeout(() => calme(pas), 2500);
   };
+  /* une vignette de plus, demandée par l'aquarium quand il prépare tout d'avance (auCalme, scene-3d.js) ; faux = plus rien à faire */
+  const avancer = () => VG < TH.length && !!window.AQMES && (une(), !0);
 
   /* ---------- état de la boutique ---------- */
-  const S = { tab: "fish", f: { fish: "t", deco: "t", cur: "t", spe: "t" }, sx: {}, frais: 0 };
+  const S = { tab: "fish", f: { fish: "t", deco: "t", cur: "t", spe: "t" }, sx: {}, frais: 0, avancer };
   window.BQ = S;
   /* onglet d'un décor (cle-de-zeni.js : « Voir dans la boutique ») */
   S.onglet = (id) => {
@@ -601,6 +603,7 @@ ${ACHATS_OUVERTS ? `<small class="bqkcg">Achat unique · ${pkMag()}CAD, taxes en
     bq.querySelectorAll(".bqbg").forEach((b) => b.classList.toggle("on", b.classList.contains("t-" + tab)));
     const C = bq.querySelector(".bqcorps");
     if ("pack" === tab) {
+      C._sig = "";
       const L0 = C.querySelector(".bqk"),
         y = L0 ? L0.scrollTop : 0;
       C.innerHTML = packs();
@@ -616,7 +619,15 @@ ${ACHATS_OUVERTS ? `<small class="bqkcg">Achat unique · ${pkMag()}CAD, taxes en
       L = "t" === fk ? tous : tous.filter((o) => o.m === (PRE[tab] || "m-") + fk);
     const old = C.querySelector(".bqg"),
       memeVue = old && old.dataset.v === tab + ":" + fk && !S.frais,
-      sx = memeVue ? old.scrollTop : 0;
+      /* v2281 : ce que montre la grille, carte par carte ; rien n'a changé = rien à redessiner (161 décors peints, c'est long) */
+      sig = JSON.stringify([F.map((f) => f[0]), L.map((o) => [o.t + o.x.id, o.m, o.lv, o.et.k, o.et.txt, o.et.nom, o.et.sil, o.et.msg, o.g ? o.g.p : o.x.p, "buy" === o.et.k && !UNL() && fl < (o.g ? o.g.p : o.x.p)])]);
+    if (old && old.dataset.v === tab + ":" + fk && C._sig === sig) {
+      S.frais && (old.scrollTop = 0);
+      S.frais = 0;
+      return;
+    }
+    C._sig = sig;
+    const sx = memeVue ? old.scrollTop : 0;
     C.innerHTML =
       `<div class="bqgw"><div class="bqg" data-v="${tab}:${fk}">${L.length ? L.map(carte).join("") : '<p class="bqvide">Rien ici pour l’instant.</p>'}</div><button class="bqar g" data-a="bqar" data-v="-1" aria-label="Précédent">${FL(0)}</button><button class="bqar d" data-a="bqar" data-v="1" aria-label="Suivant">${FL(1)}</button></div>` +
       `<div class="bqrl"><div class="bqbar"><i></i></div><div class="bqft">${F.map(([k, nm, im]) => `<button data-a="bqf" data-v="${k}" class="${k === fk ? "on" : ""}" aria-label="${nm}">${im}<em>${nm}</em></button>`).join("")}</div></div>`;
@@ -730,7 +741,7 @@ ${ACHATS_OUVERTS ? `<small class="bqkcg">Achat unique · ${pkMag()}CAD, taxes en
   window.BQI = IV;
   const BT = { here: "Ranger", stored: "Mettre ici", away: "Déplacer ici" };
   function rendreInv() {
-    vignettes(1);
+    vignettes(!ferme());
     const e = aqRead(),
       nm = aqNames(e),
       tous = { fish: [], deco: [], cur: [], spe: [], aq: [] };
@@ -928,6 +939,28 @@ ${ACHATS_OUVERTS ? `<small class="bqkcg">Achat unique · ${pkMag()}CAD, taxes en
       return _o.apply(this, arguments);
     };
   }
+  /* v2281 (vidéo du 1er janv. 2027 : « lent et pas fluide ») : chaque achat, chaque placement et chaque ouverture du Bassin
+     redessinait toute la boutique, même fermée. Fermée, elle attend maintenant un moment calme ; ouverte, c'est tout de suite. */
+  let attente = 0, doigt = 0;
+  ["pointerdown", "pointermove"].forEach((k) => addEventListener(k, () => (doigt = performance.now()), { capture: !0, passive: !0 }));
+  const ferme = () => {
+    const sh = $("#aqsh");
+    return !!sh && !sh.classList.contains("open");
+  };
+  const plusTard = () => {
+    if (attente) return;
+    const pas = () => {
+      attente = 0;
+      if (!ferme() || jardin()) return;
+      if (performance.now() - doigt < 900 || (typeof aqEd !== "undefined" && aqEd) || $("#aqnm") || (window.COQ && COQ.actif())) return plusTard();
+      try {
+        "inv" === aqTab ? rendreInv() : SHOP.includes(aqTab) && ((S.tab = aqTab), rendre());
+      } catch (x) {
+        console.error(x);
+      }
+    };
+    attente = setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(pas, { timeout: 2500 }) : pas()), 1200);
+  };
   {
     const _p = aqPanel;
     aqPanel = function () {
@@ -937,6 +970,7 @@ ${ACHATS_OUVERTS ? `<small class="bqkcg">Achat unique · ${pkMag()}CAD, taxes en
       if (!jardin() && ("plant" === aqTab || "gpl" === aqTab || "pco" === aqTab)) (aqTab = "fish"), sh0 && (sh0.dataset.tab = "fish");
       else if (jardin() && SHOP.includes(aqTab)) (aqTab = "plant"), sh0 && (sh0.dataset.tab = "plant");
       if (SHOP.includes(aqTab) && !jardin()) {
+        if (ferme()) return plusTard();
         S.tab = aqTab;
         try {
           return rendre();
@@ -962,6 +996,7 @@ ${ACHATS_OUVERTS ? `<small class="bqkcg">Achat unique · ${pkMag()}CAD, taxes en
     aqInv = function () {
       if (!jardin() && $("#aqsh"))
         try {
+          if (ferme()) return plusTard();
           return rendreInv();
         } catch (x) {
           console.error(x);

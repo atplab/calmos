@@ -2284,8 +2284,9 @@ const AQ3 = (() => {
     /* bassin redessiné (aquaRefresh) alors que la 3D était déjà là : pas de nouveau fondu. La classe est posée AVANT les canvas :
        après, fit() avait déjà fait calculer leur opacité à 0 et le décor s'éteignait puis revenait en 0,6 s (v2085) */
     on && t.classList.add("g3on");
-    t.prepend(tint);
-    t.prepend(cvB);
+    const ph = t.querySelector(":scope > .aq3p");
+    if (ph) ph.after(cvB, tint), setTimeout(() => ph.remove(), 900); /* la photo reste dessous le temps du fondu */
+    else t.prepend(cvB, tint);
     t.insertBefore(cvF, t.querySelector(".aqm-haze"));
     t.insertBefore(labs, cvF.nextSibling);
     t.appendChild(fenL);
@@ -2302,7 +2303,7 @@ const AQ3 = (() => {
     jour = -1;
     lumiere();
     dirtyB = 1;
-    fondFait = [wId, W, H].join();
+    fondFait = [wId, W, H];
     on || requestAnimationFrame(() => t.classList.add("g3on"));
   }
   function start(on) {
@@ -2321,7 +2322,60 @@ const AQ3 = (() => {
      Maintenant le même travail (moteur, décor plan par plan, poissons, programmes et textures de la carte graphique) est une file de
      petites étapes : une à la fois, au calme, pendant que la page d'accueil est affichée ; ou, si on ouvre avant la fin, quelques
      millisecondes par image, et le bassin apparaît d'un coup, poissons compris. */
-  let file = null, montre = null, essai = 0, fondFait = "";
+  let file = null, montre = null, essai = 0, fondFait = null; /* [aquarium, largeur, hauteur] du décor prêt */
+  /* ---------- photo du décor (vidéo du 1er janv. 2027 : une demi-seconde d'eau vide à l'ouverture) ----------
+     Quand la scène n'est pas encore prête (app qui s'ouvre), le bassin montre la photo de sa dernière ouverture, et la vraie scène
+     apparaît par-dessus, à la même place. Une seule photo gardée sur l'appareil (localStorage « aqphoto », jamais synchronisée). */
+  let photoA = null, photoV; /* photoA = { t : heure de la prise, v : vue à l'ouverture } */
+  const vueCle = () => {
+    const v = (window.AQVUE && AQVUE.etat()) || { ox: 0, oy: 0, s: 1 };
+    return v.z ? "" : [v.ox, v.oy, v.s].map((n) => (+n || 0).toFixed(3)).join();
+  };
+  const soleil = () => (typeof GS === "number" ? GS : 1);
+  const photoLue = () => {
+    if (photoV === undefined)
+      try {
+        photoV = JSON.parse(localStorage.getItem("aqphoto"));
+      } catch (x) {
+        photoV = null;
+      }
+    return photoV;
+  };
+  const photoOk = (p, w, r, g, e) => !!p && p.w === w && Math.abs(p.r / r - 1) < 0.04 && Math.abs(p.g - g) < e;
+  const photoPoser = () => {
+    const t = document.getElementById("tank"), p = photoLue();
+    if (!t || t === tank || !t.classList.contains("g3") || t.querySelector(":scope > .aq3p")) return;
+    if (!photoOk(p, aqRead().w || "nuit", innerWidth / innerHeight, soleil(), 0.12)) return;
+    const i = new Image();
+    i.className = "aq3 aq3p";
+    i.alt = "";
+    i.decoding = "sync";
+    i.src = p.i;
+    t.prepend(i);
+  };
+  /* juste après le dessin du fond, vue immobile : copie réduite, enregistrée sans bloquer */
+  const photoPrendre = () => {
+    const a = photoA, r = W / H, g = soleil(), w = wId;
+    photoA = null;
+    if (!a.v || a.v !== vueCle() || photoOk(photoLue(), w, r, g, 0.04)) return;
+    try {
+      const c = document.createElement("canvas");
+      c.width = 360;
+      c.height = Math.round(360 / r);
+      c.getContext("2d").drawImage(cvB, 0, 0, c.width, c.height);
+      c.toBlob((b) => {
+        if (!b || b.size > 90000) return;
+        const f = new FileReader();
+        f.onload = () => {
+          photoV = { w, r, g, i: f.result };
+          try {
+            localStorage.setItem("aqphoto", JSON.stringify(photoV));
+          } catch (x) {}
+        };
+        f.readAsDataURL(b);
+      }, "image/jpeg", 0.74);
+    } catch (x) {}
+  };
   /* dessine UN objet de la scène : sa texture et son programme partent à la carte graphique sans tout bloquer */
   const chauffer = (R, S, racine) => {
     const L = [];
@@ -2353,9 +2407,11 @@ const AQ3 = (() => {
     }
   };
   const etapesPrep = () => {
-    const v = window.AQVUE && AQVUE.fen(document.getElementById("tank")), e = aqRead(), w = e.w || "nuit", cle = [w, ...(v ? [v.w, v.h] : [innerWidth, innerHeight])].join();
-    /* décor déjà prêt (préparé à l'accueil, ou bassin déjà ouvert) : rien à refaire */
-    const fond = A.ok && w === wId && cle === fondFait ? [] : [
+    const v = window.AQVUE && AQVUE.fen(document.getElementById("tank")), e = aqRead(), w = e.w || "nuit", cle = [w, ...(v ? [v.w, v.h] : [innerWidth, innerHeight])];
+    /* décor déjà prêt (préparé à l'accueil, ou bassin déjà ouvert) : rien à refaire. À 2 % près (v2281) : la fenêtre du bassin et celle de
+       l'accueil ne sont pas toujours arrondies pareil, et pour un seul pixel tout le décor était refait pendant l'ouverture */
+    const pareil = !!fondFait && fondFait[0] === w && [1, 2].every((i) => Math.abs(fondFait[i] / cle[i] - 1) < 0.02);
+    const fond = A.ok && w === wId && pareil ? [] : [
       () => A.ok || init() || (file = null),
       () => {
         avance = v ? [v.w, v.h] : [innerWidth, innerHeight];
@@ -2404,25 +2460,38 @@ const AQ3 = (() => {
     const nav = document.getElementById("nav"),
       libre = !document.hidden && nav && !nav.hidden && nav.offsetHeight > 0 && !document.getElementById("tank") && !document.body.classList.contains("dbut") && performance.now() - doigtT > 450;
     if (!libre) return void setTimeout(auCalme, essai++ < 60 ? 400 : 1500);
-    const pas = () => {
+    const pas = (temps) => {
       if (montre || A.ko) return void auCalme();
       if (!window.THREE) return void charger().then(() => setTimeout(auCalme, 60)).catch(() => {});
       if (!file) file = preparer();
-      if (!file.length) return finPrep(), void setTimeout(auCalme, 5000); /* tout est prêt : on regarde de temps en temps (nouveau poisson, autre bassin) */
-      etape();
+      if (!file.length) {
+        finPrep();
+        /* ensuite les petites images de la boutique (boutique-v2.js) ; puis tout est prêt : on regarde de temps en temps (nouveau poisson, autre bassin) */
+        let encore = !1;
+        try {
+          encore = !!(window.BQ && BQ.avancer && BQ.avancer());
+        } catch (x) {}
+        return void setTimeout(auCalme, encore ? 300 : 5000);
+      }
+      /* plusieurs étapes de suite quand l'appareil a du temps libre (v2281) */
+      do etape();
+      while (file && temps && temps.timeRemaining && temps.timeRemaining() > 7 && performance.now() - doigtT > 450);
       setTimeout(auCalme, file ? 45 : 1500);
     };
     window.requestIdleCallback ? requestIdleCallback(pas, { timeout: 700 }) : setTimeout(pas, 30);
   };
+  const ouvert = (on) => (start(on), (photoA = { t: performance.now() + 750, v: vueCle() }));
   A.ouvrir = () => {
     SONEAU.preparer();
     if (A.ko) return rate();
     const t0 = performance.now(), moi = (montre = {});
+    window.THREE || photoPoser();
     charger()
       .then(() => {
         /* au plus 1,6 s d'attente : ce qui manque encore (bassin très peuplé) arrive ensuite, un poisson à la fois */
         if (!file) file = preparer();
-        if (!file.length) return finPrep(), (montre = null), start();
+        if (!file.length) return finPrep(), (montre = null), ouvert(!0); /* tout est prêt : le bassin s'affiche complet, sans fondu sur de l'eau vide (v2281) */
+        photoPoser();
         const suite = () => {
           if (montre !== moi) return;
           const n = performance.now();
@@ -2431,7 +2500,7 @@ const AQ3 = (() => {
           if (file && n - t0 < 1600) return void requestAnimationFrame(suite);
           finPrep();
           montre = null;
-          A.ok ? start() : rate();
+          A.ok ? ouvert() : rate();
         };
         suite();
       })
@@ -3052,7 +3121,7 @@ const AQ3 = (() => {
     /* fond : une image sur deux ; toutes, au repos (déjà ralenti), quand le décor bouge : sinon les pétales tomberaient par à-coups */
     const vit = anim && ecran && ecran.G && (ecran.vie || ecran.bal.length);
     fdT += dt;
-    if (dirtyB || (anim && (plonge && COQ.lent() ? fr % 3 === 0 : fr % 2 === 0 || (vit && now - actT > 2500)))) vit && bougeEcran(fdT), (fdT = 0), RB.render(SB, C), (dirtyB = 0);
+    if (dirtyB || (anim && (plonge && COQ.lent() ? fr % 3 === 0 : fr % 2 === 0 || (vit && now - actT > 2500)))) vit && bougeEcran(fdT), (fdT = 0), RB.render(SB, C), (dirtyB = 0), photoA && now > photoA.t && photoPrendre();
     /* devant : seulement s'il y a quelque chose à montrer */
     if (sale) return void (frontOn && (RF.clear(), (frontOn = 0)));
     K.ecarter(dt);
@@ -3142,6 +3211,7 @@ const AQ3 = (() => {
     aquaRefresh = function () {
       const on = !!(tank && tank.classList.contains("g3on"));
       const r = ar.apply(this, arguments);
+      montre && photoPoser();
       A.ok && start(on);
       return r;
     };

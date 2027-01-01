@@ -144,6 +144,8 @@ function aqAdoptGr(g, noms, s) {
     aqed: () => {
       /* fin du placement : on reste dans l’aquarium (plus d’ouverture de l’inventaire) */
       ((aqEd = !aqEd), aqEd && aqShut(), aquaRefresh());
+      /* placement terminé : la consigne « Glisse… » s’en va avec lui (v2281) */
+      aqEd || ((mt = "m-aq"), msg(""));
     },
     aqpr: () => {
       const e = aqRead();

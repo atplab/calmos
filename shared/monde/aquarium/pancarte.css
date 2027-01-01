@@ -242,8 +242,9 @@ body.calm .aqvg {
   font-size: 11px;
   text-shadow: 0 1px 3px #000a;
 }
+/* placement (v2281) : les vignettes laissent leur place à la consigne et à « Terminer » */
 body:has(.tank.ed) .aqvg {
-  opacity: 0.45;
+  opacity: 0;
 }
 body:has(.tank.ed) .aqvg button {
   pointer-events: none;

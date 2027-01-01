@@ -39595,9 +39595,8 @@ Object.assign(LANGUES.en.mots, {
   "Terminer le": "Finish",
   "Déplacer": "Move",
   "Remettre les décors à leur place": "Put decorations back in place",
-  "Glisse «": "Drag “",
+  "Glisse « {nom} » où tu veux, puis termine.": "Drag “{nom}” wherever you like, then finish.",
   "la décoration": "the decoration",
-  "» où tu veux, puis termine.": "” wherever you like, then finish.",
   "Rien dans cette catégorie.": "Nothing in this category.",
   "Rien pour l’instant : va faire un tour à la boutique.": "Nothing yet: take a look at the shop.",
   "Aucun poisson pour l’instant : va faire un tour à la boutique.": "No fish yet: take a look at the shop.",
@@ -41066,6 +41065,8 @@ Object.assign(LANGUES.en.mots, {
     "Happy New Year 2027! Zeni is giving everyone the calendar’s Firework light: it’s waiting in your aquarium.",
   "Aquarium : glisse le doigt pour te promener, tes décorations ne bougent plus par accident. Pour en déplacer une, garde le doigt posé dessus un instant.":
     "Aquarium: swipe to look around, your decorations no longer move by accident. To move one, keep your finger on it for a moment.",
+  "Aquarium plus fluide : il s’ouvre déjà complet, la boutique et les achats répondent plus vite, et la consigne ne cache plus la décoration que tu places.":
+    "Smoother aquarium: it opens fully drawn, the shop and purchases respond faster, and the hint no longer covers the decoration you are placing.",
   "Aquariums : ils sont plus petits, et chacun se montre au complet à l’ouverture avant que la vue s’approche.": "Aquariums: they are smaller, and each one shows itself in full when it opens, before the view moves closer.",
   "La fenêtre de la clé de Zeni ne s’ouvre plus toute seule.": "The Zeni’s Key window no longer opens by itself.",
   "Ta clé de Zeni et tes packs restent à toi à chaque ouverture, même si ton compte s’est déconnecté.":
@@ -124445,7 +124446,7 @@ function netUI() {
   ));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2279 · gs1532";
+const APPV = "v2281 · gs1534";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -130412,6 +130413,8 @@ function aqAdoptGr(g, noms, s) {
     aqed: () => {
       /* fin du placement : on reste dans l’aquarium (plus d’ouverture de l’inventaire) */
       ((aqEd = !aqEd), aqEd && aqShut(), aquaRefresh());
+      /* placement terminé : la consigne « Glisse… » s’en va avec lui (v2281) */
+      aqEd || ((mt = "m-aq"), msg(""));
     },
     aqpr: () => {
       const e = aqRead();
@@ -140771,32 +140774,47 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
     };
   }
 })();
-</script><script>(() => {
+</script><script>/* Achat d'une première décoration : on passe tout de suite au placement. */
+(() => {
   if (typeof aqBuy !== "function") return;
   const _b = aqBuy;
   aqBuy = function (e) {
     const [t, a] = String(e).split(":");
+    if (t !== "d") return _b.apply(this, arguments);
     let had = 1;
     try {
       had = aqRead().d[a] !== undefined;
     } catch (x) {}
-    const r = _b.apply(this, arguments);
+    /* un achat redessinait le bassin deux fois (ajout, puis mode placement) : une seule (v2281) */
+    const _r = aquaRefresh;
+    let du = 0, r;
+    aquaRefresh = () => void (du = 1);
     try {
-      if (t === "d" && !had && aqRead().d[a] !== undefined) {
-        const D = DECO.find((d) => d.id === a);
-        aqEd = !0;
-        try {
-          aqShut();
-        } catch (x) {}
-        aquaRefresh();
-        mt = "m-aq";
-        msg("Glisse « " + (D ? D.n : "la décoration") + " » où tu veux, puis termine.");
-        setTimeout(() => {
-          const el = document.querySelector('#tank .dc[data-id="' + a + '"]');
-          el && el.classList.add("dnew");
-        }, 80);
-      }
+      r = _b.apply(this, arguments);
+    } finally {
+      aquaRefresh = _r;
+    }
+    let pose = 0;
+    try {
+      /* 0 = aquarium plein, la décoration est en réserve : rien à placer, le message de l'achat l'explique */
+      pose = !had && 1 === aqRead().d[a];
     } catch (x) {}
+    if (pose) {
+      aqEd = !0;
+      try {
+        aqShut();
+      } catch (x) {}
+    }
+    (pose || du) && aquaRefresh();
+    if (pose) {
+      const D = DECO.find((d) => d.id === a);
+      mt = "m-aq";
+      msg("Glisse «\u00a0" + (D ? D.n : "la décoration") + "\u00a0» où tu veux, puis termine.");
+      setTimeout(() => {
+        const el = document.querySelector('#tank .dc[data-id="' + a + '"]');
+        el && el.classList.add("dnew");
+      }, 80);
+    }
     return r;
   };
 })();
@@ -206356,6 +206374,7 @@ body.calm #snow {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2027-01-01", "f", "⚡", "Aquarium plus fluide : il s’ouvre déjà complet, la boutique et les achats répondent plus vite, et la consigne ne cache plus la décoration que tu places.", "Aquariums"],
     ["2027-01-01", "c", "🐠", "Aquariums : ils sont plus petits, et chacun se montre au complet à l’ouverture avant que la vue s’approche.", "Aquariums"],
     ["2027-01-01", "c", "👆", "Aquarium : glisse le doigt pour te promener, tes décorations ne bougent plus par accident. Pour en déplacer une, garde le doigt posé dessus un instant.", "Aquariums"],
     ["2027-01-01", "n", "🐠", "Aquarium : six petits poissons redessinés, chacun avec son âge, sa façon de vivre et ses gestes : le Néon bleu, le Tétra cardinal, le Danio zébré, le Rasbora arlequin, le Rasbora galaxie et le Poisson-hachette. Touche-les plusieurs fois !", "Aquariums"],
@@ -213250,7 +213269,9 @@ body.calm #gd .gdz > div {
   }
   const garde = (d) => !!essai(() => (d.garde ? d.garde() : d.ecran()), !1),
     /* une fenêtre par-dessus le jeu, ou le clavier ouvert (sauf la fenêtre où ce tutoriel se passe : sur) */
-    dessus = (d) => !!(document.activeElement && document.activeElement.matches("textarea,input:not([type=checkbox],[type=radio],[type=range])")) || [...document.querySelectorAll("#mar,.rlo,#apm,.sfr,.cmqp,#famlock,#apsc,#zjo,.pou-cad,.clz,.clz-nv,.clz-vo,.aqnv,#semo,#dsbv,#vzsh,#rmov,.ccov,.ntp,.plo")].some((x) => !(d && d.sur && x.matches(d.sur))) || !!(window.DEBUT && DEBUT.passable() && DEBUT.fenetre()),
+    FEN = "#mar,.rlo,#apm,.sfr,.cmqp,#famlock,#apsc,#zjo,.pou-cad,.clz,.clz-nv,.clz-vo,.aqnv,#semo,#dsbv,#vzsh,#rmov,.ccov,.ntp,.plo",
+    /* L : fenêtres déjà trouvées (la veille en cherche une fois pour toutes les leçons, v2281 : c'était une recherche par leçon, 3 fois par seconde) */
+    dessus = (d, L) => !!(document.activeElement && document.activeElement.matches("textarea,input:not([type=checkbox],[type=radio],[type=range])")) || (L || [...document.querySelectorAll(FEN)]).some((x) => !(d && d.sur && x.matches(d.sur))) || !!(window.DEBUT && DEBUT.passable() && DEBUT.fenetre()),
     restent = (id) => {
       const a = st.get(KA + id, null);
       return D[id].aides && typeof a === "string" && a !== "*" ? D[id].aides.filter((x) => !a.split(",").includes(x.id)) : [];
@@ -213423,9 +213444,9 @@ body.calm #gd .gdz > div {
   setInterval(() => {
     if (occupe() || (S && S.aide) || document.body.classList.contains("dgOn")) return; // Port-Calmos couvre tout et n'a pas de leçon ici : rien à guetter dessous
     st.get("tjn", 0) || coupe() || !window.pjJeux || essai(retrouver);
-    const f = dessus();
+    const L = [...document.querySelectorAll(FEN)], f = dessus(null, L);
     const tait = window.DEBUT ? DEBUT.tait : () => !1; // début de l'app : lui seul parle
-    for (const id in D) if ((!f || (D[id].sur && !dessus(D[id]))) && !tait(id) && permis(id) && vu(id) < ver(D[id]) && essai(D[id].ecran, !1) && lancer(id)) return;
+    for (const id in D) if (!tait(id) && permis(id) && vu(id) < ver(D[id]) && (!f || (D[id].sur && !dessus(D[id], L))) && essai(D[id].ecran, !1) && lancer(id)) return;
     if (S || f || coupe()) return;
     /* tutoriel déjà fait, il reste des petites aides : on veille en silence */
     for (const id in D)
@@ -236127,9 +236148,8 @@ body.bkon .sfr.pro {
     wasOn = false;
   function t() {
     try {
-      var w = innerWidth,
-        h = innerHeight,
-        ok =
+      /* (v2281 : la taille de la fenêtre n'y est plus lue ; inutilisée, elle forçait un calcul de toute la page à chaque écran) */
+      var ok =
           Appareil.pc() &&
           typeof cur !== "undefined" &&
           cur !== "flow" &&
@@ -244887,7 +244907,7 @@ body.calm .ccpile.pp > .ccc .ccf {
 .ivc.stored .sb,.ivc.away .sb{background:linear-gradient(180deg,#7fd0ef,#3a86b0);border:0;color:#fff}
 .ivc .sb:disabled{background:rgba(255,255,255,.1);color:#fff}
 /* « Terminer le placement » : à la place du bouton Inventaire, sur deux lignes */
-.aqedb{top:calc(70px + env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));width:84px;padding:10px 8px;font-size:13px;line-height:1.2;white-space:normal;text-align:center;border-radius:18px}
+.aqedb{top:calc(70px + env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));min-width:84px;margin:0;padding:10px 14px;font-size:13px;line-height:1.2;white-space:nowrap;text-align:center;border-radius:18px}
 /* taille des décors : mêmes boutons que « Terminer le placement » */
 #aqzm{display:none;position:fixed;z-index:11;right:max(14px,env(safe-area-inset-right,0px));top:calc(150px + env(safe-area-inset-top,0px));width:84px;gap:6px;flex-wrap:wrap}
 body:has(.tank.ed) #aqzm{display:flex}
@@ -244902,6 +244922,10 @@ body:not(#zz):not(#zy) :is(.btn.aqedb,#aqzm .btn):active{transform:translateY(2p
 .ivc .sb.ivrm{margin-top:3px;background:none;border:1px solid rgba(255,255,255,.3);font-size:11.5px}
 /* placement : le titre en haut ne bloque plus les décors du haut (lampions…) */
 body:has(.tank.ed) .aqhd,body:has(.tank.ed) .aqhd *{pointer-events:none}
+/* placement (v2281, vidéo) : la consigne cachait la décoration à placer. Elle va en haut, à la place des vignettes, à gauche de « Terminer »,
+   et laisse passer le doigt */
+body:not(#zz):not(#zy):not(#zx):has(.tank.ed) .aqfs>#m-aq:not(:empty){top:calc(70px + env(safe-area-inset-top,0px));bottom:auto;left:14px;right:auto;translate:none;width:auto;max-width:min(380px,calc(100vw - 152px))!important;padding:8px 14px 9px!important;font-size:14px!important;line-height:1.3!important;text-align:left;pointer-events:none}
+@media (min-width:700px){body:not(#zz):not(#zy):not(#zx):has(.tank.ed) .aqfs>#m-aq:not(:empty){left:auto;right:142px}}
 </style><script id="aqivj">/* Inventaire commun à tous les aquariums : poissons, décors et fonds appartiennent au joueur, pas à un bassin.
    Chaque bassin garde son propre état (e.f / e.d / e.ws) ; les objets des autres bassins y sont recopiés
    en « réserve » (drapeaux e.vf / e.vd = copie, non comptée dans la progression) et un objet n'est actif
@@ -245931,6 +245955,14 @@ body.calm .tank[data-w="spatial"] .sand::after { animation: none; opacity: 0.7; 
   transition: opacity 0.6s;
 }
 .tank.g3on > .aq3b {
+  opacity: 1;
+}
+/* les poissons arrivent en fondu avec le décor, pas d'un coup avant lui (v2281) */
+.tank > .aq3f {
+  opacity: 0;
+  transition: opacity 0.45s;
+}
+.tank.g3on > .aq3f {
   opacity: 1;
 }
 .tank > .aq3t {
@@ -252993,8 +253025,9 @@ const AQ3 = (() => {
     /* bassin redessiné (aquaRefresh) alors que la 3D était déjà là : pas de nouveau fondu. La classe est posée AVANT les canvas :
        après, fit() avait déjà fait calculer leur opacité à 0 et le décor s'éteignait puis revenait en 0,6 s (v2085) */
     on && t.classList.add("g3on");
-    t.prepend(tint);
-    t.prepend(cvB);
+    const ph = t.querySelector(":scope > .aq3p");
+    if (ph) ph.after(cvB, tint), setTimeout(() => ph.remove(), 900); /* la photo reste dessous le temps du fondu */
+    else t.prepend(cvB, tint);
     t.insertBefore(cvF, t.querySelector(".aqm-haze"));
     t.insertBefore(labs, cvF.nextSibling);
     t.appendChild(fenL);
@@ -253011,7 +253044,7 @@ const AQ3 = (() => {
     jour = -1;
     lumiere();
     dirtyB = 1;
-    fondFait = [wId, W, H].join();
+    fondFait = [wId, W, H];
     on || requestAnimationFrame(() => t.classList.add("g3on"));
   }
   function start(on) {
@@ -253030,7 +253063,60 @@ const AQ3 = (() => {
      Maintenant le même travail (moteur, décor plan par plan, poissons, programmes et textures de la carte graphique) est une file de
      petites étapes : une à la fois, au calme, pendant que la page d'accueil est affichée ; ou, si on ouvre avant la fin, quelques
      millisecondes par image, et le bassin apparaît d'un coup, poissons compris. */
-  let file = null, montre = null, essai = 0, fondFait = "";
+  let file = null, montre = null, essai = 0, fondFait = null; /* [aquarium, largeur, hauteur] du décor prêt */
+  /* ---------- photo du décor (vidéo du 1er janv. 2027 : une demi-seconde d'eau vide à l'ouverture) ----------
+     Quand la scène n'est pas encore prête (app qui s'ouvre), le bassin montre la photo de sa dernière ouverture, et la vraie scène
+     apparaît par-dessus, à la même place. Une seule photo gardée sur l'appareil (localStorage « aqphoto », jamais synchronisée). */
+  let photoA = null, photoV; /* photoA = { t : heure de la prise, v : vue à l'ouverture } */
+  const vueCle = () => {
+    const v = (window.AQVUE && AQVUE.etat()) || { ox: 0, oy: 0, s: 1 };
+    return v.z ? "" : [v.ox, v.oy, v.s].map((n) => (+n || 0).toFixed(3)).join();
+  };
+  const soleil = () => (typeof GS === "number" ? GS : 1);
+  const photoLue = () => {
+    if (photoV === undefined)
+      try {
+        photoV = JSON.parse(localStorage.getItem("aqphoto"));
+      } catch (x) {
+        photoV = null;
+      }
+    return photoV;
+  };
+  const photoOk = (p, w, r, g, e) => !!p && p.w === w && Math.abs(p.r / r - 1) < 0.04 && Math.abs(p.g - g) < e;
+  const photoPoser = () => {
+    const t = document.getElementById("tank"), p = photoLue();
+    if (!t || t === tank || !t.classList.contains("g3") || t.querySelector(":scope > .aq3p")) return;
+    if (!photoOk(p, aqRead().w || "nuit", innerWidth / innerHeight, soleil(), 0.12)) return;
+    const i = new Image();
+    i.className = "aq3 aq3p";
+    i.alt = "";
+    i.decoding = "sync";
+    i.src = p.i;
+    t.prepend(i);
+  };
+  /* juste après le dessin du fond, vue immobile : copie réduite, enregistrée sans bloquer */
+  const photoPrendre = () => {
+    const a = photoA, r = W / H, g = soleil(), w = wId;
+    photoA = null;
+    if (!a.v || a.v !== vueCle() || photoOk(photoLue(), w, r, g, 0.04)) return;
+    try {
+      const c = document.createElement("canvas");
+      c.width = 360;
+      c.height = Math.round(360 / r);
+      c.getContext("2d").drawImage(cvB, 0, 0, c.width, c.height);
+      c.toBlob((b) => {
+        if (!b || b.size > 90000) return;
+        const f = new FileReader();
+        f.onload = () => {
+          photoV = { w, r, g, i: f.result };
+          try {
+            localStorage.setItem("aqphoto", JSON.stringify(photoV));
+          } catch (x) {}
+        };
+        f.readAsDataURL(b);
+      }, "image/jpeg", 0.74);
+    } catch (x) {}
+  };
   /* dessine UN objet de la scène : sa texture et son programme partent à la carte graphique sans tout bloquer */
   const chauffer = (R, S, racine) => {
     const L = [];
@@ -253062,9 +253148,11 @@ const AQ3 = (() => {
     }
   };
   const etapesPrep = () => {
-    const v = window.AQVUE && AQVUE.fen(document.getElementById("tank")), e = aqRead(), w = e.w || "nuit", cle = [w, ...(v ? [v.w, v.h] : [innerWidth, innerHeight])].join();
-    /* décor déjà prêt (préparé à l'accueil, ou bassin déjà ouvert) : rien à refaire */
-    const fond = A.ok && w === wId && cle === fondFait ? [] : [
+    const v = window.AQVUE && AQVUE.fen(document.getElementById("tank")), e = aqRead(), w = e.w || "nuit", cle = [w, ...(v ? [v.w, v.h] : [innerWidth, innerHeight])];
+    /* décor déjà prêt (préparé à l'accueil, ou bassin déjà ouvert) : rien à refaire. À 2 % près (v2281) : la fenêtre du bassin et celle de
+       l'accueil ne sont pas toujours arrondies pareil, et pour un seul pixel tout le décor était refait pendant l'ouverture */
+    const pareil = !!fondFait && fondFait[0] === w && [1, 2].every((i) => Math.abs(fondFait[i] / cle[i] - 1) < 0.02);
+    const fond = A.ok && w === wId && pareil ? [] : [
       () => A.ok || init() || (file = null),
       () => {
         avance = v ? [v.w, v.h] : [innerWidth, innerHeight];
@@ -253113,25 +253201,38 @@ const AQ3 = (() => {
     const nav = document.getElementById("nav"),
       libre = !document.hidden && nav && !nav.hidden && nav.offsetHeight > 0 && !document.getElementById("tank") && !document.body.classList.contains("dbut") && performance.now() - doigtT > 450;
     if (!libre) return void setTimeout(auCalme, essai++ < 60 ? 400 : 1500);
-    const pas = () => {
+    const pas = (temps) => {
       if (montre || A.ko) return void auCalme();
       if (!window.THREE) return void charger().then(() => setTimeout(auCalme, 60)).catch(() => {});
       if (!file) file = preparer();
-      if (!file.length) return finPrep(), void setTimeout(auCalme, 5000); /* tout est prêt : on regarde de temps en temps (nouveau poisson, autre bassin) */
-      etape();
+      if (!file.length) {
+        finPrep();
+        /* ensuite les petites images de la boutique (boutique-v2.js) ; puis tout est prêt : on regarde de temps en temps (nouveau poisson, autre bassin) */
+        let encore = !1;
+        try {
+          encore = !!(window.BQ && BQ.avancer && BQ.avancer());
+        } catch (x) {}
+        return void setTimeout(auCalme, encore ? 300 : 5000);
+      }
+      /* plusieurs étapes de suite quand l'appareil a du temps libre (v2281) */
+      do etape();
+      while (file && temps && temps.timeRemaining && temps.timeRemaining() > 7 && performance.now() - doigtT > 450);
       setTimeout(auCalme, file ? 45 : 1500);
     };
     window.requestIdleCallback ? requestIdleCallback(pas, { timeout: 700 }) : setTimeout(pas, 30);
   };
+  const ouvert = (on) => (start(on), (photoA = { t: performance.now() + 750, v: vueCle() }));
   A.ouvrir = () => {
     SONEAU.preparer();
     if (A.ko) return rate();
     const t0 = performance.now(), moi = (montre = {});
+    window.THREE || photoPoser();
     charger()
       .then(() => {
         /* au plus 1,6 s d'attente : ce qui manque encore (bassin très peuplé) arrive ensuite, un poisson à la fois */
         if (!file) file = preparer();
-        if (!file.length) return finPrep(), (montre = null), start();
+        if (!file.length) return finPrep(), (montre = null), ouvert(!0); /* tout est prêt : le bassin s'affiche complet, sans fondu sur de l'eau vide (v2281) */
+        photoPoser();
         const suite = () => {
           if (montre !== moi) return;
           const n = performance.now();
@@ -253140,7 +253241,7 @@ const AQ3 = (() => {
           if (file && n - t0 < 1600) return void requestAnimationFrame(suite);
           finPrep();
           montre = null;
-          A.ok ? start() : rate();
+          A.ok ? ouvert() : rate();
         };
         suite();
       })
@@ -253761,7 +253862,7 @@ const AQ3 = (() => {
     /* fond : une image sur deux ; toutes, au repos (déjà ralenti), quand le décor bouge : sinon les pétales tomberaient par à-coups */
     const vit = anim && ecran && ecran.G && (ecran.vie || ecran.bal.length);
     fdT += dt;
-    if (dirtyB || (anim && (plonge && COQ.lent() ? fr % 3 === 0 : fr % 2 === 0 || (vit && now - actT > 2500)))) vit && bougeEcran(fdT), (fdT = 0), RB.render(SB, C), (dirtyB = 0);
+    if (dirtyB || (anim && (plonge && COQ.lent() ? fr % 3 === 0 : fr % 2 === 0 || (vit && now - actT > 2500)))) vit && bougeEcran(fdT), (fdT = 0), RB.render(SB, C), (dirtyB = 0), photoA && now > photoA.t && photoPrendre();
     /* devant : seulement s'il y a quelque chose à montrer */
     if (sale) return void (frontOn && (RF.clear(), (frontOn = 0)));
     K.ecarter(dt);
@@ -253851,6 +253952,7 @@ const AQ3 = (() => {
     aquaRefresh = function () {
       const on = !!(tank && tank.classList.contains("g3on"));
       const r = ar.apply(this, arguments);
+      montre && photoPoser();
       A.ok && start(on);
       return r;
     };
@@ -272852,8 +272954,12 @@ body.calm #aqrb .aqrbc{transform:none}`;
   }
   /* le bassin est rendu déjà calé (pas d'image de travers au rafraîchissement) */
   const _th = tankHTML;
+  /* taille de la fenêtre gardée d'une fois à l'autre : la relire ici faisait calculer toute la page juste avant de la changer (v2281) */
+  let FW = null;
+  addEventListener("resize", () => (FW = null));
   tankHTML = function (e) {
-    const F = { w: innerWidth, h: innerHeight }, y = style(F);
+    (FW && FW.w && FW.h) || (FW = { w: innerWidth, h: innerHeight });
+    const F = FW, y = style(F);
     AQR = y.ratio;
     const h = _th.apply(this, arguments);
     return h.replace('id="tank" style="', 'id="tank" style="' + y.css).replace('class="tank', 'class="tank aqv' + (S().z === 1 ? " aqov" : ""));
@@ -272941,6 +273047,8 @@ body.calm #aqrb .aqrbc{transform:none}`;
   }
   function approcher(ms) {
     if (!ENT || ENT.go) return;
+    /* décor pas encore là (photo ou eau du thème à l'écran) : on s'approchera dès qu'il apparaît (v2281) */
+    if (!ENT.vu) return void (ENT.vite = 1);
     const { v, n } = ENT;
     if (calme()) return (ENT = null), vers({ ...n, s: 1 }, 0, $("#tank"));
     Object.assign(ENT, { go: 1, t: 0, ms, a: { ox: v.ox, oy: v.oy, s: v.s } });
@@ -272953,7 +273061,7 @@ body.calm #aqrb .aqrbc{transform:none}`;
     const dt = e.h ? Math.min(100, n - e.h) : 0;
     e.h = n;
     if (!e.go) {
-      if (e.vu) (e.t += dt) > TOUT && approcher(APPROCHE);
+      if (e.vu) ((e.t += dt) > TOUT && approcher(APPROCHE)) || (e.vite && e.t > 500 && approcher(VITEFAIT)); /* 500 ms : la fin du fondu */
       else e.vu = t.classList.contains("g3on") || !t.classList.contains("g3") || n - e.t0 > 4000;
       if (!ENT) return;
     } else {
@@ -274235,7 +274343,7 @@ addEventListener("pointerdown", (e) => AQSO.ouverte() && !e.target.closest("#aqs
     e.classList.remove("on");
     setTimeout(() => e.remove(), 260);
   }
-  window.AQMES = { ouvrir, fermer, vignette };
+  window.AQMES = { ouvrir, fermer, vignette, prete: (v) => !!CACHE[v] };
   setTimeout(() => Object.assign(act, { aqmes: () => (el ? fermer() : AQVG.basculer()) }), 0);
   addEventListener("keydown", (e) => e.key === "Escape" && fermer());
   /* quitter l'aquarium ferme les cartes */
@@ -282179,6 +282287,10 @@ body:has(.bqkpop) #gtoast {
     padding-right: 5px;
   }
 }
+/* v2281 : les cartes loin de l'écran ne sont ni calculées ni peintes (leur taille est fixe : rien ne bouge en défilant) */
+.bq .bqc {
+  content-visibility: auto;
+}
 </style><script id="aqbq2j">/* Nouvelle boutique de l'aquarium (étape 6, déc. 2026 ; maquette validée par l'utilisateur : mélange A + C).
    Feuille qui monte du bas, 5 sections en bulles illustrées (Poissons, Décorations, Trouvailles, Spéciaux, Packs),
    fond qui change de teinte et de motif selon la section, cartes sur 3 rangées (2 en tablette) qui défilent
@@ -282445,9 +282557,11 @@ body:has(.bqkpop) #gtoast {
     };
     setTimeout(() => calme(pas), 2500);
   };
+  /* une vignette de plus, demandée par l'aquarium quand il prépare tout d'avance (auCalme, scene-3d.js) ; faux = plus rien à faire */
+  const avancer = () => VG < TH.length && !!window.AQMES && (une(), !0);
 
   /* ---------- état de la boutique ---------- */
-  const S = { tab: "fish", f: { fish: "t", deco: "t", cur: "t", spe: "t" }, sx: {}, frais: 0 };
+  const S = { tab: "fish", f: { fish: "t", deco: "t", cur: "t", spe: "t" }, sx: {}, frais: 0, avancer };
   window.BQ = S;
   /* onglet d'un décor (cle-de-zeni.js : « Voir dans la boutique ») */
   S.onglet = (id) => {
@@ -282782,6 +282896,7 @@ ${ACHATS_OUVERTS ? `<small class="bqkcg">Achat unique · ${pkMag()}CAD, taxes en
     bq.querySelectorAll(".bqbg").forEach((b) => b.classList.toggle("on", b.classList.contains("t-" + tab)));
     const C = bq.querySelector(".bqcorps");
     if ("pack" === tab) {
+      C._sig = "";
       const L0 = C.querySelector(".bqk"),
         y = L0 ? L0.scrollTop : 0;
       C.innerHTML = packs();
@@ -282797,7 +282912,15 @@ ${ACHATS_OUVERTS ? `<small class="bqkcg">Achat unique · ${pkMag()}CAD, taxes en
       L = "t" === fk ? tous : tous.filter((o) => o.m === (PRE[tab] || "m-") + fk);
     const old = C.querySelector(".bqg"),
       memeVue = old && old.dataset.v === tab + ":" + fk && !S.frais,
-      sx = memeVue ? old.scrollTop : 0;
+      /* v2281 : ce que montre la grille, carte par carte ; rien n'a changé = rien à redessiner (161 décors peints, c'est long) */
+      sig = JSON.stringify([F.map((f) => f[0]), L.map((o) => [o.t + o.x.id, o.m, o.lv, o.et.k, o.et.txt, o.et.nom, o.et.sil, o.et.msg, o.g ? o.g.p : o.x.p, "buy" === o.et.k && !UNL() && fl < (o.g ? o.g.p : o.x.p)])]);
+    if (old && old.dataset.v === tab + ":" + fk && C._sig === sig) {
+      S.frais && (old.scrollTop = 0);
+      S.frais = 0;
+      return;
+    }
+    C._sig = sig;
+    const sx = memeVue ? old.scrollTop : 0;
     C.innerHTML =
       `<div class="bqgw"><div class="bqg" data-v="${tab}:${fk}">${L.length ? L.map(carte).join("") : '<p class="bqvide">Rien ici pour l’instant.</p>'}</div><button class="bqar g" data-a="bqar" data-v="-1" aria-label="Précédent">${FL(0)}</button><button class="bqar d" data-a="bqar" data-v="1" aria-label="Suivant">${FL(1)}</button></div>` +
       `<div class="bqrl"><div class="bqbar"><i></i></div><div class="bqft">${F.map(([k, nm, im]) => `<button data-a="bqf" data-v="${k}" class="${k === fk ? "on" : ""}" aria-label="${nm}">${im}<em>${nm}</em></button>`).join("")}</div></div>`;
@@ -282911,7 +283034,7 @@ ${ACHATS_OUVERTS ? `<small class="bqkcg">Achat unique · ${pkMag()}CAD, taxes en
   window.BQI = IV;
   const BT = { here: "Ranger", stored: "Mettre ici", away: "Déplacer ici" };
   function rendreInv() {
-    vignettes(1);
+    vignettes(!ferme());
     const e = aqRead(),
       nm = aqNames(e),
       tous = { fish: [], deco: [], cur: [], spe: [], aq: [] };
@@ -283109,6 +283232,28 @@ ${ACHATS_OUVERTS ? `<small class="bqkcg">Achat unique · ${pkMag()}CAD, taxes en
       return _o.apply(this, arguments);
     };
   }
+  /* v2281 (vidéo du 1er janv. 2027 : « lent et pas fluide ») : chaque achat, chaque placement et chaque ouverture du Bassin
+     redessinait toute la boutique, même fermée. Fermée, elle attend maintenant un moment calme ; ouverte, c'est tout de suite. */
+  let attente = 0, doigt = 0;
+  ["pointerdown", "pointermove"].forEach((k) => addEventListener(k, () => (doigt = performance.now()), { capture: !0, passive: !0 }));
+  const ferme = () => {
+    const sh = $("#aqsh");
+    return !!sh && !sh.classList.contains("open");
+  };
+  const plusTard = () => {
+    if (attente) return;
+    const pas = () => {
+      attente = 0;
+      if (!ferme() || jardin()) return;
+      if (performance.now() - doigt < 900 || (typeof aqEd !== "undefined" && aqEd) || $("#aqnm") || (window.COQ && COQ.actif())) return plusTard();
+      try {
+        "inv" === aqTab ? rendreInv() : SHOP.includes(aqTab) && ((S.tab = aqTab), rendre());
+      } catch (x) {
+        console.error(x);
+      }
+    };
+    attente = setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(pas, { timeout: 2500 }) : pas()), 1200);
+  };
   {
     const _p = aqPanel;
     aqPanel = function () {
@@ -283118,6 +283263,7 @@ ${ACHATS_OUVERTS ? `<small class="bqkcg">Achat unique · ${pkMag()}CAD, taxes en
       if (!jardin() && ("plant" === aqTab || "gpl" === aqTab || "pco" === aqTab)) (aqTab = "fish"), sh0 && (sh0.dataset.tab = "fish");
       else if (jardin() && SHOP.includes(aqTab)) (aqTab = "plant"), sh0 && (sh0.dataset.tab = "plant");
       if (SHOP.includes(aqTab) && !jardin()) {
+        if (ferme()) return plusTard();
         S.tab = aqTab;
         try {
           return rendre();
@@ -283143,6 +283289,7 @@ ${ACHATS_OUVERTS ? `<small class="bqkcg">Achat unique · ${pkMag()}CAD, taxes en
     aqInv = function () {
       if (!jardin() && $("#aqsh"))
         try {
+          if (ferme()) return plusTard();
           return rendreInv();
         } catch (x) {
           console.error(x);
@@ -289067,7 +289214,7 @@ window.AQDECOTXT = {
   width: min(100%, 520px);
   height: 100%;
   overflow: hidden;
-  background: #0b3f66;
+  background: var(--w2, #0b3f66);
   display: flex;
   flex-direction: column;
 }
@@ -289407,6 +289554,26 @@ window.AQDECOTXT = {
 .aqadfd.on {
   opacity: 1;
 }
+.aqadfd.tot {
+  transition: none;
+}
+.aqadfd canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+}
+/* v2281 (vidéo : un écran bleu vide pendant 75 ms) : la fiche arrive en fondu court ; ses calques ont le temps d'être dessinés */
+#aqnm.aqad:not(.jdpf) {
+  animation: aqadla 0.17s ease-out;
+}
+@keyframes aqadla {
+  from {
+    opacity: 0;
+  }
+}
 .aqads {
   display: none;
 }
@@ -289647,10 +289814,7 @@ body:has(.aqsh.open) #aqnm .aqadtk * {
       G = aqGrN(e.id, t),
       X = G || e,
       F = G ? { inv: 1, d: G.d } : (window.AQFICHE && AQFICHE[e.id]) || null,
-      tk = $("#tank"),
-      cs = tk && getComputedStyle(tk),
-      w1 = (cs && cs.getPropertyValue("--w1").trim()) || "#5ad6dc",
-      w2 = (cs && cs.getPropertyValue("--w2").trim()) || "#127897";
+      [w1, w2] = eaux(lieuJeu(e));
     const ligne = !F
       ? ""
       : F.inv
@@ -289710,30 +289874,40 @@ body:has(.aqsh.open) #aqnm .aqadtk * {
     });
     const y = o.querySelector("[data-a=aqny]");
     y && y.focus({ preventScroll: !0 });
-    fond(o, e);
+    fond(o, lieuJeu(e));
     fiche(o);
   };
   /* v2016 : la fiche des plantes du jardin (jardin/fiches.js) reprend cet écran et sa poignée */
   window.AQADFICHE = fiche;
   /* décor de fond peint de l'aquarium où l'animal vit dans le jeu (thème de son niveau ; Pack Polaire = Polaire) */
-  const FD = {};
   function lieuJeu(e) {
     if (e.pk === "polaire") return "po";
     const L = (window.AQXP && AQXP.NIVF && AQXP.NIVF[e.id]) || 1;
     return "abcdef"[Math.min(5, Math.floor(L / 10))];
   }
-  function fond(o, e) {
-    const v = lieuJeu(e), el = o.querySelector(".aqadfd");
-    const poser = () => {
+  /* l'eau de CE lieu, sous son décor : avant la v2281, celle du bassin ouvert se voyait un instant (orange de la Mangrove derrière une
+     décoration des étoiles), et la lire forçait un calcul de toute la page */
+  function eaux(v) {
+    const t = (window.AQTHEMES || {})[v], w = t && WATER.find((x) => x.id === t.id);
+    return w ? [w.c1, w.c2] : ["#5ad6dc", "#127897"];
+  }
+  /* décor déjà peint (la boutique l'a fait) : là dès la première image. Sinon, en fondu, peint juste après (~0,3 s) */
+  function fond(o, v) {
+    const el = o.querySelector(".aqadfd");
+    if (!window.AQMES || !AQMES.vignette) return;
+    const poser = (pret) => {
       if (!el.isConnected) return;
       try {
-        FD[v] = FD[v] || AQMES.vignette(v).toDataURL("image/jpeg", 0.82);
-        el.style.backgroundImage = "url(" + FD[v] + ")";
+        const s = AQMES.vignette(v), c = document.createElement("canvas");
+        c.width = s.width;
+        c.height = s.height;
+        c.getContext("2d").drawImage(s, 0, 0);
+        el.replaceChildren(c);
+        el.classList.toggle("tot", !!pret);
         el.classList.add("on");
       } catch (x) {}
     };
-    if (!window.AQMES || !AQMES.vignette) return;
-    FD[v] ? poser() : setTimeout(poser, 60); /* la 1re peinture du thème (~0,3 s) après l'apparition de la fiche */
+    AQMES.prete(v) ? poser(1) : setTimeout(poser, 60);
   }
   /* fiche baissée (B2) : on observe l'animal en grand ; poignée = toucher ou glisser.
      v2125 (vidéo du 24 déc. : la fiche se vidait et sautait avec le clavier) : la fiche a trois positions, normale, baissée
@@ -289829,9 +290003,10 @@ body:has(.aqsh.open) #aqnm .aqadtk * {
       B.style.transform = tr;
       B._caler && B._caler();
       v0 && B.matches("canvas") && AQ3.apercuCaler();
+      if (!v0) return void (B.style.transition = ""); /* première pose : rien à faire glisser */
       const v1 = voir(B);
       B.style.transition = "";
-      if (!v0 || document.body.classList.contains("calm") || !B.animate) return;
+      if (document.body.classList.contains("calm") || !B.animate) return;
       /* la boîte a sa taille finale dès la première image ; le dessin part de sa place d'avant et glisse vers la nouvelle */
       const r = B.getBoundingClientRect(), k = v0.k / v1.k || 1, X = r.left + r.width / 2, Y = r.top + r.height / 2;
       B._an = B.animate([{ transform: `translate(${v0.x - X - k * (v1.x - X)}px,${v0.y - Y - k * (v1.y - Y)}px) scale(${k})` }, { transform: "none" }], { duration: 300, easing: "cubic-bezier(.3,.8,.3,1)" });
@@ -289913,8 +290088,7 @@ body:has(.aqsh.open) #aqnm .aqadtk * {
       max = typeof aqMaxD === "function" ? aqMaxD() : 30,
       bonus = frN(Math.round(aqBD(d)) / 10),
       txt = (window.AQDECOTXT && AQDECOTXT[d.id]) || "",
-      tk = $("#tank"),
-      cs = tk && getComputedStyle(tk);
+      [w1, w2] = eaux(O.m);
     const o = document.createElement("div");
     o.className = "sfr aqad aqdeco";
     o.id = "aqnm";
@@ -289923,8 +290097,8 @@ body:has(.aqsh.open) #aqnm .aqadtk * {
     o.setAttribute("role", "dialog");
     o.setAttribute("aria-modal", "true");
     o.setAttribute("aria-labelledby", "aqnt");
-    o.style.setProperty("--w1", (cs && cs.getPropertyValue("--w1").trim()) || "#5ad6dc");
-    o.style.setProperty("--w2", (cs && cs.getPropertyValue("--w2").trim()) || "#127897");
+    o.style.setProperty("--w1", w1);
+    o.style.setProperty("--w2", w2);
     o.innerHTML =
       `<div class="aqadw"><div class="aqadv"><i class="aqadfd" aria-hidden="true"></i><i class="aqadr" aria-hidden="true"></i>` +
       `<div class="tank aqadtk"><i class="aqadom" aria-hidden="true"></i><svg class="dc ${d.k === "float" ? "" : d.k || ""}" data-id="${d.id}" viewBox="${d.vb || "0 0 100 100"}" style="aspect-ratio:${d.ar || 1};--ar:${d.ar || 1}" role="img" aria-label="${esc(d.n)}"><rect width="100%" height="100%" fill="transparent"/>${window.AQACCORD ? AQACCORD.vue(d) : d.svg}</svg></div>` +
@@ -289946,8 +290120,8 @@ body:has(.aqsh.open) #aqnm .aqadtk * {
     const tk2 = o.querySelector(".aqadtk"), ar = d.ar || 1;
     const taille = () => (sv.style.height = Math.max(40, Math.min(tk2.clientHeight * 0.86, (tk2.clientWidth * 0.88) / ar)) + "px");
     tk2._caler = taille;
+    fiche(o); /* place tout, et donne sa taille au dessin (_caler) */
     "ResizeObserver" in window ? new ResizeObserver(taille).observe(tk2) : addEventListener("resize", taille);
-    taille();
     /* toute la zone de l'aquarium répond (les décors ne captent le doigt que sur leurs formes peintes) */
     o.querySelector(".aqadv").addEventListener("pointerdown", (x) => {
       if (document.body.classList.contains("calm") || x.target.closest("button,.aqadx")) return;
@@ -289969,22 +290143,8 @@ body:has(.aqsh.open) #aqnm .aqadtk * {
     o.classList.add("a3");
     const y = o.querySelector("[data-a=aqdcok]");
     y && y.focus({ preventScroll: !0 });
-    fondM(o, O.m);
-    fiche(o);
+    fond(o, O.m);
   };
-  function fondM(o, v) {
-    const el = o.querySelector(".aqadfd");
-    const poser = () => {
-      if (!el.isConnected) return;
-      try {
-        FD[v] = FD[v] || AQMES.vignette(v).toDataURL("image/jpeg", 0.82);
-        el.style.backgroundImage = "url(" + FD[v] + ")";
-        el.classList.add("on");
-      } catch (x) {}
-    };
-    if (!window.AQMES || !AQMES.vignette) return;
-    FD[v] ? poser() : setTimeout(poser, 60);
-  }
   /* achat d'une décoration depuis la boutique : la fiche d'abord (les achats internes gardent aqBuy direct) */
   const _ab = act.aqbuy;
   act.aqbuy = (v) => {
@@ -310612,8 +310772,9 @@ body.calm .aqvg {
   font-size: 11px;
   text-shadow: 0 1px 3px #000a;
 }
+/* placement (v2281) : les vignettes laissent leur place à la consigne et à « Terminer » */
 body:has(.tank.ed) .aqvg {
-  opacity: 0.45;
+  opacity: 0;
 }
 body:has(.tank.ed) .aqvg button {
   pointer-events: none;

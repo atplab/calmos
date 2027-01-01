@@ -14,7 +14,7 @@
   width: min(100%, 520px);
   height: 100%;
   overflow: hidden;
-  background: #0b3f66;
+  background: var(--w2, #0b3f66);
   display: flex;
   flex-direction: column;
 }
@@ -353,6 +353,26 @@
 }
 .aqadfd.on {
   opacity: 1;
+}
+.aqadfd.tot {
+  transition: none;
+}
+.aqadfd canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+}
+/* v2281 (vidéo : un écran bleu vide pendant 75 ms) : la fiche arrive en fondu court ; ses calques ont le temps d'être dessinés */
+#aqnm.aqad:not(.jdpf) {
+  animation: aqadla 0.17s ease-out;
+}
+@keyframes aqadla {
+  from {
+    opacity: 0;
+  }
 }
 .aqads {
   display: none;

@@ -31,10 +31,7 @@
       G = aqGrN(e.id, t),
       X = G || e,
       F = G ? { inv: 1, d: G.d } : (window.AQFICHE && AQFICHE[e.id]) || null,
-      tk = $("#tank"),
-      cs = tk && getComputedStyle(tk),
-      w1 = (cs && cs.getPropertyValue("--w1").trim()) || "#5ad6dc",
-      w2 = (cs && cs.getPropertyValue("--w2").trim()) || "#127897";
+      [w1, w2] = eaux(lieuJeu(e));
     const ligne = !F
       ? ""
       : F.inv
@@ -94,30 +91,40 @@
     });
     const y = o.querySelector("[data-a=aqny]");
     y && y.focus({ preventScroll: !0 });
-    fond(o, e);
+    fond(o, lieuJeu(e));
     fiche(o);
   };
   /* v2016 : la fiche des plantes du jardin (jardin/fiches.js) reprend cet écran et sa poignée */
   window.AQADFICHE = fiche;
   /* décor de fond peint de l'aquarium où l'animal vit dans le jeu (thème de son niveau ; Pack Polaire = Polaire) */
-  const FD = {};
   function lieuJeu(e) {
     if (e.pk === "polaire") return "po";
     const L = (window.AQXP && AQXP.NIVF && AQXP.NIVF[e.id]) || 1;
     return "abcdef"[Math.min(5, Math.floor(L / 10))];
   }
-  function fond(o, e) {
-    const v = lieuJeu(e), el = o.querySelector(".aqadfd");
-    const poser = () => {
+  /* l'eau de CE lieu, sous son décor : avant la v2281, celle du bassin ouvert se voyait un instant (orange de la Mangrove derrière une
+     décoration des étoiles), et la lire forçait un calcul de toute la page */
+  function eaux(v) {
+    const t = (window.AQTHEMES || {})[v], w = t && WATER.find((x) => x.id === t.id);
+    return w ? [w.c1, w.c2] : ["#5ad6dc", "#127897"];
+  }
+  /* décor déjà peint (la boutique l'a fait) : là dès la première image. Sinon, en fondu, peint juste après (~0,3 s) */
+  function fond(o, v) {
+    const el = o.querySelector(".aqadfd");
+    if (!window.AQMES || !AQMES.vignette) return;
+    const poser = (pret) => {
       if (!el.isConnected) return;
       try {
-        FD[v] = FD[v] || AQMES.vignette(v).toDataURL("image/jpeg", 0.82);
-        el.style.backgroundImage = "url(" + FD[v] + ")";
+        const s = AQMES.vignette(v), c = document.createElement("canvas");
+        c.width = s.width;
+        c.height = s.height;
+        c.getContext("2d").drawImage(s, 0, 0);
+        el.replaceChildren(c);
+        el.classList.toggle("tot", !!pret);
         el.classList.add("on");
       } catch (x) {}
     };
-    if (!window.AQMES || !AQMES.vignette) return;
-    FD[v] ? poser() : setTimeout(poser, 60); /* la 1re peinture du thème (~0,3 s) après l'apparition de la fiche */
+    AQMES.prete(v) ? poser(1) : setTimeout(poser, 60);
   }
   /* fiche baissée (B2) : on observe l'animal en grand ; poignée = toucher ou glisser.
      v2125 (vidéo du 24 déc. : la fiche se vidait et sautait avec le clavier) : la fiche a trois positions, normale, baissée
@@ -213,9 +220,10 @@
       B.style.transform = tr;
       B._caler && B._caler();
       v0 && B.matches("canvas") && AQ3.apercuCaler();
+      if (!v0) return void (B.style.transition = ""); /* première pose : rien à faire glisser */
       const v1 = voir(B);
       B.style.transition = "";
-      if (!v0 || document.body.classList.contains("calm") || !B.animate) return;
+      if (document.body.classList.contains("calm") || !B.animate) return;
       /* la boîte a sa taille finale dès la première image ; le dessin part de sa place d'avant et glisse vers la nouvelle */
       const r = B.getBoundingClientRect(), k = v0.k / v1.k || 1, X = r.left + r.width / 2, Y = r.top + r.height / 2;
       B._an = B.animate([{ transform: `translate(${v0.x - X - k * (v1.x - X)}px,${v0.y - Y - k * (v1.y - Y)}px) scale(${k})` }, { transform: "none" }], { duration: 300, easing: "cubic-bezier(.3,.8,.3,1)" });
@@ -297,8 +305,7 @@
       max = typeof aqMaxD === "function" ? aqMaxD() : 30,
       bonus = frN(Math.round(aqBD(d)) / 10),
       txt = (window.AQDECOTXT && AQDECOTXT[d.id]) || "",
-      tk = $("#tank"),
-      cs = tk && getComputedStyle(tk);
+      [w1, w2] = eaux(O.m);
     const o = document.createElement("div");
     o.className = "sfr aqad aqdeco";
     o.id = "aqnm";
@@ -307,8 +314,8 @@
     o.setAttribute("role", "dialog");
     o.setAttribute("aria-modal", "true");
     o.setAttribute("aria-labelledby", "aqnt");
-    o.style.setProperty("--w1", (cs && cs.getPropertyValue("--w1").trim()) || "#5ad6dc");
-    o.style.setProperty("--w2", (cs && cs.getPropertyValue("--w2").trim()) || "#127897");
+    o.style.setProperty("--w1", w1);
+    o.style.setProperty("--w2", w2);
     o.innerHTML =
       `<div class="aqadw"><div class="aqadv"><i class="aqadfd" aria-hidden="true"></i><i class="aqadr" aria-hidden="true"></i>` +
       `<div class="tank aqadtk"><i class="aqadom" aria-hidden="true"></i><svg class="dc ${d.k === "float" ? "" : d.k || ""}" data-id="${d.id}" viewBox="${d.vb || "0 0 100 100"}" style="aspect-ratio:${d.ar || 1};--ar:${d.ar || 1}" role="img" aria-label="${esc(d.n)}"><rect width="100%" height="100%" fill="transparent"/>${window.AQACCORD ? AQACCORD.vue(d) : d.svg}</svg></div>` +
@@ -330,8 +337,8 @@
     const tk2 = o.querySelector(".aqadtk"), ar = d.ar || 1;
     const taille = () => (sv.style.height = Math.max(40, Math.min(tk2.clientHeight * 0.86, (tk2.clientWidth * 0.88) / ar)) + "px");
     tk2._caler = taille;
+    fiche(o); /* place tout, et donne sa taille au dessin (_caler) */
     "ResizeObserver" in window ? new ResizeObserver(taille).observe(tk2) : addEventListener("resize", taille);
-    taille();
     /* toute la zone de l'aquarium répond (les décors ne captent le doigt que sur leurs formes peintes) */
     o.querySelector(".aqadv").addEventListener("pointerdown", (x) => {
       if (document.body.classList.contains("calm") || x.target.closest("button,.aqadx")) return;
@@ -353,22 +360,8 @@
     o.classList.add("a3");
     const y = o.querySelector("[data-a=aqdcok]");
     y && y.focus({ preventScroll: !0 });
-    fondM(o, O.m);
-    fiche(o);
+    fond(o, O.m);
   };
-  function fondM(o, v) {
-    const el = o.querySelector(".aqadfd");
-    const poser = () => {
-      if (!el.isConnected) return;
-      try {
-        FD[v] = FD[v] || AQMES.vignette(v).toDataURL("image/jpeg", 0.82);
-        el.style.backgroundImage = "url(" + FD[v] + ")";
-        el.classList.add("on");
-      } catch (x) {}
-    };
-    if (!window.AQMES || !AQMES.vignette) return;
-    FD[v] ? poser() : setTimeout(poser, 60);
-  }
   /* achat d'une décoration depuis la boutique : la fiche d'abord (les achats internes gardent aqBuy direct) */
   const _ab = act.aqbuy;
   act.aqbuy = (v) => {

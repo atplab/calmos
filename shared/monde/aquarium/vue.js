@@ -71,8 +71,12 @@
   }
   /* le bassin est rendu déjà calé (pas d'image de travers au rafraîchissement) */
   const _th = tankHTML;
+  /* taille de la fenêtre gardée d'une fois à l'autre : la relire ici faisait calculer toute la page juste avant de la changer (v2281) */
+  let FW = null;
+  addEventListener("resize", () => (FW = null));
   tankHTML = function (e) {
-    const F = { w: innerWidth, h: innerHeight }, y = style(F);
+    (FW && FW.w && FW.h) || (FW = { w: innerWidth, h: innerHeight });
+    const F = FW, y = style(F);
     AQR = y.ratio;
     const h = _th.apply(this, arguments);
     return h.replace('id="tank" style="', 'id="tank" style="' + y.css).replace('class="tank', 'class="tank aqv' + (S().z === 1 ? " aqov" : ""));
@@ -160,6 +164,8 @@
   }
   function approcher(ms) {
     if (!ENT || ENT.go) return;
+    /* décor pas encore là (photo ou eau du thème à l'écran) : on s'approchera dès qu'il apparaît (v2281) */
+    if (!ENT.vu) return void (ENT.vite = 1);
     const { v, n } = ENT;
     if (calme()) return (ENT = null), vers({ ...n, s: 1 }, 0, $("#tank"));
     Object.assign(ENT, { go: 1, t: 0, ms, a: { ox: v.ox, oy: v.oy, s: v.s } });
@@ -172,7 +178,7 @@
     const dt = e.h ? Math.min(100, n - e.h) : 0;
     e.h = n;
     if (!e.go) {
-      if (e.vu) (e.t += dt) > TOUT && approcher(APPROCHE);
+      if (e.vu) ((e.t += dt) > TOUT && approcher(APPROCHE)) || (e.vite && e.t > 500 && approcher(VITEFAIT)); /* 500 ms : la fin du fondu */
       else e.vu = t.classList.contains("g3on") || !t.classList.contains("g3") || n - e.t0 > 4000;
       if (!ENT) return;
     } else {

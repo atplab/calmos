@@ -21,6 +21,14 @@
 .tank.g3on > .aq3b {
   opacity: 1;
 }
+/* les poissons arrivent en fondu avec le décor, pas d'un coup avant lui (v2281) */
+.tank > .aq3f {
+  opacity: 0;
+  transition: opacity 0.45s;
+}
+.tank.g3on > .aq3f {
+  opacity: 1;
+}
 .tank > .aq3t {
   position: absolute;
   inset: 0;

@@ -191,7 +191,7 @@
     e.classList.remove("on");
     setTimeout(() => e.remove(), 260);
   }
-  window.AQMES = { ouvrir, fermer, vignette };
+  window.AQMES = { ouvrir, fermer, vignette, prete: (v) => !!CACHE[v] };
   setTimeout(() => Object.assign(act, { aqmes: () => (el ? fermer() : AQVG.basculer()) }), 0);
   addEventListener("keydown", (e) => e.key === "Escape" && fermer());
   /* quitter l'aquarium ferme les cartes */

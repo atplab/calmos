@@ -1686,3 +1686,7 @@ body:has(.bqkpop) #gtoast {
     padding-right: 5px;
   }
 }
+/* v2281 : les cartes loin de l'écran ne sont ni calculées ni peintes (leur taille est fixe : rien ne bouge en défilant) */
+.bq .bqc {
+  content-visibility: auto;
+}

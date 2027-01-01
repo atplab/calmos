@@ -3,9 +3,8 @@
     wasOn = false;
   function t() {
     try {
-      var w = innerWidth,
-        h = innerHeight,
-        ok =
+      /* (v2281 : la taille de la fenêtre n'y est plus lue ; inutilisée, elle forçait un calcul de toute la page à chaque écran) */
+      var ok =
           Appareil.pc() &&
           typeof cur !== "undefined" &&
           cur !== "flow" &&

@@ -373,7 +373,9 @@
   }
   const garde = (d) => !!essai(() => (d.garde ? d.garde() : d.ecran()), !1),
     /* une fenêtre par-dessus le jeu, ou le clavier ouvert (sauf la fenêtre où ce tutoriel se passe : sur) */
-    dessus = (d) => !!(document.activeElement && document.activeElement.matches("textarea,input:not([type=checkbox],[type=radio],[type=range])")) || [...document.querySelectorAll("#mar,.rlo,#apm,.sfr,.cmqp,#famlock,#apsc,#zjo,.pou-cad,.clz,.clz-nv,.clz-vo,.aqnv,#semo,#dsbv,#vzsh,#rmov,.ccov,.ntp,.plo")].some((x) => !(d && d.sur && x.matches(d.sur))) || !!(window.DEBUT && DEBUT.passable() && DEBUT.fenetre()),
+    FEN = "#mar,.rlo,#apm,.sfr,.cmqp,#famlock,#apsc,#zjo,.pou-cad,.clz,.clz-nv,.clz-vo,.aqnv,#semo,#dsbv,#vzsh,#rmov,.ccov,.ntp,.plo",
+    /* L : fenêtres déjà trouvées (la veille en cherche une fois pour toutes les leçons, v2281 : c'était une recherche par leçon, 3 fois par seconde) */
+    dessus = (d, L) => !!(document.activeElement && document.activeElement.matches("textarea,input:not([type=checkbox],[type=radio],[type=range])")) || (L || [...document.querySelectorAll(FEN)]).some((x) => !(d && d.sur && x.matches(d.sur))) || !!(window.DEBUT && DEBUT.passable() && DEBUT.fenetre()),
     restent = (id) => {
       const a = st.get(KA + id, null);
       return D[id].aides && typeof a === "string" && a !== "*" ? D[id].aides.filter((x) => !a.split(",").includes(x.id)) : [];
@@ -546,9 +548,9 @@
   setInterval(() => {
     if (occupe() || (S && S.aide) || document.body.classList.contains("dgOn")) return; // Port-Calmos couvre tout et n'a pas de leçon ici : rien à guetter dessous
     st.get("tjn", 0) || coupe() || !window.pjJeux || essai(retrouver);
-    const f = dessus();
+    const L = [...document.querySelectorAll(FEN)], f = dessus(null, L);
     const tait = window.DEBUT ? DEBUT.tait : () => !1; // début de l'app : lui seul parle
-    for (const id in D) if ((!f || (D[id].sur && !dessus(D[id]))) && !tait(id) && permis(id) && vu(id) < ver(D[id]) && essai(D[id].ecran, !1) && lancer(id)) return;
+    for (const id in D) if (!tait(id) && permis(id) && vu(id) < ver(D[id]) && (!f || (D[id].sur && !dessus(D[id], L))) && essai(D[id].ecran, !1) && lancer(id)) return;
     if (S || f || coupe()) return;
     /* tutoriel déjà fait, il reste des petites aides : on veille en silence */
     for (const id in D)
