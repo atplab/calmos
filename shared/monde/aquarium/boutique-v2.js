@@ -804,7 +804,7 @@ ${ACHATS_OUVERTS ? `<small class="bqkcg">Achat unique · ${pkMag()}CAD, taxes en
       `<div class="bqaq"><div class="bqav"><span class="bqavn">${esc(nom)}</span></div>` +
       `<div class="bqag">${tuile(nF, mF, "poissons ici", nF >= mF)}${tuile(nD, mD, "décors ici", nD >= mD)}${tuile("×" + frN(b), null, "bonus des décors", b > 1)}${window.aqHarm ? tuile("+" + h + " %", null, "harmonie", h > 0) : ""}</div>` +
       `<ul class="bqal">` +
-      `<li><b>Bonus des décors</b> : chaque décor posé fait gagner plus de bulles à tes poissons.</li>` +
+      `<li><b>Bonus des décors</b> : chaque décor posé fait gagner plus de bulles à tes poissons, jusqu’à ×2.</li>` +
       (window.aqHarm ? `<li><b>Harmonie</b> : +1 % de bulles par décor du thème de cet aquarium (✦), jusqu’à +20 %.</li>` : "") +
       `<li><b>Rangés</b> : ${rg} poisson${rg > 1 ? "s" : ""} et ${dr} décor${dr > 1 ? "s" : ""} dans ta réserve.</li></ul>` +
       `<div class="bqia">${DEPL(e)}</div></div>`;

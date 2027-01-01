@@ -9,6 +9,7 @@
     ["2027-01-01", "n", "🎆", "Bonne année 2027 ! Zeni offre la Lumière d’artifice du calendrier à tout le monde : elle t’attend dans ton aquarium.", "Aquariums"],
     ["2027-01-01", "f", "🗝️", "Ta clé de Zeni et tes packs restent à toi à chaque ouverture, même si ton compte s’est déconnecté.", "Aquariums"],
     ["2027-01-01", "c", "🗝️", "La fenêtre de la clé de Zeni ne s’ouvre plus toute seule.", "Aquariums"],
+    ["2027-01-01", "c", "🐚", "Aquarium : les paliers montent plus doucement à partir du 35, et les poissons et les décors donnent moins de bulles. Ton palier ne change pas.", "Aquariums"],
     ["2026-12-31", "n", "🎵", "Aquarium : le Gourami perlé joue de la vraie harpe, le Combattant lilas saute dans un cerceau de lumière et le Poisson rouge panique parfois sans savoir pourquoi.", "Aquariums"],
     ["2026-12-31", "c", "🐟", "Aquarium : les poissons redessinés nagent plus naturellement : leur corps se courbe dans les virages et leurs nageoires restent bien attachées.", "Aquariums"],
     ["2026-12-31", "f", "⚡", "Aquarium : il s’ouvre tout de suite, avec tous ses poissons déjà là. Fini l’écran vide et les à-coups du début.", "Aquariums"],

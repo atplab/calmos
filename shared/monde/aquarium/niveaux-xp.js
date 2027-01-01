@@ -1,6 +1,9 @@
 /* Système d'XP de l'aquarium (refonte étape 5). Pour les joueurs, un niveau de l'aquarium s'appelle un « palier » (v2069).
    - 1 bulle dépensée dans l'aquarium (poissons, décors, copies) = 1 XP ; soins : nourrir 2 % du niveau en cours
      (5 repas par jour), vitre 5 % (tous les 3 jours). Pas d'XP en mode illimité.
+   - À partir du palier 35 (1er janv. 2027, demandé : on montait trop vite) : 2 minutes de plus par palier au lieu du plafond de 45
+     (xpN). L'XP gardée (aq.xp, aq:xp) reste dans l'échelle d'avant (xpV) : on convertit en la gagnant (ajouter) et en l'affichant
+     (niveau), donc personne ne change de palier et rien à migrer. Gains des poissons et bonus des décors : anciens prix (pv, pb).
    - XP(L) = 720 × (1 + 0,02 (L − 1)) × min(45, 6 + 3 (L − 1)) / 60, arrondie à 10 ; AQPAL.length niveaux (51 à 60 depuis la v2115).
    - Chaque niveau débloque le poisson AQPAL[L − 1] (animal marin aux niveaux 5, 10… 60) et les deux décors de CHEMIN[L − 1] ;
      prix = 80 % de l'XP du niveau (poisson), 160 % (animal marin), 50 % (décor). Anciens prix gardés en p0 (règles
@@ -8,7 +11,7 @@
    - Total d'XP : champ xp de l'objet « aq » (synchronisé, max) + copie locale aq:xp ; migration unique (aq:xm) =
      valeur aux nouveaux prix de tout ce que le joueur possède
      parmi les 50 niveaux (cadeaux, événements, pêche et packs n'ont pas de prix de niveau).
-   - Bonus du niveau : +2 % par niveau sur toutes les bulles gagnées (enrobage de st.set("fl"), sauf synchro).
+   - Bonus du niveau : +2 % par niveau sur les bulles gagnées (enrobage de st.set("fl")), sauf synchro et repas des poissons.
    - Places de poissons de l'Aquarium 1 : 6, +1 aux niveaux 5, 10, 15, 20 (10 au plus).
    window.AQXP (niveau, gagner, prix…) et window.AQNIV (niveau courant, lu par jardins.js). */
 (() => {
@@ -170,7 +173,9 @@
   ];
   const r5 = (x) => 5 * Math.round(x / 5),
     r10 = (x) => 10 * Math.round(x / 10);
-  const xpN = (L) => r10(12 * (1 + 0.02 * (L - 1)) * Math.min(45, 3 * L + 3));
+  const xpV = (L) => r10(12 * (1 + 0.02 * (L - 1)) * Math.min(45, 3 * L + 3)), // échelle gardée dans les données
+    xpN = (L) => (L < 35 ? xpV(L) : r10(12 * (1 + 0.02 * (L - 1)) * (45 + 2 * (L - 34)))), // XP demandée au joueur
+    ANC = {}; // prix dans l'échelle xpV : gains des poissons, bonus des décors et migration
   const NIVF = {},
     NIVD = {},
     SPE = {};
@@ -178,8 +183,11 @@
     const L = i + 1,
       G = AQGRP[id],
       I = G ? G.ids : [id],
-      p = G ? r10(G.x * xpN(L)) : L % 5 ? r5(0.8 * xpN(L)) : r10(1.6 * xpN(L)),
-      part = r5(p / I.length);
+      prix = (x) => (G ? r10(G.x * x) : L % 5 ? r5(0.8 * x) : r10(1.6 * x)),
+      p = prix(xpN(L)),
+      part = r5(p / I.length),
+      av = prix(xpV(L)),
+      pav = r5(av / I.length);
     G && (G.p = p);
     I.forEach((k, j) => {
       const F = FISH.find((f) => f.id === k);
@@ -187,6 +195,8 @@
       if (!F) return;
       F.p0 === undefined && (F.p0 = F.p);
       F.p = j ? part : p - part * (I.length - 1);
+      ANC[k] = j ? pav : av - pav * (I.length - 1);
+      L > 34 && (F.pv = ANC[k]);
     });
   });
   DN.forEach((id, i) => {
@@ -222,7 +232,8 @@
     t.forEach((id) => {
       const D = DECO.find((d) => d.id === id);
       NIVD[id] = i + 1;
-      D && (D.p = r5(0.5 * xpN(i + 1)));
+      ANC[id] = r5(0.5 * xpV(i + 1));
+      D && ((D.p = r5(0.5 * xpN(i + 1))), i > 33 && (D.pb = ANC[id]));
     }),
   );
   /* v2040 : décors descendus d'un niveau ou plus (v2072 : bocal et champis aussi) ; le bonus de bulles reste celui de la v2038, pour que personne ne perde rien */
@@ -231,7 +242,7 @@
     D && (D.pb = b);
   });
   /* décors spéciaux (avec leur animal) : achetés au niveau spe, 65 % de l'XP du niveau (plus offerts) */
-  DECO.forEach((d) => d.spe && ((NIVD[d.id] = d.spe), (SPE[d.id] = d.spe), (d.p = r5(0.65 * xpN(d.spe)))));
+  DECO.forEach((d) => d.spe && ((NIVD[d.id] = d.spe), (SPE[d.id] = d.spe), (d.p = r5(0.65 * xpN(d.spe))), d.spe > 34 && (d.pb = r5(0.65 * xpV(d.spe)))));
 
   /* ---------- XP du joueur ---------- */
   const lire = () => {
@@ -248,7 +259,7 @@
     return a;
   };
   const ecrire = (x) => {
-    x = Math.round(x);
+    x = Math.round(100 * x) / 100;
     st.set("aq:xp", x);
     const a = base();
     ((a.xp = x), (a.at = Date.now()), st.set("aq", a));
@@ -256,8 +267,19 @@
   const niveau = (x = lire()) => {
     let L = 1,
       s = 0;
-    for (; L < NMAX && x >= s + xpN(L); ) ((s += xpN(L)), L++);
-    return { L, dans: x - s, besoin: xpN(L), x };
+    for (; L < NMAX && x >= s + xpV(L); ) ((s += xpV(L)), L++);
+    return { L, dans: Math.floor(((x - s) * xpN(L)) / xpV(L) + 1e-6), besoin: xpN(L), x, s };
+  };
+  /* total x + g XP gagnées : chaque palier traversé compte à sa propre échelle */
+  const ajouter = (x, g) => {
+    for (;;) {
+      const { L, s } = niveau(x),
+        k = xpN(L) / xpV(L),
+        fin = s + xpV(L);
+      if (L >= NMAX || g < (fin - x) * k) return x + g / k;
+      g -= (fin - x) * k;
+      x = fin;
+    }
   };
   const possede = (id) =>
     KS.some((k) => {
@@ -299,7 +321,7 @@
   const gagner = (x) => {
     if (!(x > 0) || UNL()) return 0;
     x = Math.round(x);
-    ecrire(lire() + x);
+    ecrire(ajouter(lire(), x));
     flotter(x);
     if (niveau().L > (+st.get("aq:nv", 1) || 1)) {
       remplir(1);
@@ -326,17 +348,17 @@
         if (!e.f[id] || (e.vf && e.vf[id]) || vu.f[id]) return;
         vu.f[id] = 1;
         const F = NIVF[id] && FISH.find((f) => f.id === id);
-        F && (x += +F.p || 0);
+        F && (x += ANC[id] || 0);
       });
       Object.keys(e.d || {}).forEach((id) => {
         if (void 0 === e.d[id] || (e.vd && e.vd[id]) || vu.d[id]) return;
         vu.d[id] = 1;
         const D = NIVD[id] && !SPE[id] && DECO.find((d) => d.id === id && !d.n2);
-        D && (x += +D.p || 0);
+        D && (x += ANC[id] || 0);
       });
       Object.entries(e.dc || {}).forEach(([id, c]) => {
         const D = NIVD[id] && DECO.find((d) => d.id === id && !d.n2);
-        D && (x += (+c || 0) * (+D.p || 0));
+        D && (x += (+c || 0) * (ANC[id] || 0));
       });
     });
     x > lire() && ecrire(x);

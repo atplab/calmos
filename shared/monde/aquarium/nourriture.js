@@ -162,6 +162,16 @@ function aqStep(e) {
   }
   i ? (t.raf = requestAnimationFrame(aqStep)) : aqStop();
 }
+/* repas : les bulles des poissons sont versées telles quelles, sans le bonus de palier (niveaux-xp.js) */
+const aqVerse = () => {
+  const b = window.__flBrut;
+  window.__flBrut = 1;
+  try {
+    st.set("fl", fl);
+  } finally {
+    window.__flBrut = b;
+  }
+};
 function aqFeed(e) {
   mt = "m-aq";
   const t = aqRead(),
@@ -187,7 +197,7 @@ function aqFeed(e) {
     o.r ? (t.r = o.r) : delete t.r,
     (AQG = Object.fromEntries(s.map((e, t) => [e, o.g[t]]))),
     (fl += i),
-    st.set("fl", fl),
+    aqVerse(),
     aqSave(t),
     chip(),
     aqStatus(),

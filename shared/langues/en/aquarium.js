@@ -511,7 +511,7 @@ Object.assign(LANGUES.en.mots, {
   "Confirmer ?": "Confirm?",
   "Déplacer les décors": "Move decorations",
   "Bonus des décors": "Decoration bonus",
-  ": chaque décor posé fait gagner plus de bulles à tes poissons.": ": each placed decoration makes your fish earn more bubbles.",
+  ": chaque décor posé fait gagner plus de bulles à tes poissons, jusqu’à ×2.": ": each placed decoration makes your fish earn more bubbles, up to ×2.",
   "Harmonie": "Harmony",
   "Rétrécir": "Shrink",
   "Agrandir": "Enlarge",

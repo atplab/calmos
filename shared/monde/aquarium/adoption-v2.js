@@ -295,7 +295,7 @@
     nav && (nav.hidden = !0);
     const ici = Object.keys(e.d || {}).filter((k) => 1 === e.d[k]).length,
       max = typeof aqMaxD === "function" ? aqMaxD() : 30,
-      bonus = Math.round((d.pb || d.p || 0) / 10),
+      bonus = frN(Math.round(aqBD(d)) / 10),
       txt = (window.AQDECOTXT && AQDECOTXT[d.id]) || "",
       tk = $("#tank"),
       cs = tk && getComputedStyle(tk);

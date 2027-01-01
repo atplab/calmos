@@ -98,11 +98,13 @@ const aqMaxF = () => (typeof window.AQCAP === "function" ? AQCAP().f : MAXF);
 const aqMaxD = () => (typeof window.AQCAP === "function" ? AQCAP().d : 30);
 const aqHarmK = (e) => (typeof window.aqHarm === "function" ? 1 + aqHarm(e) / 100 : 1);
 const aqHg = (e, t = Date.now()) => (aqMt(e, t).late ? [] : aqOn(e).filter((a) => t - e.f[a.id].t >= HR));
+/* bonus d'un décor posé, en ‰ : un quart de son prix (v2277, demandé : « faire que les décos boost moins ») ; ×2 au plus en tout */
+const aqBD = (d) => (d.pb || d.p || 0) / 4;
 const aqM = (e) =>
   1e3 +
-  DECO.reduce(
-    (t, a) => t + (e.d && 1 === e.d[a.id] ? a.pb || a.p : 0) + ((e.dc && e.dc[a.id]) || 0) * (a.pb || a.p),
-    0,
+  Math.min(
+    1e3,
+    Math.round(DECO.reduce((t, a) => t + ((e.d && 1 === e.d[a.id] ? 1 : 0) + ((e.dc && e.dc[a.id]) || 0)) * aqBD(a), 0)),
   );
 const aqGain = (e, t) => {
   let a = Math.min(999, Math.max(0, +e.r || 0));
