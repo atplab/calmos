@@ -83,6 +83,8 @@ function home() {
   const a = PJ.liste(),
     ici = !!document.querySelector("#app .gcat,#app .gaut");
   app.innerHTML = `<header class="top"><h1>Calmos</h1>${"function" == typeof ntBell ? ntBell() : ""}<div class="hrt"><button class="rmkb" data-a="rmCode" aria-label="Entrer un code multijoueur">${JOUEURS} Code</button><div class="chip" title="Bulles">🫧 ${FLX()}</div></div></header>${window.zjRangee ? zjRangee() : window.ctBouton ? ctBouton() : ""}${recentCards()}${wdBlock()}<i id="gcmark" hidden></i>${PJ.corps(a)}`;
+  // page encore en train d'arriver : les boutons du haut attendent leur habillage (recif-parties.js) au lieu de changer d'allure sous les yeux
+  "loading" === document.readyState && !document.body.dataset.rct && document.body.classList.add("arrive");
   PJ.placer();
   // retour d'un lobby ou d'une partie : la même hauteur qu'en partant
   ici || scrollTo({ top: PJ.y, behavior: "instant" });

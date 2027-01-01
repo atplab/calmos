@@ -154,7 +154,19 @@ const RCF = (() => {
     m.dataset.p = PLACE[jeu] || "bulle";
   }
   const nom = (id) => T("chess" === id ? "Échecs" : (ALL.find((e) => e.id === id) || {}).n || "");
+  /* page encore en train d'arriver (réseau lent) : les boutons prennent leur couleur tout de suite, sans attendre la fin */
+  const app0 = document.getElementById("app"),
+    tot = () => {
+      try {
+        "loading" === document.readyState && (poser(), document.body.dataset.rct && document.body.classList.remove("arrive"));
+      } catch (e) {} // une partie du jeu n'est pas encore là
+    };
+  if (app0) {
+    new MutationObserver(tot).observe(app0, { childList: !0 });
+    setTimeout(tot, 0);
+  }
   addEventListener("DOMContentLoaded", () => {
+    document.body.classList.remove("arrive");
     const e = document.getElementById("app");
     e && new MutationObserver(poser).observe(e, { childList: !0 });
     /* le jour devient la nuit (ou le contraire) pendant une partie */

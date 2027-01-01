@@ -485,6 +485,12 @@
       const s = e(".ntb");
       s && (s.outerHTML = ntBell());
     }
+    /* touché avant que la page soit toute arrivée (réseau lent) : ça s'ouvre dès que c'est prêt */
+    function pret(ok, f, n = 120) {
+      if (ok()) return f();
+      120 === n && "function" == typeof gToast && gToast(T("Ça arrive…"));
+      n && setTimeout(() => pret(ok, f, n - 1), 250);
+    }
     function l(t, a) {
       if ((f(), "aqua" === t)) {
         const t = e("#nav [data-v=aqua]");
@@ -509,7 +515,7 @@
                   : "chg" === t
                     ? window.chgOpen && chgOpen()
                     : "sem" === t
-                      ? window.semOpen && semOpen(a)
+                      ? pret(() => window.semOpen, () => semOpen(a))
                       : "br" === t && window.brOpen && brOpen();
     }
     function nx(e) {
@@ -626,7 +632,8 @@
               (a.dataset.id = t.id),
               (a.dataset.a = t.a),
               (a.dataset.v = t.v || ""),
-              (a.innerHTML = `<i>${t.ic}</i><span><b>${esc(t.t)}</b><small>${esc(t.x)}</small></span>`),
+              (a._im = "sem" === t.a && window.semVignette ? semVignette(t.v) : ""),
+              (a.innerHTML = `${a._im ? `<i class="sv-vi">${a._im}</i>` : `<i>${t.ic}</i>`}<span><b>${esc(t.t)}</b><small>${esc(t.x)}</small></span>`),
               a.classList.remove("on"),
               a.offsetWidth,
               a.classList.add("on"),
@@ -648,8 +655,10 @@
         s.length
           ? s
               .map(
-                (e, t) =>
-                  `<button class="nti${e.r ? "" : " nw"}" data-a="ntGo" data-v="${t}"><i>${e.ic}</i><span><b>${esc(e.t)}</b><small>${esc(e.x)}</small><em>${((
+                (e, t, k) =>
+                  (k = "sem" === e.a && window.semCarte && semCarte(e.v, e.x))
+                    ? `<button class="nti sv-nt${e.r ? "" : " nw"}" data-a="ntGo" data-v="${t}">${k}</button>`
+                    : `<button class="nti${e.r ? "" : " nw"}" data-a="ntGo" data-v="${t}"><i>${e.ic}</i><span><b>${esc(e.t)}</b><small>${esc(e.x)}</small><em>${((
                     e,
                   ) => {
                     const t = Math.round((Date.now() - e) / 6e4);

@@ -20,7 +20,7 @@
 - Son, aucun « tic » (demandé le 29 déc. 2026) : deux sorties, `AM`/`mgm` pour les musiques (longs tampons) et `AC`/`mg` pour les effets ; jamais d'`AudioContext` à soi sans raison, jamais un nœud de l'une branché dans l'autre (prendre `sortie.context`). shared/musique/garde-son.js protège tout le code. Toute musique nouvelle ou modifiée passe `python3 outils/tics/banc.py <clé du lecteur>` (0 tic, `matchalot.py` pour Matchalot) avant d'être publiée. Musiques posées 0,9 s d'avance au moins.
 - Ricochets : calme, sans vocabulaire de pêche, pub, chronomètre ni pression ; aucune image prise sur internet (droits d'auteur), sons naturels (pas de bruit blanc).
 - Social : amis réservés aux comptes adultes et adolescents ; garder Firebase sous ~3 000 lectures par jour.
-- Résumé du samedi (shared/ui/semaine.js, tableau NV) : à chaque version visible par les joueurs, ajouter une ligne courte en langage joueur [date, n/c/f, emoji, texte].
+- Résumé du samedi (shared/ui/semaine.js, tableau NV) : à chaque version visible par les joueurs, ajouter une ligne courte en langage joueur [date, n/c/f, emoji, texte, groupe]. Une vraie nouveauté (n) reçoit en plus sa vedette `{ p, im, t, s, c, a }` (mode d'emploi en tête du tableau) : p = importance (la plus haute passe en premier et en très grand, 70 et plus en carte), im = fiche peinte FJI ou photo de l'app dans nouvelles/ (600 px, ~20 Ko). Textes courts traduits dans shared/langues/en/semaine.js.
 
 ## Préférences
 - Réponses très brèves en français, peu de narration, peu d'appels d'outils, ne pas relire ni vérifier en trop. Conversations longues = coûteuses : proposer d'en ouvrir une nouvelle.
