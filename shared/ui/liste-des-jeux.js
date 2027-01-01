@@ -80,6 +80,7 @@ const gCv = (t) => {
 const surAccueil = () => null === cur && !!document.querySelector("#app .tile");
 function home() {
   (nv("games"), (cur = null), (origin = "home"), (wdBuf = ""), (wdPop = -1), (wdLock = !1), (wdM = ""));
+  PJ.vu = PJ.signe();
   const a = PJ.liste(),
     ici = !!document.querySelector("#app .gcat,#app .gaut");
   app.innerHTML = `<header class="top"><h1>Calmos</h1>${"function" == typeof ntBell ? ntBell() : ""}<div class="hrt"><button class="rmkb" data-a="rmCode" aria-label="Entrer un code multijoueur">${JOUEURS} Code</button><div class="chip" title="Bulles">🫧 ${FLX()}</div></div></header>${window.zjRangee ? zjRangee() : window.ctBouton ? ctBouton() : ""}${recentCards()}${wdBlock()}<i id="gcmark" hidden></i>${PJ.corps(a)}`;
@@ -90,7 +91,9 @@ function home() {
   ici || scrollTo({ top: PJ.y, behavior: "instant" });
 }
 /* catégories et jeux de la page, dans l'ordre choisi, sans les jeux rangés dans une catégorie ni les jeux masqués */
-PJ.liste = () => gOrd(GD.filter((e) => !e.soon && PJ.place(e.id) && !gHid(e.id) && (!sxOn() || xmG(e)))).map((e) => e.id);
+PJ.liste = () => gOrd([...GD, ...PJ.attendues()].filter((e) => !e.soon && PJ.place(e.id) && !gHid(e.id) && (!sxOn() || xmG(e)))).map((e) => e.id);
+/* les catégories dont le salon n'est pas encore chargé (PJ.CATS) */
+PJ.attendues = () => Object.keys(PJ.CATS).filter((c) => PJ.CATS[c].j && !GD.some((g) => g.id === c)).map(PJ.jeu);
 const xmG = (e) =>
   !e.soon &&
   !(e.id === "caches" && caOn()) &&

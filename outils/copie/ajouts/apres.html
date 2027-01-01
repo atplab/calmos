@@ -1,0 +1,262 @@
+<script id="demoj">/* Calmos copie SEULEMENT (jamais dans le dépôt ni dans l'app) : amis fictifs pour essayer Social sans base en ligne.
+   Tout reste en mémoire : les clés soc:/cv: ne sont ni lues ni écrites dans la sauvegarde. */
+(() => {
+  if (!window.__artf) return;
+  const MOI = "demoSylvain01", now = Date.now(), H = 36e5, J = 864e5;
+  const A = {
+    demoMaelle001: ["Maëlle", 4e5, "clown", 1], demoTheo000001: ["Théo", 5 * H, "", 1], demoLou0000001: ["Lou", 26 * H, "", 1],
+    demoNina000001: ["Nina", 3 * J, "", 1], demoOscar00001: ["Oscar", 8 * J, "", 1], demoZoe0000001: ["Zoé", 2 * J, "", 1],
+  };
+  const D = {}, sub = [];
+  const mem2 = { "soc:gt": 0 }, _g = st.get.bind(st), _s = st.set.bind(st);
+  const priv = (k) => /^(soc:|cv:)/.test(k) || "blk" === k;
+  st.get = (k, d) => (priv(k) ? (k in mem2 ? mem2[k] : d) : _g(k, d));
+  st.set = (k, v) => (priv(k) ? void (mem2[k] = v) : _s(k, v));
+  /* photos de profil des amis : jamais changée (leur Zeni), poisson choisi, photo, revenue au poisson rouge, ancienne version, ancien emoji */
+  const c0 = document.createElement("canvas"); c0.width = c0.height = 96;
+  const x0 = c0.getContext("2d"), g0 = x0.createLinearGradient(0, 0, 0, 96);
+  (g0.addColorStop(0, "#ffb56b"), g0.addColorStop(1, "#6b4fa0"), (x0.fillStyle = g0), x0.fillRect(0, 0, 96, 96), (x0.fillStyle = "#fff3c0"), x0.beginPath(), x0.arc(48, 46, 15, 0, 7), x0.fill(), (x0.fillStyle = "#24476e"), x0.fillRect(0, 60, 96, 36));
+  const AV = {
+    demoMaelle001: { zj: { v: "j4.2.noeud..tortue", t: 1 } },
+    demoTheo000001: { av: { k: "f", v: "clown", t: 5 }, zj: { v: "j7.0.tuque", t: 1 } },
+    demoLou0000001: { av: { k: "p", v: c0.toDataURL("image/jpeg", 0.8), t: 5 } },
+    demoNina000001: { av: { k: "", v: "", t: 5 }, zj: { v: "j5.1.beret..crabe", t: 1 } },
+    demoOscar00001: { av: { k: "", v: "", t: 0 } },
+    demoZoe0000001: { av: { k: "e", v: "🦊", t: 5 }, zj: { v: "j3.4.lunettes.parapluie.hippo", t: 1 } },
+  };
+  const fr = {};
+  Object.keys(A).forEach((f) => (fr[f] = now - 40 * J));
+  const prof = (o) => Object.assign({ nt: 1, fr: {}, s: {}, d: {}, sg: {}, cg: {}, cf: {} }, o);
+  D["profiles/" + MOI] = prof({ code: "SYLVAAAA", name: "Sylvain", fr, pv: { s: 1, n: 1, j: 1, t: 1 } });
+  mem2["soc:me"] = JSON.parse(JSON.stringify(D["profiles/" + MOI]));
+  Object.entries(A).forEach(([f, [name, d]], i) => {
+    D["profiles/" + f] = prof({ code: "ABCDEFG" + "HJKMNP"[i], name, fr: { [MOI]: now - 40 * J }, pr: { g: i ? "" : "sudoku", t: now - d }, pv: { s: 1, n: 1, j: 1, t: 1 }, ...AV[f] });
+  });
+  const cv = (f, moi, lui) => {
+    const p = [MOI, f].sort().join("_");
+    D["cv/" + p + "_" + MOI] = { m: moi };
+    D["cv/" + p + "_" + f] = { m: lui };
+  };
+  cv("demoMaelle001", [{ t: now - 3 * H, x: "Bravo pour ton niveau 50 !" }], [{ t: now - 2 * H, x: "Merci ! On fait une partie ce soir ?" }, { t: now - 7e5, x: "Je suis là si tu veux" }]);
+  cv("demoTheo000001", [{ t: now - 6 * H, k: "inv", g: "chess" }], [{ t: now - 5 * H, k: "stk", s: Object.keys(STK)[0] }]);
+  cv("demoLou0000001", [{ t: now - 26 * H, x: "Ton aquarium est magnifique, j’adore la maison de corail" }], [{ t: now - 30 * H, x: "Viens voir mon aquarium" }]);
+  cv("demoNina000001", [], [{ t: now - 3 * J, k: "inv", g: "draughts" }]);
+  mem2["cv:sd"] = 1;
+  mem2["cv:act"] = { demoMaelle001: now - 7e5, demoTheo000001: now - 5 * H, demoLou0000001: now - 26 * H, demoNina000001: now - 3 * J, demoOscar00001: now - 37 * J };
+  mem2["cv:rd"] = { demoTheo000001: now, demoLou0000001: now, demoNina000001: now };
+  window.__cvNk = new Proxy({}, { get: () => now, has: () => !0 });
+  const cp = (v) => (v == null ? v : JSON.parse(JSON.stringify(v))), META = { fromCache: !1, hasPendingWrites: !1 };
+  const snap = (p) => ({ id: p.split("/").pop(), exists: p in D, data: () => cp(D[p]), metadata: META });
+  const col = (c) => () => ({ docs: Object.keys(D).filter((p) => p.startsWith(c + "/")).map(snap), metadata: META });
+  const maj = (p) => sub.slice().forEach((s) => (s.p === p || p.startsWith(s.p + "/")) && setTimeout(() => s.on && s.cb(s.v()), 0));
+  const ecoute = (p, v, a, b) => {
+    const s = { p, v, cb: "function" == typeof a ? a : b, on: 1 };
+    window.__demoLu = (window.__demoLu || 0) + 1;
+    (sub.push(s), setTimeout(() => s.on && s.cb(v()), 0));
+    return () => ((s.on = 0), sub.splice(sub.indexOf(s), 1));
+  };
+  const db = {
+    collection: (c) => {
+      const q = {
+        doc: (i) => {
+          const p = c + "/" + i;
+          return {
+            id: i, get: async () => snap(p),
+            set: async (v, o) => ((D[p] = o && o.merge ? Object.assign({}, D[p], cp(v)) : cp(v)), maj(p)),
+            update: async (v) => ((D[p] = Object.assign({}, D[p], cp(v))), maj(p)),
+            delete: async () => (delete D[p], maj(p)),
+            onSnapshot: (a, b) => ecoute(p, () => snap(p), a, b),
+          };
+        },
+        get: async () => col(c)(), onSnapshot: (a, b) => ecoute(c, col(c), a, b),
+      };
+      return ((q.where = q.orderBy = q.limit = () => q), q);
+    },
+  };
+  SC.db = Promise.resolve(db);
+  window.socInit = async () => {
+    if (SO.col) return;
+    ((SO.uid = MOI), (SO.can = !0), (SO.st = "conn"), (SO.col = db.collection("profiles")), (SO.unsub = SO.col.onSnapshot(socSnap, socErr)));
+  };
+  /* si l'app a déjà essayé de se connecter avant la démo */
+  ((SO.col = null), (SO.st = "off"), window.socInit());
+})();
+</script><script id="essaij">/* Calmos copie SEULEMENT (jamais dans le dépôt ni dans l'app) : essayer le nouveau début sans perdre sa sauvegarde.
+   Réglages, tout en haut : « Essayer le nouveau début ». La sauvegarde de la copie est mise de côté, puis remise avec
+   « Retrouver ma sauvegarde », ou toute seule à la prochaine ouverture. */
+(() => {
+  if (!window.__artf || !window.DEBUT) return;
+  /* toutes les clés sont mises de côté, puis rendues telles quelles : { v: 2, c: { clé: texte } } ; celles créées pendant l'essai partent.
+     Fermé en route : essai-avant.js les rend tout en haut de la page, avant que l'app ne les lise */
+  const S = "essai:sav",
+    efface = (k) => rsEfface(k, !0) || /^(app:mode|app:wel2|cf:gift|cad:pou)$/.test(k) || /^(pk|gift):/.test(k);
+  let sav = null;
+  const cles = () => {
+    const K = new Set(Object.keys(mem));
+    try {
+      Object.keys(localStorage).forEach((k) => K.add(k));
+    } catch (e) {}
+    K.delete(S);
+    return [...K];
+  };
+  const oter = (k) => {
+    delete mem[k];
+    try {
+      localStorage.removeItem(k);
+    } catch (e) {}
+  };
+  function essayer(b) {
+    const c = {};
+    try {
+      Object.keys(localStorage).forEach((k) => k !== S && (c[k] = localStorage.getItem(k)));
+    } catch (e) {}
+    cles().forEach((k) => k in c || mem[k] === undefined || (c[k] = JSON.stringify(mem[k])));
+    const o = { v: 2, c };
+    try {
+      localStorage.setItem(S, JSON.stringify(o));
+      if (localStorage.getItem(S) !== JSON.stringify(o)) throw 0;
+    } catch (e) {
+      let n = 0; // rien n'est jamais enregistré ici : la mémoire suffit, tout repart de toute façon à la fermeture
+      try {
+        localStorage.removeItem(S);
+        n = localStorage.length;
+      } catch (e) {}
+      if (n) return void (b.textContent = "Pas assez de place pour garder ta sauvegarde");
+    }
+    sav = o;
+    cles().filter(efface).forEach(oter);
+    st.set("cad:pou", 0);
+    fl = 0;
+    st.set("fl", 0);
+    apMode("reg");
+    DEBUT.lancer();
+  }
+  function rendre() {
+    const o = sav;
+    if (!o) return;
+    cles().forEach(oter);
+    Object.entries(o.c).forEach(([k, t]) => {
+      try {
+        st.set(k, JSON.parse(t));
+      } catch (e) {}
+      try {
+        localStorage.setItem(k, t);
+      } catch (e) {}
+    });
+    fl = Math.max(0, +st.get("fl", 0) || 0);
+    sav = null;
+    oter(S);
+    apply();
+    act.tab("aqua");
+  }
+  setInterval(() => {
+    const p = document.querySelector('#nav>button[data-v="set"].on') && document.querySelector("#app > header, #app > .top");
+    if (!p || document.getElementById("essd") || DEBUT.actif()) return;
+    const s = document.createElement("section");
+    s.id = "essd";
+    s.className = "glass play";
+    s.style.cssText = "margin:0 0 14px;padding:14px 16px;text-align:center";
+    s.innerHTML = `<button class="btn" style="width:100%">${sav ? "Retrouver ma sauvegarde" : "Essayer le nouveau début"}</button><p class="note" style="margin:8px 0 0">${sav ? "Tes poissons et tes bulles t’attendent." : "Seulement dans Calmos copie. Ta sauvegarde est mise de côté."}</p>`;
+    s.firstChild.onclick = () => (sav ? rendre() : essayer(s.firstChild));
+    p.after(s);
+  }, 400);
+})();
+</script><script id="essaim">/* Calmos copie SEULEMENT (jamais dans le dépôt ni dans l'app) : voir la fenêtre « Nouveau monde débloqué ! » sans pêcher
+   25 espèces. Pêche, toucher le nom du monde en haut : les boutons sont au bas de la liste. Rien n'est noté dans la sauvegarde. */
+(() => {
+  if (!window.__artf || !window.PEMO) return;
+  const K = [2, 3, 4, 5].map((n) => "pe:u" + n + "n"),
+    voir = (L) => {
+      const av = K.map((k) => st.get(k, 0));
+      /* « Y aller » marche aussi pour un monde encore fermé, jusqu'à la fermeture de la page */
+      L.includes(2) && (peUn = () => !0);
+      L.includes(3) && (peU3 = () => !0);
+      L.includes(4) && (peU4 = () => !0);
+      PEMO.montrer(L);
+      K.forEach((k, i) => st.set(k, av[i]));
+    };
+  setTimeout(() => {
+    act.peEssai = (v) => voir(String(v).split("").map(Number));
+  }, 50);
+  new MutationObserver(() => {
+    const p = document.querySelector("#peov .pewp");
+    if (!p || p.querySelector(".essm")) return;
+    const d = document.createElement("div");
+    d.className = "essm";
+    d.innerHTML = `<p style="margin:4px 0 8px;font-size:13px;opacity:.9;text-align:center">Calmos copie : voir la fenêtre</p><div style="display:flex;gap:6px">${[["2", "🌸"], ["3", "🎉"], ["4", "🍲"], ["5", "☁️"], ["345", "Les 3"]].map(([v, t]) => `<button data-a="peEssai" data-v="${v}" style="flex:1;min-height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.16);color:#fff;font:700 15px system-ui">${t}</button>`).join("")}</div>`;
+    p.append(d);
+  }).observe(document.body, { childList: !0, subtree: !0 });
+})();
+</script><script id="essaid">/* Calmos copie SEULEMENT (jamais dans le dépôt ni dans l'app) : la ville des amis est allumée, avec les amis fictifs ; le Déménagement est
+   débloqué ; et des raccourcis d'essai dans « Rejouer » (aller à un déménagement, un ami arrive en bateau, revenir au début). */
+(() => {
+  if (!window.__artf || !window.DMG) return;
+  window.VILLE_EN_LIGNE = !0;
+  const U = [].concat(st.get("g:unl", []));
+  U.includes("demenage") || st.set("g:unl", U.concat("demenage"));
+  /* façade (dans leur profil) et pièce (dans leur vitrine) */
+  const F = { demoMaelle001: "05.9banc", demoTheo000001: "24..", demoLou0000001: "3b3L", demoNina000001: "7h.5corail", demoOscar00001: "9276", demoZoe0000001: "" },
+    CHEZ = [{mur:"coquilles",sol:"miel",vue:"aqa",o:{livres:[268,374,0],lanterne:[346,158,0],pelote:[360,462,0],lit:[73,374,0],t_vagues:[192,500,0],ph_amis:[272,200,0],phare:[159,418,0]}},{mur:"varech",sol:"acajou",vue:"aqh",o:{table:[322,462,0],canape:[66,462,0],t_corail:[192,500,0],p_baie:[274,238,0],canard:[359,402,"table"],bocal:[312,402,"table"],lampions:[298,128,0],bathysphere:[268,374,0]}},{mur:"flocons",sol:"menthe",vue:"aqc",o:{gramophone:[172,418,0],t_rond:[192,500,0],p_automne:[272,200,0],olivier:[263,374,0],carillon:[337,418,0],hamac:[69,374,0]}},{mur:"briques",sol:"damier",vue:"aqb",o:{armoire:[62,374,0],lanterne:[346,158,0],table:[146,462,0],t_losanges:[192,500,0],p_poisson:[272,200,0],photo:[355,462,0],theatre:[270,374,0]}},{mur:"taches",sol:"bleu",vue:"aqe",o:{canape:[138,418,0],t_corail:[192,500,0],p_lettres:[274,238,0],xylophone:[49,462,0],velo:[326,462,0],lampions:[298,128,0],orgue:[265,374,0]}},{mur:"etoiles",sol:"acajou",vue:"aqf",o:{lit:[161,374,0],t_galaxie:[192,500,0],p_mosaique:[272,200,0],fusee:[121,462,0],telescope:[41,374,0],soucoupe:[329,418,0],planetaire:[264,462,0]}},{mur:"algues",sol:"galets",vue:"ville",o:{t_rond:[192,500,0],ph_petit:[272,200,0],benitier:[329,462,0],ballon:[344,196,0],cafe:[138,374,0],champis:[41,462,0],balancoire:[263,374,0]}},{mur:"fruits",sol:"miel",vue:"aqa",o:{livres:[268,374,0],lanterne:[346,158,0],pelote:[95,402,"table"],table:[58,462,0],t_tuiles:[192,500,0],ph_perroquets:[272,200,0],bocal:[45,402,"table"],banc:[318,462,0]}},{mur:"anemones",sol:"menthe",vue:"aqe",o:{canape:[266,462,0],etagere:[197,236,0],t_vagues:[192,500,0],ph_hippos:[272,200,0],canard:[159,209,"etagere"],sablier:[353,462,0],manege:[51,374,0]}},{mur:"soir",sol:"brun",vue:"aqa",o:{armoire:[270,374,0],livres:[60,374,0],gramophone:[340,418,0],lanterne:[346,158,0],pelote:[144,462,0],t_rond:[192,500,0]}}];
+  const lire = VITRINE.lire;
+  VITRINE.lire = async (uid) => (uid in F ? { v: 1, mz: CHEZ[Object.keys(F).indexOf(uid) % CHEZ.length] } : lire(uid));
+  /* par la fausse base en mémoire : la façade passe par le vrai chemin (socMerge) */
+  const prof = async (f, v, neuf) => {
+    const d = (await SC.db).collection("profiles").doc(f);
+    return neuf ? d.set(v) : d.update(v);
+  };
+  Object.entries(F).forEach(([f, v]) => v && prof(f, { dg: { v, t: 1 } }));
+  /* un septième ami, accepté des deux côtés : la ville le voit arriver */
+  const tao = async () => {
+    const me = st.get("soc:me", null),
+      t = Date.now();
+    await prof("demoTao0000001", { code: "ABCDEFGQ", name: "Tao", nt: 1, fr: { [SO.uid]: t }, s: {}, d: {}, sg: {}, cg: {}, cf: {}, zj: { v: "j2.6.casquette", t: 1 }, dg: { v: "15.7", t: 1 }, pr: { g: "", t } }, 1);
+    st.set("soc:me", Object.assign({}, me, { fr: Object.assign({}, me.fr, { demoTao0000001: t }) }));
+    await prof(SO.uid, { fr: st.get("soc:me", null).fr });
+  };
+  const NL = 15,
+    NA = 30,
+    NE = 50,
+    NV = 74,
+    va = (n, voir) => {
+      const m = DMG.jeu().JEUX.memoire();
+      m.ville = Object.fromEntries([...Array(Math.min(n, NV)).keys()].map((i) => [i, m.ville[i] || 1]));
+      m.voy = { v: n, i: 0, e: null, p: null };
+      m.r2 = m.r3 = m.r4 = 1;
+      DMG.jeu().JEUX.cite.vue = n > NE || (n === NE && voir) ? 3 : n > NA || (n === NA && voir) ? 2 : n > NL || (n === NL && voir) ? 1 : 0;
+      m.v = null;
+      m.ou = null;
+      st.set("dg:s", m);
+      DMG.ouvrir();
+    };
+  const pose = () => {
+    const h = document.getElementById("dmgo"),
+      l = h && [...h.shadowRoot.querySelectorAll("#jeu .couche .rejz")].pop();
+    if (!l || l.querySelector(".essd")) return;
+    const d = document.createElement("div");
+    d.className = "essd";
+    d.style.cssText = "padding:10px 2px 4px;font:800 14px 'Nunito Sans',system-ui;color:#3b6b7c";
+    const b = (a, t) => `<button data-e="${a}" style="display:block;min-height:44px;padding:0 6px;text-align:center;border:1.5px dashed #8fb6c0;border-radius:12px;background:none;box-shadow:none;font:800 14px 'Nunito Sans',system-ui;color:#0b2f4a">${t}</button>`;
+    const ville = (nom, v0, n) => `<p style="margin:${v0 === NE ? 0 : 12}px 0 8px">Essai (Calmos copie) : ${nom}</p><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px">${[...Array(n)].map((_, i) => b(v0 + i, i + 1)).join("")}</div>`;
+    d.innerHTML = `${ville("Belle-Étoile", NE, NV - NE)}${ville("Val-Atlante", NA, NE - NA)}${ville("Corail-sur-Mer", NL, NL)}${ville("Anse-aux-Bulles", 0, NL)}<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">${b("plein", "Anse-aux-Bulles pleine")}${b("plein2", "Corail-sur-Mer pleine")}${b("plein3", "Val-Atlante pleine")}${b("plein4", "Belle-Étoile pleine")}${b("ami", "Un ami arrive")}</div>`;
+    d.style.paddingTop = "22px";
+    l.append(d);
+    d.addEventListener("click", (e) => {
+      const x = e.target.closest("[data-e]");
+      if (!x) return;
+      e.stopPropagation();
+      const k = x.dataset.e;
+      if ("ami" === k) {
+        DMG.jeu().JEUX.amis.etat().vus = Object.keys(F);
+        return void tao().then(() => setTimeout(() => DMG.ouvrir("amis"), 600));
+      }
+      const P = { plein: NL, plein2: NA, plein3: NE, plein4: NV }[k],
+        n = P ?? +k,
+        m = DMG.jeu().JEUX.memoire();
+      /* les grandes places des villes d'avant comptent comme décorées ; « pleine » : la sienne reste à faire */
+      [["pl", NL, 9000], ["pl2", NA, 9001], ["pl3", NE, 9002], ["pl4", NV, 9003]].forEach(([c, t, q]) => (P ? n > t : n >= t) && (m[c] = Object.assign({ n: q, o: null }, m[c], { fait: 1 })));
+      va(n, !P);
+    });
+  };
+  setInterval(() => DMG.ouvert() && pose(), 300);
+})();
+</script><style>/* essai : dans la vraie app, la barre d’état du téléphone mesure 34 px ; ici elle n’existe pas, Port-Calmos fait donc comme si */@media (pointer:coarse) and (max-width:600px){#dmgo,#dgatt{--safe-area-inset-top:34px}}</style>

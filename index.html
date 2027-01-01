@@ -38941,6 +38941,7 @@ Object.assign(LANGUES.en.mots, {
   "du {a} au {b}": "{a} to {b}",
   "Les nouveautés ont maintenant des images, de la plus grosse à la plus petite. Touche-en une pour voir le détail et y aller.": "What’s new now comes with pictures, from biggest to smallest. Tap one to see the details and go there.",
   "Ça arrive…": "Almost there…",
+  "Page Jeux : chaque jeu reste dans sa catégorie, même quand l’appli met du temps à s’ouvrir.": "Games page: every game stays in its category, even when the app is slow to open.",
 });
 
 /* Anglais : la clé de Zeni et les paliers de l'aquarium (shared/monde/aquarium/cle-de-zeni.js). */
@@ -60100,24 +60101,27 @@ const PJ = (() => {
     navale:
       '<ellipse cx="32" cy="55" rx="25" ry="4" fill="#000" opacity=".18"/><path d="M6 38h52l-7 14H14z" fill="#dfe8f0" stroke="#2b3b52" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 45h43" stroke="#d1463b" stroke-width="3.4"/><path d="M18 38V28h20v10M24 28v-9h9v9" fill="#b7c6d6" stroke="#2b3b52" stroke-width="2.4" stroke-linejoin="round"/><path d="M41 38v-5h6l9-5" fill="none" stroke="#2b3b52" stroke-width="3" stroke-linecap="round"/><path d="M28 19v-7" stroke="#2b3b52" stroke-width="2.2"/><path d="M28 9l9 3-9 3.5z" fill="#d1463b"/><circle cx="23" cy="33" r="1.7" fill="#2b3b52"/><circle cx="31" cy="33" r="1.7" fill="#2b3b52"/>',
   };
-  /* catégories : nom court et jeux, dans l'ordre d'origine de la page (gOrd), par paires choisies par Sylvain (23 déc.) */
+  /* catégories : nom court et jeux, dans l'ordre d'origine de la page (gOrd), par paires choisies par Sylvain (23 déc.).
+     j, a, b = les jeux et les couleurs que le salon donne lui-même une fois chargé (window.RFG…). La page se dessine bien avant lui :
+     sans eux, ses jeux sortaient de la catégorie tant que le reste n'était pas arrivé (« des jeux qui sortent des catégories », 1er janv. 2027). */
   const CATS = {
-    jeuxmots: { n: "Mots", L: () => window.WLG },
-    jeuxrefl: { n: "Réflexion", L: () => window.RFG },
-    aidepoissons: { n: "Aide les poissons", L: () => window.APLG },
+    jeuxmots: { n: "Mots", j: ["mots", "caches", "croises", "phrase"], a: "#9a86e8", b: "#4a3f9a", L: () => window.WLG },
+    jeuxrefl: { n: "Réflexion", j: ["sudoku", "tournade", "flow", "nono"], a: "#6fc2b8", b: "#2f5f8f", L: () => window.RFG },
+    aidepoissons: { n: "Aide les poissons", j: ["tuyaux", "familles", "voisins"], a: "#4fb3cc", b: "#1c5f7c", L: () => window.APLG },
     canal: { n: "Bateaux", L: () => ["canal", "navale"] },
-    jeuxsociete: { n: "Société", L: () => window.SGL },
+    jeuxsociete: { n: "Société", j: ["scrabble", "chess", "draughts"], a: "#e0a35a", b: "#5a2a1a", L: () => window.SGL },
     cartes: { n: "Cartes", L: () => ["hoho", "carcache", "solitaire"] },
-    sallearcade: { n: "Arcade", L: () => window.ARG },
-    sallejeux: { n: "Salle de jeux", L: () => window.SJL },
-    jeuxblocs: { n: "Blocs", L: () => window.BLG },
+    sallearcade: { n: "Arcade", j: ["brick", "recif", "garde", "crabes", "bulles"], a: "#ff5fd2", b: "#2a0f4a", L: () => window.ARG },
+    sallejeux: { n: "Salle de jeux", j: ["airhockey", "billard"], a: "#5fd0a0", b: "#14302a", L: () => window.SJL },
+    jeuxblocs: { n: "Blocs", j: ["tetris", "g2048", "blocs"], a: "#5a7ae0", b: "#24306e", L: () => window.BLG },
   };
   /* noms propres à la page : « Plateau royal » y est « Échecs » ; canal est à la fois la catégorie Bateaux et son jeu */
   const NOMS = { chess: "Échecs", canal: "Bouchons au ponton", navale: "Bataille navale" },
     NAVALE = { id: "navale", n: "Bataille navale", a: "#7f9fe0", b: "#2f4a86" };
-  const jeu = (id) => ("navale" === id ? NAVALE : ALL.find((g) => g.id === id)),
+  const dans = (c) => CATS[c].L() || CATS[c].j || [],
+    jeu = (id) => ("navale" === id ? NAVALE : ALL.find((g) => g.id === id) || (CATS[id] && CATS[id].j ? { id, ...CATS[id] } : undefined)),
     nom = (id) => NOMS[id] || (jeu(id) || { n: id }).n,
-    cat = (id) => Object.keys(CATS).find((c) => (CATS[c].L() || []).includes(id)) || "",
+    cat = (id) => Object.keys(CATS).find((c) => dans(c).includes(id)) || "",
     /* une catégorie sans jeu du même nom : seul « canal » est les deux, et il compte comme un jeu */
     estCat = (id) => !!CATS[id] && !cat(id);
   const dessin = (id) => `<svg class="gsv gil" viewBox="0 0 64 64" aria-hidden="true">${DES[id] || (window.GIL && GIL[id]) || GHERO[id] || ""}</svg>`;
@@ -60173,7 +60177,7 @@ const PJ = (() => {
     return `<div class="tw${o.cat ? " mt" : ""}${o.i % 2 ? " pair" : ""}${o.seul || ""}">${fj && o.cat ? pileDe(id, g) : ""}<button class="glass tile pt-${id}${fj ? " fj fj-" + fiche(id, o.cat) : ""}${lk ? " lk" : ""}${nw ? " nw" : ""}${ici ? " ici" : ""}${!lk && sxOn() && xmPend(id) ? " xmo" : ""}${n.split(/ |-/).some((m) => m.length > 9) ? " lg" : ""}" style="--a:${g.a};--b:${g.b};--f:${mel(g.b, "#160c1c", 0.72)};--g:${mel(g.a, g.b, 0.86)};--h:${mel(g.a, g.b, 0.3)}" data-a="${a}" data-v="${id}"${o.cat ? ` aria-expanded="${ici}" aria-label="${n}, ${jeux(id).length} jeux"` : ""}>${fj ? "" : (o.cat ? `<span class="mini" aria-hidden="true">${jeux(id).map(dessin).join("")}</span>` : gMotif(id)) + `<em class="tha" aria-hidden="true">${dessin(o.cat && "canal" === id ? "bateaux" : id)}</em>`}<b>${n}</b><small>${s}</small>${nw ? '<em class="gnwb">Nouveau</em>' : ""}</button>${o.cat && N.includes(id) ? '<em class="gnwb">Nouveau</em>' : ""}${o.cat || lk || nw ? "" : etoile(id, F.includes(id))}</div>`;
   };
   /* jeux d'une catégorie, sans ceux que le joueur a masqués */
-  const jeux = (c) => (CATS[c].L() || []).filter((x) => "navale" === x || !gHid(x));
+  const jeux = (c) => dans(c).filter((x) => "navale" === x || !gHid(x));
   /* a sa propre carte sur la page : ni rangé dans une catégorie, ni Détente (« medit »), qui est dans la rangée du haut */
   const surPage = (id) => "medit" !== id && (!cat(id) || "canal" === id);
   const RANGER = '<button class="rgb" data-a="gOrd" aria-label="Ranger mes jeux"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 19V5M4.5 8.500L8 5l3.500 3.500M16 5v14M12.500 15.500L16 19l3.500-3.500"/></svg>Ranger</button>';
@@ -60231,7 +60235,7 @@ const PJ = (() => {
   /* .cadre coupe ce qui dépasse, .fond porte la couleur et les jeux : les deux glissent, rien n'est redessiné (PJ.ouvrir) */
   const panneau = (id, r, c) => {
     const g = jeu(id),
-      L = jeux(id),
+      L = jeux(id).filter(jeu),
       F = favs(),
       N = sxOn() ? [] : gFresh();
     return `<div class="ouv" data-v="${id}" data-c="${c}" data-n="${L.length}" style="--c:${mel(g.a, g.b, 0.42)};--i:${r};--k:${c}" role="region" aria-label="${CATS[id].n}"><div class="cadre"><div class="fond"><div class="grid">${L.map((x, i) => tuile(x, F, N, { i })).join("")}</div></div></div></div>`;
@@ -60490,7 +60494,7 @@ const PJ = (() => {
       `<svg class="rj-sc" viewBox="0 0 96 112" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="96" height="112" fill="${mel(g.a, g.b, 0.35)}"/><path d="M0 74q24-14 48 0t48 0v38H0z" fill="${g.b}"/>${gHero(id)}</svg>`
     );
   };
-  return { CATS, RANGER, affichage, corps, fiche, place: surPage, jeu, nom, cat, estCat, mel, verrou, etoile, tuile, categories, autres, colonnes, placer, preparer, ouvrir, calme, scene, CADENAS, ouv: "", entree: "", y: 0, pt: 0 };
+  return { CATS, dans, RANGER, affichage, corps, fiche, place: surPage, jeu, nom, cat, estCat, mel, verrou, etoile, tuile, categories, autres, colonnes, placer, preparer, ouvrir, calme, scene, CADENAS, ouv: "", entree: "", y: 0, pt: 0 };
 })();
 document.addEventListener(
   "pointerdown",
@@ -60520,6 +60524,13 @@ Object.assign(act, {
 });
 /* on se souvient de la hauteur de la page, pour y revenir au retour d'un lobby (home) */
 addEventListener("scroll", () => surAccueil() && (PJ.y = scrollY), { passive: !0 });
+/* la page finit d'arriver après son premier dessin : si une catégorie ou un de ses jeux a changé depuis, elle se redessine, une fois */
+PJ.signe = () => PJ.liste().join() + "|" + Object.keys(PJ.CATS).map((c) => PJ.dans(c).filter(PJ.jeu).join()).join("|");
+{
+  const fin = () => setTimeout(() => surAccueil() && PJ.vu && PJ.vu !== PJ.signe() && home(), 260); // après les derniers salons (section-salons.js, 200 ms)
+  "complete" === document.readyState ? fin() : addEventListener("load", fin);
+  document.addEventListener("DOMContentLoaded", fin);
+}
 /* tablette tournée : autre nombre de tuiles par rangée, les jeux ouverts reprennent leur place */
 addEventListener("resize", () => {
   const p = surAccueil() && $("#pjx");
@@ -60957,6 +60968,7 @@ const gCv = (t) => {
 const surAccueil = () => null === cur && !!document.querySelector("#app .tile");
 function home() {
   (nv("games"), (cur = null), (origin = "home"), (wdBuf = ""), (wdPop = -1), (wdLock = !1), (wdM = ""));
+  PJ.vu = PJ.signe();
   const a = PJ.liste(),
     ici = !!document.querySelector("#app .gcat,#app .gaut");
   app.innerHTML = `<header class="top"><h1>Calmos</h1>${"function" == typeof ntBell ? ntBell() : ""}<div class="hrt"><button class="rmkb" data-a="rmCode" aria-label="Entrer un code multijoueur">${JOUEURS} Code</button><div class="chip" title="Bulles">🫧 ${FLX()}</div></div></header>${window.zjRangee ? zjRangee() : window.ctBouton ? ctBouton() : ""}${recentCards()}${wdBlock()}<i id="gcmark" hidden></i>${PJ.corps(a)}`;
@@ -60967,7 +60979,9 @@ function home() {
   ici || scrollTo({ top: PJ.y, behavior: "instant" });
 }
 /* catégories et jeux de la page, dans l'ordre choisi, sans les jeux rangés dans une catégorie ni les jeux masqués */
-PJ.liste = () => gOrd(GD.filter((e) => !e.soon && PJ.place(e.id) && !gHid(e.id) && (!sxOn() || xmG(e)))).map((e) => e.id);
+PJ.liste = () => gOrd([...GD, ...PJ.attendues()].filter((e) => !e.soon && PJ.place(e.id) && !gHid(e.id) && (!sxOn() || xmG(e)))).map((e) => e.id);
+/* les catégories dont le salon n'est pas encore chargé (PJ.CATS) */
+PJ.attendues = () => Object.keys(PJ.CATS).filter((c) => PJ.CATS[c].j && !GD.some((g) => g.id === c)).map(PJ.jeu);
 const xmG = (e) =>
   !e.soon &&
   !(e.id === "caches" && caOn()) &&
@@ -124619,7 +124633,7 @@ function netUI() {
   ));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2285 · gs1538";
+const APPV = "v2286 · gs1539";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -206572,6 +206586,7 @@ body.calm #snow {
      im = identifiant d'une fiche peinte de la page Jeux (FJI) ou chemin d'une image (nouvelles/*.webp, vraie photo de l'app, 600 px de large).
      a = jeu:<id> | nav:<onglet> | peche:<monde> | fusion:<mode> | quiz:<mode> | zeni | jardin | cartes. Sans vedette, la ligne va avec son jeu, en petit. */
   const NV = [
+    ["2027-01-01", "f", "🗂️", "Page Jeux : chaque jeu reste dans sa catégorie, même quand l’appli met du temps à s’ouvrir.", "Jeux"],
     ["2027-01-01", "f", "📦", "App Android : les mises à jour se téléchargent beaucoup plus vite. Les images et les sons d’Escale et de Matchalot arrivent une seule fois, quand tu ouvres le jeu.", "Application"],
     ["2027-01-01", "f", "⚡", "Aquarium plus fluide : il s’ouvre déjà complet, la boutique et les achats répondent plus vite, et la consigne ne cache plus la décoration que tu places.", "Aquariums"],
     ["2027-01-01", "c", "🗓️", "Les nouveautés ont maintenant des images, de la plus grosse à la plus petite. Touche-en une pour voir le détail et y aller.", "Ta semaine"],

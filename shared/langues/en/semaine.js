@@ -73,4 +73,5 @@ Object.assign(LANGUES.en.mots, {
   "du {a} au {b}": "{a} to {b}",
   "Les nouveautés ont maintenant des images, de la plus grosse à la plus petite. Touche-en une pour voir le détail et y aller.": "What’s new now comes with pictures, from biggest to smallest. Tap one to see the details and go there.",
   "Ça arrive…": "Almost there…",
+  "Page Jeux : chaque jeu reste dans sa catégorie, même quand l’appli met du temps à s’ouvrir.": "Games page: every game stays in its category, even when the app is slow to open.",
 });

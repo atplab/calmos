@@ -1,0 +1,30 @@
+/* Calmos copie SEULEMENT, tout en haut de la page (avant l'app) : si l'essai du nouveau début a été fermé en route,
+   la sauvegarde mise de côté (essai:sav) revient avant que l'app la lise. copie.py ajoute ici RSE, RSG, RSS et rsEfface. */
+try {
+  const S = "essai:sav",
+    o = JSON.parse(localStorage.getItem(S) || "null");
+  if (o) {
+    const v2 = o.v === 2 && o.c;
+    Object.keys(localStorage).forEach((k) => {
+      if (k === S) return;
+      /* ancienne forme (v2114) : elle oubliait tx, fm, vn et tja, restés en place */
+      if (v2 || ((rsEfface(k, !0) || /^(app:mode|app:wel2|cf:gift|cad:pou)$/.test(k) || /^(pk|gift):/.test(k)) && !/^(tx|fm|vn|tja):/.test(k))) localStorage.removeItem(k);
+    });
+    Object.entries(v2 ? o.c : o).forEach(([k, v]) => (v2 ? localStorage.setItem(k, v) : v !== null && localStorage.setItem(k, JSON.stringify(v))));
+    localStorage.removeItem(S);
+  }
+} catch (e) {}
+/* v2134, une seule fois : la copie remontre tous les tutoriels, comme à un premier lancement (sa progression ne change pas).
+   -1 = « Revoir le tutoriel » : il vient à la prochaine partie, à n'importe quel niveau. */
+try {
+  const V = "essai:tj";
+  if (localStorage.getItem(V) !== "1") {
+    Object.keys(localStorage).forEach((k) => /^(tja?:|tu:off$)/.test(k) && localStorage.removeItem(k));
+    "mots croises phrase tournade memo sudoku caches maze match3 demenage quiz quizsalon quizlong quizavb regarde-t regarde-dif-t blocs cuisine flow nono g2048 tetris brick planetes ana wordle peche scrabble chess draughts hoho solitaire colorie medit billard airhockey galac neige carcache canal ricochets recif bulles garde crabes tuyaux familles voisins"
+      .split(" ")
+      .forEach((k) => localStorage.setItem("tj:" + k, "-1"));
+    localStorage.setItem("tjn", "1");
+    localStorage.setItem(V, "1");
+  }
+} catch (e) {}
+})();</script>
