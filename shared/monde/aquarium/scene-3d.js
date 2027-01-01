@@ -1186,16 +1186,24 @@ const AQ3 = (() => {
     const VIE = { k: 1, nuit: 0, matin: 0, rt: 0, jt: 22, jeu: null, refl: [] };
     let zbY = 0, zbT = -1e9;
     const zbP = new V3();
+    /* vue d'ensemble : les boutons sont cachés, le bassin est à eux jusqu'au bas de l'écran (demandé, 31 déc. 2026) */
+    const ensemble = () => !!(window.AQVUE && AQVUE.etat() && AQVUE.etat().z === 1);
+    let ensV = !1;
     const zoneBas = () => {
       const n = performance.now();
+      if (ensV !== ensemble()) {
+        ensV = !ensV;
+        zbT = pteT = -1e9;
+        crs.forEach((f) => !f.suit && libre(f) && pickT(f));
+      }
       if (n - zbT > 1500) {
         zbT = n;
         let y = innerHeight;
         [".aqfs .aqbar", "#nav"].forEach((q) => {
           const e = document.querySelector(q), r = e && e.getBoundingClientRect();
-          if (r && r.height > 0 && r.top > innerHeight * 0.4) y = Math.min(y, r.top);
+          if (r && r.height > 0 && r.top > innerHeight * 0.4 && r.top < innerHeight && !ensemble() && +getComputedStyle(e).opacity > 0.3) y = Math.min(y, r.top);
         });
-        zbY = y - 24;
+        zbY = y - (y < innerHeight ? 24 : 4);
       }
       return zbY;
     };
@@ -1204,18 +1212,144 @@ const AQ3 = (() => {
        vitre, la même hauteur est SOUS l'écran. bord(z) = hauteur, à cette profondeur, du bas visible (au-dessus des boutons), bassin vu
        du bas ; plancher(f, z) = le plus bas où l'animal reste entier (demi = ce qui dépasse sous son centre, nageoires comprises). */
     const pente = () => { const R = fenR(), m = T.MathUtils.clamp((R.bottom - zoneBas()) / (R.height || 1), 0.02, 0.3), b = B.vue; return b ? (b.fy + (2 * m - 1) * b.t * b.hy) / -(b.fz + (2 * m - 1) * b.t * b.hz) : 0; };
-    let pte = 0, pteT = -1e9;
-    const bord = (z) => { const n = performance.now(); if (n - pteT > 1500) (pteT = n), (pte = pente()); return B.vue ? B.vue.y + pte * (B.vue.z - z) : -99; };
-    const demi = (f) => f.demi || (f.demi = f.g && f.sc ? (f.g.updateMatrixWorld(!0), T.MathUtils.clamp(f.g.position.y - new T.Box3().setFromObject(f.g).min.y, 0.15, 1.1)) : 0.4);
+    /* boutons cachés : le bas visible est celui de la caméra du moment (elle a reculé), relu 4 fois par seconde */
+    let pte = 0, pteT = -1e9, oeilB = null;
+    const eF = new V3(), eH = new V3();
+    const bord = (z) => {
+      const n = performance.now(), e = ensemble();
+      if (e !== ensV) zoneBas();
+      if (n - pteT > (e ? 250 : 1500)) {
+        pteT = n;
+        if (e) {
+          C.getWorldDirection(eF), eH.setFromMatrixColumn(C.matrixWorld, 1);
+          const k = -0.985 * Math.tan((C.fov * Math.PI) / 360);
+          (oeilB = { y: C.position.y, z: C.position.z }), (pte = (eF.y + k * eH.y) / -(eF.z + k * eH.z));
+        } else (oeilB = B.vue), (pte = pente());
+      }
+      return oeilB ? oeilB.y + pte * (oeilB.z - z) : -99;
+    };
+    /* relu toutes les 1,5 s environ : à sa création, l'animal n'a pas encore toutes ses nageoires (la tortue dépassait) */
+    const dB = new T.Box3();
+    const demi = (f) => {
+      const n = performance.now();
+      if (!f.g || !f.sc) return 0.4;
+      if (!(f.demiT > n)) {
+        f.demiT = n + rnd(1200, 1900);
+        f.g.updateMatrixWorld(!0);
+        const d = T.MathUtils.clamp(f.g.position.y - dB.setFromObject(f.g).min.y + 0.06, 0.15, 1.2);
+        f.demi = Math.max(d, (f.demi || 0) * 0.93);
+      }
+      return f.demi;
+    };
     const plancher = (f, z = f.pos.z) => Math.min(Math.max(B.y0 - 0.2, bord(z) + demi(f)), Math.max(B.y0, B.y1 - 0.3));
     /* but trop bas : il vise plus haut ; s'il doit toucher le sable (sieste, geste au sol), il y va plus loin, là où on le voit */
     const visible = (f) => {
       const g = f.tgt, h = plancher(f, g.z);
       if (g.y >= h || f.mange || f.lave) return;
-      if ((f.rest || f.mode === "sig") && pte < 0) g.z = Math.max(-5.5, Math.min(g.z, B.vue.z - (g.y - demi(f) - B.vue.y) / pte));
+      if ((f.rest || f.mode === "sig") && pte < 0) g.z = Math.max(-5.5, Math.min(g.z, oeilB.z - (g.y - demi(f) - oeilB.y) / pte));
       else g.y = h;
     };
+    /* ---------- chacun sa place (demandé, 31 déc. 2026 : « ils se traversent et restent collés ») ----------
+       Un animal = un trait de la queue au museau, avec une épaisseur (rz) et une demi-hauteur (ry). presse(a, b) < 1 : ils se touchent.
+       ecarter(dt), une fois par image : chaque paire est regardée maintenant, puis là où elle sera dans 0,8 et 1,6 s ; chacun glisse un
+       peu de côté (surtout en profondeur, le chemin le plus court), à vitesse limitée et lissée (f.ev). Jamais de saut ni de coup de
+       nageoire. Un animal occupé (visite, sieste, geste) garde sa place : c'est l'autre qui le contourne. */
+    const gM = new T.Matrix4(), gN = new T.Matrix4(), gB = new T.Box3(), gU = new T.Box3();
+    function gabarit(f) {
+      if (f.gab) return f.gab;
+      f.g.updateMatrixWorld(!0);
+      gM.copy(f.g.matrixWorld).invert();
+      gU.makeEmpty();
+      f.g.traverse((m) => {
+        if (!m.isMesh || !m.visible || !m.geometry || !m.geometry.attributes.position) return;
+        m.geometry.boundingBox || m.geometry.computeBoundingBox();
+        gU.union(gB.copy(m.geometry.boundingBox).applyMatrix4(gN.multiplyMatrices(gM, m.matrixWorld)));
+      });
+      const s = f.sc || 1, c = T.MathUtils.clamp;
+      if (gU.isEmpty() || !isFinite(gU.min.x + gU.max.x)) return (f.gab = { av: 0.4 * s, ar: 0.4 * s, ry: 0.3 * s, rz: 0.2 * s });
+      const rz = c(0.5 * (gU.max.z - gU.min.z), 0.14, 0.34) * s;
+      return (f.gab = { av: Math.max(0.05, c(gU.max.x, 0.1, 1.5) * s - rz), ar: Math.max(0.05, c(-gU.min.x, 0.1, 1.7) * s - rz), ry: c(0.42 * (gU.max.y - gU.min.y), 0.14, 0.75) * s, rz });
+    }
+    const PR = { m: 9, x: 0, y: 0, z: 0 }, AX = new V3();
+    const axe = (f) => { AX.set(1, 0, 0).applyQuaternion(f.g.quaternion); const h = Math.hypot(AX.x, AX.z) || 1; f.ux = AX.x / h; f.uz = AX.z / h; };
+    /* q = dans combien de secondes ; PR : m = serrés ou non, (x, y, z) = de b vers a au point le plus proche */
+    function presse(a, b, q = 0) {
+      const A = gabarit(a), D = gabarit(b), k = a.suit === b || b.suit === a || (a.suit && a.suit === b.suit) ? 0.6 : 1, RZ = (A.rz + D.rz) * k, RY = (A.ry + D.ry) * k,
+        dx = a.pos.x - b.pos.x + (a.vel.x - b.vel.x) * q, dy = a.pos.y - b.pos.y + (a.vel.y - b.vel.y) * q, dz = a.pos.z - b.pos.z + (a.vel.z - b.vel.z) * q;
+      let bd = 1e9, bx = 0, bz = 0;
+      for (let i = 0; i < 6; i++) {
+        const t = -A.ar + ((A.ar + A.av) * i) / 5, x = dx + a.ux * t, z = dz + a.uz * t, v = T.MathUtils.clamp(x * b.ux + z * b.uz, -D.ar, D.av), ex = x - b.ux * v, ez = z - b.uz * v, d = ex * ex + ez * ez;
+        if (d < bd) (bd = d), (bx = ex), (bz = ez);
+      }
+      PR.x = bx / RZ; PR.y = dy / RY; PR.z = bz / RZ;
+      return (PR.m = Math.hypot(PR.x, PR.y, PR.z));
+    }
+    /* il garde sa place */
+    const fixe = (f) => !!(f.vis || f.couche || f.lave || f.busy > 0 || f.pause > 0);
+    const ancre = (f) => !!(f.vis || f.couche || f.lave);
+    const QUAND = [[0, 1], [0.8, 0.8], [1.6, 0.5]], EV = new V3();
+    function ecarter(dt) {
+      const L = crs, n = L.length;
+      if (n < 2) return void L.forEach((f) => f.ev && f.ev.set(0, 0, 0));
+      for (const f of L) (f.ev = f.ev || new V3()), (f.evB = f.evB || new V3()).set(0, 0, 0), axe(f), (f.serre = 0);
+      for (let i = 0; i < n; i++)
+        for (let j = i + 1; j < n; j++) {
+          const a = L[i], b = L[j], A = gabarit(a), D = gabarit(b);
+          if (Math.abs(a.pos.y - b.pos.y) > (A.ry + D.ry) * 1.5 + 1 || Math.hypot(a.pos.x - b.pos.x, a.pos.z - b.pos.z) > A.av + A.ar + D.av + D.ar + 1) continue;
+          let f = 0;
+          for (const [q, w] of QUAND) {
+            const m = presse(a, b, q), k = T.MathUtils.clamp((1.5 - m) / 0.7, 0, 1) * w;
+            if (!q && m < 1) (a.serre = 1), (b.serre = 1);
+            if (k > f) (f = k), EV.set(PR.x, PR.y, PR.z);
+          }
+          if (!f) continue;
+          const fa = fixe(a), fb = fixe(b), ka = fa ? (fb && !ancre(a) ? 0.4 : 0) : fb ? 1 : 0.6, kb = fb ? (fa && !ancre(b) ? 0.4 : 0) : fa ? 1 : 0.6; /* deux gestes au même endroit : ils s'écartent un peu quand même */
+          /* face à face ou pile l'un sur l'autre : aucun côté ne s'impose, l'un passe devant, l'autre derrière */
+          const cz = a.pos.z - b.pos.z, c = Math.abs(cz) > 0.04 ? Math.sign(cz) : a.pos.x + a.pos.y > b.pos.x + b.pos.y ? 1 : -1;
+          for (const [o, k, s] of [[a, ka, 1], [b, kb, -1]]) {
+            if (!k) continue;
+            let x = EV.x * s, y = EV.y * s, z = EV.z * s;
+            const u = 0.8 * (x * o.ux + z * o.uz);
+            (x -= u * o.ux), (z -= u * o.uz);
+            z += c * s * 0.45;
+            const h = Math.hypot(x, y, z) || 1, v = (f * k * 0.62) / h;
+            (o.evB.x += x * v), (o.evB.y += y * v), (o.evB.z += z * v);
+          }
+        }
+      for (const f of L) {
+        const e = f.evB, h = plancher(f);
+        if (f.mange) e.multiplyScalar(0.35);
+        e.clampLength(0, 0.55);
+        /* au bord du bassin, il ne se laisse pas pousser dehors */
+        if ((f.pos.x > B.x && e.x > 0) || (f.pos.x < -B.x && e.x < 0)) e.x = 0;
+        if ((f.pos.y > B.y1 && e.y > 0) || (f.pos.y < h + 0.02 && e.y < 0)) e.y = 0;
+        if ((f.pos.z > 1.3 && e.z > 0) || (f.pos.z < -3.4 && e.z < 0)) e.z = 0;
+        f.ev.lerp(e, 1 - Math.exp(-dt * 2.6));
+        if (!ancre(f)) f.pos.addScaledVector(f.ev, dt);
+        /* ils visent le même coin : l'un des deux change d'avis au lieu de pousser */
+        f.colle = Math.max(0, (f.colle || 0) + (f.serre ? dt : -2 * dt));
+        if (f.colle > 1.6 && !f.suit && !f.mange && !fixe(f) && (!f.mode || (f.mode === "go" && !f.rest))) (f.colle = 0), (f.mode = null), (f.deco = null), pickT(f);
+      }
+    }
+    /* place libre autour d'un point : distance au plus proche voisin (là où il est, et là où il va) */
+    function place0(f, p) {
+      let d = 9;
+      for (const o of crs) if (o !== f && o.suit !== f && o.pos) d = Math.min(d, Math.hypot(p.x - o.pos.x, p.y - o.pos.y, 0.8 * (p.z - o.pos.z)), o.tgt && !o.suit ? Math.hypot(p.x - o.tgt.x, p.y - o.tgt.y, 0.8 * (p.z - o.tgt.z)) : 9);
+      return d;
+    }
+    const pkP = new V3();
+    /* parmi quelques endroits au hasard, celui où il y a le plus de place */
     function pickT(f) {
+      let d = -1;
+      for (let i = 0; i < 5; i++) {
+        pick1(f);
+        const e = Math.min(1.8, place0(f, f.tgt));
+        if (e > d) (d = e), pkP.copy(f.tgt);
+        if (d >= 1.8) break;
+      }
+      f.tgt.copy(pkP);
+    }
+    function pick1(f) {
       const lim = zoneBas();
       let y0 = B.y0;
       for (let i = 0; i < 8; i++) {
@@ -1252,7 +1386,7 @@ const AQ3 = (() => {
       f.pos.addScaledVector(f.vel, dt);
       /* sorti des limites (fin de visite, sieste, geste) : il y revient en nageant, sans sauter */
       f.pos.y += T.MathUtils.clamp(T.MathUtils.clamp(f.pos.y, f.lave ? B.sy + 0.25 : f.mange ? Math.max(B.y0 - 0.2, Math.min(plancher(f), f.tgt.y)) : plancher(f), B.y1 + 0.4) - f.pos.y, -0.7 * dt, 0.7 * dt);
-      if (Math.hypot(f.vel.x, f.vel.z) > 0.05) f.ty = Math.atan2(-f.vel.z, f.vel.x);
+      if (Math.hypot(f.vel.x, f.vel.z) > 0.05) f.ty = Math.atan2(-f.vel.z - (f.ev ? 0.4 * f.ev.z : 0), f.vel.x);
       return face(f, dt, f.ty === undefined ? f.yaw : f.ty, turn);
     }
     function rollAng(f, dt) {
@@ -1378,9 +1512,10 @@ const AQ3 = (() => {
         f.mode = "go";
         f.deco = null;
         const s0 = f.sieste !== undefined ? f.sieste : f.cid === "tortue" ? 0.5 : 0, ss = VIE.nuit ? Math.max(s0, 0.65) : s0;
-        const dc = nageur(f) && Math.random() < (VIE.nuit ? 0.45 : 0.5) ? decoCible(f) : null;
+        let dc = nageur(f) && Math.random() < (VIE.nuit ? 0.45 : 0.5) ? decoCible(f) : null;
+        if (dc && place0(f, dc.p) < 0.9) dc = null; /* déjà pris : il ira une autre fois */
         if (dc) f.tgt.copy(dc.p), (f.deco = dc.k), (f.rest = VIE.nuit && dc.k !== "cache");
-        else if (ss && Math.random() < ss) (f.rest = !0), f.tgt.set(T.MathUtils.clamp(f.pos.x, ...rx(f)), B.y0 - 0.35, rnd(-1.5, 0.5));
+        else if (ss && Math.random() < ss) (f.rest = !0), f.tgt.set(T.MathUtils.clamp(f.pos.x, ...rx(f)), B.y0 - 0.35, rnd(-1.5, 0.5)), place0(f, f.tgt) < 0.9 && (f.tgt.x = rnd(...rx(f)));
         else f.tgt.set(rnd(...rx(f, 0.6)), rnd(B.y0 + 0.9, Math.max(B.y0 + 1, B.y1 - 1)), 2.4);
       }
       return !1;
@@ -1439,7 +1574,7 @@ const AQ3 = (() => {
       f.vel.lerp(vD, 1 - Math.exp(-dt * 2.2));
       f.pos.addScaledVector(f.vel, dt);
       f.pos.y += T.MathUtils.clamp(T.MathUtils.clamp(f.pos.y, plancher(f), B.y1 + 0.4) - f.pos.y, -1.2 * dt, 1.2 * dt);
-      if (Math.hypot(f.vel.x, f.vel.z) > 0.05) f.ty = Math.atan2(-f.vel.z, f.vel.x);
+      if (Math.hypot(f.vel.x, f.vel.z) > 0.05) f.ty = Math.atan2(-f.vel.z - (f.ev ? 0.4 * f.ev.z : 0), f.vel.x);
       return face(f, dt, f.ty === undefined ? f.yaw : f.ty, turn);
     }
     const okJeu = (f) => crs.includes(f) && !f.vis && !f.mange && !f.mode && !(f.busy > 0) && !(f.pause > 0);
@@ -1474,9 +1609,9 @@ const AQ3 = (() => {
           b.bt = Math.max(b.bt || 0, 3);
           FWD.copy(a.vel);
           FWD.lengthSq() < 0.01 ? FWD.set(Math.cos(a.yaw), 0, -Math.sin(a.yaw)) : FWD.normalize();
-          b.tgt.copy(a.pos).addScaledVector(FWD, -0.55 * (a.sc || 1));
+          b.tgt.copy(a.pos).addScaledVector(FWD, -(gabarit(a).ar + gabarit(b).av + 0.45)); /* dans son sillage, sans le toucher */
           b.boost = Math.max(b.boost, 0.25);
-          if ((J.esq -= dt) < 0 && b.pos.distanceTo(a.pos) < 0.8) (J.esq = 1.4), (a.boost = 0.7), pickT(a);
+          if ((J.esq -= dt) < 0 && b.pos.distanceTo(a.pos) < gabarit(a).ar + gabarit(b).av + 0.6) (J.esq = 1.4), (a.boost = 0.7), pickT(a);
         }
       } else if ((VIE.jt -= dt) < 0) {
         VIE.jt = VIE.matin ? rnd(18, 30) : rnd(30, 55);
@@ -1574,6 +1709,7 @@ const AQ3 = (() => {
         bouche: f.bouche || 0.32,
       });
       pickT(f);
+      f.pos.copy(f.tgt), pickT(f); /* il arrive là où il y a de la place */
       f.g.position.copy(f.pos);
       SF.add(f.g);
       crs.push(f);
@@ -1801,7 +1937,7 @@ const AQ3 = (() => {
         const d = v.p.clone().sub(f.pos), dist = d.length(), sp = Math.max(0.32, f.spd || 0.3) * 1.25 * (f.vVit || 1) * Math.min(1, 0.3 + dist);
         f.vel.lerp(d.normalize().multiplyScalar(sp), 1 - Math.exp(-dt * 1.6));
         f.pos.addScaledVector(f.vel, dt);
-        if (Math.hypot(f.vel.x, f.vel.z) > 0.05) f.ty = Math.atan2(-f.vel.z, f.vel.x);
+        if (Math.hypot(f.vel.x, f.vel.z) > 0.05) f.ty = Math.atan2(-f.vel.z - (f.ev ? 0.4 * f.ev.z : 0), f.vel.x);
         if (dist < 0.14 || v.t > 16) (v.b = f.pos.clone()), go("tour");
         return face(f, dt, f.ty === undefined ? f.yaw : f.ty, 2);
       }
@@ -1874,7 +2010,7 @@ const AQ3 = (() => {
       return yr;
     }
     return {
-      bord, plancher, nageur, /* station de lavage (decors-2-lavage.js) */
+      bord, plancher, nageur, ecarter, presse, axe, ensemble, /* station de lavage (decors-2-lavage.js) */
       T, V3, tex, GM, rnd, TAU, G: Gt, B, eye, EG, EM, CHEEK_G, CHEEK_M, SMILE_G, SMILE_M, addRim, emote, burst, burstUpd,
       act, steer, face, pickT, rollAng, blinkUpd, shadowUpd, place, hitOn, food, np, nG, NN,
       trace, bulle, objet, bump, libre, sigPret, bouchePt, aMoi, poussiere, lueur, fxUpd, vieUpd, VIE, onde, propre, marque, visite, visUpd, depart, finVis, bec, SF, calme,
@@ -2812,6 +2948,7 @@ const AQ3 = (() => {
     if (dirtyB || (anim && (plonge && COQ.lent() ? fr % 3 === 0 : fr % 2 === 0 || (vit && now - actT > 2500)))) vit && bougeEcran(fdT), (fdT = 0), RB.render(SB, C), (dirtyB = 0);
     /* devant : seulement s'il y a quelque chose à montrer */
     if (sale) return void (frontOn && (RF.clear(), (frontOn = 0)));
+    K.ecarter(dt);
     crs.forEach((f) => {
       f.update(dt);
       A.apresUpdate(f, dt);

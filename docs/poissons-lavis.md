@@ -52,11 +52,11 @@ Objets tenus par un geste : toujours par `o.objet` ou `o.bulle(…, vy 0)`, ils 
 |---|---|
 | koiciel (vieille dame) | le petit somme (ronfle une bulle, sursaute) · le souvenir (petite koï de lumière, émue) · la bulle à souhait (éclate en étoiles) |
 | royal | la grande parade (voiles, tour sur lui-même) · le nid de bulles |
-| clown | le jongleur (3 balles, une sur la tête) · le nez rouge (couine, gonfle en ballon, le soulève, éclate) |
+| clown | le jongleur (3 balles qui rebondissent sur son front, une lui retombe dessus) · le nez rouge (couine, gonfle en ballon, le soulève, éclate) |
 | raieaur | la boucle d'aurore (SEULE à faire une culbute) · les vagues de lumière |
 
 Idées pour la suite, une par espèce (à compléter d'une deuxième, à montrer sur la pellicule) :
-- Lot 2 : betta, se voit dans la vitre et gonfle face à son reflet · bettagal, une constellation se dessine sur ses voiles · ange, se fige debout comme une feuille, on ne le voit presque plus · gourami, tâte la vitre avec ses longs filaments · rouge, fouille le sable, recrache un caillou, oublie ce qu'il faisait · discus, de tout petits viennent se coller à ses flancs.
+- Lot 2 (les deux gestes de chacun VALIDÉS, 31 déc.) : betta, se voit dans la vitre et gonfle face à son reflet + passe dans un cerceau de lumière · bettagal, une constellation se dessine sur ses voiles + révérence de reine · ange, se fige debout comme une feuille, on ne le voit presque plus + son auréole penche, il la redresse · gourami, tâte la vitre avec ses longs filaments + joue de la harpe avec eux · rouge, fouille le sable, recrache un caillou, oublie ce qu'il faisait + se croit dans un bocal, se cogne à un mur invisible · discus, de tout petits viennent se coller à ses flancs + ses rayures s'effacent puis reviennent.
 - Lot 3 : neon, s'éteint puis se rallume en morse · cardinal, le banc dessine un cœur · danio, course en zigzag, un tour de bassin · rasbora, tout le banc tourne d'un coup, comme un seul · galaxie, ses points s'allument un à un · hachette, saute hors de l'eau et plane.
 - Lot 4 : platy, petite danse à reculons · molly, broute la vitre et laisse un rond propre · cory, fait un clin d'œil et remue ses moustaches dans le sable · ancistrus, se colle à la vitre, on voit sa ventouse · archer, tire un jet d'eau sur une goutte · flowerhorn, déplace un caillou, pas content du ménage.
 - Lot 5 : chirurgien, fait le mort, couché sur le côté · papillon, nage à reculons, son faux œil devant · gramma, nage la tête en bas sous un plafond imaginaire · devil, change de bleu d'un coup, presque noir, puis revient · mandarin, montée en spirale au crépuscule · perroquet, croque du corail et laisse un petit nuage de sable.
@@ -66,7 +66,15 @@ Idées pour la suite, une par espèce (à compléter d'une deuxième, à montrer
 - Lots 9 à 14 : raie, nage en rase-mottes, le sable s'écarte · requinb, avale une grande gorgée de lumière · regalec, se tient debout comme un ruban · hippo, s'accroche par la queue et se balance · dragonf, devient une algue · meduse, pluie de lueurs · pieuvre, change de couleur puis nuage d'encre · tortue, rentre la tête · loutre, casse un coquillage sur son ventre · manchot, glisse sur le ventre · homard, bernard, crabe : troc de coquille, salut des pinces, marche de côté.
 Contrôles : `gestes.py id1,id2` (pellicule) et `toucher.py id1,id2` (vrais clics, 0 perdu attendu).
 
+## Âge et façon de vivre (demandé, 31 déc. 2026)
+Chaque espèce a sa personnalité : un âge et une vie à elle, pas seulement ses gestes. En majorité adultes et jeunes adultes ; quelques jeunes, quelques vieux, par-ci par-là.
+À faire au début du lot 2 : champ `age` dans la fiche (`jeune`, `jeune adulte`, `adulte`, `ancien`), lu par le moteur : vitesse, durée des siestes, regard, paupières, curiosité. L'âge ne change JAMAIS un poisson en bébé ni en caricature. La vie propre (où il aime être, ce qu'il fait seul, à quel moment de la journée) va dans `vivre`.
+Lot 1 : koiciel ancienne · raieaur adulte · royal adulte · clown jeune adulte.
+Lot 2 (proposé, à confirmer avec la planche) : betta jeune adulte, coquet, près de la vitre · bettagal adulte, posée, garde son coin · ange adulte, rêveur, près des plantes · gourami ancien, sage, touche à tout doucement · rouge jeune, étourdi, change d'idée en route · discus adulte, parent tendre, reste au milieu.
+Gestes du toucher : SEULEMENT quand on le touche. Seul, il fait ses habitudes de `vivre` (`K.sigPret`). Ne pas mélanger les deux sans que l'utilisateur le demande.
+
 ## Mouvement (ne pas défaire)
+- Chacun sa place (v2254) : `K.ecarter(dt)` (scene-3d.js), une fois par image, pour TOUTES les espèces ; rien à écrire dans une fiche. Le gabarit vient du modèle (`f.gab`). Contrôle : `voisins.py` (contact < 0,5 %, coupe 0). Vue d'ensemble (boutons cachés) : `K.bord` suit la vraie caméra.
 - Bas de l'écran : jamais de `B.y0` seul pour un but près de la vitre, prendre `K.plancher(f, z)` (v2250). Joues : `joue(g, x, y, couleur, r)` sans opacité à soi (0,28, choisi le 31 déc.).
 - Le cap montré passe par un ressort amorti, vitesse limite `tour` du caractère (rad/s) ; place, roulis et tangage passent par `saut()` : tout saut devient une glissade. Ne jamais écrire `f.g.position` ou `f.g.rotation` ailleurs.
 - La queue et les voiles ont du volume (`VOLUME`, ou `volume: [creux, plis]` par nageoire) ; vues de dos, elles passent devant le corps ; ce qui est loin est plus sombre.
@@ -96,4 +104,4 @@ Contrôles : `gestes.py id1,id2` (pellicule) et `toucher.py id1,id2` (vrais clic
 - [ ] Lot 13 (pattes et poils, extension) : loutre, phoque, manchot, bebeping, axolotl
 - [ ] Lot 14 (mous et carapaces, extension) : meduse, pieuvre, seiche, crabe, crevette, bernard, homard
 - [ ] Étape B : images 2D (boutique, inventaire, bulle) = PHOTOS des nouveaux modèles prises par un script, pas de redessin.
-- [ ] Étape C : scènes avec les décors et entre poissons (`f.jeu`), une fois pour toutes les espèces.
+- [ ] Étape C : scènes avec les décors et entre poissons (`f.jeu`), une fois pour toutes les espèces. Y mettre le salut (demandé) : deux poissons qui se croisent se regardent et sourient, RARE, pas à chaque croisement.

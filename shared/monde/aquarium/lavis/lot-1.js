@@ -178,25 +178,30 @@
   const bande = (g, O, d) => { const q = new Path2D(d); g.fillStyle = O.deg(g, [0, 20, 0, 80], [[0, "#fffaf0"], [1, "#fdeee6"]]); g.fill(q); g.save(); g.clip(q); trait(g, q, "#cdb6e4", 5, 0.07); g.restore(); trait(g, q, "#54343a", 1.7, 0.92); trait(g, q, "#f3bd5e", 0.5, 0.9); };
   const clown = { id: "clown", S: 0.0138, c: [86, 50], ame: VIF, taille: [0.57, 0.63], ombre: [1.5, 0.8], lueur: "#fff0c0",
     gestes: [
-      /* le jongleur : trois balles sur le bout du nez, tout fier… jusqu'à ce qu'il en reçoive une sur la tête */
+      /* le jongleur : trois balles qui rebondissent chacune leur tour sur son front (il les pousse d'un coup de tête), tout fier…
+         jusqu'à ce qu'il en reçoive une sur la tête. u entier = la balle touche le front, à l'endroit où il est à cet instant. */
       { duree: 9.4, fais(a, G, o) {
-        const { entre } = o, la = entre(0.1, 0.9, 8.4, 9.4, G), jeu = entre(0.9, 1.4, 6.3, 6.5, G), rire = entre(7.5, 7.8, 8.7, 9.2, G), c = o.point(0.4, 0.42);
-        a.face = 0.72 * la; a.z = 0.3 * la; a.y = -0.08 * la; a.pk = 12;
-        if (o.fois("balles", G, 0.7)) o.vu.b = [0, 1, 2].map((i) => o.objet(balle(o.K, i), c, 0.17, 7.4));
+        const { entre } = o, TJ = 5.7 / 3.5, R = 0.082, la = entre(0.1, 0.9, 8.4, 9.4, G), jeu = entre(0.7, 1.2, 6.3, 6.5, G), rire = entre(7.5, 7.8, 8.7, 9.2, G),
+          ph = (3 * (G - 0.7)) / TJ, coup = jeu * Math.max(0, Math.cos(PI * 2 * ph)) ** 3, front = o.point(0.6, 0.2);
+        front.y += R; front.z += 0.1;
+        a.face = 0.62 * la; a.z = 0.3 * la; a.pk = 12;
+        /* le milieu du jeu suit la tête sans ses petits coups ; près du front, la balle suit la tête exactement */
+        const c = o.vu.c || (o.vu.c = front.clone()); c.lerp(front, 1 - Math.exp(-o.dt * 4));
+        if (o.fois("balles", G, 0.7)) o.vu.b = [0, 1, 2].map((i) => o.objet(balle(o.K, i), front, 0.17, 8.6));
         if (o.vu.b) o.vu.b.forEach((q, i) => {
-          const u = (G - 0.7) * 0.92 + i / 3, k = Math.floor(u), f = u - k, d = k % 2 ? 1 : -1, p = q.sp.position;
-          q.sp.material.rotation = G * (2.2 + i);
-          if (G < 6.4) return void p.set(c.x + d * 0.3 * (1 - 2 * f), c.y + 0.1 + 2.5 * f * (1 - f) * Math.min(1, G - 0.5), c.z + 0.3);
-          /* la rouge lui tombe sur la tête, les deux autres roulent de chaque côté et coulent */
+          const u = (G - 0.7) / TJ + i / 3, k = Math.floor(u), f = u - k, d = (k + i) % 2 ? 1 : -1, v = 4 * f * (1 - f), p = q.sp.position;
+          q.sp.material.rotation = G * (1.6 + 0.5 * i);
+          if (G < 6.4) return void p.set(front.x + (c.x - front.x) * v + d * 0.2 * Math.sin(PI * f), front.y + (c.y - front.y) * v + 0.72 * v * Math.min(1, 0.3 + (G - 0.7) * 1.2), front.z);
+          /* la rouge, tout en haut, lui retombe sur la tête et rebondit devant lui ; les deux autres filent, une devant, une derrière */
           const h = G - 6.4, s0 = o.vu["p" + i] || (o.vu["p" + i] = p.clone());
-          if (!i) { const m = Math.min(1, h / 0.7), t = o.point(0.42, 0.36), b = Math.max(0, h - 0.7); p.set(s0.x + (t.x - s0.x) * m + 0.5 * b * o.sens, s0.y + (t.y - s0.y) * m * m + 0.75 * b - 1.3 * b * b, s0.z); }
-          else p.set(s0.x + (i === 1 ? 0.42 : -0.42) * h, s0.y - 0.42 * h * h, s0.z);
+          if (!i) { const m = Math.min(1, h / 0.7), t = o.point(0.45, 0.31), b = Math.max(0, h - 0.7); t.y += R; if (b > 0 && !o.vu.t) o.vu.t = t.clone(); const z = o.vu.t || t; p.set(s0.x + (z.x - s0.x) * m + 0.55 * b * o.sens, s0.y + (z.y - s0.y) * m * m + 0.8 * b - 1.3 * b * b, s0.z); }
+          else p.set(s0.x + (i === 1 ? 0.5 : -1.15) * o.sens * h, s0.y + (i === 1 ? 0.25 : 0.95) * h - 0.6 * h * h, s0.z);
         });
-        a.rl = 0.13 * jeu * Math.sin((G - 0.7) * 0.92 * PI * 3); a.x = 0.05 * jeu * Math.sin((G - 0.7) * 0.92 * PI * 3); a.pt = 0.24 * jeu + 0.04 * jeu * Math.sin(G * 17) - 0.3 * entre(7.05, 7.15, 7.3, 7.7, G);
+        a.pt = 0.2 * jeu + 0.1 * coup - 0.3 * entre(7.05, 7.15, 7.3, 7.7, G); a.y = -0.08 * la + 0.05 * coup; a.rl = 0.06 * jeu * Math.sin(PI * ph);
         a.y += 0.05 * rire * Math.abs(Math.sin(G * 6)); a.rl += 0.1 * rire * Math.sin(G * 9); a.ouvre = 0.5 * jeu + 0.8 * rire;
-        a.reg = [0.25 + 0.3 * Math.sin(G * 5.8), 0.75]; if (G > 7.1) a.reg = [0.1, 0.05];
+        a.reg = [0.45 + 0.15 * Math.sin(PI * ph), 0.8]; if (G > 7.1) a.reg = [0.1, 0.05];
         a.mine = G < 0.7 ? "curieux" : G < 6.4 ? "content" : G < 7.6 ? "surpris" : "rieur"; a.src = 0.4;
-        if (o.fois("toc", G, 7.1)) (o.f.wig = 0.7), o.K.burst(o.point(0.42, 0.36), 5), o.K.emote(o.f, "star");
+        if (o.fois("toc", G, 7.1)) (o.f.wig = 0.7), o.K.burst(o.point(0.45, 0.36), 5), o.K.emote(o.f, "star");
       } },
       /* le nez rouge : un nez de clown lui pousse, il louche dessus, le fait couiner deux fois ; le nez gonfle comme un ballon, le soulève… et éclate */
       { duree: 9.2, fais(a, G, o) {
