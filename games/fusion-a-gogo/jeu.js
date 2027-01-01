@@ -98,6 +98,7 @@ const PLXC = [
   ["#5fc27a", "#145a32"],
 ];
 /* 20 niveaux de Noël propres : objectif [décoration T, nombre N] ou score, et défis de Noël */
+const plIco = {}; // objectif Sous l'eau : images en cache
 const PLXD = [
   [4, 2, 0, []],
   [5, 2, 0, ["rk"]],
@@ -541,6 +542,10 @@ function plLockTx() {
     : "";
 }
 function pPlan(e) {
+  /* Sous l'eau : les petites scènes et le mode infini (eau/scene.js) */
+  if ("eau" === plMd() && window.FGE && ("planetes" === INFG || lv < FGE.N)) return FGE.jouer("planetes" === INFG ? "inf" : lv);
+  /* Fruits : le verger, ses scènes et son mode infini (verger/) */
+  if (window.FGE && !["eau", "orbite", "noel"].includes(plMd())) return FGE.jouer("planetes" === INFG ? "inf" : lv, 1);
   const t = plMd(),
     a = "orbite" === t,
     s = "eau" === t,
@@ -600,7 +605,10 @@ function pPlan(e) {
     q = Math.min(2, devicePixelRatio || 1),
     D = {},
     H = 0,
-    PD = !1;
+    PD = !1,
+    FB = [], // Sous l'eau : les fusions en cours (les deux fondent en lumière)
+    FO = []; // et leur lumière
+  const eauF = s && window.FGE;
   snap = h ? null : () => ({});
   /* texte de victoire propre au mode (le registre n'en a qu'un, celui des planètes) */
   try {
@@ -687,7 +695,7 @@ function pPlan(e) {
         // Ne pas réassigner la taille du canvas si elle ne change pas : ça l'efface (flash au lancement)
         const nw = Math.round(m * U * q),
           nh = Math.round(hh * U * q);
-        if (z.width !== nw || z.height !== nh) ((z.width = nw), (z.height = nh), (D = {}));
+        if (z.width !== nw || z.height !== nh) ((z.width = nw), (z.height = nh), (D = {}), eauF && FGE.regle(U * q));
         ((z.style.width = m * U + "px"), (z.style.height = hh * U + "px"));
       }
       // Toujours tout le plateau à l'écran : on réduit tant que le bas dépasse.
@@ -1105,6 +1113,8 @@ function pPlan(e) {
         (e.innerHTML = `<div><b>${tt}</b><p>${pp}</p><button class="btn" data-a="${ac}">${lb}</button><button class="btn alt" data-a="plRe">Recommencer</button></div>`),
         requestAnimationFrame(() => e.classList.add("on")));
     },
+    /* l'objet de l'objectif : une pastille de couleur, ou le vrai dessin Sous l'eau */
+    ICO = (k) => (eauF ? `center/118% no-repeat url(${(plIco[k] = plIco[k] || plSpr(k, "eau", 22).toDataURL())});box-shadow:none;border-radius:0` : `radial-gradient(circle at 35% 30%,${o[k][0]},${o[k][1]})`),
     Y = () => {
       if (h)
         return (
@@ -1117,7 +1127,7 @@ function pPlan(e) {
           ($("#plg").innerHTML = p.col
             .map(
               (q) =>
-                `<i class="pntgi" style="opacity:${v.some((u) => u.k === q[0] && !u.my && "b" !== u.sp) ? 1 : 0.3};background:radial-gradient(circle at 35% 30%,${o[q[0]][0]},${o[q[0]][1]})"></i>`,
+                `<i class="pntgi" style="opacity:${v.some((u) => u.k === q[0] && !u.my && "b" !== u.sp) ? 1 : 0.3};background:${ICO(q[0])}"></i>`,
             )
             .join("")),
           void ($("#plsc").textContent = M)
@@ -1126,7 +1136,7 @@ function pPlan(e) {
         t = p.sc ? Math.min(M, p.sc) : Math.min(L[p.T], p.N);
       (($("#plg").innerHTML = p.sc
         ? `<b>Objectif</b> ${p.sc} pts${EX()}`
-        : `<i class="pntgi" style="background:radial-gradient(circle at 35% 30%,${o[p.T][0]},${o[p.T][1]})"></i><span>${window.T(n[p.T])} ${t}/${p.N}${EX()}</span>`),
+        : `<i class="pntgi" style="background:${ICO(p.T)}"></i><span>${window.T(n[p.T])} ${t}/${p.N}${EX()}</span>`),
         ($("#plbr").style.width = (100 * t) / e + "%"),
         ($("#plsc").textContent = M));
     },
@@ -1190,6 +1200,8 @@ function pPlan(e) {
       ((v = []),
         (A = []),
         (S = []),
+        (FB = []),
+        (FO = []),
         (M = 0),
         (plCK = ""),
         (plPL = PLF()),
@@ -1505,6 +1517,7 @@ function pPlan(e) {
             if (i >= 9)
               return (
                 (M += 400),
+                eauF && (FB.push({ k: 9, n: -1, x: r, y: l, dx: e.x - r, dy: e.y - l, r: e.r, rn: 0, t0: performance.now() }), FO.push({ x: r, y: l, r: 300, t0: performance.now() })),
                 K(r, l, "#ffe38a", 40, 260),
                 W(a ? "Supernova !" : s ? "Raz-de-marée !" : plXM ? "Super sapin !" : "Super pastèque !", 1),
                 sfx(900, 0.4),
@@ -1519,7 +1532,11 @@ function pPlan(e) {
               PD && ((L[i + 1] += g2 ? 2 : 1), (M += (i + 2) * (i + 2) * 2 * (g2 ? 3 : 1))),
               g2 && K(r, l, "#ffd34a", 26, 210),
               K(r, l, o[i + 1][1], 10 + 3 * i, 90 + 12 * i),
-              S.push({ x: r, y: l, r: c.r, t: performance.now(), c: o[i + 1][0] }),
+              eauF
+                ? ((c.fz = performance.now() + 570),
+                  FB.push({ k: i, n: i + 1, x: r, y: l, dx: e.x - r, dy: e.y - l, r: PLR[i], rn: c.r, t0: performance.now(), c }),
+                  FO.push({ x: r, y: l, r: 1.5 * c.r, t0: performance.now() }))
+                : S.push({ x: r, y: l, r: c.r, t: performance.now(), c: o[i + 1][0] }),
               sfx(300 + 55 * i, 0.14),
               vib(i > 5 ? [12, 30, 12] : 6),
               i + 1 >= 6 && W(n[i + 1] + " !", i + 1 >= 8),
@@ -1550,7 +1567,8 @@ function pPlan(e) {
       (V.save(),
         (V.globalAlpha = null == n ? 1 : n),
         V.translate(e.x, e.y),
-        V.rotate(e.a),
+        /* un visage ne se retrouve jamais à l'envers : Sous l'eau, les objets se balancent au lieu de rouler */
+        V.rotate(eauF ? 0.32 * Math.sin(e.a) : e.a),
         V.drawImage(c, -d / 2, -d / 2, d, d),
         V.restore(),
         (V.globalAlpha = null == n ? 1 : n),
@@ -1870,7 +1888,20 @@ function pPlan(e) {
                 V.lineTo(q.x - 0.15 * q.vx, py - 0.15 * q.vy),
                 V.stroke()));
           }));
-        for (const t of v) ae(t, e);
+        for (const t of v) t.fz > e || ae(t, e);
+        eauF &&
+          (FGE.appelle(),
+          (FB = FB.filter((f) => {
+            if (f.c) {
+              if (f.c.dead || !v.includes(f.c)) return !1;
+              ((f.x = f.c.x), (f.y = f.c.y));
+            }
+            return ((f.t = Math.max(0, (e - f.t0) / 1e3)), FGE.fond(V, f, (k, x, y, r) => (V.save(), V.translate(x, y), V.scale(r / PLR[k], r / PLR[k]), ae({ x: 0, y: 0, r: PLR[k], k, a: 0, born: 0, age: 0 }, e), V.restore())));
+          })),
+          (FO = FO.filter((f) => {
+            const t = Math.max(0, (e - f.t0) / 1e3);
+            return t < 1 && (FGE.onde(V, f.x, f.y, f.r, t), !0);
+          })));
         (S.forEach((t) => {
           const a = (e - t.t) / 450;
           a >= 1 ||

@@ -238,7 +238,7 @@ Object.assign(LANGUES.en.mots, {
   "Fruit bombe : il repousse tout à l’impact.": "Bomb fruit: it pushes everything away on impact.",
   "Un bocal rond : les planètes sont attirées vers le centre.": "A round jar: planets are pulled toward the center.",
   "Les objets marins remontent vers la surface.": "Sea objects float up toward the surface.",
-  "Les fruits tombent au fond du bocal.": "Fruit falls to the bottom of the jar.",
+  "Un verger, ses amis, et une saison tous les dix niveaux.": "An orchard, its friends, and a new season every ten levels.",
   "Il n’existe nulle part ailleurs : il fusionne avec n’importe quel objet.": "It exists nowhere else: it merges with any object.",
   "Ses couleurs changent sans arrêt : la surprise se dévoile en tombant.": "Its colors keep changing: the surprise reveals itself as it falls.",
   "Points bonus. Seulement dans les niveaux où il faut faire un score.": "Bonus points. Only in levels where you need a score.",

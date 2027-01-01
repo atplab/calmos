@@ -4,6 +4,8 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2026-12-31", "n", "🍎", "Le mode Fruits devient un verger : les fruits poussent sur leur branche et chaque niveau aide un ami, du hérisson à l’écureuil. La saison change tous les dix niveaux, avec une nouveauté à chaque fois : le hamac, les abeilles, la pluie, la neige, les lucioles… Tes niveaux réussis et tes records restent.", "Fusion à gogo"],
+    ["2026-12-31", "n", "🐙", "Sous l’eau est tout refait : chaque niveau est une petite scène. Libère Zeni, ouvre le vieux coffre, suis le courant, réveille les huîtres, redonne ses couleurs au récif, aide la baleine à retrouver son petit… Après le niveau 60, la mer continue : un tourbillon, une bulle géante, la marée, un ermite qui déménage… « Mélanger » devient « Réunir » : trois paires se rejoignent. Tes niveaux réussis et tes records restent.", "Fusion à gogo"],
     ["2026-12-31", "f", "🔑", "Ton compte ne se déconnecte plus tout seul quand le serveur est occupé. Si ça arrive quand même, Calmos te propose de te reconnecter.", "Compte"],
     ["2026-12-31", "n", "😊", "Aquarium : les quatre poissons redessinés ont des expressions et des gestes à eux : touche-les plusieurs fois, la vieille koï pique un somme, le clown jongle, la raie fait une boucle d’aurore…", "Aquariums"],
     ["2026-12-31", "f", "🐟", "Aquarium : les poissons ne se cachent plus sous le bas de l’écran.", "Aquariums"],

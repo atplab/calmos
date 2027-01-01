@@ -44,6 +44,7 @@ const KXT = [
   [/^(aq:nv|cle:of)$/, "n"],
   [/^(cv:rd|nw:bl|vt:nd|df:pay|soc:rf)$/, "o"],
   [/^nt:vu$/, "v"],
+  [/^(fge:(vu|mel|n)|fgv:(vu|n))$/, "n"], // Fusion à gogo, Sous l'eau : scènes déjà vues, « Réunir » déjà compris (les niveaux réussis sont dans c:)
 ];
 const kxType = (k) => {
   for (const [re, t] of KXT) if (re.test(k)) return t;

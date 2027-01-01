@@ -117,8 +117,8 @@ const QS = (e) => {
   return (a[a.length - 1] !== e && a.push(e), a);
 };
 const LS = Object.assign(
-  mkL(PG, FST.length, (e) => QS(Math.min(nl(G[e].id), LSN[G[e].id] || 99)).length),
-  { tb: FST, q: PG.map((e) => QS(Math.min(nl(G[e].id), LSN[G[e].id] || 99))) },
+  mkL(PG, FST.length, (e) => QS(Math.min(nlF(G[e].id), LSN[G[e].id] || 99)).length),
+  { tb: FST, q: PG.map((e) => QS(Math.min(nlF(G[e].id), LSN[G[e].id] || 99))) },
 );
 const FZ = (e) => 1 + (["mots", "memo", "caches"].includes(G[e].id) ? 20 : 8);
 const LT = mkL(PGT, 32768, FZ);

@@ -1,5 +1,6 @@
 // Fusion à gogo : dessin unique des fruits, objets marins et planètes (jeu + lobby)
 function plItem(c, k, md, t) {
+  if ("eau" === md && window.FGE) return FGE.objet(c, k, t); // Sous l’eau : les objets peints des scènes (eau/objets.js)
   const P = (md === "orbite" ? PLCL : md === "eau" ? PLWC : md === "noel" ? PLXC : PLFC)[k] || ["#fff", "#999"],
     E = (x, y, rx, ry, ro, f) => {
       c.fillStyle = f;

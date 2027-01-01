@@ -24,5 +24,8 @@ const NLS = {
   voisins: 60,
 };
 const INF1 = { cherche: 1, nono: 1, brick: 1, mots: 1, ana: 1, caches: 1, croises: 1, phrase: 1, flow: 1, tuyaux: 1, familles: 1, voisins: 1 };
+/* Fusion à gogo, Sous l'eau et Fruits : sans fin aussi, mais ces modes seulement (nlF : le compte fixe, pour les codes de partage et les défis) */
+const plSF = () => !["orbite", "noel"].includes(plMdS());
+const nlF = (e) => ("planetes" === e && plSF() ? 60 : nl(e));
 const nl = (e) =>
-  "planetes" === e && "noel" === plMdS() ? 20 : ("sudoku" === e && sdInf()) || INF1[e] ? 1e9 : "caches" === e && caOn() ? CANL : NLS[e] || 8;
+  "planetes" === e && plSF() ? 1e9 : "planetes" === e && "noel" === plMdS() ? 20 : ("sudoku" === e && sdInf()) || INF1[e] ? 1e9 : "caches" === e && caOn() ? CANL : NLS[e] || 8;

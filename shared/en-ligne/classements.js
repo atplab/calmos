@@ -417,7 +417,7 @@ Object.assign(act, {
 const infDone = (e) => {
   let t = 0;
   try {
-    for (let a = 0, N = INF1[e] ? lvMA(e) : nl(e); a < N; a++) st.get(ckey(e) + ":" + a, !1) && t++;
+    for (let a = 0, N = nl(e) >= 1e9 ? lvMA(e) : nl(e); a < N; a++) st.get(ckey(e) + ":" + a, !1) && t++;
   } catch (e) {}
   return t;
 };

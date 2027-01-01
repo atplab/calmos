@@ -75,6 +75,7 @@ body:has(#gd.on) #ntt {
     radial-gradient(ellipse 34% 30% at 12% 14%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 70%),
     linear-gradient(180deg, #fff, #e9f5ff);
   color: #18225c;
+  text-shadow: none;
   border: 2.5px solid #fff;
   box-shadow: 0 8px 22px rgba(0, 24, 66, 0.3);
 }

@@ -46,7 +46,7 @@ function rjNiv(g) {
       return t ? "Niv. " + t : "";
     }
     if ("quiz" === g || RJGO[g] || RJLOB.includes(g)) return "";
-    const A = "sudoku" === g && sdBW() ? lvMA(g) : "sudoku" === g && sdMo() ? sdMA() : INF1[g] ? lvMA(g) : nl(g),
+    const A = "sudoku" === g && sdBW() ? lvMA(g) : "sudoku" === g && sdMo() ? sdMA() : nl(g) >= 1e9 ? lvMA(g) : nl(g),
       k = ckey(g),
       f = (t) => st.get(k + ":" + t, !1),
       p = (t) => !f(t) && st.get("k:" + k.slice(2) + ":" + t, !1);

@@ -270,7 +270,7 @@
   const plafond = (g) => {
     let n = 1e6;
     try {
-      n = "caches" === g ? NLS.caches : nl(g);
+      n = "caches" === g ? NLS.caches : nlF(g);
     } catch (e) {}
     return Math.max(0, Math.min(n, 1e6) - 1);
   };

@@ -58,4 +58,54 @@
     fin: () => (U().a ? "Reste dans <b>le cercle</b>. À toi !" : "Ne dépasse pas <b>la ligne</b>, en haut. À toi !"),
     aides: [{ id: "but", si: (r, d) => d > 14 && !!q("#plg") && !!q("#plg").textContent.trim() && INFG !== "planetes", t: "Ton <b>objectif</b> est ici.", halo: "#plg" }],
   });
+
+  /* Sous l'eau, niveaux 1 à 20 (eau/scene.js) : viser et lâcher, puis réunir deux pareils ; Garder et Réunir ont leur petit mot au bon
+     moment dans la scène elle-même */
+  const F = () => window.__FGE,
+    la = () => cur === "planetes" && !!q(".fge.la") && !!F(),
+    viseE = (x) => {
+      const E = F().E,
+        y = F().yL;
+      return [F().ecran(E.x, y), F().ecran(F().borne(E.tenu, x), y)];
+    },
+    pareil = () => {
+      const k = F().E.tenu;
+      return F()
+        .corps.filter((b) => b.k === k && !b.mort)
+        .sort((a, b) => (F().jardin ? a.y - b.y : b.y - a.y))[0];
+    };
+  let m0 = 0;
+  TJ.ajouter("fusion-eau", {
+    ecran: () => la() && F().vif() && !!q("#plov") && !!q("#plov").hidden,
+    garde: la,
+    evite: [".fg-mot"],
+    /* dans l'eau libre, juste au-dessus de l'objet à lancer : on voit Garder, Suivant, Réunir et toute la pile */
+    place: (h) => {
+      const [x0, y] = F().ecran(0, F().yL - 44),
+        [x1] = F().ecran(360, 0),
+        w = Math.min(innerWidth - 24, x1 - x0 - 12, 400);
+      /* au verger, sous le fruit qui pend : la pile et les boutons du bas restent visibles */
+      return [(x0 + x1 - w) / 2, F().jardin ? F().ecran(0, F().yL + 50)[1] : y - h, w];
+    },
+    etapes: [
+      {
+        t: "Glisse n’importe où pour <b>viser</b>, puis lâche.",
+        pc: "Bouge la souris pour <b>viser</b>, puis clique.",
+        avant: () => (m0 = F().E.lances),
+        trajet: () => viseE(F().E.x < 180 ? F().E.x + 80 : F().E.x - 80),
+        jusqua: () => F().E.lances > m0,
+      },
+      {
+        t: "Deux <b>pareils</b> qui se touchent en font un plus gros !",
+        avant: () => (m0 = F().E.nf),
+        trajet: () => {
+          const b = pareil();
+          return viseE(b ? b.x : F().E.x < 180 ? 250 : 110);
+        },
+        jusqua: () => F().E.nf > m0,
+        apres: 900,
+      },
+    ],
+    fin: () => (F().jardin ? "Leur <b>lumière</b> réveille le verger. À toi !" : "Leur <b>lumière</b> aide les amis de la mer. À toi !"),
+  });
 })();

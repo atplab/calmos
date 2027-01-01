@@ -476,6 +476,24 @@
       ],
       t: "Garde les plus gros fruits d’un même côté.",
     },
+    planetes_fruits: {
+      g: "Aider les amis du verger, une petite scène à la fois.",
+      s: [
+        ["swipe", "Vise et lâche", "Glisse n’importe où, puis lâche : le fruit tombe tout seul."],
+        ["merge", "Fusionne", "Deux fruits pareils en font un plus gros, et le but avance."],
+        ["bonus", "Garder et Réunir", "Le panier garde un fruit. Les chaînes remplissent le moulin : plein, il réunit jusqu’à trois petites paires."],
+      ],
+      t: "Garde les plus gros fruits d’un même côté.",
+    },
+    planetes_eau: {
+      g: "Aider les amis de la mer avec la lumière des fusions.",
+      s: [
+        ["swipe", "Vise et lâche", "Glisse n’importe où, puis lâche : l’objet monte tout seul."],
+        ["merge", "Fusionne", "Deux objets pareils en font un plus gros, et leur lumière aide tout autour."],
+        ["bonus", "Garder et Réunir", "Le coquillage garde un objet. Les chaînes remplissent la bulle : pleine, elle réunit jusqu’à trois petites paires."],
+      ],
+      t: "Une fusion qui en entraîne une autre donne plus de lumière.",
+    },
     brick: {
       g: "Casser toutes les briques sans laisser tomber la balle.",
       s: [
@@ -723,7 +741,7 @@
   const BK =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5V5.5M9 8h7M9 12h5"/></svg>';
   window.rulesOpen = (id, from) => {
-    const r = R[id];
+    const r = R["planetes" === id ? ("eau" === plMdS() ? "planetes_eau" : "orbite" === plMdS() || "noel" === plMdS() ? id : "planetes_fruits") : id];
     if (!r) return false;
     // Bouchons au ponton n'a pas d'icône dans GIL : le rond restait vide (v2206)
     const PENICHE =

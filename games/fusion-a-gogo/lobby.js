@@ -1,7 +1,7 @@
 // Fusion à gogo : lobby immersif (style Galacfish) + décor plein écran en jeu
 const PLMDS = [
   ["eau", "Sous l’eau", "Les trésors marins remontent vers la surface.", 15],
-  ["", "Fruits", "Les fruits tombent au fond du bocal.", 0],
+  ["", "Fruits", "Un verger, ses amis, et une saison tous les dix niveaux.", 0],
   ["orbite", "Planètes", "Les planètes sont attirées vers le centre.", 35],
   ["noel", "Noël", "Les décorations de Noël tombent au fond du bocal.", 0],
 ];
@@ -299,13 +299,21 @@ function plBg(md) {
 }
 function plLvInfo() {
   const e = "planetes",
-    A = nl(e),
-    s = (t) => st.get(ckey(e) + ":" + t, !1),
+    eau = nl(e) >= 1e9, // Sous l'eau et Fruits : sans fin
+    cle = "eau" === plMd() ? "fge:n" : "fgv:n",
+    s = (t) => st.get(ckey(e) + ":" + t, !1) || (eau && t >= NLM && t < st.get(cle, 0)),
     n = (t) => !s(t) && st.get("k:" + ckey(e).slice(2) + ":" + t, !1),
+    A = (() => {
+      /* on montre 60 niveaux, puis dix de plus que les derniers joués */
+      if (!eau) return nl(e);
+      let a = 60;
+      while ([...Array(10).keys()].some((t) => s(a - 10 + t) || n(a - 10 + t))) a += 10;
+      return a;
+    })(),
     K = [...Array(A).keys()],
     o = K.findIndex((t) => !s(t) && !n(t)),
     i = K.findIndex(n);
-  return { A: A, s: s, n: n, o: o, l: o >= 0 ? o : i >= 0 ? i : A - 1, c: K.filter(s).length };
+  return { A: A, T: eau ? "" : "/" + A, s: s, n: n, o: o, l: o >= 0 ? o : i >= 0 ? i : A - 1, c: K.filter(s).length };
 }
 function plHub() {
   const md = plMd(),
@@ -324,8 +332,8 @@ function plHub() {
   app.innerHTML = `<div class="gfw plw" id="plw" data-m="${md || "f"}"><canvas id="plsc" aria-hidden="true"></canvas>
  <div class="gflt">${bk("home")}<div class="gflw plttl"><b>Fusion à gogo</b><small>${T("Mode {x}", { x: T(M[1]) })}</small></div><div class="chip">🫧 ${FLX()}</div></div>
  <div class="pltabs">${PLMDS.filter((m) => ("noel" === m[0]) === sxOn()).map(tab).join("")}</div>
- <p class="pltag">${M[2]}</p>
- <div class="gflc"><button class="gfl-p gfl-big" data-a="play" data-v="${L.l}">${L.o >= 0 || L.n(L.l) ? "Jouer le niveau " + (L.l + 1) : "Rejouer le niveau " + L.A}</button><button class="gfl-b gfl-n" data-a="plLv" aria-label="Choisir un niveau"><b>Niveau ${L.l + 1} ▾</b><small><i>✓</i> ${L.c}/${L.A}</small></button></div>
+ <p class="pltag">${window.FGE && L.c && ("eau" === md ? !st.get("fge:vu", 0) : !md && !st.get("fgv:vu", 0)) ? "Tous les niveaux sont refaits, rejoue-les !" : M[2]}</p>
+ <div class="gflc"><button class="gfl-p gfl-big" data-a="play" data-v="${L.l}">${L.o >= 0 || L.n(L.l) ? "Jouer le niveau " + (L.l + 1) : "Rejouer le niveau " + L.A}</button><button class="gfl-b gfl-n" data-a="plLv" aria-label="Choisir un niveau"><b>Niveau ${L.l + 1} ▾</b><small><i>✓</i> ${L.c}${L.T}</small></button></div>
  <div class="gflside plsl"><button class="gfl-i" style="--c:#ff8ad8" data-a="rulesGo" aria-label="Règles">${I("M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5zM4 21.5V5.5M9 8h7M9 12h5")}<span>Règles</span></button><button class="gfl-i" style="--c:#ffd86b" data-a="infBd" data-v="planetes" aria-label="Classement">${IC_LB}<span>Top</span></button></div>
  <div class="gflside"><button class="gfl-i" style="--c:#8affc1" data-a="plCtl" aria-label="Changer les contrôles">${I(plTap() ? "M12 3v4M12 17v4M3 12h4M17 12h4M12 9a3 3 0 1 0 0 6 3 3 0 1 0 0-6z" : "M5 12h14M15 8l4 4-4 4M9 8l-4 4 4 4")}<span>${plTap() ? "Toucher" : "Glisser"}</span></button><button class="gfl-i" style="--c:#b69cff" data-a="${io ? "infGo" : "plInfLk"}" data-v="planetes" aria-label="Mode infini">${I("M5 12c0-2.5 2-4 4-4 4 0 6 8 10 8 2 0 4-1.5 4-4s-2-4-4-4c-4 0-6 8-10 8-2 0-4-1.5-4-4z")}<span>${io ? (ib ? ib + " pts" : "Infini") : "🔒 Infini"}</span></button><button class="gfl-i" style="--c:#7fe0ff" data-a="plObj" aria-label="Objets spéciaux">${I("M12 3l2.6 5.6 6 .7-4.5 4 1.3 6L12 16.3 6.6 19.3l1.3-6-4.5-4 6-.7z")}<span>Objets</span></button></div>
  <div class="gflp" id="gflp" hidden></div></div>`;
@@ -350,17 +358,41 @@ function plPanel(k, h) {
 }
 ((act.plLv = () => {
   const L = plLvInfo(),
+    sc = window.FGE && ["eau", ""].includes(plMd()) ? FGE.N : 0, // Sous l'eau et Fruits : chaque niveau montre sa scène
     p = plPanel(
       "l",
-      `<h3>Choisir un niveau <small>✓ ${L.c}/${L.A}</small><button class="gfx" data-a="plLvX" aria-label="Fermer">✕</button></h3><div class="gflg">${[...Array(L.A).keys()].map((t) => `<button class="lv ${L.s(t) ? "d" : L.n(t) ? "sk" : t === L.o ? "nx" : "far"}" style="--i:${t}" data-a="play" data-v="${t}" aria-label="Niveau ${t + 1}">${t + 1}</button>`).join("")}</div>`,
+      `<h3>Choisir un niveau <small>✓ ${L.c}${L.T}</small><button class="gfx" data-a="plLvX" aria-label="Fermer">✕</button></h3><div class="gflg">${[...Array(L.A).keys()].map((t) => `<button class="lv ${t < sc ? "fgv " : ""}${L.s(t) ? "d" : L.n(t) ? "sk" : t === L.o ? "nx" : "far"}" style="--i:${t}" data-a="play" data-v="${t}" aria-label="Niveau ${t + 1}">${t < sc ? `<canvas data-n="${t}" aria-hidden="true"></canvas><b>${t + 1}</b>` : t + 1}</button>`).join("")}</div>`,
     );
   if (!p) return;
+  sc && FGE.vignettes(p.querySelectorAll(".fgv canvas"), 0, "" === plMd() ? 1 : 0);
   const c = p.querySelector(".nx") || [...p.querySelectorAll(".lv.d")].pop();
   c && (p.scrollTop = Math.max(0, c.offsetTop - p.clientHeight / 2 + 30));
 }),
   (act.plLvX = () => plCls()),
   (act.plInfLk = () => msg("Mode infini : termine 10 niveaux (" + infDone("planetes") + " / 10).")),
   (act.plObj = () => {
+    if (["eau", ""].includes(plMd()) && window.FGE) {
+      /* les surprises des scènes (eau/scene.js), avec leurs vrais dessins */
+      const v = "" === plMd() ? 1 : 0,
+        r = v ? [
+        ["papillon", "Le papillon", "Fabrique ce qu’il montre dans sa bulle : il te laisse sa fleur."],
+        ["fleur", "La fleur", "Elle va avec n’importe quel fruit."],
+        ["glacon", "Le glaçon", "Deux fusions, et il fond : son fruit est libre."],
+        ["abeille", "Les abeilles", "De temps en temps, elles font grandir un fruit."],
+        ["nuage", "Le nuage", "Quand il pleut, les fruits mouillés grandissent."],
+      ] : [
+        ["ami", "Ami de passage", "Fabrique ce qu’il montre dans sa bulle : il te laisse une étoile."],
+        ["etoile", "Étoile de mer", "Elle va avec n’importe quel objet."],
+        ["cadeau", "Bulle cadeau", "Lance un objet dessus pour l’ouvrir."],
+        ["huitre", "Huître", "Fusionne à côté : elle s’ouvre et donne ce qu’elle garde."],
+        ["raie", "Raie", "Quand elle passe, tout se mélange doucement."],
+      ];
+      const p = plPanel(
+        "o",
+        `<h3>Surprises<button class="gfx" data-a="plLvX" aria-label="Fermer">✕</button></h3><div class="plobj">${r.map((x) => `<div><canvas data-o="${x[0]}" width="144" height="144"></canvas><p><b>${x[1]}</b><span>${x[2]}</span></p></div>`).join("")}</div>`,
+      );
+      return void (p && p.querySelectorAll("canvas[data-o]").forEach((c) => FGE.surprise(c, v)));
+    }
     const md = plMd(),
       f = PLSPN["orbite" === md ? "o" : "eau" === md ? "e" : "noel" === md ? "n" : "f"],
       r = [

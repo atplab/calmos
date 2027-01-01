@@ -14,7 +14,7 @@
   };
   /* Fusion à gogo : un compteur par mode (v1944, à sa demande). Rangées publiées à part sous les ids plorb/pleau/plnoel
      (sans « _ » : le filtre du profil en ligne n'accepte que a-z0-9) ; « planetes » = Fruits. */
-  const FGM = { planetes_o: ["plorb", "Fusion · Planètes", 60], planetes_e: ["pleau", "Fusion · Sous l’eau", 60], planetes_n: ["plnoel", "Fusion · Noël", 20] };
+  const FGM = { planetes_o: ["plorb", "Fusion · Planètes", 60], planetes_e: ["pleau", "Fusion · Sous l’eau", 1e6], planetes_n: ["plnoel", "Fusion · Noël", 20] };
   const FGN = { planetes: "Fusion · Fruits" };
   Object.values(FGM).forEach((m) => (FGN[m[0]] = m[1]));
   /* jeu affiché pour un id de profil : le jeu lui-même, ou Fusion à gogo avec le nom du mode */
@@ -34,10 +34,15 @@
       const m = /^c:([a-z0-9_]+):(\d+)$/.exec(c);
       if (!m || !st.get(c, !1)) return;
       const f = FGM[m[1]];
-      if (f ? +m[2] >= f[2] : "planetes" === m[1] && +m[2] >= 60) return;
+      if (f && +m[2] >= f[2]) return;
       const id = f ? f[0] : ALIAS[m[1]] || m[1];
+      if (("pleau" === id || "planetes" === id) && +m[2] >= NLM) return; // comptés d'un bloc ci-dessous (fge:n et fgv:n, les seuls que la synchro garde)
       r[id] = (r[id] || 0) + 1;
     });
+    for (const [id, cle] of [["pleau", "fge:n"], ["planetes", "fgv:n"]]) {
+      const loin = n0(st.get(cle, 0)) - NLM;
+      if (loin > 0) r[id] = (r[id] || 0) + loin;
+    }
     return r;
   }
   const SPEC = {
@@ -73,7 +78,7 @@
   const TOT = { hoho: () => UNN, galac: () => 100, matchalot: () => (mlFaits().n >= 120 && mlFaits().d ? 240 : 120) };
   function total(id, d) {
     let t = 0;
-    if ("planetes" === id) return 60;
+    if ("planetes" === id) return 0; // Fruits : sans fin
     if ("demenage" === id) return 0; // sans fin
     try {
       if (G.some((g) => g.id === id) || "ana" === id) t = nl(id);
@@ -110,7 +115,7 @@
       } catch (e) {}
       out.push(r);
     });
-    Object.values(FGM).forEach(([id, , t]) => gen[id] > 0 && out.push([id, gen[id], t]));
+    Object.values(FGM).forEach(([id, , t]) => gen[id] > 0 && out.push([id, gen[id], t >= 1e6 ? 0 : t])); // 0 = sans fin
     return out.sort((a, b) => b[1] - a[1]);
   };
 

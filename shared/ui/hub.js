@@ -30,7 +30,7 @@ function hub0(e) {
   ((cur = e), nv("games"), theme(e));
   const t = ALL.find((t) => t.id === e),
     a = nl(e),
-    A = "sudoku" === e && sdBW() ? lvMA(e) : "sudoku" === e && sdMo() ? sdMA() : INF1[e] ? lvMA(e) : a,
+    A = "sudoku" === e && sdBW() ? lvMA(e) : "sudoku" === e && sdMo() ? sdMA() : a >= 1e9 ? lvMA(e) : a,
     s = (st.get(dkey(e), !1), (t) => st.get(ckey(e) + ":" + t, !1)),
     n = (t) => !s(t) && st.get("k:" + ckey(e).slice(2) + ":" + t, !1),
     o = [...Array(A).keys()].findIndex((e) => !s(e) && !n(e)),
