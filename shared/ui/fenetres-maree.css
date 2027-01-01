@@ -402,7 +402,7 @@ body:not(#zz):not(#zy):not(#zx) #app:has(> .oth) > .btn::before {
 }
 /* corail : le geste sans risque */
 body:not(#zz):not(#zy):not(#zx) .fw-effacer [data-a="rstNo"],
-body:not(#zz):not(#zy):not(#zx) .fw-annonce [data-a="avanGo"],
+body:not(#zz):not(#zy):not(#zx) .fw-annonce :is([data-a="avanGo"], [data-a="naanGo"]),
 body:not(#zz):not(#zy):not(#zx)[data-fcs] #soc .soc-i .btn {
   max-width: 324px !important;
   min-height: 72px !important;
@@ -415,7 +415,7 @@ body:not(#zz):not(#zy):not(#zx)[data-fcs] #soc .soc-i .btn {
     serif !important;
 }
 body:not(#zz):not(#zy):not(#zx) .fw-effacer [data-a="rstNo"]::before,
-body:not(#zz):not(#zy):not(#zx) .fw-annonce [data-a="avanGo"]::before,
+body:not(#zz):not(#zy):not(#zx) .fw-annonce :is([data-a="avanGo"], [data-a="naanGo"])::before,
 body:not(#zz):not(#zy):not(#zx)[data-fcs] #soc .soc-i .btn::before {
   content: "";
   display: block !important;
@@ -883,7 +883,7 @@ body:not(#zz):not(#zy):not(#zx) .fw-annonce .fen-a p + p {
   body:not(#zz):not(#zy):not(#zx) .fw-annonce .btn {
     margin-top: 11px !important;
   }
-  body:not(#zz):not(#zy):not(#zx) .fw-annonce [data-a="avanX"] {
+  body:not(#zz):not(#zy):not(#zx) .fw-annonce :is([data-a="avanX"], [data-a="naanX"]) {
     min-height: 52px !important;
     padding: 6px 22px 11px !important;
   }
@@ -923,7 +923,7 @@ body:not(#zz):not(#zy):not(#zx) .fw-annonce .fen-a p + p {
     min-height: 60px !important;
     margin-top: 10px !important;
   }
-  body:not(#zz):not(#zy):not(#zx) .fw-annonce [data-a="avanX"] {
+  body:not(#zz):not(#zy):not(#zx) .fw-annonce :is([data-a="avanX"], [data-a="naanX"]) {
     min-height: 48px !important;
     margin-top: 6px !important;
     padding: 5px 22px 10px !important;

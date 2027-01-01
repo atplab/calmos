@@ -643,7 +643,7 @@ const CLEZ = (() => {
     });
   }
   let F = null;
-  /* seule = ouverte par l'app (cle-annonce.js) : pas de cercle de focus sur le bouton d'achat */
+  /* seule = ouverte par l'app (plus utilisé depuis la v2264 : la clé ne s'ouvre plus toute seule) : pas de cercle de focus sur le bouton d'achat */
   function pop(deco, seule) {
     fermerPop(1);
     if (cachee()) return void LIV.fiche("cle_zeni");
@@ -658,7 +658,7 @@ const CLEZ = (() => {
       jn = plCle().filter((x) => x.pa <= N).length,
       ji = `<img alt="" src="${src({ k: "j", id: "lotus" })}">`,
       peut = essai() || ACHATS_OUVERTS;
-    a || !ACHATS_OUVERTS || st.set("cle:of", 1); /* offre vue : plus montrée à l'ouverture (cle-annonce.js) */
+    a || !ACHATS_OUVERTS || st.set("cle:of", 1); /* offre vue */
     const o = document.createElement("div");
     o.className = "clz-vo" + (a ? " ouv" : "") + (calme() ? " clm" : "");
     o.innerHTML =

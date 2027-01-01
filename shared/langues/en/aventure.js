@@ -306,4 +306,14 @@ Object.assign(LANGUES.en.mots, {
   "Zeni a promis de la ramener chez elle.": "Zeni promised to bring it home.",
   "Dix chapitres, cent petits jeux, et des bulles à gagner.": "Ten chapters, a hundred little games, and bubbles to earn.",
   "Voir l’histoire": "See the story",
+  /* la fenêtre du Nouvel An (nouvel-an.js) */
+  "Bonne année 2027 !": "Happy New Year 2027!",
+  "Zeni sous l’eau, devant des feux d’artifice": "Zeni underwater, in front of fireworks",
+  "BONNE ANNÉE 2027 À TOUS!!!": "HAPPY NEW YEAR 2027 TO ALL!!!",
+  "Je vous souhaite une merveilleuse année et vous remercie infiniment pour votre support 🤗🎉 voici une décoration pour partir 2027 en beauté 🎆":
+    "I wish you a wonderful year and thank you so very much for your support 🤗🎉 here’s a decoration to start 2027 in style 🎆",
+  "Voir le feu d’artifice": "Watch the fireworks",
+  "Bonne année 2027 ! Zeni offre la Lumière d’artifice du calendrier à tout le monde : elle t’attend dans ton aquarium.":
+    "Happy New Year 2027! Zeni is giving everyone the calendar’s Firework light: it’s waiting in your aquarium.",
+  "La fenêtre de la clé de Zeni ne s’ouvre plus toute seule.": "The Zeni’s Key window no longer opens by itself.",
 });

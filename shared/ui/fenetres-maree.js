@@ -16,7 +16,7 @@ const FEN = (() => {
     effacer: ["#rsmo", { plate: 1, rayons: !1 }],
     age: ["#famlock", { fond: 1, varech: 1 }, 1],
     code: ["#rmov", {}],
-    annonce: ["#avan", {}],
+    annonce: ["#avan, #naan", {}],
     pan: ["#vzsh, #wlsh, .sgsht, .sjsht, .infd", {}],
     saisie: [".fbo, #aqnm:not(.aqad), .cmq:has(input[type=number])", {}],
     /* gardées telles quelles : prologue, Chez Zeni, fiches de l'aquarium et du jardin, déco de la semaine (leur propre décor), Affichage et Range tes jeux (on voit la page derrière) */

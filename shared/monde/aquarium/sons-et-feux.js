@@ -88,7 +88,7 @@ function aqFw() {
     st = Math.max(4, Math.round(fs / 22));
   for (let y = 0; y < o.height; y += st)
     for (let X = 0; X < W; X += st) D[4 * (y * W + X) + 3] > 128 && PT.push([X - W / 2, y - o.height / 2]);
-  const bx = W * (0.38 + 0.24 * Math.random()),
+  const bx = W / 2, // au milieu : ailleurs, « 2027 » sortait du bassin (v2264)
     by = H * 0.34,
     P = PT.map((p) => ({
       tx: p[0],
