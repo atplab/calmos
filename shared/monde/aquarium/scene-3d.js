@@ -1286,8 +1286,8 @@ const AQ3 = (() => {
       return (PR.m = Math.hypot(PR.x, PR.y, PR.z));
     }
     /* il garde sa place */
-    const fixe = (f) => !!(f.vis || f.couche || f.lave || f.busy > 0 || f.pause > 0);
-    const ancre = (f) => !!(f.vis || f.couche || f.lave);
+    const fixe = (f) => !!(f.vis || f.mene || f.couche || f.lave || f.busy > 0 || f.pause > 0);
+    const ancre = (f) => !!(f.vis || f.mene || f.couche || f.lave);
     const QUAND = [[0, 1], [0.8, 0.8], [1.6, 0.5]], EV = new V3();
     function ecarter(dt) {
       const L = crs, n = L.length;
@@ -1467,14 +1467,14 @@ const AQ3 = (() => {
         f.wig = 0.8;
         f.popT = Gt.value;
         burst(mo, 4);
-        miam(mo);
+        miam(mo, f);
         f.repas && f.repas(best);
         if (f.lab) (f.lab = 0), etiquette(f);
         if (f.faim <= 0) (f.mange = 0), (f.vise = null), f.repasFin ? f.repasFin() : emote(f, "heart"), pickT(f);
       }
     }
     /* bouchée : éclair doré et étincelles qui jaillissent */
-    function miam(p) {
+    function miam(p, f) {
       const fl = lueur("#ffe7a0");
       fl.position.copy(p);
       SF.add(fl);
@@ -1487,7 +1487,8 @@ const AQ3 = (() => {
         fxs.push({ sp, t: 0, L: rnd(0.5, 0.8), d: new V3(Math.cos(a) * Math.cos(b), Math.sin(b) + 0.3, Math.sin(a) * Math.cos(b)).multiplyScalar(rnd(0.7, 1.1)), s: rnd(0.11, 0.17), o: 1 });
       }
       try {
-        sfx(700 + rnd(0, 260), 0.035);
+        /* f.gestes : poisson au lavis ; les autres gardent leur son tant qu'ils ne sont pas redessinés (demandé, 1er janv. 2027) */
+        f.gestes ? SONEAU("bulles", { v: 0.45, h: rnd(1, 1.3) }) : sfx(700 + rnd(0, 260), 0.035);
       } catch (x) {}
     }
     function behave(f, dt) {
@@ -1550,16 +1551,16 @@ const AQ3 = (() => {
       return { k: d.k, p };
     }
     /* banc : les compagnons suivent le meneur, se resserrent et s'écartent doucement */
-    const SLOT = [[-0.62, 0.2, 0.42], [-0.66, -0.18, -0.44], [-1.15, 0.05, 0.03]], YA = new V3(0, 1, 0), vS = new V3(), vD = new V3();
+    const SLOT = [[-0.62, 0.2, 0.42], [-0.66, -0.18, -0.44], [-1.15, 0.05, 0.03], [-1.3, 0.3, -0.42], [-1.45, -0.26, 0.38]], YA = new V3(0, 1, 0), vS = new V3(), vD = new V3();
     function suivre(f, dt, turn) {
       const L = f.suit;
       if (!L || !crs.includes(L)) return (f.suit = null), steer(f, dt, turn);
       const t = Gt.value, s = L.sc || 1, j = f.slot || 0, occ = L.mode || L.vis || L.mange || L.pause > 0 || L.busy > 0;
       if (occ) {
-        const a = t * (L.rest ? 0.15 : 0.35) + (j * TAU) / 3, rr = L.rest ? 0.45 : 0.7;
+        const a = t * (L.rest ? 0.15 : 0.35) + (j * TAU) / Math.max(3, (L.banc || []).length), rr = (L.rest ? 0.45 : 0.7) * (j > 2 ? 1.35 : 1);
         f.tgt.set(L.pos.x + Math.cos(a) * rr * s, L.pos.y + (L.rest ? 0.04 : 0.14) * Math.sin(t * 0.6 + j), L.pos.z + Math.sin(a) * rr * 0.8 * s - (L.vis ? 0.7 : 0));
       } else {
-        const sl = SLOT[j % 3], br = 1 + 0.28 * Math.sin(t * 0.45 + j * 1.7);
+        const sl = SLOT[j % 5], br = 1 + 0.28 * Math.sin(t * 0.45 + j * 1.7);
         vS.set(sl[0], sl[1] + 0.05 * Math.sin(t * 0.9 + j), sl[2] * br).applyAxisAngle(YA, L.yaw || 0).multiplyScalar(s * br);
         f.tgt.copy(L.pos).add(vS);
       }
@@ -1671,6 +1672,7 @@ const AQ3 = (() => {
     }
     function act(f, dt, turn) {
       if (f.vis) return visUpd(f, dt);
+      if (f.mene) return f.mene(f, dt); /* un geste le fait nager lui-même, seul ou avec son banc (lavis/lot-3.js) */
       if (f.couche) return f.couche(f, dt); /* sieste dans le hamac (decors-2-hamac.js) */
       if (f.pause > 0) {
         f.pause -= dt;
@@ -1775,7 +1777,7 @@ const AQ3 = (() => {
       g.fillStyle = "rgba(255,196,236,.5)"; g.beginPath(); g.ellipse(84, 88, 14, 6, -0.6, 0, TAU); g.fill();
     }));
     function bulle(p, sz = 0.1, L = 1.8, vy = 0.35) {
-      if (fxs.length > 150) return;
+      if (fxs.length > 150 && vy >= 0.05) return; /* une bulle posée par un geste (vy nul) n'est jamais refusée : le geste la tient */
       const sp = new T.Sprite(new T.SpriteMaterial({ map: bulleT(), transparent: !0, depthWrite: !1, fog: !1, opacity: 0 }));
       sp.position.copy(p);
       sp.scale.setScalar(0.01);
@@ -1814,7 +1816,7 @@ const AQ3 = (() => {
       fenL.appendChild(o);
       setTimeout(() => o.remove(), 1400);
       try {
-        sfx(880, 0.05);
+        f.gestes ? SONEAU("goutte", { v: 0.5 }) : sfx(880, 0.05);
       } catch (x) {}
     }
 
@@ -2020,7 +2022,7 @@ const AQ3 = (() => {
   }
 
   /* ---------- animaux : synchronisés avec l'aquarium (catalogue inchangé) ---------- */
-  const BANC = { cardinal: 3, danio: 3, hachette: 3, galaxie: 2 }; /* nombre de compagnons du meneur */
+  const BANC = { neon: 4, cardinal: 3, danio: 3, rasbora: 5, hachette: 3, galaxie: 2 }; /* nombre de compagnons du meneur */
   /* qui nage ici : les poissons du joueur ; dans Calmos copie, plus ou moins ceux mis ou retirés pour essayer (galerie.js).
      L'essai est noté à part (aq:essai) : les vrais poissons, leurs repas et leurs noms ne changent pas. */
   A.voulus = (e) => {
@@ -2448,6 +2450,7 @@ const AQ3 = (() => {
     window.requestIdleCallback ? requestIdleCallback(pas, { timeout: 700 }) : setTimeout(pas, 30);
   };
   A.ouvrir = () => {
+    SONEAU.preparer();
     if (A.ko) return rate();
     const t0 = performance.now(), moi = (montre = {});
     charger()
@@ -2482,6 +2485,7 @@ const AQ3 = (() => {
     f.gesteT = Math.max(0.8, f.busy || 0, f.direct ? 0 : f.pause || 0);
   };
   A.toucher = (f) => {
+    if (f.suit && f.direct && crs.includes(f.suit)) f.bond(), (f = f.suit); /* un compagnon touché : il sursaute, et c'est tout le banc qui répond */
     f.bond && f.bond(); /* moteur au lavis : quelque chose se passe TOUJOURS, tout de suite, même en plein repas ou en plein geste */
     if (f.mange || f.couche || f.vis) return void ((f.tapQ = 8), (f.joy = 1), f.vis || K.emote(f, "heart"));
     const reste = Math.max(f.busy || 0, f.pause || 0);
@@ -2588,11 +2592,11 @@ const AQ3 = (() => {
       addEventListener("click", sw, { capture: !0, once: !0 });
       setTimeout(() => removeEventListener("click", sw, !0), 700);
       if (f.vis) return void (f.vis.ph === "lire" ? K.depart(f) : f.bond && f.bond());
-      A.toucher(f);
       try {
-        sfx(560 + (hs_(f.cid) % 9) * 70, 0.18);
-        vib(10);
+        SONEAU.toucher(hs_(f.cid) % 9);
       } catch (x) {}
+      A.toucher(f);
+      vib(10);
       return;
     }
     if (e.target.closest(".dc,.fx,.pl,.cjp")) return;
@@ -2735,6 +2739,14 @@ const AQ3 = (() => {
     }
   }
 
+  /* un animal de plus, qui n'entre pas dans le bassin : le geste d'un banc en a besoin dans la fiche et la galerie (lavis/lot-3.js) */
+  A.figurant = (id) => {
+    const avant = new Set(SF.children), f = A.especes[id](K), i = crs.indexOf(f);
+    SF.children.filter((o) => !avant.has(o)).forEach((o) => SF.remove(o));
+    i >= 0 && crs.splice(i, 1);
+    for (let j = hits.length - 1; j >= 0; j--) if (hits[j].userData.c === f) hits.splice(j, 1);
+    return f;
+  };
   /* ---------- aperçu d'adoption (déc. 2026) : un seul animal, nageant sur place, dans un petit rendu à part.
      Pour chauffer le moins possible : l'aquarium (caché sous la fiche) est figé tant que l'aperçu est ouvert,
      30 images/s au plus, résolution ≤ 2×, une seule image en mode calme ; tout est libéré à la fermeture. ---------- */
@@ -2747,13 +2759,17 @@ const AQ3 = (() => {
     try {
       f = A.especes[id](K);
       /* rasbora galaxie (demandé) : la fiche montre le petit banc, pas un poisson seul */
-      if ("galaxie" === id)
-        amis = [[-0.62, 0.4, -0.35], [-0.5, -0.42, 0.12]].map((d) => {
+      const PB = { galaxie: [[-0.62, 0.4, -0.35], [-0.5, -0.42, 0.12]], neon: [[-0.44, 0.3, -0.3], [-0.4, -0.3, 0.16], [-0.86, 0.1, 0.05], [-0.98, -0.34, -0.34]], rasbora: [[-0.42, 0.34, -0.3], [-0.4, -0.34, 0.16], [-0.84, 0.06, 0.1], [-0.92, 0.46, -0.1], [-0.96, -0.38, -0.34]] }[id];
+      if (PB)
+        amis = PB.map((d) => {
           const a = A.especes[id](K);
           a.dec = new V3(...d);
           a.g.scale.multiplyScalar(0.88);
+          a.sc *= 0.88;
           return a;
         });
+      f.fiche = 1; f.cid = f.cid || id; /* il est dans la fiche ou la galerie, pas dans le bassin */
+      if (PB && f.direct) f.banc = amis; /* au lavis : le geste du banc les mène aussi (f.mene) */
       /* poissons qui s'achètent ensemble (AQGRP) : tout le groupe, chacun à sa place */
       const G = aqGrN(id);
       G &&
@@ -2806,13 +2822,18 @@ const AQ3 = (() => {
     const suivreA = (dt, t) =>
       amis.forEach((o, i) => {
         /* pendant la joie, un poisson du groupe fait aussi son geste (moteur laissé libre) */
+        if (o.mene) { try { o.update(dt); } catch (x) {} (o.pv = o.pv || new V3()).copy(o.g.position); o.ry0 = o.g.rotation.y; return void (o.ap = 1); }
         (o.gr && PV && PV.joie > 0) || ((o.pause = 9), o.vel.set(0, 0, 0), o.pos.set(0, 0, 0));
         try {
           o.update(dt);
         } catch (x) {}
+        const p0 = o.ap ? (o.p0 || (o.p0 = new V3())).copy(o.pv) : null, r0 = o.ry0;
         o.g.position.copy(o.dec).applyAxisAngle(new V3(0, 1, 0), f.g.rotation.y).add(f.g.position);
         o.g.position.y += 0.025 * Math.sin(t * 1.4 + i * 2.1);
         o.g.rotation.set(f.g.rotation.x * 0.5, f.g.rotation.y * (o.tour ? -1 : 1) + (o.tour || 0) + 0.07 * Math.sin(t * 0.7 + i * 1.9), f.g.rotation.z);
+        /* après un geste du banc : il regagne sa place en douceur */
+        if (p0) { const q = 1 - Math.exp(-dt * 3); o.g.position.copy(p0.lerp(o.g.position, q)); const e = o.g.rotation.y - r0, d = Math.atan2(Math.sin(e), Math.cos(e)); o.g.rotation.y = r0 + d * q; if (p0.distanceTo(o.pv) < 1e-4 && Math.abs(d) < 0.02) o.ap = 0; }
+        (o.pv = o.pv || new V3()).copy(o.g.position); o.ry0 = o.g.rotation.y;
       });
     suivreA(0.016, 0);
     const bx = new T.Box3().setFromObject(f.g);
@@ -2855,17 +2876,20 @@ const AQ3 = (() => {
       /* toucher : joie visible quelle que soit l'espèce (petit bond + tour sur lui-même), en plus de son geste */
       /* galerie (galerie.js) : P.vue = { y, x, z } tourné, penché et grossi au doigt */
       const V = P.vue, kv = V && V.pris ? 0 : k;
-      if (V && Math.abs(V.z - (P.vz || 1)) > 0.001) (P.vz = V.z), (Cp.zoom = V.z), Cp.updateProjectionMatrix();
+      /* geste de tout un banc : la caméra recule le temps qu'il faut (f.large = largeur à voir, en unités du monde) */
+      const la = f.large ? Math.min(1, (Math.max(sz.x, sz.z) * 1.3) / 0.72 / f.large) : 1, lz = (P.la = (P.la || 1) + (la - (P.la || 1)) * Math.min(1, dt * 2.5)), zo = (V ? V.z : 1) * lz;
+      if (Math.abs(zo - (P.vz || 1)) > 0.001) (P.vz = zo), (Cp.zoom = zo), Cp.updateProjectionMatrix();
       const rx = 0.05 * Math.sin(t * 0.8) * kv + (V ? V.x : 0), ry = -0.32 + 0.22 * Math.sin(t * 0.45) * kv + (V ? V.y : 0), rz = 0.04 * Math.sin(t * 0.9 + 1) * k;
-      const bx = -c.x, by = -c.y + 0.04 * sz.y * Math.sin(t * 1.1) * k, bz = -c.z;
+      /* u : 1 pendant un geste large (f.mene ou f.large) : la scène est centrée sur le cadre, chacun à sa vraie place */
+      const u = (P.lu = (P.lu || 0) + ((f.mene || f.large ? 1 : 0) - (P.lu || 0)) * Math.min(1, dt * 3)), bx = -c.x * (1 - u), by = -c.y * (1 - u) + 0.04 * sz.y * Math.sin(t * 1.1) * k * (1 - u), bz = -c.z * (1 - u);
       if (libreT) {
         P.joie = Math.max(0, P.joie - dt);
         /* fondu d'entrée et de sortie (0,35 s) ; ses déplacements restent dans le cadre */
         const w = Math.min(1, (P.j0 - P.joie) / 0.35, P.joie / 0.35), L = 0.22 * Math.max(sz.x, sz.y);
-        const cl = (v) => Math.max(-L, Math.min(L, v * 0.45));
+        const cl = (v) => v * u + Math.max(-L, Math.min(L, v * 0.45)) * (1 - u); /* geste large : vraie place, et on recule (f.large) */
         const r = f.g.rotation;
         const gp = f.direct ? P.gp.copy(f.g.position) : f.pos;
-        f.g.position.set(bx + cl(gp.x) * w, by + cl(gp.y) * w, bz + cl(gp.z) * 0.5 * w);
+        f.g.position.set(bx + cl(gp.x) * w, by + cl(gp.y) * w, bz + cl(gp.z) * (0.5 + 0.5 * u) * w);
         f.g.rotation.set(rx + (r.x - rx) * w, ry + (r.y - P.y0) * w, rz + (r.z - rz) * w);
         if (!P.joie) f.pos.set(0, 0, 0), P.q && ((P.q = 0), P.toucher());
       } else {

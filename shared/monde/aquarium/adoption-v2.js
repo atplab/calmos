@@ -90,7 +90,7 @@
       o.querySelector(".aqadv").appendChild(h);
       setTimeout(() => h.remove(), 1300);
       typeof vib === "function" && vib(10);
-      typeof sfx === "function" && sfx(620, 0.2);
+      SONEAU.toucher();
     });
     const y = o.querySelector("[data-a=aqny]");
     y && y.focus({ preventScroll: !0 });

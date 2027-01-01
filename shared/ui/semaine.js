@@ -4,6 +4,8 @@
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2027-01-01", "n", "🐠", "Aquarium : six petits poissons redessinés, chacun avec son âge, sa façon de vivre et ses gestes : le Néon bleu, le Tétra cardinal, le Danio zébré, le Rasbora arlequin, le Rasbora galaxie et le Poisson-hachette. Touche-les plusieurs fois !", "Aquariums"],
+    ["2027-01-01", "c", "🫧", "Aquarium : les poissons redessinés ont de vrais bruits d’eau, plus doux, et toucher un poisson fait une grosse bulle molle. La harpe du Gourami perlé joue moins fort, avec une main de chaque côté.", "Aquariums"],
     ["2027-01-01", "n", "🎆", "Bonne année 2027 ! Zeni offre la Lumière d’artifice du calendrier à tout le monde : elle t’attend dans ton aquarium.", "Aquariums"],
     ["2027-01-01", "f", "🗝️", "Ta clé de Zeni et tes packs restent à toi à chaque ouverture, même si ton compte s’est déconnecté.", "Aquariums"],
     ["2027-01-01", "c", "🗝️", "La fenêtre de la clé de Zeni ne s’ouvre plus toute seule.", "Aquariums"],

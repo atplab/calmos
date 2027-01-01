@@ -318,4 +318,8 @@ Object.assign(LANGUES.en.mots, {
   "La fenêtre de la clé de Zeni ne s’ouvre plus toute seule.": "The Zeni’s Key window no longer opens by itself.",
   "Ta clé de Zeni et tes packs restent à toi à chaque ouverture, même si ton compte s’est déconnecté.":
     "Your Zeni’s Key and your packs stay yours every time you open the game, even if your account was signed out.",
+  "Aquarium : six petits poissons redessinés, chacun avec son âge, sa façon de vivre et ses gestes : le Néon bleu, le Tétra cardinal, le Danio zébré, le Rasbora arlequin, le Rasbora galaxie et le Poisson-hachette. Touche-les plusieurs fois !":
+    "Aquarium: six small fish redrawn, each with its own age, way of life and moves: the Neon tetra, the Cardinal tetra, the Zebrafish, the Harlequin rasbora, the Galaxy rasbora and the Hatchetfish. Tap them several times!",
+  "Aquarium : les poissons redessinés ont de vrais bruits d’eau, plus doux, et toucher un poisson fait une grosse bulle molle. La harpe du Gourami perlé joue moins fort, avec une main de chaque côté.":
+    "Aquarium: the redrawn fish now have real, softer water sounds, and tapping a fish makes one big soft bubble. The Pearl gourami’s harp plays more quietly, with one hand on each side.",
 });

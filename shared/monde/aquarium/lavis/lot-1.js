@@ -23,7 +23,7 @@
     [ "M92 52C84 48 74 49 68 53C72 62 82 66 92 60Z", "M60 57C52 60 48 62 46 64C52 68 58 68 62 65Z" ].forEach((q) => g.fill(new Path2D(q)));
     g.fillStyle = "#5a3428"; g.beginPath(); g.arc(101, 60, 2.8, 0, 7); g.fill();
   }));
-  const son = (f, v) => { try { sfx(f, v); } catch (x) {} };
+  const son = (nom, q) => { window.SONEAU && SONEAU(nom, q); };
   /* balles et nez rouge du poisson-clown */
   const BL = {};
   const balle = (K, i) => BL[i] || (BL[i] = K.tex(96, 96, (g) => {
@@ -209,13 +209,13 @@
         a.face = 0.66 * la; a.z = 0.45 * la; a.pk = 12;
         a.y = 0.5 * Math.min(1, Math.max(0.4, o.haut)) * vole + 0.05 * rire * Math.abs(Math.sin(G * 6)); a.pt = 0.55 * vole; a.rl = 0.1 * vole * Math.sin(G * 3) + 0.1 * rire * Math.sin(G * 9) + 0.14 * p1 - 0.14 * p2;
         if (vole > 0.05 && G < 6.1) o.f.wig = Math.max(o.f.wig, 0.5); /* il pédale dans le vide */
-        if (o.fois("nez", G, 0.8)) (o.vu.q = o.objet(balle(o.K, 3), o.point(0.74, 0), 0.05, 8)), son(660, 0.1);
+        if (o.fois("nez", G, 0.8)) (o.vu.q = o.objet(balle(o.K, 3), o.point(0.74, 0), 0.05, 8)), son("bulles", { v: 0.6, h: 1.2 });
         if (o.vu.q && G < 6.1) {
           const q = o.vu.q, t = G - 0.8, saut = 1 + 0.5 * Math.exp(-t * 5) * Math.sin(t * 16), R = 0.24 * lisse(0, 0.2, t) * saut * (1 - 0.35 * (p1 + p2)) + 0.5 * gon + 0.015 * gon * Math.sin(G * 30);
           q.s = R; q.t = Math.max(q.t, 0.6); const n = o.point(0.7 + R * 0.38, 0.01); n.z += 0.14 * (o.f.sc || 1); q.sp.position.copy(n); q.sp.material.rotation = 0;
         }
-        if (o.fois("p1", G, 2.05) || o.fois("p2", G, 2.85)) o.K.emote(o.f, "note"), son(o.vu.p2 ? 880 : 740, 0.12);
-        if (o.fois("clac", G, 6.1)) { const p = o.vu.q ? o.vu.q.sp.position.clone() : o.point(0.9, 0); if (o.vu.q) (o.vu.q.L = 0.01); for (let i = 0; i < 12; i++) { const c = p.clone(); c.x += 0.2 * Math.cos(i * 0.524); c.y += 0.2 * Math.sin(i * 0.524); o.trace(c, i % 2 ? "#ee4b4b" : "#ffb0a4", 0.13, 0.9, { vy: 0.12 * Math.sin(i * 0.524) }); } o.K.burst(p, 8); son(300, 0.1); }
+        if (o.fois("p1", G, 2.05) || o.fois("p2", G, 2.85)) o.K.emote(o.f, "note"), son("couine", { h: o.vu.p2 ? 1.16 : 1 });
+        if (o.fois("clac", G, 6.1)) { const p = o.vu.q ? o.vu.q.sp.position.clone() : o.point(0.9, 0); if (o.vu.q) (o.vu.q.L = 0.01); for (let i = 0; i < 12; i++) { const c = p.clone(); c.x += 0.2 * Math.cos(i * 0.524); c.y += 0.2 * Math.sin(i * 0.524); o.trace(c, i % 2 ? "#ee4b4b" : "#ffb0a4", 0.13, 0.9, { vy: 0.12 * Math.sin(i * 0.524) }); } o.K.burst(p, 8); son("pop", { v: 1.2, h: 0.8 }); }
         a.reg = G < 6.1 ? [0.95, -0.12] : [0.1, 0.05]; /* il louche sur son nez */
         a.ouvre = 0.9 * vole + 0.7 * rire; a.src = 0.5 * la;
         a.mine = G < 0.8 ? "curieux" : G < 1.7 ? "surpris" : G < 3.6 ? "rieur" : G < 7 ? "surpris" : "rieur"; if (G > 1.7 && G < 3.6) a.paup = [0.86, -0.88, 0, 0.1];

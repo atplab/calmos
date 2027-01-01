@@ -2,7 +2,7 @@
    poisson rouge, discus. Mode d'emploi : docs/poissons-lavis.md. Chacun a son âge (age) et sa façon de vivre (vivre : f.aime = où il aime être). */
 {
   const { ANIMAL, AMES: { AMIE, FIER, VIF }, outils: { trait, plume, etoile, deg, rond, hasard, tache, flou, lisse, suit, joue, ouie, PI } } = LAVIS;
-  const son = (f, v) => { try { sfx(f, v); } catch (x) {} };
+  const son = (nom, q) => { window.SONEAU && SONEAU(nom, q); };
   /* petites images des gestes, peintes une fois, au premier besoin */
   const TX = {}, image = (K, nom, w, h, f) => TX[nom] || (TX[nom] = K.tex(w, h, f));
   const LIGNE = (K) => image(K, "ligne", 128, 128, (g) => { [[20, 0.2], [12, 0.45]].forEach(([l, a]) => trait(g, "M8 64H120", "#ffb938", l, a)); trait(g, "M8 64H120", "#fff3c4", 6); });
@@ -36,7 +36,7 @@
         const m = (o.vu.m = o.vu.m || { x: f.pos.x + o.sens * (dx + 0.98) * s }), al = 0.62 * entre(0.9, 1.5, 8.7, 9.4, G);
         if (o.fois("vitre", G, 0.5)) o.degager(1.9), (o.vu.r = reflet(o)), (o.vu.v = o.objet(VITRE(o.K), lieu(o, 0.9, 0), 2.3 * s, 9));
         if (o.vu.r) { o.vu.r(m.x, al); const v = o.vu.v; v.sp.position.set(m.x, f.g.position.y, f.g.position.z + 0.02); v.o = (0.3 + 0.7 * entre(5, 5.05, 5.1, 5.8, G)) * Math.min(1, al * 2); }
-        if (o.fois("toc", G, 5.02)) { o.K.onde(f, [0.72, 0.03, 0], 1.2); son(520, 0.12); for (let i = 0; i < 5; i++) o.etoile(lieu(o, 0.72, 0.2 + 0.05 * i), 0.18, 0.9); }
+        if (o.fois("toc", G, 5.02)) { o.K.onde(f, [0.72, 0.03, 0], 1.2); son("toc"); for (let i = 0; i < 5; i++) o.etoile(lieu(o, 0.72, 0.2 + 0.05 * i), 0.18, 0.9); }
         o.lueur(-0.8 + 2.2 * ((G * 0.6) % 1), 0.3 * beau);
         if (o.fois("coeur", G, 7.5)) o.K.emote(f, "heart");
       } },
@@ -95,7 +95,7 @@
         if (q) { const n = lisse(o.vu.ta, o.vu.ta + 0.8, G), fin = lisse(tf, tf + 0.3, G), on = entre(C.c1 - 0.1, C.c1 + 0.1, C.c1 + 0.2, C.c1 + 0.8, G) + entre(C.c2 - 0.1, C.c2 + 0.1, C.c2 + 0.2, C.c2 + 0.8, G); q.scale.setScalar(s * n * (1 + 0.012 * Math.sin(G * 2.2) + 0.05 * on + 0.3 * fin)); q.children.forEach((e) => (e.material.opacity = e.material.userData.al * n * (1 - fin)));
           if (G < tf && o.rythme("e", 0.1)) { const w = Math.random() * 6.28, p = q.position.clone(); p.y += R * s * Math.sin(w); p.z -= 1.1 * s * Math.cos(w); p.x += 0.34 * s * Math.cos(w); o.trace(p, "#ffdf8a", 0.13, 0.9); }
           if (o.fois("pouf", G, tf)) for (let i = 0; i < 22; i++) { const w = i * 0.2856, p = q.position.clone(); p.y += R * s * Math.sin(w); p.x += 0.36 * s * Math.cos(w); o.etoile(p, 0.2 + 0.1 * (i % 3), 1.5, i % 3 ? "#ffcf5a" : "#f29be6"); } }
-        if (o.fois("s1", G, C.c1) || o.fois("s2", G, C.c2)) son(o.vu.s2 ? 990 : 780, 0.1);
+        if (o.fois("s1", G, C.c1) || o.fois("s2", G, C.c2)) son("file", { h: o.vu.s2 ? 1.14 : 1 });
         /* fini : il reste où il est et repart en nageant, sans marquer d'arrêt */
         if (C.fin && G > C.fin + 2) { if (!C.fiche) { o.poser(f.pos.x + a.x * s, f.pos.y + a.y * s, f.pos.z + a.z * s, d > 0 ? C.th : PI - C.th); a.x = a.y = a.z = 0; f.vel.set(d * V[0] * s, V[1] * s, V[2] * s); K.pickT(f); if ((f.tgt.x - f.pos.x) * d * V[0] < 0) f.tgt.x = f.pos.x + d * 0.3; } o.vu.stop = 1; }
       } },
@@ -141,13 +141,13 @@
         const L = (o.vu.L = o.vu.L || []), T = (o.vu.T = o.vu.T || []), P = [];
         SEMIS.forEach((q, i) => {
           const t0 = 1 + 0.45 * i;
-          if (o.fois("a" + i, G, t0)) (L[i] = o.objet(ASTRE(K), lieu(o, ...q), 0.3 * s, 30)), son([523, 587, 659, 784, 880, 988, 1175][i], 0.07), i && (T[i] = o.objet(LIGNE(K), lieu(o, ...q), 0.01, 30));
+          if (o.fois("a" + i, G, t0)) (L[i] = o.objet(ASTRE(K), lieu(o, ...q), 0.3 * s, 30)), son("perle", { v: 0.8, n: 2 + i }), i && (T[i] = o.objet(LIGNE(K), lieu(o, ...q), 0.01, 30));
           if (!L[i]) return;
           const p = lieu(o, q[0], q[1], 0.16), c = lieu(o, 0.44 + COURONNE[i][0], 0.66 - 0.3 * pose + COURONNE[i][1], 0.14); p.y += 0.3 * s * Math.sin(PI * vol); P[i] = p.lerp(c, vol);
           L[i].sp.position.copy(P[i]); L[i].s = s * (1 - 0.42 * vol) * (0.34 + 0.05 * Math.sin(G * 5 + i * 2)) * (1 + 0.5 * entre(t0, t0 + 0.1, t0 + 0.15, t0 + 0.5, G)) * (1 - fin);
         });
         T.forEach((q, i) => { if (!q || !P[i] || !P[i - 1]) return; const A = P[i - 1], B = P[i], k = lisse(0, 0.35, G - 1 - 0.45 * i), dx = (B.x - A.x) * k, dy = (B.y - A.y) * k; q.sp.position.set(A.x + dx / 2, A.y + dy / 2, A.z); q.s = Math.max(0.01, Math.hypot(dx, dy) * 1.06 * (1 - fin)); q.t = Math.max(q.t, 1); q.sp.material.rotation = Math.atan2(dy, dx); });
-        if (o.fois("sacre", G, 7)) { K.emote(f, "star"); son(1320, 0.1); }
+        if (o.fois("sacre", G, 7)) { K.emote(f, "star"); son("sourire"); }
         o.lueur(-0.8 + 2.4 * lisse(7, 8.6, G), 0.5 * entre(7, 7.3, 8.3, 8.7, G));
         if (o.fois("pluie", G, 10.15)) P.forEach((p, i) => [0, 1].forEach(() => o.etoile(p.clone(), 0.18 + 0.05 * (i % 3), 1.4)));
       } },
@@ -226,12 +226,12 @@
         const { entre, lisse, K, f } = o, s = f.sc || 1, la = entre(0.1, 1, 9.3, 10.2, G), gl = lisse(2.4, 3.1, G), jet = lisse(4.1, 4.4, G), droit = lisse(6.1, 6.9, G), sage = entre(7.1, 7.6, 8.8, 9.3, G);
         a.prof = 0.95 * la; a.pk = 10; a.pt = -0.1 * entre(2.6, 3, 3.9, 4.1, G) + 0.34 * entre(4.05, 4.25, 4.3, 4.7, G) + 0.07 * sage; a.y = 0.05 * entre(4.1, 4.3, 4.4, 4.8, G); a.ouvre = 0.5 * la + 0.6 * sage;
         a.fil = [3.5 * entre(5.3, 6, 6.9, 7.5, G), 0.3, 0.05]; a.filv = 4;
-        if (o.fois("nait", G, 0.5)) (o.vu.h = o.objet(AUREOLE(K), lieu(o, 0.2, 0.6), 0.72 * s, 30)), son(1046, 0.1);
+        if (o.fois("nait", G, 0.5)) (o.vu.h = o.objet(AUREOLE(K), lieu(o, 0.2, 0.6), 0.72 * s, 30)), son("lueur", { n: 5 });
         const h = o.vu.h;
         if (h) { const t4 = Math.max(0, G - 4.1), saute = 0.42 * Math.sin(PI * Math.min(1, t4 / 0.8)) * (t4 > 0 ? 1 : 0), x = 0.2 + 0.13 * gl - 0.1 * jet - 0.03 * droit, y = 0.63 - 0.5 * gl + 0.44 * lisse(4.1, 4.9, G) + 0.06 * droit + saute + 0.012 * Math.sin(G * 2.2), ang = 0.12 * Math.sin(G * 2) * (1 - gl) - 0.5 * gl + jet * 0.98 - droit * 0.48; h.sp.position.copy(lieu(o, x, y, 0.2)); h.sp.material.rotation = o.sens * ang + 0; h.s = 0.72 * s * (1 - lisse(9.2, 9.8, G)) * (1 + 0.12 * entre(6.9, 7, 7.05, 7.4, G)); }
         a.mine = G < 2.4 ? "content" : G < 3.2 ? "surpris" : G < 4 ? "boudeur" : G < 4.9 ? "surpris" : G < 6.9 ? "curieux" : "content"; a.reg = G < 2.4 ? [0.1, 0.1] : [0.05, 0.85]; if (G > 7) a.reg = [0.15, 0.05];
         if (G < 2.2 && G > 1.1) a.paup = [-0.18, -0.24, 0, 0.8]; if (sage > 0.5) a.paup = [-0.18, -0.24, 0, 0.9];
-        if (o.fois("ting", G, 6.95)) { son(1568, 0.1); for (let i = 0; i < 7; i++) o.etoile(lieu(o, 0.2 + 0.3 * Math.cos(i * 0.9), 0.66 + 0.12 * Math.sin(i * 0.9), 0.2), 0.2, 1.2); }
+        if (o.fois("ting", G, 6.95)) { son("sourire"); for (let i = 0; i < 7; i++) o.etoile(lieu(o, 0.2 + 0.3 * Math.cos(i * 0.9), 0.66 + 0.12 * Math.sin(i * 0.9), 0.2), 0.2, 1.2); }
       } },
     ],
     /* sa vie : il se glisse entre les plantes, à mi-hauteur. Repos : il plane sans bouger, le regard au loin ; il picore en trois fois */
@@ -294,27 +294,30 @@
   const dresser = (o, x, y, z) => {
     const { f, K } = o, { T } = K, G = new T.Group(), lin = (h) => new T.Color(h).convertSRGBToLinear(), NB = 12;
     const mat = (p) => new T.MeshBasicMaterial({ transparent: !0, opacity: 0, depthWrite: !1, fog: !1, side: T.DoubleSide, ...p });
-    const cadre = new T.Mesh(new T.PlaneGeometry(HC, HC), mat({ map: HARPE(K) })); cadre.position.set(HX, HY, 0); cadre.renderOrder = -12; /* derrière ses filaments : on voit ses mains sur les cordes */ G.add(cadre);
+    const cadre = new T.Mesh(new T.PlaneGeometry(HC, HC), mat({ map: HARPE(K) })); cadre.position.set(HX, HY, 0); cadre.renderOrder = -12; G.add(cadre);
+    /* le bois et les cordes cachent vraiment ce qui passe derrière (profondeur) : une main devant, l'autre derrière, qu'on voit entre les cordes */
+    const fond = new T.Mesh(cadre.geometry, new T.MeshBasicMaterial({ map: HARPE(K), alphaTest: 0.6, transparent: !0, colorWrite: !1, side: T.DoubleSide })); fond.position.copy(cadre.position); fond.renderOrder = -11.5; G.add(fond);
     const C = NOTES.map((n, k) => {
       const X = XC(k), a = caisse(X), b = manche(X)[0], l = 0.0175 - 0.0006 * k, q = new T.Mesh(new T.PlaneGeometry(l, b - a, 1, NB), mat({ color: lin([130.8, 261.6, 523.3].includes(n) ? "#ff8f86" : n === 174.6 ? "#8cc4ff" : "#fff6da") }));
-      q.position.set(X, (a + b) / 2, 0.004); q.renderOrder = -11; G.add(q); return { q, X, y: (a + b) / 2 - 0.02, t: 9, x0: Array.from(q.geometry.attributes.position.array), base: q.material.color.clone() };
+      q.position.set(X, (a + b) / 2, 0.004); q.renderOrder = -11; q.material.depthWrite = !0; G.add(q); return { q, X, y: (a + b) / 2 - 0.02, t: 9, x0: Array.from(q.geometry.attributes.position.array), base: q.material.color.clone() };
     });
-    G.position.set(x, y, z); f.g.parent.add(G); const s = f.sc || 1; G.scale.set(o.sens * s, s, s);
+    G.position.set(x, y, z); G.rotation.y = -o.sens * 0.36; /* tournée comme lui, qui joue de trois quarts : ses deux mains l'entourent */ f.g.parent.add(G); const s = f.sc || 1; G.scale.set(o.sens * s, s, s);
     o.fini(() => { G.parent && G.parent.remove(G); G.children.forEach((q) => (q.geometry.dispose(), q.material.dispose())); });
     const blanc = lin("#ffffff");
-    return { G, C, pince: (k, dans) => (C[k].t = -dans), point: (k, dx = 0, dy = 0, dz = 0.03) => G.localToWorld(new T.Vector3(C[k].X + dx, C[k].y + dy, dz)),
+    return { G, C, pince: (k, dans) => (C[k].t = -dans), hors: (c) => new T.Vector3(Math.sin(G.rotation.y), 0, Math.cos(G.rotation.y)).multiplyScalar(c), point: (k, dx = 0, dy = 0, dz = 0.03) => G.localToWorld(new T.Vector3(C[k].X + dx, C[k].y + dy, dz)),
       upd(dt, n) {
-        const e = s * (0.86 + 0.14 * n); G.scale.set(o.sens * e, e, e); G.updateMatrixWorld(); cadre.material.opacity = n;
+        const e = s * (0.86 + 0.14 * n); G.scale.set(o.sens * e, e, e); G.updateMatrixWorld(); cadre.material.opacity = n; fond.visible = n > 0.5;
         C.forEach((c) => { c.t += dt; const v = c.t > 0 ? Math.exp(-c.t * 3.2) : 0, P = c.q.geometry.attributes.position, am = 0.021 * v * Math.sin(c.t * 78);
           for (let i = 0; i <= NB; i++) for (let j = 0; j < 2; j++) { const u = (i * 2 + j) * 3; P.array[u] = c.x0[u] * (1 + 0.9 * v) + am * Math.sin((PI * i) / NB); } P.needsUpdate = !0; c.q.material.opacity = 0.95 * n; c.q.material.color.copy(c.base).lerp(blanc, 0.8 * v); });
       } };
   };
-  /* la main suit une partition [[heure, point], …] : elle est sur le point PILE à l'heure, et se retire un peu entre deux (recul) */
-  const main = (o, P, G, recul, a0 = 0.55, a1 = 0.6) => {
+  /* la main suit une partition [[heure, point], …] : elle est sur le point PILE à l'heure, et se retire un peu entre deux (recul).
+     hors = vecteur qui sort des cordes de SON côté (harpe) : elle pince, s'écarte de la corde, puis y revient, comme une vraie main */
+  const main = (o, P, G, recul, a0 = 0.55, a1 = 0.6, hors) => {
     const n = P.length; if (G < P[0][0] - a0 || G > P[n - 1][0] + a1) { const q = o.vu.D && o.vu.D.get(P); if (q) q.s = 0.001; return null; }
     let i = 0; while (i < n - 1 && P[i + 1][0] <= G) i++;
     const A = P[i][1](), w = o.lisse(P[0][0] - a0, P[0][0] - 0.06, G) * (1 - o.lisse(P[n - 1][0] + 0.12, P[n - 1][0] + a1, G));
-    if (G > P[0][0] && i < n - 1) { const d = P[i + 1][0] - P[i][0], q = (G - P[i][0]) / d; A.lerp(P[i + 1][1](), o.lisse(0, 1, q)); const b = recul * Math.sin(PI * q) * Math.min(1, d / 0.4); A.x -= o.sens * b; A.y -= 0.35 * b; }
+    if (G > P[0][0] && i < n - 1) { const d = P[i + 1][0] - P[i][0], q = (G - P[i][0]) / d; A.lerp(P[i + 1][1](), o.lisse(hors ? 0.15 : 0, hors ? 0.9 : 1, q)); const b = recul * Math.sin(PI * (hors ? Math.pow(q, 0.7) : q)) * Math.min(1, d / 0.4); if (hors) A.addScaledVector(hors, b), (A.y -= 0.3 * b); else (A.x -= o.sens * b), (A.y -= 0.35 * b); }
     /* une petite lueur au bout du « doigt » : on voit où il touche */
     const D = (o.vu.D = o.vu.D || new Map()); let q = D.get(P); if (!q) D.set(P, (q = o.objet(PERLE(o.K), A, 0.01, 30)));
     q.t = Math.max(q.t, 1); q.sp.position.copy(A); q.sp.renderOrder = 4; q.s = Math.max(0.001, 0.1 * (o.f.sc || 1) * w);
@@ -333,34 +336,36 @@
         if (!o.vu.M) o.vu.M = [[[2.1, () => mur(1.17, 0.2)], ...Array.from({ length: NS + 1 }, (_, i) => [T0 + ((T1 - T0) * i) / NS, () => arc(1 - i / NS)])], [[1.5, () => mur(0.87, 0.2)], [1.75, () => mur(0.87, 0.2)]]];
         a.main = [main(o, o.vu.M[0], G, 0), main(o, o.vu.M[1], G, 0)];
         if (o.fois("o", G, 0.1)) o.degager(1.6), (o.vu.P = []), (o.vu.T = []);
-        [[1.5, 0.87], [2.1, 1.17]].forEach(([t, x], k) => { if (o.fois("t" + k, G, t)) { o.vu.P[k] = [o.objet(EMPREINTE(K), mur(x, 0.2), 0.01, 30), G]; son([523, 659][k], 0.08); K.onde(f, [x, 0.2, 0.14 * o.sens], 0.5); } });
+        [[1.5, 0.87], [2.1, 1.17]].forEach(([t, x], k) => { if (o.fois("t" + k, G, t)) { o.vu.P[k] = [o.objet(EMPREINTE(K), mur(x, 0.2), 0.01, 30), G]; son("toc", { v: 0.55, h: 0.8 + 0.1 * k }); K.onde(f, [x, 0.2, 0.14 * o.sens], 0.5); } });
         const P = o.vu.P || [], L = o.vu.T || [], vague = (k) => entre(5.3 + 0.1 * k, 5.55 + 0.1 * k, 5.7 + 0.1 * k, 6.2 + 0.1 * k, G) + entre(6.9 + 0.1 * k, 7.15 + 0.1 * k, 7.3 + 0.1 * k, 7.8 + 0.1 * k, G);
         P.forEach(([p, t0], k) => { p.t = Math.max(p.t, 1); p.s = s * 0.36 * lisse(0, 0.3, G - t0) * (1 + 0.05 * Math.sin(G * 4 + k) + 0.35 * vague(k)) * Math.max(0.001, 1 - fin); });
         /* le trait suit exactement le bout du filament */
-        for (let i = 0; i <= NS; i++) if (o.fois("l" + i, G, T0 + ((T1 - T0) * i) / NS)) { L.push([o.objet(PERLE(K), arc(1 - i / NS), 0.01, 30), i, G]); i % 10 || son([784, 659, 587, 523, 587][i / 10], 0.05); }
+        for (let i = 0; i <= NS; i++) if (o.fois("l" + i, G, T0 + ((T1 - T0) * i) / NS)) { L.push([o.objet(PERLE(K), arc(1 - i / NS), 0.01, 30), i, G]); i || son("frou", { v: 0.8, h: 1.2 }); }
         L.forEach(([l, i, t0]) => { l.t = Math.max(l.t, 1); l.s = Math.max(0.001, s * 0.095 * lisse(-0.05, 0.12, G - t0) * (1 + 0.3 * vague(1.5 + i * 0.1)) * (1 - fin)); });
         if (G > T0 && G < T1 && o.rythme("po", 0.09)) o.trace(arc(1 - (G - T0) / (T1 - T0)), "#ffdf8a", 0.12, 0.8);
-        if (o.fois("vit", G, 5.15)) { son(988, 0.1); P.forEach(([p]) => o.etoile(p.sp.position.clone(), 0.24, 1.4)); }
+        if (o.fois("vit", G, 5.15)) { son("lueur", { n: 7 }); P.forEach(([p]) => o.etoile(p.sp.position.clone(), 0.24, 1.4)); }
         a.mine = G < 0.9 ? "curieux" : G < 5.1 ? "content" : G < 6.2 ? "surpris" : "rieur"; a.reg = G < 2.5 ? [0.8, 0.45] : G < 4.8 ? [0.8, -0.3] : [0.85, 0]; if (G > 1.2 && G < 4.8) a.paup = [0.3, -0.6, 0.1, 0.3];
         if (o.fois("coeur", G, 7.4)) K.emote(f, "heart");
       } },
-      /* la harpe : une petite harpe d'or apparaît contre lui ; les yeux fermés, il en joue à deux mains. Chaque note part quand le bout du filament touche SA corde :
+      /* la harpe : une petite harpe d'or apparaît contre lui ; les yeux fermés, il en joue à deux mains, UNE DE CHAQUE CÔTÉ DES CORDES (demandé, 1er janv. 2027). Chaque note part quand le bout du filament touche SA corde :
          une vague sur toutes les cordes, la mélodie d'une main (cordes courtes, près de lui), la basse de l'autre (cordes longues), un accord roulé pour finir */
       { duree: 12.8, place: 1.75, fais(a, G, o) {
         const { entre, lisse, K, f, dt } = o, s = f.sc || 1, la = entre(0.1, 1, 11.8, 12.8, G), dx = (o.vu.dx = o.vu.dx === undefined ? o.cadrer(1.75) : o.vu.dx), TM = 0.46, T0 = 2.75, TF = T0 + 15 * TM + 0.1, n = lisse(0.45, 1.15, G) * (1 - lisse(11.2, 11.9, G)), jeu = entre(1, 1.6, TF + 0.5, TF + 1.2, G), H = window.HARPEG;
         a.prof = la; a.x = o.sens * dx * la; a.pk = 3; a.rl = 0.04 * jeu * Math.sin((G * PI) / (TM * 4)); a.pt = 0.04 * jeu * Math.sin((G * PI) / (TM * 2)); a.y = 0.015 * jeu * Math.sin(G * 1.7);
         if (o.fois("h", G, 0.4)) {
-          o.degager(1.7); const h = (o.vu.h = dresser(o, f.pos.x + o.sens * dx * s, f.pos.y, f.pos.z + 0.14));
-          const ME = [7, 9, 11, 12, 11, 9, 10, 8, 9, 11, 10, 12, 11, 10, 9], BA = { 0: 1, 2: 3, 4: 0, 6: 4, 8: 2, 10: 5, 12: 3 }, pt = (k) => () => h.point(k);
-          /* partition : [heure, corde, force, au métronome ?] */
-          const A = [...NOTES.map((_, k) => [1.5 + 0.058 * k, k, 0.11 + 0.011 * k]), ...ME.map((k, i) => [T0 + TM * i, k, i % 4 ? 0.42 : 0.52, 1])], B = [...Object.keys(BA).map((i) => [T0 + TM * i, BA[i], 0.34])], R = [1, 3, 5, 7, 9, 11].map((k, i) => [TF + 0.1 * i, k, 0.34 - 0.02 * i]);
-          o.vu.E = [...A, ...B, ...R].map((q) => [...q]); o.vu.M = [[...A, ...R].map((q) => [q[0], pt(q[1])]), B.map((q) => [q[0], pt(q[1])])];
+          o.degager(1.7); const h = (o.vu.h = dresser(o, f.pos.x + o.sens * dx * s, f.pos.y, f.pos.z));
+          /* droite = mélodie, cordes courtes près de lui ; gauche = basse, cordes longues, de l'autre côté : elle répond entre les notes de la droite */
+          const ME = [7, 9, 11, 12, 11, 9, 10, 8, 9, 11, 10, 12, 11, 10, 9], BA = [[0, 1], [1, 4], [2, 3], [4, 0], [5, 3], [6, 4], [8, 2], [9, 5], [10, 5], [12, 3], [13, 5], [14, 1]], pt = (k, c) => () => h.point(k, 0, c > 0 ? 0.1 : -0.1, c * 0.035);
+          /* partition : [heure, corde, force, au métronome ?] ; la vague d'entrée et l'accord passent d'une main à l'autre */
+          const V = NOTES.map((_, k) => [1.5 + 0.075 * k, k, 0.11 + 0.011 * k]), R = [1, 3, 5, 7, 9, 11].map((k, i) => [TF + 0.11 * i, k, 0.34 - 0.02 * i]);
+          const A = [...V.slice(6), ...ME.map((k, i) => [T0 + TM * i, k, i % 4 ? 0.42 : 0.52, 1]), ...R.slice(3)], B = [...V.slice(0, 6), ...BA.map(([i, k]) => [T0 + TM * i, k, i % 2 ? 0.24 : 0.34]), ...R.slice(0, 3)];
+          o.vu.E = [...A, ...B]; o.vu.M = [A, B].map((P, i) => P.map((q) => [q[0], pt(q[1], i ? -1 : 1)])); o.vu.N = [1, -1].map((c) => h.hors(c));
         }
         const h = o.vu.h;
         if (h) {
           h.upd(dt, n);
           const DE = 0.06; /* le son part 0,06 s après l'image qui l'annonce : la main et la corde sont calées dessus */
-          a.main = o.vu.M.map((P, i) => main(o, P, G - DE, i ? 0.07 : 0.055, 0.5, 0.9));
+          a.main = o.vu.M.map((P, i) => main(o, P, G - DE, i ? 0.15 : 0.13, 0.5, 0.9, o.vu.N[i]));
           if (H && o.fois("son", G, 1.3)) { H.ouvrir(); o.fini(() => H.fermer(0.4)); }
           o.vu.E.forEach((q, j) => { if (!o.fois("e" + j, G, q[0])) return; let d = DE - (G - q[0]); if (H) { if (q[3]) d = H.temps(d, TM); H.note(NOTES[q[1]], q[2] + 0.03 * Math.random(), d); } h.pince(q[1], d); if (q[3]) { o.trace(h.point(q[1], 0, 0.02), ["#ffcf5a", "#ff9f86", "#7fe0d0", "#b6a4f4"][j % 4], 0.24, 1.4, { vy: 0.45 }); } });
           if (H && o.fois("taire", G, 11.3)) H.fermer(1.1);
@@ -423,21 +428,42 @@
   });
   const rouge = { id: "rouge", age: "jeune", S: 0.0132, c: [89, 50], ame: ETOURDI, taille: [0.66, 0.73], lueur: "#ffe9b0",
     gestes: [
-      /* le caillou : il fouille, recrache un caillou, le regarde… qu'est-ce qu'il faisait déjà ? Oh ! un caillou ! Il le gobe… et oublie encore */
+      /* le caillou : il fouille le sable la bouche pleine, mâche, sent quelque chose de dur et le CRACHE (demandé plus naturel, 1er janv. 2027) : il recule la tête,
+         serre les lèvres, pousse d'un coup, le caillou SORT DE SA BOUCHE (caché dedans, puis entre les lèvres), file, freiné par l'eau, et coule en se balançant.
+         Il le regarde… qu'est-ce qu'il faisait déjà ? Oh ! un caillou ! Il le gobe… et oublie encore */
       { duree: 12, place: 1.35, fais(a, G, o) {
-        const { entre, lisse, K, f } = o, s = f.sc || 1, la = entre(0.1, 0.7, 11.2, 12, G), bas = Math.min(0.75, Math.max(0.3, o.bas)), pl = entre(0.5, 1.3, 2.7, 3.5, G), va = entre(8, 8.4, 8.6, 9.2, G), dx = (o.vu.dx = o.vu.dx === undefined ? o.cadrer(1.35) : o.vu.dx);
-        a.prof = 0.95 * la; a.pk = 14; a.y = -bas * pl - 0.2 * va; a.pt = -0.95 * pl - 0.35 * va + 0.18 * entre(3.8, 3.95, 4.05, 4.4, G); a.x = o.sens * (dx * la + 0.16 * va); if (G > 1.3 && G < 2.7) f.wig = Math.max(f.wig, 0.9);
-        if (G > 1.3 && G < 2.8 && o.rythme("s", 0.06)) { const p = lieu(o, 0.72, 0); o.trace(p, ["#e8d2a2", "#d8bd8a", "#f4e6c2"][Math.floor(Math.random() * 3)], 0.26, 1.3, { vy: 0.25 + 0.3 * Math.random() }); }
-        if (o.fois("crache", G, 3.9)) (o.vu.c = o.objet(CAILLOU(K), lieu(o, 0.72, -0.02, 0.05), 0.27 * s, 30)), (o.vu.p0 = lieu(o, 0.72, -0.02, 0.05)), son(300, 0.14), K.burst(o.vu.p0, 4);
-        const c = o.vu.c;
-        if (c && G < 8.5) { const t = G - 3.9, h = Math.min(t, 1.15), p = o.vu.p0; c.sp.position.set(p.x + o.sens * s * 0.3 * lisse(0, 1.1, t), p.y + s * (0.34 * h - 0.62 * h * h), p.z); c.sp.material.rotation = -o.sens * 2.6 * lisse(0, 1.2, t); c.s = 0.27 * s * (1 - 0.9 * lisse(8.35, 8.5, G)); if (G > 8.3) c.sp.position.lerp(lieu(o, 0.74, -0.02, 0.05), lisse(8.3, 8.5, G)); }
-        if (o.fois("gobe", G, 8.5)) c && (c.L = 0.01), son(620, 0.1), K.burst(lieu(o, 0.72, 0), 5);
-        if (o.fois("q1", G, 5.5)) o.vu.q = o.objet(QUOI(K), lieu(o, 0.62, 0.62), 0.48 * s, 2); if (o.fois("q2", G, 10)) o.vu.q = o.objet(QUOI(K), lieu(o, 0.62, 0.62), 0.48 * s, 1.7);
+        const { entre, lisse, K, f } = o, s = f.sc || 1, TC = 4.25, la = entre(0.1, 0.7, 11.2, 12, G), bas = Math.min(0.75, Math.max(0.3, o.bas)), pl = entre(0.5, 1.3, 2.7, 3.5, G), va = entre(8, 8.5, 8.7, 9.4, G), dx = (o.vu.dx = o.vu.dx === undefined ? o.cadrer(1.35) : o.vu.dx);
+        if (f.fiche && !o.vu.la) (o.vu.la = 1), (f.large = 3.9 * s), o.fini(() => (f.large = 0)); /* dans la fiche, on recule : le caillou reste à l'écran */
+        /* élan (il se ramasse, 0,35 s), poussée (0,09 s), contrecoup : l'eau poussée devant le fait reculer un peu */
+        const elan = lisse(TC - 0.42, TC - 0.1, G) * (1 - lisse(TC - 0.06, TC + 0.03, G)), pousse = lisse(TC - 0.06, TC + 0.03, G) * (1 - lisse(TC + 0.1, TC + 0.5, G)), recul = lisse(TC + 0.08, TC + 0.5, G) * (1 - lisse(TC + 0.7, TC + 1.6, G)), mache = entre(2.5, 2.9, TC - 0.75, TC - 0.5, G);
+        a.prof = 0.95 * la; a.pk = 14; a.y = -bas * pl - 0.24 * va; a.pt = -0.95 * pl - 0.34 * va + 0.17 * elan - 0.1 * pousse + 0.03 * mache * Math.sin(G * 11); a.x = o.sens * (dx * la + 0.16 * va - 0.09 * elan + 0.1 * pousse - 0.07 * recul); if (G > 1.3 && G < 2.7) f.wig = Math.max(f.wig, 0.9);
+        const nez = (x) => lieu(o, x, -0.032), GRAIN = ["#e8d2a2", "#d8bd8a", "#f4e6c2"], grain = (p, t, vy) => o.trace(p, GRAIN[Math.floor(Math.random() * 3)], t, 1.3, { vy });
+        if (G > 1.3 && G < 2.8 && o.rythme("s", 0.06)) grain(lieu(o, 0.72, 0), 0.26, 0.25 + 0.3 * Math.random());
+        /* il mâche : des grains retombent de sa bouche et de ses ouïes, comme chez les vrais */
+        if (mache > 0.4 && o.rythme("m", 0.13)) grain(Math.random() < 0.5 ? nez(0.66) : lieu(o, 0.25, -0.16, 0.2 * o.sens), 0.11, -0.28 - 0.15 * Math.random());
+        if (o.fois("crache", G, TC)) {
+          const c = (o.vu.c = o.objet(CAILLOU(K), nez(0.5), 0.1 * s, 30)); c.t = 1; son("pop", { v: 0.9, h: 0.75 });
+          o.vu.p = nez(0.52); o.vu.v = lieu(o, 1.52, 0.06).sub(lieu(o, 0.52, -0.032)).multiplyScalar(2.7); o.vu.v.z *= 0.3;
+          for (let i = 0; i < 7; i++) { grain(nez(0.68 + 0.05 * i), 0.12 + 0.03 * (i % 3), -0.05 - 0.05 * i); } [0, 1, 2].forEach((i) => o.bulle(nez(0.7 + 0.06 * i), 0.05 + 0.02 * i, 1.3, 0.4));
+        }
+        const c = o.vu.c, TG = 8.62;
+        if (c && G < TG) {
+          const t = G - TC, d = o.dt, v = o.vu.v, p = o.vu.p;
+          /* l'eau freine : il part vite, ralentit, puis coule à sa petite vitesse, en se balançant comme un caillou plat */
+          if (t < 0.09) p.copy(nez(0.52 + 2.6 * t)); /* entre ses lèvres : il suit la bouche */ else if (G < TG - 0.3) { const fr = Math.exp(-d * 3.6); v.x *= fr; v.z *= fr; v.y = (v.y + 0.125 * s) * fr - 0.125 * s; p.addScaledVector(v, d); o.vu.g = p.clone(); }
+          c.t = 1; c.sp.position.copy(p); c.sp.position.x += 0.03 * s * Math.sin(t * 2.3) * lisse(0.5, 1.4, t); c.sp.material.rotation = -o.sens * (2.2 * (1 - Math.exp(-t * 2.2))) + 0.22 * Math.sin(t * 2.3 + 0.8) * lisse(0.5, 1.4, t);
+          c.s = s * (0.1 + 0.17 * lisse(0.02, 0.22, t));
+          /* aspiré : il accélère vers la bouche et disparaît dedans */
+          if (G > TG - 0.3) { const q = lisse(0, 1, (G - TG + 0.3) / 0.3) ** 2; c.sp.position.lerp(nez(0.55), q); c.s = s * (0.27 - 0.18 * q); }
+        }
+        if (o.fois("gobe", G, TG)) c && (c.L = 0.01), son("bulle", { h: 0.85 }), K.burst(nez(0.7), 5);
+        if (o.fois("q1", G, 5.9)) o.vu.q = o.objet(QUOI(K), lieu(o, 0.62, 0.62), 0.48 * s, 2); if (o.fois("q2", G, 10)) o.vu.q = o.objet(QUOI(K), lieu(o, 0.62, 0.62), 0.48 * s, 1.7);
         if (o.vu.q) o.vu.q.sp.position.copy(lieu(o, 0.6, 0.62, 0.1)).y += 0.02 * Math.sin(G * 5);
-        a.bou = 0.8 * entre(8.1, 8.3, 8.4, 8.6, G) + 0.5 * entre(3.75, 3.85, 3.95, 4.1, G);
-        const perdu = (G > 5.4 && G < 7.3) || G > 9.9; a.rl = perdu ? 0.1 * Math.sin(G * 3.4) * la : 0;
-        a.mine = G < 0.6 ? "curieux" : G < 3.9 ? "gourmand" : G < 4.5 ? "surpris" : G < 5.4 ? "content" : perdu ? "curieux" : G < 8 ? "surpris" : G < 8.5 ? "gourmand" : "savoure";
-        a.reg = perdu ? [0.9 * Math.sin(G * 2.6), 0.6] : G > 4 && G < 8.4 ? [0.8, -0.55] : [0.6, -0.3];
+        a.bou = 0.34 * mache * Math.max(0, Math.sin(G * 11)) + 0.9 * entre(8.2, 8.4, TG - 0.02, TG + 0.1, G) + 0.9 * pousse;
+        const perdu = (G > 5.8 && G < 7.5) || G > 9.9; a.rl = perdu ? 0.1 * Math.sin(G * 3.4) * la : 0;
+        a.mine = G < 0.6 ? "curieux" : G < 2.5 ? "gourmand" : G < TC - 0.5 ? "content" : G < TC - 0.07 ? "boudeur" : G < TC + 0.9 ? "surpris" : G < 5.8 ? "content" : perdu ? "curieux" : G < 8.1 ? "surpris" : G < TG ? "gourmand" : "savoure";
+        if (elan > 0.2 || pousse > 0.3) a.paup = [0.05, -0.3, -0.2, 0.2]; /* il plisse les yeux en poussant */
+        a.reg = perdu ? [0.9 * Math.sin(G * 2.6), 0.6] : G > TC && G < TG ? [0.8, -0.2 - 0.5 * lisse(TC, 7.5, G)] : [0.6, -0.3];
       } },
       /* le bocal : il se croit dans un bocal. Toc, un mur ; demi-tour, toc, un autre ; il pousse du bout du nez… il n'y a pas de bocal ! */
       { duree: 13, place: 2.1, fais(a, G, o) {
@@ -450,8 +476,8 @@
         if (o.fois("b", G, 0.4)) (o.vu.b = o.objet(BOCAL(K), f.g.position.clone(), D * s, 30)), (o.vu.b0 = [f.pos.x + o.sens * dx * s, f.pos.y + (mo + 0.02) * s, f.pos.z + 0.3]), (o.vu.b.sp.renderOrder = 20);
         const b = o.vu.b;
         if (b && G < T3 + 0.2) { b.t = Math.max(b.t, 1); b.sp.position.set(...o.vu.b0); b.s = D * s * (0.9 + 0.1 * lisse(0.4, 0.9, G)); b.o = lisse(0.4, 0.9, G) * (0.5 + 0.08 * Math.sin(G * 1.5) ** 2 + 0.42 * Math.min(1, coup(T1) + coup(T1 + 0.25) * 0.6 + coup(T2) + coup(T2 + 0.25) * 0.6 + entre(6.1, 6.4, 6.8, 7, G))); }
-        [T1, T2].forEach((t, i) => { if (o.fois("t" + i, G, t)) { const p = lieu(o, 0.72, 0.02, 0.1); K.onde(f, [0.7, 0, 0], 0.8); son(420 - 60 * i, 0.14); for (let j = 0; j < 4; j++) { const q = p.clone(); q.y += 0.14 * (j - 1.5); o.etoile(q, 0.17, 0.9); } } });
-        if (o.fois("pop", G, T3 + 0.15)) { b && (b.L = 0.01); son(760, 0.12); const c = o.vu.b0; for (let i = 0; i < 24; i++) { const w = i * 0.262; o.bulle(new K.V3(c[0] + 1.36 * s * Math.cos(w), c[1] + 1.22 * s * Math.sin(w), c[2] - 0.2), 0.08 + 0.05 * (i % 3), 1.2 + 0.2 * (i % 3), 0.4); } }
+        [T1, T2].forEach((t, i) => { if (o.fois("t" + i, G, t)) { const p = lieu(o, 0.72, 0.02, 0.1); K.onde(f, [0.7, 0, 0], 0.8); son("toc", { v: 1.1, h: 1 - 0.1 * i }); for (let j = 0; j < 4; j++) { const q = p.clone(); q.y += 0.14 * (j - 1.5); o.etoile(q, 0.17, 0.9); } } });
+        if (o.fois("pop", G, T3 + 0.15)) { b && (b.L = 0.01); son("pop", { v: 1.2 }); const c = o.vu.b0; for (let i = 0; i < 24; i++) { const w = i * 0.262; o.bulle(new K.V3(c[0] + 1.36 * s * Math.cos(w), c[1] + 1.22 * s * Math.sin(w), c[2] - 0.2), 0.08 + 0.05 * (i % 3), 1.2 + 0.2 * (i % 3), 0.4); } }
         a.mine = G < T1 ? "content" : G < 2.5 ? "surpris" : G < T2 ? "curieux" : G < 4.9 ? "surpris" : G < 6 ? "boudeur" : G < T3 ? "curieux" : G < 7.8 ? "surpris" : "rieur"; a.reg = [0.6, 0.05]; a.ouvre = 0.8 * entre(7.6, 8, 9.6, 10.2, G);
         if (o.fois("n", G, 8.1)) K.emote(f, "note");
       } },
@@ -463,7 +489,7 @@
       /* la panique (demandé, 31 déc. 2026) : rare et au hasard (mesuré : une fois toutes les 2 à 7 min) ; il sursaute, court partout, s'arrête net… et ne sait plus pourquoi.
          Le toucher, le nourrir ou l'appeler le calme tout de suite. Jamais en mode calme. */
       const calmer = (fin) => { if (!pan) return; pan = 0; f.spd = base; f.hate = 1; f.boost = 0; attente = 90 + 150 * Math.random(); if (!fin) return; f.pause = 2.6; quoi = 2.6; qm = K.objet(QUOI(K), f.g.position, 0.48 * (f.sc || 1), 2.4); K.pickT(f); };
-      f.paniquer = () => { if (!K.libre(f) || K.calme()) return !1; pan = DUREE; chg = 0; f.pause = 0.55; K.emote(f, "bang"); son(880, 0.1); return !0; };
+      f.paniquer = () => { if (!K.libre(f) || K.calme()) return !1; pan = DUREE; chg = 0; f.pause = 0.55; K.emote(f, "bang"); son("frou", { v: 1.1, h: 1.2 }); return !0; };
       f.repasFin = () => K.emote(f, "note");
       return {
         avant(dt) {
@@ -535,10 +561,10 @@
         a.prof = 0.95 * la; a.pk = 12; a.raye = G > 1.72 && G < 8.6 ? [0, 0.62 - 1.24 * rev] : null; a.x = -o.sens * 0.14 * peur; a.rl = 0.05 * peur * Math.sin(G * 30); a.ouvre = -0.6 * peur + 1.1 * fier; a.pt = 0.1 * fier;
         if (o.fois("bulle", G, 0.3)) o.vu.b = o.bulle(lieu(o, 0.95, -0.5, 0.1), 0.34, 30, 0);
         if (o.vu.b && G < 1.7) { const b = o.vu.b; b.t = Math.max(b.t, 0.7); b.s = s * (0.26 + 0.16 * lisse(0.3, 1.7, G)); b.sp.position.copy(lieu(o, 0.92 + 0.04 * Math.sin(G * 5), -0.5 + 0.56 * lisse(0.3, 1.6, G), 0.1)); }
-        if (o.fois("pouf", G, 1.7)) { const p = lieu(o, 0.92, 0.06, 0.1); o.vu.b && (o.vu.b.L = 0.01); son(240, 0.16); for (let i = 0; i < 10; i++) { const q = p.clone(); q.x += 0.18 * s * Math.cos(i * 0.628); q.y += 0.18 * s * Math.sin(i * 0.628); o.bulle(q, 0.05 + 0.02 * (i % 3), 0.9, 0.5); } }
+        if (o.fois("pouf", G, 1.7)) { const p = lieu(o, 0.92, 0.06, 0.1); o.vu.b && (o.vu.b.L = 0.01); son("pop", { v: 1.2, h: 0.8 }); for (let i = 0; i < 10; i++) { const q = p.clone(); q.x += 0.18 * s * Math.cos(i * 0.628); q.y += 0.18 * s * Math.sin(i * 0.628); o.bulle(q, 0.05 + 0.02 * (i % 3), 0.9, 0.5); } }
         a.mine = G < 1.7 ? "curieux" : G < 2.9 ? "surpris" : G < 4.3 ? "timide" : G < 5.3 ? "souffle" : "content"; a.reg = G < 1.7 ? [0.8, -0.2] : G < 2.9 ? [0.6, 0] : G < 3.6 ? [-0.85, 0] : G < 4.3 ? [0.85, 0] : [0.1, -0.1];
         if (G > 2.9 && G < 4.3) a.paup = [0.8, -0.86, 0.1, 0];
-        for (let i = 0; i < 7; i++) if (o.fois("r" + i, G, 5.55 + 0.38 * i)) son([392, 440, 523, 587, 659, 784, 880][i], 0.07), o.etoile(lieu(o, 0.42 - 0.15 * i, 0.5 - 0.06 * Math.abs(i - 3), 0.15), 0.18, 1.1);
+        for (let i = 0; i < 7; i++) if (o.fois("r" + i, G, 5.55 + 0.38 * i)) i % 3 || son("frou", { v: 0.7, h: 1 + 0.03 * i }), o.etoile(lieu(o, 0.42 - 0.15 * i, 0.5 - 0.06 * Math.abs(i - 3), 0.15), 0.18, 1.1);
         if (o.fois("star", G, 8.5)) K.emote(f, "star");
       } },
     ],

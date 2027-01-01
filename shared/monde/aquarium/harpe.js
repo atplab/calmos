@@ -39,7 +39,7 @@ window.HARPEG = (() => {
       this.fermer(0.1);
       if (!permis()) return;
       const t = AC.currentTime, out = AC.createGain(), caisse = AC.createBiquadFilter(), doux = AC.createBiquadFilter(), ec = AC.createDelay(0.5), eg = AC.createGain(), ef = AC.createBiquadFilter();
-      out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(0.4, t + 0.02);
+      out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(0.18, t + 0.02); /* 0,62 → 0,4 → 0,27 → 0,18 : baissé trois fois à sa demande (la dernière : « Mais pas trop ») */
       caisse.type = "peaking"; caisse.frequency.value = 240; caisse.Q.value = 0.8; caisse.gain.value = 4.5;
       doux.type = "lowpass"; doux.frequency.value = 4600; doux.Q.value = 0.4;
       ec.delayTime.value = 0.19; ef.type = "lowpass"; ef.frequency.value = 1500; eg.gain.setValueAtTime(0.2, t);
