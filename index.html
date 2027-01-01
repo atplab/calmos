@@ -38947,8 +38947,8 @@ Object.assign(LANGUES.en.mots, {
 Object.assign(LANGUES.en.mots, {
   "La clé de Zeni": "Zeni’s Key", "Clé de Zeni": "Zeni’s Key", "Clé": "Key", "Prendre la clé": "Get the key", "Gratuit": "Free",
   "Palier {n}": "Tier {n}", "Gratuit, palier {n}": "Free, tier {n}", "Récompenses des paliers": "Tier rewards",
-  "{n} bulles": "{n} bubbles", "+ {n} bulles": "+ {n} bubbles", "50 bulles": "50 bubbles", "100 bulles": "100 bubbles", "300 bulles": "300 bubbles",
-  "t’attendent déjà": "already waiting for you", "reçues avec ta clé": "received with your key", "T’attend déjà": "Waiting for you", "Avec la clé": "With the key",
+  "{n} bulles": "{n} bubbles", "+ {n} bulles": "+ {n} bubbles", "10 bulles": "10 bubbles", "20 bulles": "20 bubbles", "25 bulles": "25 bubbles", "35 bulles": "35 bubbles", "50 bulles": "50 bubbles", "75 bulles": "75 bubbles", "100 bulles": "100 bubbles", "150 bulles": "150 bubbles", "200 bulles": "200 bubbles", "250 bulles": "250 bubbles", "350 bulles": "350 bubbles", "500 bulles": "500 bubbles", "700 bulles": "700 bubbles",
+  "t’attendent déjà": "already waiting for you", "reçues avec ta clé": "received with your key", "à ton prochain palier": "at your next tier", "T’attend déjà": "Waiting for you", "Avec la clé": "With the key",
   "Bouteille verte": "Green bottle", "Bouteille bleue": "Blue bottle", "Bouteille violette": "Purple bottle", "Bouteille dorée": "Golden bottle",
   "La clé est à toi !": "The key is yours!", "Voir mon chemin": "See my path", "Rendre la clé (essai)": "Give the key back (trial)",
   "Tes {n} premiers cadenas viennent de s’ouvrir. Les décors t’attendent en boutique.": "Your first {n} padlocks just opened. The decorations are waiting in the shop.",
@@ -124619,7 +124619,7 @@ function netUI() {
   ));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2284 · gs1537";
+const APPV = "v2285 · gs1538";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -206583,6 +206583,7 @@ body.calm #snow {
     ["2027-01-01", "f", "🗝️", "Ta clé de Zeni et tes packs restent à toi à chaque ouverture, même si ton compte s’est déconnecté.", "Aquariums"],
     ["2027-01-01", "c", "🗝️", "La fenêtre de la clé de Zeni ne s’ouvre plus toute seule.", "Aquariums"],
     ["2027-01-01", "c", "🐚", "Aquarium : les paliers montent plus doucement à partir du 35, et les poissons et les décors donnent moins de bulles. Ton palier ne change pas.", "Aquariums"],
+    ["2027-01-01", "c", "🗝️", "Clé de Zeni : les bulles offertes grandissent avec les paliers, moins au début et plus vers la fin. Celles déjà reçues restent à toi.", "Aquariums"],
     ["2026-12-31", "n", "🎵", "Aquarium : le Gourami perlé joue de la vraie harpe, le Combattant lilas saute dans un cerceau de lumière et le Poisson rouge panique parfois sans savoir pourquoi.", "Aquariums"],
     ["2026-12-31", "c", "🐟", "Aquarium : les poissons redessinés nagent plus naturellement : leur corps se courbe dans les virages et leurs nageoires restent bien attachées.", "Aquariums"],
     ["2026-12-31", "f", "⚡", "Aquarium : il s’ouvre tout de suite, avec tous ses poissons déjà là. Fini l’écran vide et les à-coups du début.", "Aquariums"],
@@ -275066,7 +275067,7 @@ addEventListener("pointerdown", (e) => AQSO.ouverte() && !e.target.closest("#aqs
    CLEZD.coq(n, k)   coquillage du palier : huître douce et sa perle ; k = "i" (actuel, rose nacré), "f" (passé, turquoise), "v" (à venir, bleu nuit)
    CLEZD.ico()       la clé étoile seule ; CLEZD.corps : ses tracés, pour la mettre dans la main de Zeni
    CLEZD.etiq(l, t)  la clé attachée à un parchemin, avec le texte t ; l = 322 (grand bouton), 296, 262, 196 (petite étiquette)
-   CLEZD.seau(n)     seau en verre : 50 à moitié plein, 100 rempli au bord, 300 qui déborde (bulles empilées par calcul, TAS)
+   CLEZD.seau(n)     seau en verre selon le nombre de bulles : à moitié plein, rempli au bord dès 100, qui déborde dès 250 (bulles empilées par calcul, TAS)
    soc, clo, cad, galet, anse, collier : socle doré, cloche, cadenas, « Gratuit », anse du grand cadenas, collier de perles.
    Les identifiants des dégradés sont rendus uniques à chaque dessin (§). */
 const CLEZD = (() => {
@@ -275122,7 +275123,8 @@ const CLEZD = (() => {
   const bul = (x, y, r) =>
     `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#bb§)" stroke="#5d92bf" stroke-width=".9"/><ellipse cx="${(x - r * 0.35).toFixed(1)}" cy="${(y - r * 0.42).toFixed(1)}" rx="${(r * 0.3).toFixed(1)}" ry="${(r * 0.19).toFixed(1)}" fill="#fff"/>`;
   const buls = (L) => L.map((v) => bul(...v)).join("");
-  const seau = (n) => {
+  const seau = (nb) => {
+    const n = nb >= 250 ? 300 : nb >= 100 ? 100 : 50;
     const [m, t, r, e] = CS[n],
       y = 300 === n ? -4 : 4,
       PA = "M18 42L26.5 90Q50 98 73.5 90L82 42",
@@ -312130,8 +312132,8 @@ const CLEZP = (() => {
 </script><script id="clzj">/* La clé de Zeni (v2069, demandé ; maquette validée le 22 déc. 2026) : les 60 paliers de l'aquarium en un chemin, gratuit à
    gauche, avec la clé à droite. Pas de date limite. Ouvert par le bouton du palier en haut de l'aquarium (act.aqxpt).
    - Gratuit : poisson, un décor sur deux (tableau CHEMIN de niveaux-xp.js), bouteille, aquariums,
-     décors spéciaux et objets de Zeni. Avec la clé : l'autre décor (à acheter en bulles), des bulles (50 par palier, 100 tous
-     les 5, 300 tous les 10, soit 4 800), et des pièces pour habiller Zeni (par = "passe" dans zeni-joueur.js ; but 1 = dès l'achat).
+     décors spéciaux et objets de Zeni. Avec la clé : l'autre décor (à acheter en bulles), des bulles (tableau BUL : environ
+     8 % de l'XP de chaque dizaine de paliers, soit 4 945 ; v2285), et des pièces pour habiller Zeni (par = "passe" dans zeni-joueur.js ; but 1 = dès l'achat).
    - Plantes du jardin (v2096, demandé) : les 20 plantes gratuites à leur palier (JD.ESP, pa), côté gratuit ; quatre plantes de la
      clé (cle: 1 dans JD.ESP) aux paliers 10, 20, 30 et 40, à acheter en bulles dans la boutique du jardin (kind « j »).
    - Règle (la sienne) : un décor passé dans la clé et déjà acheté reste au joueur, copies comprises ; pas acheté = il faut la clé,
@@ -312162,7 +312164,9 @@ const CLEZ = (() => {
   const deco = (id) => DECO.find((d) => d.id === id);
 
   /* ---------- ce que donne chaque palier ---------- */
-  const bulles = (L) => (L % 10 ? (L % 5 ? 50 : 100) : 300);
+  /* par dizaine de paliers : [palier ordinaire, palier en 5, palier en 10] */
+  const BUL = [[10, 25, 75], [20, 50, 150], [35, 75, 250], [50, 100, 350], [75, 150, 500], [100, 200, 700]];
+  const bulles = (L) => BUL[mo(L)][L % 10 ? (L % 5 ? 0 : 1) : 2];
   const total = (L) => {
     let s = 0;
     for (let l = 1; l <= L; l++) s += bulles(l);
@@ -312429,6 +312433,8 @@ const CLEZ = (() => {
       return void (b.innerHTML = LIV.attente("cle_zeni")
         ? `<div><b>${T("La clé de Zeni")}</b><span>${T("Ta clé est payée, mais pas encore confirmée. Calmos réessaie tout seul.")}</span></div><button type="button" class="clz-bl" data-c="pop">${T("Vérifier mon achat")}</button>`
         : "");
+    /* avec la clé : les bulles du palier suivant (le total reçu n'est pas gardé, et les montants ont changé) */
+    if (!s && a && N < NMAX) return void (b.innerHTML = `<div><b>${T("+ {n} bulles", { n: bulles(N + 1) }).replace("+ ", "+")}</b><span>${T("à ton prochain palier")}</span></div>`);
     if (!s) return void (b.innerHTML = `<div><b>${T("{n} bulles", { n: nb(total(N)) })}</b><span>${T(a ? "reçues avec ta clé" : "t’attendent déjà")}</span></div>${a ? "" : cle}`);
     const x = donnees(s.L)[s.k][s.i],
       bloc = "p" === s.k && !a && !deja(x);

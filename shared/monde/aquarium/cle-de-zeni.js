@@ -1,8 +1,8 @@
 /* La clé de Zeni (v2069, demandé ; maquette validée le 22 déc. 2026) : les 60 paliers de l'aquarium en un chemin, gratuit à
    gauche, avec la clé à droite. Pas de date limite. Ouvert par le bouton du palier en haut de l'aquarium (act.aqxpt).
    - Gratuit : poisson, un décor sur deux (tableau CHEMIN de niveaux-xp.js), bouteille, aquariums,
-     décors spéciaux et objets de Zeni. Avec la clé : l'autre décor (à acheter en bulles), des bulles (50 par palier, 100 tous
-     les 5, 300 tous les 10, soit 4 800), et des pièces pour habiller Zeni (par = "passe" dans zeni-joueur.js ; but 1 = dès l'achat).
+     décors spéciaux et objets de Zeni. Avec la clé : l'autre décor (à acheter en bulles), des bulles (tableau BUL : environ
+     8 % de l'XP de chaque dizaine de paliers, soit 4 945 ; v2285), et des pièces pour habiller Zeni (par = "passe" dans zeni-joueur.js ; but 1 = dès l'achat).
    - Plantes du jardin (v2096, demandé) : les 20 plantes gratuites à leur palier (JD.ESP, pa), côté gratuit ; quatre plantes de la
      clé (cle: 1 dans JD.ESP) aux paliers 10, 20, 30 et 40, à acheter en bulles dans la boutique du jardin (kind « j »).
    - Règle (la sienne) : un décor passé dans la clé et déjà acheté reste au joueur, copies comprises ; pas acheté = il faut la clé,
@@ -33,7 +33,9 @@ const CLEZ = (() => {
   const deco = (id) => DECO.find((d) => d.id === id);
 
   /* ---------- ce que donne chaque palier ---------- */
-  const bulles = (L) => (L % 10 ? (L % 5 ? 50 : 100) : 300);
+  /* par dizaine de paliers : [palier ordinaire, palier en 5, palier en 10] */
+  const BUL = [[10, 25, 75], [20, 50, 150], [35, 75, 250], [50, 100, 350], [75, 150, 500], [100, 200, 700]];
+  const bulles = (L) => BUL[mo(L)][L % 10 ? (L % 5 ? 0 : 1) : 2];
   const total = (L) => {
     let s = 0;
     for (let l = 1; l <= L; l++) s += bulles(l);
@@ -300,6 +302,8 @@ const CLEZ = (() => {
       return void (b.innerHTML = LIV.attente("cle_zeni")
         ? `<div><b>${T("La clé de Zeni")}</b><span>${T("Ta clé est payée, mais pas encore confirmée. Calmos réessaie tout seul.")}</span></div><button type="button" class="clz-bl" data-c="pop">${T("Vérifier mon achat")}</button>`
         : "");
+    /* avec la clé : les bulles du palier suivant (le total reçu n'est pas gardé, et les montants ont changé) */
+    if (!s && a && N < NMAX) return void (b.innerHTML = `<div><b>${T("+ {n} bulles", { n: bulles(N + 1) }).replace("+ ", "+")}</b><span>${T("à ton prochain palier")}</span></div>`);
     if (!s) return void (b.innerHTML = `<div><b>${T("{n} bulles", { n: nb(total(N)) })}</b><span>${T(a ? "reçues avec ta clé" : "t’attendent déjà")}</span></div>${a ? "" : cle}`);
     const x = donnees(s.L)[s.k][s.i],
       bloc = "p" === s.k && !a && !deja(x);

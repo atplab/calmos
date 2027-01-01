@@ -2,7 +2,7 @@
    CLEZD.coq(n, k)   coquillage du palier : huître douce et sa perle ; k = "i" (actuel, rose nacré), "f" (passé, turquoise), "v" (à venir, bleu nuit)
    CLEZD.ico()       la clé étoile seule ; CLEZD.corps : ses tracés, pour la mettre dans la main de Zeni
    CLEZD.etiq(l, t)  la clé attachée à un parchemin, avec le texte t ; l = 322 (grand bouton), 296, 262, 196 (petite étiquette)
-   CLEZD.seau(n)     seau en verre : 50 à moitié plein, 100 rempli au bord, 300 qui déborde (bulles empilées par calcul, TAS)
+   CLEZD.seau(n)     seau en verre selon le nombre de bulles : à moitié plein, rempli au bord dès 100, qui déborde dès 250 (bulles empilées par calcul, TAS)
    soc, clo, cad, galet, anse, collier : socle doré, cloche, cadenas, « Gratuit », anse du grand cadenas, collier de perles.
    Les identifiants des dégradés sont rendus uniques à chaque dessin (§). */
 const CLEZD = (() => {
@@ -58,7 +58,8 @@ const CLEZD = (() => {
   const bul = (x, y, r) =>
     `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#bb§)" stroke="#5d92bf" stroke-width=".9"/><ellipse cx="${(x - r * 0.35).toFixed(1)}" cy="${(y - r * 0.42).toFixed(1)}" rx="${(r * 0.3).toFixed(1)}" ry="${(r * 0.19).toFixed(1)}" fill="#fff"/>`;
   const buls = (L) => L.map((v) => bul(...v)).join("");
-  const seau = (n) => {
+  const seau = (nb) => {
+    const n = nb >= 250 ? 300 : nb >= 100 ? 100 : 50;
     const [m, t, r, e] = CS[n],
       y = 300 === n ? -4 : 4,
       PA = "M18 42L26.5 90Q50 98 73.5 90L82 42",

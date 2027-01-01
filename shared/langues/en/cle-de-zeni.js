@@ -2,8 +2,8 @@
 Object.assign(LANGUES.en.mots, {
   "La clé de Zeni": "Zeni’s Key", "Clé de Zeni": "Zeni’s Key", "Clé": "Key", "Prendre la clé": "Get the key", "Gratuit": "Free",
   "Palier {n}": "Tier {n}", "Gratuit, palier {n}": "Free, tier {n}", "Récompenses des paliers": "Tier rewards",
-  "{n} bulles": "{n} bubbles", "+ {n} bulles": "+ {n} bubbles", "50 bulles": "50 bubbles", "100 bulles": "100 bubbles", "300 bulles": "300 bubbles",
-  "t’attendent déjà": "already waiting for you", "reçues avec ta clé": "received with your key", "T’attend déjà": "Waiting for you", "Avec la clé": "With the key",
+  "{n} bulles": "{n} bubbles", "+ {n} bulles": "+ {n} bubbles", "10 bulles": "10 bubbles", "20 bulles": "20 bubbles", "25 bulles": "25 bubbles", "35 bulles": "35 bubbles", "50 bulles": "50 bubbles", "75 bulles": "75 bubbles", "100 bulles": "100 bubbles", "150 bulles": "150 bubbles", "200 bulles": "200 bubbles", "250 bulles": "250 bubbles", "350 bulles": "350 bubbles", "500 bulles": "500 bubbles", "700 bulles": "700 bubbles",
+  "t’attendent déjà": "already waiting for you", "reçues avec ta clé": "received with your key", "à ton prochain palier": "at your next tier", "T’attend déjà": "Waiting for you", "Avec la clé": "With the key",
   "Bouteille verte": "Green bottle", "Bouteille bleue": "Blue bottle", "Bouteille violette": "Purple bottle", "Bouteille dorée": "Golden bottle",
   "La clé est à toi !": "The key is yours!", "Voir mon chemin": "See my path", "Rendre la clé (essai)": "Give the key back (trial)",
   "Tes {n} premiers cadenas viennent de s’ouvrir. Les décors t’attendent en boutique.": "Your first {n} padlocks just opened. The decorations are waiting in the shop.",
