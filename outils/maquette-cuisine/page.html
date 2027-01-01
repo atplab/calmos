@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>La grande marmite</title>
+<meta name="claude:search" content="Maquette jouable d'un jeu de pêche dans une cuisine : une grande marmite de cuivre, un bol de porcelaine qui flotte et un petit cuisinier qui remue. On touche le bouillon pour lancer un croûton, puis on tourne le doigt dans le sens du poisson pour le mener au bol. Un panneau d'essais change la rareté et le défi.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@700;800;900&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:#8d4a22;color:#4a2410;font:700 16px/1.4 "Nunito Sans",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#pesc{position:fixed;inset:0;touch-action:none}
+#marmite{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .45s}
+.pret #marmite{opacity:1}
+.haut{position:absolute;z-index:4;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:10px 14px 18px;pointer-events:none;color:#fff;background:linear-gradient(rgba(74,30,10,.6),rgba(74,30,10,0))}
+.haut h1{margin:0;font-size:20px;font-weight:900;text-shadow:0 1px 4px rgba(60,20,4,.6)}
+.haut button{pointer-events:auto;min-height:44px;padding:0 18px;border-radius:22px;background:#fff6e6;color:#6d300f;font-weight:900;box-shadow:0 3px 0 #c98a55}
+/* Zeni dit une seule chose à la fois */
+.cubulle{--f:#fffaf0;--t:#5a2a10;position:absolute;z-index:3;padding:11px 14px 13px;border-radius:26px;background:var(--f);color:var(--t);text-align:center;pointer-events:none;box-shadow:0 6px 18px rgba(80,34,10,.3);transition:background-color .3s,color .3s,opacity .25s}
+.cubulle::after{content:"";position:absolute;left:calc(50% - 11px);bottom:-13px;border:11px solid transparent;border-top:15px solid var(--f);border-bottom:0;transition:border-color .3s}
+.cubulle[data-cote]::after{left:auto;right:-13px;bottom:14px;border:9px solid transparent;border-left:15px solid var(--f);border-right:0}
+.cubulle.vide{opacity:0}
+.cubulle.bien{--f:#cdeeb4;--t:#23500f}
+.cubulle.tourne{--f:#fff0c2;--t:#6a3a06}
+.cubulle.inverse{--f:#ffb59c;--t:#6a1d0c}
+.cuordre{display:flex;align-items:center;justify-content:center;gap:9px;font-size:31px;line-height:1.1}
+.cuordre b{font-weight:900}
+.cuordre svg{width:36px;height:36px;flex:none}
+.gauche .sens{transform:scaleX(-1)}
+.sens svg,.sens{display:block;overflow:visible}
+.sens svg{animation:va 1.9s linear infinite}
+@keyframes va{to{transform:rotate(360deg)}}
+#m{margin:0;font-size:18px;font-weight:800;line-height:1.3;text-wrap:balance}
+#m.vide,#m:empty,.bien #m,.tourne #m,.inverse #m{display:none}
+/* le rond où tourner */
+.cupad{--p:136px;position:absolute;z-index:2;width:var(--p);height:var(--p);margin:calc(var(--p)/-2);border-radius:50%;pointer-events:none;background:rgba(255,248,232,.88);box-shadow:0 6px 18px rgba(60,20,4,.4)}
+.cupad>svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.cupad circle{fill:none;stroke:#f1d3a8;stroke-width:9}
+.cupad .cutour{stroke:#e0662c;stroke-linecap:round;stroke-dasharray:100}
+.cupad .sens{position:absolute;inset:21%;color:#c9702f}
+.cupad.non .sens{color:#d8402a}
+.cupad .sens svg{width:100%;height:100%}
+.cumain{position:absolute;inset:0;animation:va 1.9s linear infinite}
+.gauche .cumain{animation-direction:reverse}
+.cumain svg{position:absolute;left:50%;top:21%;width:36px;height:44px;margin:-4px -14px;animation:va 1.9s linear infinite reverse;transform-origin:14px 4px}
+.gauche .cumain svg{animation-direction:normal}
+.tenu .cumain{opacity:0}
+.cusouffle{position:absolute;z-index:3;transform:translate(-50%,-50%);padding:7px 15px;border-radius:18px;background:rgba(98,42,14,.92);color:#fff3dc;font-size:17px;font-weight:800;line-height:1.2;white-space:nowrap;pointer-events:none}
+.cusouffle.va{animation:souffle 2.1s ease-out both}
+@keyframes souffle{0%{opacity:0;margin-top:10px}12%,72%{opacity:1;margin-top:0}100%{opacity:0;margin-top:-16px}}
+/* fiche de prise */
+#carte{position:absolute;inset:0;z-index:6;display:grid;place-items:center;padding:16px;background:rgba(70,28,8,.5)}
+.fiche{width:min(330px,100%);max-height:100%;overflow:auto;padding:20px;border-radius:28px;text-align:center;color:#fff;background:linear-gradient(#b8602f,#7a3516);box-shadow:0 18px 40px rgba(50,16,2,.45),inset 0 0 0 2px rgba(255,255,255,.18)}
+#dessin{width:min(230px,82%,40vh);margin:0 auto 8px}
+#dessin svg{display:block;width:100%;overflow:visible}
+#nom{margin:0;font-size:25px;font-weight:900;line-height:1.15}
+#rar{margin:4px 0 16px;font-size:17px;font-weight:800}
+.gros{width:100%;min-height:50px;border-radius:25px;font-size:18px;font-weight:900;color:#6d300f;background:linear-gradient(#fff3dc,#f7cf98);box-shadow:0 4px 0 #cf9152}
+/* panneau d'essais */
+#essais{position:absolute;z-index:5;left:50%;bottom:0;transform:translateX(-50%);width:min(520px,100%);max-height:88%;overflow:auto;touch-action:pan-y;padding:16px 16px 20px;border-radius:26px 26px 0 0;background:#fff6e6;color:#4a2410;box-shadow:0 -10px 30px rgba(50,16,2,.4)}
+.entete{display:flex;align-items:center;justify-content:space-between}
+#essais h2{margin:0;font-size:22px;font-weight:900}
+#fermer{width:44px;height:44px;border-radius:50%;background:#f3d9b4;font-size:20px;font-weight:900}
+#essais h3{margin:14px 0 7px;font-size:16px;font-weight:900}
+.choix{display:flex;flex-wrap:wrap;gap:7px}
+.choix button{flex:1 1 auto;min-height:44px;padding:0 13px;border-radius:14px;background:#f8e2c2;font-weight:800;font-size:15px}
+.choix button[aria-pressed=true]{background:#a94c1f;color:#fff}
+#essais .gros{margin-top:14px}
+#bilan{margin:12px 0 0;font-size:15px}
+@media(max-height:480px){#dessin{width:120px}.haut{padding-top:6px}.cuordre{font-size:26px}.cubulle{padding:8px 12px 9px}}
+@media(prefers-reduced-motion:reduce){.sens svg,.cumain,.cumain svg,.cusouffle.va{animation-duration:4s}.cusouffle.va{animation:none}#marmite,.cubulle{transition:none}}
+.cache{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* bulle, rond et fiche : la même main que le décor */
+[data-style=p1]{--ha:#6b3420;--c1:#8f4a2c;--c2:#8f4a2c;--b1:#f3dcae;--ro:#f6e8cd;--ra:#dcc39a;--rb:#c94c36;--rc:#6b3420}
+[data-style=p2]{--ha:#7d4a34;--c1:#5f7f99;--c2:#5f7f99;--b1:#fbf3e0;--ro:#fbf3e0;--ra:#e3d2b2;--rb:#cb5a48;--rc:#6d4030}
+[data-style=p3]{--ha:#3a2224;--c1:#4f3a35;--c2:#4f3a35;--b1:#e3b04a;--ro:#f0dcb4;--ra:#cfae78;--rb:#b2422f;--rc:#54301f}
+[data-style=g] .cubulle,[data-style=n] .cubulle,[data-style^=p] .cubulle{border-radius:22px 27px 20px 29px/28px 21px 29px 22px;box-shadow:none}
+[data-style=g]{--ha:#28536e;--c1:#28536e;--c2:#28536e;--b1:#efe0c2;--ro:#f2e5c9;--ra:#d9c6a0;--rb:#cc4a30;--rc:#28536e}
+[data-style=a]{--ha:#43302b;--c1:#fbf4e4;--c2:#fbf4e4;--b1:#f6cd6a;--ro:#fbf4e4;--ra:#e4d3b4;--rb:#4d7fb0;--rc:#43302b}
+[data-style=n]{--ha:#13232b;--c1:#223c47;--c2:#223c47;--b1:#ecb93e;--ro:#345865;--ra:#62868f;--rb:#ecb93e;--rc:#f1dcae}
+[data-style^=p] .haut,[data-style=g] .haut,[data-style=a] .haut,[data-style=n] .haut{background:none}
+body:not([data-style^=v]) .haut button{background:var(--ro);color:var(--rc);box-shadow:none;border-radius:17px 21px 16px 22px/20px 16px 22px 17px}
+body:not([data-style^=v]) .cupad{background:var(--ro);box-shadow:none;border-radius:49% 51% 50% 50%/51% 49% 51% 49%}
+body:not([data-style^=v]) .cupad circle{stroke:var(--ra)}body:not([data-style^=v]) .cupad .cutour{stroke:var(--rb)}
+body:not([data-style^=v]) .cupad .sens{color:var(--rc)}body:not([data-style^=v]) .cupad.non .sens{color:#d8503a}
+body:not([data-style^=v]) .fiche{background:var(--c1);box-shadow:none;border-radius:26px 32px 24px 34px/32px 25px 33px 26px}
+body:not([data-style^=v]) .fiche .gros{background:var(--b1);box-shadow:none;color:#33201a}
+[data-style=a] .haut button,[data-style=a] .cubulle,[data-style=a] .cupad,[data-style=a] .fiche{border:1.8px solid #43302b}
+[data-style=a] .cubulle{border-radius:24px 30px 22px 28px/27px 22px 29px 24px;box-shadow:none;--t:#43302b}
+[data-style=a] .cubulle::before{content:"";position:absolute;left:calc(50% - 13px);bottom:-17px;border:13px solid transparent;border-top:17px solid #43302b;border-bottom:0}
+[data-style=a] .cubulle[data-cote]::before{display:none}
+[data-style=a] .fiche{color:#43302b}[data-style=a] .fiche #rar{color:#8a4a22!important}
+body:not([data-style^=v]) .cusouffle{background:var(--ha);border-radius:15px 19px 14px 20px}
+[data-style=v1] .fiche{background:linear-gradient(#3f8fbd,#1f5682)}[data-style=v2] .fiche{background:linear-gradient(#7aa655,#4b7733)}[data-style=v3] .fiche{background:linear-gradient(#4a4a92,#262a5c)}[data-style=v4] .fiche{background:linear-gradient(#d84a3e,#8c1f22)}
+[data-style=v1] .haut{background:linear-gradient(rgba(30,84,124,.45),rgba(30,84,124,0))}[data-style=v2] .haut{background:linear-gradient(rgba(84,72,20,.4),rgba(84,72,20,0))}[data-style=v3] .haut{background:linear-gradient(rgba(16,24,58,.6),rgba(16,24,58,0))}[data-style=v4] .haut{background:linear-gradient(rgba(60,110,92,.45),rgba(60,110,92,0))}
+</style>
+</head>
+<body>
+<main id="pesc">
+  <canvas id="marmite" role="img" aria-label="La grande marmite : touche le bouillon pour pêcher"></canvas>
+  <div class="haut"><h1>Cuisine</h1><button id="b-essais" aria-expanded="false" aria-controls="essais">Essais</button></div>
+  <div class="cupad" aria-hidden="true" hidden><svg viewBox="0 0 138 138"><circle cx="69" cy="69" r="62"/><circle class="cutour" cx="69" cy="69" r="62" pathLength="100"/></svg><span class="sens"><svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 46A20 20 0 1 1 46 45M58 42L45 46L46.500 32"/></svg></span><span class="cumain"></span></div>
+  <div class="cubulle vide" role="status"><span class="cuordre" hidden><span class="sens"><svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 46A20 20 0 1 1 46 45M58 42L45 46L46.500 32"/></svg></span><b></b></span><p id="m" class="vide"></p></div>
+  <div class="cusouffle" role="status" hidden></div>
+  <section id="essais" aria-label="Panneau d’essais" hidden>
+    <div class="entete"><h2>Essais</h2><button id="fermer" aria-label="Fermer">✕</button></div>
+    <h3>Rareté du prochain poisson</h3>
+    <div class="choix" id="g-rar"><button data-v="">Au hasard</button><button data-v="c">Commun</button><button data-v="u">Peu commun</button><button data-v="r">Rare</button><button data-v="e">Épique</button><button data-v="l">Légendaire</button><button data-v="k">Coffre</button></div>
+    <h3>Défi</h3>
+    <div class="choix" id="g-defi"><button data-v="0.8">Doux</button><button data-v="1">Moyen</button><button data-v="1.2">Corsé</button><button data-v="1.45">Très corsé</button></div>
+    <h3>On voit les poissons</h3>
+    <div class="choix" id="g-vue"><button data-v="60">60 à 90 s</button><button data-v="90">90 à 150 s</button><button data-v="20">Souvent (essai)</button></div>
+    <button class="gros" id="revoir">Revoir la démonstration</button>
+    <button class="gros" id="voir">Voir les poissons maintenant</button>
+    <p id="bilan">Le bilan de ton dernier essai s’affichera ici.</p>
+  </section>
+  <section id="carte" aria-label="Prise" hidden><div class="fiche"><div id="dessin"></div><h2 id="nom"></h2><p id="rar"></p><button class="gros" id="encore">Continuer</button></div></section>
+</main>
+<script>/*@outils*/</script>
+<script>/*@donnees*/</script>
+<script>/*@decor*/</script>
+<script>/*@jeu*/</script>
+</body>
+</html>
