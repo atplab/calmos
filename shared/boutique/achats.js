@@ -120,25 +120,64 @@ function pkDonner(pk) {
       } catch (x) {}
       pkDonner((d && d.pk) || {});
     }));
+/* Achat Google Play confirmé par le serveur pour ce compte, même si sa fiche (buys/<uid>.pk) n'a pas le pack (v2266, 1er janv. 2027 : la
+   clé de Zeni partait à chaque ouverture, puis revenait après la vérification). pk:gp = { pack: uid }, sur cet appareil. Le pack reste ;
+   à chaque ouverture, on le redemande une fois à Google Play et au serveur (CalmosBilling.possede), qui peuvent encore le reprendre. */
+function pkPreuve(k, u) {
+  const g = Object.assign({}, st.get("pk:gp", {}));
+  u ? (g[k] = u) : delete g[k];
+  st.set("pk:gp", g);
+}
+let pkDer = {};
+const pkVu = {};
+function pkGarder(k, u) {
+  const B = window.CalmosBilling,
+    g = (st.get("pk:gp", {}) || {})[k];
+  if (!B || !B.possede || !u || (g && g !== u)) return false;
+  pkVu[k + u] =
+    pkVu[k + u] ||
+    B.possede(k).then((v) => {
+      if (!window.__fb || __fb.id !== u || pkDer[k]) return;
+      if (true === v) return pkPreuve(k, u);
+      if ("play" === v || (null === v && g === u)) return;
+      pkPreuve(k, 0);
+      st.set("pk:" + k, 0);
+      try {
+        CLEZ.maj();
+      } catch (x) {}
+    });
+  return true;
+}
 /* Packs vérifiés par le serveur (déc. 2026, audit sécurité, demandé) : un pack payant n'est gardé dans l'appareil que
    si buys/<uid>.pk le confirme (écrit seulement par les Cloud Functions après un vrai paiement). Exceptions : les packs
    offerts (Pouponnière des joueurs actuels, cad:pou ≥ 1 ; cadeaux de gifts.json, notés dans pk:don) et le mode
-   illimité des artifacts. Déconnecté = aucun achat possible sans compte : les packs payants non offerts sont retirés,
-   et rendus à la reconnexion. On retire seulement le droit au pack (pk:<id>) : les poissons et décors déjà placés
-   restent dans l'aquarium. */
+   illimité des artifacts. On retire seulement le droit au pack (pk:<id>) : les poissons et décors déjà placés
+   restent dans l'aquarium.
+   Qui le perd (v2266, signalé le 1er janv. 2027 : « chaque fois je rouvre l'appli je ne l'ai plus », la clé de Zeni) :
+   - le serveur répond, buys/<uid>.pk ne l'a pas (remboursé, ou autre compte), et Google Play ne dit pas le contraire (pkGarder) ;
+   - le joueur est parti lui-même (r.parti : « Me déconnecter », compte supprimé) : rendu à la reconnexion ;
+   - l'appareil n'a jamais été relié à un compte (sync:uid vide) : aucun achat possible sans compte.
+   Une connexion perdue toute seule ne retire plus rien. Avant, elle retirait la clé et les packs payés à chaque ouverture.
+   pk:sv = 1 : le serveur a déjà répondu ici depuis la v2266, l'appareil dit donc vrai. Sans ça, une clé déjà prise (cle:nv) mais
+   retirée par l'ancienne version revient, même avant la reconnexion. */
 window.fbShop &&
   window.fbShop.pkWatch &&
   window.fbShop.pkWatch((r) => {
     try {
       if (!r || ("function" == typeof UNL && UNL())) return;
+      if (r.out && !r.parti && st.get("sync:uid", "")) {
+        st.get("sync:acc", !1) && !st.get("pk:sv", 0) && +st.get("cle:nv", 0) > 0 && pkDonner({ cle_zeni: 1 });
+        return;
+      }
       if (r.out) pkSrv = null;
-      const srv = (r && r.pk) || {},
+      else st.set("pk:sv", 1);
+      const srv = (pkDer = (r && r.pk) || {}),
         don = st.get("pk:don", []),
         offert = (k) => (Array.isArray(don) && don.includes(k)) || ("pouponniere" === k && +st.get("cad:pou", 0) >= 1),
         ids = new Set(["polaire", "crustaces", "pouponniere", "cle_zeni"].concat(Object.keys(window.PKS || {})));
       ids.forEach((k) => {
         if (!st.get("pk:" + k, 0) || offert(k)) return;
-        if (r.out || !srv[k]) st.set("pk:" + k, 0);
+        if (r.out || (!srv[k] && !pkGarder(k, r.u))) st.set("pk:" + k, 0);
       });
       r.out || pkDonner(srv);
     } catch (x) {}

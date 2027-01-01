@@ -101,10 +101,12 @@
   /* prend un achat payé en charge ; ancien = déjà confirmé chez Google (packs revus à chaque ouverture) : rien n'est affiché ni réessayé */
   function suivre(tr, voulu) {
     var id = (tr.products && tr.products[0] && tr.products[0].id) || '', k = id.replace(/^(bulles|pack)_/, ''), j = jetonDe(tr), a = ATT[j || id];
-    if (!id || (j && LIVRES[j])) return null;
+    if (!id) return null;
+    /* déjà livré pendant cette ouverture : rien à refaire, sauf si le joueur le redemande (l'app l'a perdu depuis, v2266) */
+    if (j && LIVRES[j]) { if (!voulu) { if (lifePacks.indexOf(k) >= 0) oublier(k); return null; } delete LIVRES[j]; }
     if (!a) a = ATT[j || id] = { cle: j || id, k: k, j: j, n: 0, c: (NOTE[k] || {}).c || '', ancien: !!tr.isAcknowledged, neuf: !!COMMANDES[k] };
     a.tr = tr;
-    if (voulu) a.ancien = false;
+    if (voulu) a.ancien = a.livre = false;
     if (!a.ancien && !a.livre) noter(k, a.c, +tr.purchaseDate || 0);
     return a;
   }
@@ -121,7 +123,8 @@
       } catch (e) { c = 'A1'; }
       a.n++; a.c = c;
       if (!c) {
-        if (!a.livre) { a.livre = true; RECUS[a.k] = Date.now(); oublier(a.k); dire({ k: a.k, ok: 1, neuf: a.neuf }); }
+        oublier(a.k);
+        if (!a.livre) { a.livre = true; RECUS[a.k] = Date.now(); dire({ k: a.k, ok: 1, neuf: a.neuf }); }
         if (await confirmer(a).catch(function () { return false; })) { LIVRES[a.cle] = 1; delete ATT[a.cle]; a.run = null; return ''; }
       } else if (a.ancien) { delete ATT[a.cle]; a.run = null; return c; }
       else if (!a.livre) { noter(a.k, c); dire({ k: a.k, c: c, n: a.n, neuf: a.neuf }); }
@@ -164,7 +167,8 @@
         if (neuf) dire({ k: k, c: 'P0', n: 2, neuf: !!COMMANDES[k] });
         return;
       }
-      if (tr.state === 'approved' && (!tr.isAcknowledged || k === voulu)) suivre(tr, k === voulu);
+      /* « finished » aussi : le plugin y laisse un pack confirmé quand un autre achat arrive ; NOTE[k] = resté en attente (v2266) */
+      if ((tr.state === 'approved' && (!tr.isAcknowledged || k === voulu || NOTE[k])) || (tr.state === 'finished' && lifePacks.indexOf(k) >= 0 && (k === voulu || NOTE[k]))) suivre(tr, k === voulu);
     });
     Object.keys(NOTE).forEach(function (k) {
       if (vus[k] || Date.now() - (COMMANDES[k] || 0) < 60000) return;
@@ -182,6 +186,8 @@
       var L = Object.keys(ATT).map(function (j) { return ATT[j]; });
       if (k && !lu && !L.some(function (a) { return a.k === k; }) && NOTE[k]) noter(k, 'B0'); // Google Play ne répond pas
       await Promise.all(L.map(essayer));
+      /* jamais de « Vérification… » sans fin : un achat noté que plus rien ne vérifie reçoit un code (v2266) */
+      if (k && NOTE[k] && !NOTE[k].c && !(Date.now() - (COMMANDES[k] || 0) < 60000) && !Object.keys(ATT).some(function (j) { return ATT[j].k === k; })) { noter(k, 'A2'); dire({ k: k, c: 'A2', n: 1 }); }
       return k ? NOTE[k] || null : null;
     }));
   }
@@ -203,6 +209,23 @@
     /* { t, c } si ce paquet est payé mais pas encore livré (c = code du dernier échec, vide = vérification en cours), sinon null */
     attente: function (pack) { return NOTE[pack] || null; },
     relancer: relancer,
+    /* pack que l'app a, mais que la fiche du joueur sur le serveur n'a pas (achats.js, v2266). Ne montre rien au joueur.
+       true = le serveur confirme l'achat pour ce compte ; false = plus à lui chez Google, annulé, ou acheté par un autre compte ;
+       'play' = Google Play le donne au joueur, le serveur ne peut pas répondre ; null = Google Play ne répond pas. */
+    possede: async function (k) {
+      if (lifePacks.indexOf(k) < 0 || !window.fbShop || !window.fbShop.playVerify) return null;
+      try {
+        var o = await Promise.race([getStore(), pause(15000)]);
+        if (!o) return null;
+        var er = await Promise.race([o.store.restorePurchases(), pause(15000).then(function () { return { isError: true }; })]);
+        if (er && er.isError) return null;
+        await pause(400);
+        var tr = (o.store.localTransactions || []).filter(function (x) { return x.state !== 'cancelled' && !x.isPending && x.products && x.products[0] && x.products[0].id === pid(k); })[0];
+        if (!tr) return false;
+        var r = await window.fbShop.playVerify(k, jetonDe(tr), tr.nativePurchase);
+        return !r || !r.err ? true : /^S4(02|09|10)$/.test(r.c) ? false : 'play';
+      } catch (e) { return null; }
+    },
     /* {} payé ; { annul } fermé par le joueur ; { err } : login, att (déjà payé, en attente de livraison) ou x */
     buy: async function (pack) {
       if (typeof ACHATS_OUVERTS !== 'undefined' && !ACHATS_OUVERTS && !NOTE[pack]) return { err: 'x' }; // interrupteur : shared/boutique/produits.js

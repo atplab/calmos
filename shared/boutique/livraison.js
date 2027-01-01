@@ -100,6 +100,7 @@ const LIV = (() => {
       delete dit[k];
       /* la livraison arrive par l'écoute de buys/<uid> (achats.js) ; secours si cette écoute s'est arrêtée : le serveur vient
          de confirmer ce pack, on l'ouvre directement */
+      SHOPP.some((x) => x[0] === k) || pkPreuve(k, window.__fb && __fb.id);
       SHOPP.some((x) => x[0] === k) ||
         setTimeout(() => {
           try {

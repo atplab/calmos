@@ -40,8 +40,22 @@ try {
      - si le SDK l'efface, on demande au serveur si elle est encore bonne : seul un refus net (mot de passe changé, compte
        supprimé ou désactivé) la laisse partir. Sinon on la remet : le SDK la reprend tout seul (il relit sa base chaque 0,8 s).
      La copie (localStorage « fb:cx », jamais synchronisée) part avec « Me déconnecter » et avec le compte supprimé.
-     a.passager = la connexion n'a pas pu être vérifiée : pas de message « Reconnecte-toi » (reconnexion.js). */
+     a.passager = la connexion n'a pas pu être vérifiée : pas de message « Reconnecte-toi » (reconnexion.js).
+     « fb:parti » = le joueur est parti lui-même (« Me déconnecter », compte supprimé, âge), jusqu'à sa prochaine connexion : ses packs
+     payés sont alors retirés de l'appareil. Une connexion perdue toute seule ne retire rien (pkWatch, boutique/achats.js). */
   const CX = "fb:cx",
+    parti = (v) => {
+      try {
+        v ? localStorage.setItem("fb:parti", "1") : localStorage.removeItem("fb:parti");
+      } catch (x) {}
+    },
+    estParti = () => {
+      try {
+        return !!localStorage.getItem("fb:parti");
+      } catch (x) {
+        return !1;
+      }
+    },
     CXK = "firebase:authUser:" + e.apiKey + ":[DEFAULT]",
     cxBase = (mode, f) =>
       new Promise((ok) => {
@@ -152,7 +166,7 @@ try {
         (a.ready = !0),
         n.onAuthStateChanged(c, (u) => {
           compte(u);
-          u ? ((a.passager = !1), cxCopie(u)) : a.passager || cxOublie();
+          u ? ((a.passager = !1), parti(0), cxCopie(u)) : a.passager || cxOublie();
         }),
         { A: o, Au: n, Fs: s, app: r, auth: c, db: i }
       );
@@ -521,8 +535,9 @@ try {
           })
           .catch(() => {});
       },
-      /* Packs possédés selon le serveur (déc. 2026, audit sécurité) : cb({out:1}) si personne n'est connecté,
-         cb({pk}) à chaque version de buys/<uid> venue du serveur (jamais du cache hors ligne). Même document que
+      /* Packs possédés selon le serveur (déc. 2026, audit sécurité) : cb({out:1, parti}) si personne n'est connecté (parti = déconnecté
+         par le joueur lui-même, pas une connexion perdue),
+         cb({u, pk}) (u = son uid) à chaque version de buys/<uid> venue du serveur (jamais du cache hors ligne). Même document que
          watch() : le SDK partage l'écoute, donc aucune lecture Firestore en plus. */
       pkWatch: (e) => {
         n()
@@ -537,11 +552,11 @@ try {
                       (t) => {
                         if (t.metadata.fromCache) return;
                         const d = t.exists() ? t.data() : null;
-                        e({ pk: (d && d.pk && "object" == typeof d.pk && d.pk) || {} });
+                        e({ u: o.uid, pk: (d && d.pk && "object" == typeof d.pk && d.pk) || {} });
                       },
                       () => {},
                     ))
-                  : e({ out: 1 }));
+                  : e({ out: 1, parti: estParti() }));
             });
           })
           .catch(() => {});
@@ -984,13 +999,16 @@ try {
         }
       await T(() => F.deleteDoc(F.doc(D, "profiles/" + id)));
       try {
+        parti(1);
         await U.deleteUser(u);
       } catch (e) {
+        parti(0);
         return e && "auth/requires-recent-login" === e.code ? "recent" : "err";
       }
       return "ok";
     }),
     (a.out = async () => {
+      parti(1);
       cxOublie();
       a.passager = !1;
       try {

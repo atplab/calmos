@@ -247,7 +247,8 @@ const CLEZ = (() => {
       n.length && st.set("zj:nw", (st.get("zj:nw", []) || []).concat(n)); // Chez Zeni s'ouvre sur ses nouveautés
     } catch (e) {}
     maj();
-    muet || deja || pop();
+    /* clé déjà prise avant : elle revient sans fête, et la fenêtre qui la vendait se ferme */
+    deja ? F && (fermerPop(), shToast(T("Ta clé de Zeni est de retour."))) : muet || pop();
   }
   function maj() {
     try {

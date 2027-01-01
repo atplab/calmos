@@ -151,11 +151,15 @@ exports.verifyPlayPurchase=onRequest({cors:true,region:'us-central1',serviceAcco
     P=Object.prototype.hasOwnProperty.call(PACKS,k)?PACKS[k]:null,info={pack:k.slice(0,40),joueur:uid.slice(0,8)};
   if(!P)return refus(res,400,'pack',info);
   if(token.length<20)return refus(res,400,'jeton',info);
+  const h=crypto.createHash('sha256').update(token).digest('hex'),db=admin.firestore(),T=db.doc('playTokens/'+h);
   let G;
   try{
     G=play();
-    const etat=await achatPlay(G,P.play||'bulles_'+k,token).catch(e=>{
+    const etat=await achatPlay(G,P.play||'bulles_'+k,token).catch(async e=>{
       if([401,403].includes(stG(e))){
+        /* achat déjà livré à ce même compte et pas repris depuis (v2266) : on l'a déjà vérifié, sans limite de 3 jours */
+        const v=(await T.get()).data();
+        if(v&&v.uid===uid&&v.pack===k&&!v.void){info.secours='déjà livré';return 'ok'}
         info.secours=recuSigne(P.play||'bulles_'+k,token,String(req.body.recu||''),String(req.body.sig||''));
         if(info.secours==='ok')return 'ok';
       }
@@ -174,12 +178,19 @@ exports.verifyPlayPurchase=onRequest({cors:true,region:'us-central1',serviceAcco
     return refus(res,502,'google',info,{g});
   }
   try{
-    const h=crypto.createHash('sha256').update(token).digest('hex'),db=admin.firestore();
-    const T=db.doc('playTokens/'+h),R=db.doc('buys/'+uid),L=db.doc('buys/'+uid+'/s/play_'+h.slice(0,32));
+    const R=db.doc('buys/'+uid),L=db.doc('buys/'+uid+'/s/play_'+h.slice(0,32));
     let deja=false;
     await db.runTransaction(async t=>{
       const o=await t.get(T);deja=o.exists;
-      if(o.exists){if(o.data().uid!==uid)throw Object.assign(new Error('dup'),{dup:1});return}
+      if(o.exists){
+        if(o.data().uid!==uid)throw Object.assign(new Error('dup'),{dup:1});
+        if(o.data().void)throw Object.assign(new Error('void'),{void:1});
+        /* v2266 (1er janv. 2027 : « chaque fois je rouvre l'appli je ne l'ai plus ») : l'achat est noté livré, mais la fiche du joueur n'a
+           plus le pack ; l'app le retirait alors à chaque ouverture. On le remet, sans toucher aux bulles. */
+        const b=P.pk&&(await t.get(R)).data();
+        if(P.pk&&!(b&&b.pk&&b.pk[P.pk])){info.remis=1;t.set(R,{pk:{[P.pk]:1}},{merge:true})}
+        return;
+      }
       t.set(T,{uid,pack:k,at:admin.firestore.FieldValue.serverTimestamp()});
       t.set(L,{f:P.f,src:'play',at:admin.firestore.FieldValue.serverTimestamp()});
       t.set(R,P.pk?{t:admin.firestore.FieldValue.increment(P.f),pk:{[P.pk]:1}}:{t:admin.firestore.FieldValue.increment(P.f)},{merge:true});
@@ -188,6 +199,7 @@ exports.verifyPlayPurchase=onRequest({cors:true,region:'us-central1',serviceAcco
     res.json({ok:true});
   }catch(e){
     if(e&&e.dup)return refus(res,409,'dup',info);
+    if(e&&e.void)return refus(res,410,'annule',info);
     info.message=String(e&&e.message||e).split(token).join('…').slice(0,240);
     return refus(res,500,'x',info);
   }
