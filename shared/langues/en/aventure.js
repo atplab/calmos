@@ -317,6 +317,8 @@ Object.assign(LANGUES.en.mots, {
     "Happy New Year 2027! Zeni is giving everyone the calendar’s Firework light: it’s waiting in your aquarium.",
   "Aquarium : glisse le doigt pour te promener, tes décorations ne bougent plus par accident. Pour en déplacer une, garde le doigt posé dessus un instant.":
     "Aquarium: swipe to look around, your decorations no longer move by accident. To move one, keep your finger on it for a moment.",
+  "App Android : les mises à jour se téléchargent beaucoup plus vite. Les images et les sons d’Escale et de Matchalot arrivent une seule fois, quand tu ouvres le jeu.":
+    "Android app: updates download much faster. The pictures and sounds of Escale and Matchalot arrive only once, when you open the game.",
   "Aquarium plus fluide : il s’ouvre déjà complet, la boutique et les achats répondent plus vite, et la consigne ne cache plus la décoration que tu places.":
     "Smoother aquarium: it opens fully drawn, the shop and purchases respond faster, and the hint no longer covers the decoration you are placing.",
   "Aquariums : ils sont plus petits, et chacun se montre au complet à l’ouverture avant que la vue s’approche.": "Aquariums: they are smaller, and each one shows itself in full when it opens, before the view moves closer.",

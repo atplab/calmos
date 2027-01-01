@@ -27,7 +27,7 @@ const DODO = {
     const houle = (p, x, f, v) => { const g = ac.createGain(), l = ac.createBiquadFilter(); l.type = "lowpass"; l.Q.value = .3; p.connect(l); l.connect(g); g.connect(v); g.gain.value = .14; l.frequency.value = f * .35;
       for (const [t, T, h, c] of vag) { const o = Math.max(0, t + 1 + c * x), y = Array.from({ length: 49 }, (_, i) => { const u = i / 48; return h * (u < .38 ? Math.sin(u / .38 * Math.PI / 2) ** 2 : Math.cos((u - .38) / .62 * Math.PI / 2) ** 2); }); if (o + T > D) break; g.gain.setValueCurveAtTime(Float32Array.from(y, q => .14 + .86 * q), o, T - 1.45); l.frequency.setValueCurveAtTime(Float32Array.from(y, q => f * (.35 + .65 * q)), o, T - 1.45); } }; // elle monte en 4 s, se retire en 7, et passe d'une oreille à l'autre
     await Promise.all(K.flatMap(k => NUITS[k].son.map(([n, g, f, O = {}]) => [n, g * ks[k] * (NUITS[k].e || 1), f, O])).map(async ([n, g, f, O]) => {
-      const r = await fetch("escale/son/" + n + ".webm"); if (!r.ok) throw Error(n); const b = await ac.decodeAudioData(await r.arrayBuffer());
+      const r = await FAP.prend("escale/son/" + n + ".webm"); if (!r.ok) throw Error(n); const b = await ac.decodeAudioData(await r.arrayBuffer());
       const fi = ac.createBiquadFilter(), v = ac.createGain(); fi.type = "lowpass"; fi.frequency.value = Math.min(11000, f * 4 ** (2 * cl - 1)); fi.Q.value = .4; v.gain.setValueAtTime(g, 0);
       for (let t = 25; t < D - 20; t += 25) v.gain.linearRampToValueAtTime(g * (.86 + .28 * Math.random()), t); v.gain.linearRampToValueAtTime(g, D); fi.connect(v); v.connect(tout);
       for (const x of O.l ? [-1, 1] : [-.75, .75]) { const p = ac.createStereoPanner(); p.pan.value = x; O.h ? houle(p, x, fi.frequency.value, fi) : p.connect(fi);

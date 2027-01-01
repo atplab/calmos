@@ -37851,6 +37851,98 @@ const ckey = (e) =>
           ? "sudoku_m"
           : e);
 
+/* Fichiers à part (janv. 2027, « C'est quoi qui rend la mise à jour aussi lourde ? ») : images et sons d'Escale, dessins et instruments de
+   Matchalot (≈ 15 Mo). Dans l'app Android, ils ne sont ni livrés avec elle ni dans ses mises à jour : chacun est téléchargé une seule fois, la
+   première fois qu'on en a besoin, à l'adresse de son contenu (APART = { chemin: sha256 }, écrit par scripts/build-www.js ; publiés par
+   build-update.js), vérifié, puis gardé dans « cal-fichiers-1 » (données de l'app : le ménage du démarrage, MainActivity, n'y touche pas).
+   Remplacer un fichier suffit : son empreinte change, lui seul est repris ; sans réseau, sa version d'avant sert encore.
+   Sur le web (pas d'APART), rien ne change : ce sont les fichiers du site.
+   - FAP.prend(chemin) : comme fetch(chemin) ; FAP.url(chemin) : promesse d'une adresse pour une image ;
+   - FAP.reste(débuts) : en wifi seulement, le reste du jeu qu'on vient d'ouvrir arrive au calme, pour y jouer ensuite sans réseau. */
+window.FAP = (() => {
+  const SITE = "https://atplab.github.io/calmos-updates/f/",
+    L = window.APART || {},
+    TYPES = { webp: "image/webp", webm: "audio/webm", ogg: "audio/ogg" },
+    enRoute = {},
+    U = {},
+    faits = new Set();
+  let cache = null;
+  const ouvre = () => (cache = cache || (window.caches ? caches.open("cal-fichiers-1").catch(() => null) : Promise.resolve(null))),
+    adresse = (f) => SITE + L[f] + "?p=" + encodeURIComponent(f),
+    /* versions gardées d'un même fichier, sauf celle d'aujourd'hui */
+    avant = async (c, f) => (await c.keys()).filter((k) => k.url !== adresse(f) && k.url.endsWith("?p=" + encodeURIComponent(f)));
+  async function reseau(f) {
+    const r = await fetch(adresse(f), { cache: "no-store", signal: window.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(6e4) : null });
+    if (!r.ok) throw Error(f);
+    const ab = await r.arrayBuffer(),
+      d = new Uint8Array(await crypto.subtle.digest("SHA-256", ab));
+    if (Array.from(d, (x) => x.toString(16).padStart(2, "0")).join("") !== L[f]) throw Error(f);
+    return new Blob([ab], { type: TYPES[f.split(".").pop()] || "" });
+  }
+  async function trouve(f) {
+    const c = await ouvre(),
+      la = c && (await c.match(adresse(f)).catch(() => null));
+    if (la) return la.blob();
+    let b;
+    try {
+      b = await reseau(f).catch(() => new Promise((r) => setTimeout(r, 700)).then(() => reseau(f)));
+    } catch (e) {
+      const v = c && (await avant(c, f).catch(() => [])).pop(),
+        r = v && (await c.match(v));
+      if (!r) throw e;
+      return r.blob();
+    }
+    if (c)
+      try {
+        await c.put(adresse(f), new Response(b, { headers: { "Content-Type": b.type } }));
+        for (const k of await avant(c, f)) await c.delete(k);
+      } catch (e) {}
+    return b;
+  }
+  /* deux demandes en même temps : un seul téléchargement */
+  const blob = (f) => (enRoute[f] = enRoute[f] || trouve(f).finally(() => delete enRoute[f]));
+  const url = (f) =>
+    L[f]
+      ? (U[f] =
+          U[f] ||
+          blob(f).then(
+            (b) => URL.createObjectURL(b),
+            (e) => {
+              delete U[f];
+              throw e;
+            },
+          ))
+      : Promise.resolve(f);
+  const wifi = () => {
+    const n = navigator.connection;
+    return !!n && n.type === "wifi" && !n.saveData;
+  };
+  async function reste(debuts) {
+    const k = debuts.join();
+    if (!window.APART || faits.has(k) || !wifi()) return;
+    faits.add(k);
+    await new Promise((r) => setTimeout(r, 12e3));
+    try {
+      const c = await ouvre();
+      if (!c) return;
+      /* un fichier retiré du jeu quitte aussi le téléphone */
+      for (const q of await c.keys()) {
+        const f = decodeURIComponent(q.url.split("?p=")[1] || "");
+        L[f] || (await c.delete(q));
+      }
+      for (const f of Object.keys(L)) {
+        if (!debuts.some((d) => f.startsWith(d)) || (await c.match(adresse(f)))) continue;
+        if (!wifi()) return void faits.delete(k);
+        await blob(f);
+        await new Promise((r) => setTimeout(r, 250));
+      }
+    } catch (e) {
+      faits.delete(k);
+    }
+  }
+  return { prend: (f) => (L[f] ? blob(f).then((b) => new Response(b)) : fetch(f)), url, reste };
+})();
+
 /* Langues de l'app (v1945). Le français est la langue source : les textes restent écrits en français dans le code,
    entourés de T("…"). Chaque autre langue est un fichier shared/langues/<code>.js qui ajoute
    LANGUES.<code> = { nom, mots: { "texte français": "traduction", … } }.
@@ -41142,6 +41234,8 @@ Object.assign(LANGUES.en.mots, {
     "Happy New Year 2027! Zeni is giving everyone the calendar’s Firework light: it’s waiting in your aquarium.",
   "Aquarium : glisse le doigt pour te promener, tes décorations ne bougent plus par accident. Pour en déplacer une, garde le doigt posé dessus un instant.":
     "Aquarium: swipe to look around, your decorations no longer move by accident. To move one, keep your finger on it for a moment.",
+  "App Android : les mises à jour se téléchargent beaucoup plus vite. Les images et les sons d’Escale et de Matchalot arrivent une seule fois, quand tu ouvres le jeu.":
+    "Android app: updates download much faster. The pictures and sounds of Escale and Matchalot arrive only once, when you open the game.",
   "Aquarium plus fluide : il s’ouvre déjà complet, la boutique et les achats répondent plus vite, et la consigne ne cache plus la décoration que tu places.":
     "Smoother aquarium: it opens fully drawn, the shop and purchases respond faster, and the hint no longer covers the decoration you are placing.",
   "Aquariums : ils sont plus petits, et chacun se montre au complet à l’ouverture avant que la vue s’approche.": "Aquariums: they are smaller, and each one shows itself in full when it opens, before the view moves closer.",
@@ -124525,7 +124619,7 @@ function netUI() {
   ));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2283 · gs1536";
+const APPV = "v2284 · gs1537";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -206478,6 +206572,7 @@ body.calm #snow {
      im = identifiant d'une fiche peinte de la page Jeux (FJI) ou chemin d'une image (nouvelles/*.webp, vraie photo de l'app, 600 px de large).
      a = jeu:<id> | nav:<onglet> | peche:<monde> | fusion:<mode> | quiz:<mode> | zeni | jardin | cartes. Sans vedette, la ligne va avec son jeu, en petit. */
   const NV = [
+    ["2027-01-01", "f", "📦", "App Android : les mises à jour se téléchargent beaucoup plus vite. Les images et les sons d’Escale et de Matchalot arrivent une seule fois, quand tu ouvres le jeu.", "Application"],
     ["2027-01-01", "f", "⚡", "Aquarium plus fluide : il s’ouvre déjà complet, la boutique et les achats répondent plus vite, et la consigne ne cache plus la décoration que tu places.", "Aquariums"],
     ["2027-01-01", "c", "🗓️", "Les nouveautés ont maintenant des images, de la plus grosse à la plus petite. Touche-en une pour voir le détail et y aller.", "Ta semaine"],
     ["2027-01-01", "c", "🐠", "Aquariums : ils sont plus petits, et chacun se montre au complet à l’ouverture avant que la vue s’approche.", "Aquariums"],
@@ -216376,7 +216471,7 @@ const SON = {
     g.cancelScheduledValues(n); g.setTargetAtTime(this.coupe ? 0 : this.vol * k, n, t / 3);
   },
   async charger(n) {
-    if (!this.buf[n]) this.buf[n] = fetch("escale/son/" + n + ".webm").then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).then(b => { if (!this.vus.has(n)) { this.vus.add(n); this.poids += b.byteLength; } return b; }).then(b => this.ac.decodeAudioData(b));
+    if (!this.buf[n]) this.buf[n] = FAP.prend("escale/son/" + n + ".webm").then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).then(b => { if (!this.vus.has(n)) { this.vus.add(n); this.poids += b.byteLength; } return b; }).then(b => this.ac.decodeAudioData(b));
     return this.buf[n];
   },
   // couches : [{ n: fichier, g: volume ou fonction(), f: passe-bas en Hz (facultatif) }]
@@ -216452,7 +216547,7 @@ const MUS = {
 // tout le temps du souffle, au-dessus d'un lit de cordes dont le volume suit les poumons. Retiens : les cordes seules. Pause : rien.
 const REPERE = {
   b: null, out: null, lit: null, src: null, tm: [], f: .8,
-  async pret() { if (!this.b) this.b = Promise.all(["rep-notes", "rep-cordes"].map(n => fetch("escale/son/" + n + ".webm").then(r => { if (!r.ok) throw Error(n); return r.arrayBuffer(); }).then(a => SON.ac.decodeAudioData(a)))).catch(e => { this.b = null; throw e; }); return this.b; },
+  async pret() { if (!this.b) this.b = Promise.all(["rep-notes", "rep-cordes"].map(n => FAP.prend("escale/son/" + n + ".webm").then(r => { if (!r.ok) throw Error(n); return r.arrayBuffer(); }).then(a => SON.ac.decodeAudioData(a)))).catch(e => { this.b = null; throw e; }); return this.b; },
   async debut(f) { this.f = f; const [, c] = await this.pret(); if (!this.out) { this.out = SON.ac.createGain(); this.out.connect(SON.ac.destination); } this.arret(0); this.out.gain.setTargetAtTime(this.f, SON.ac.currentTime, .1);
     this.lit = SON.ac.createGain(); this.lit.gain.value = 0; this.lit.connect(this.out); this.src = SON.ac.createBufferSource(); this.src.buffer = c; this.src.loop = true; this.src.connect(this.lit); this.src.start(); },
   note(i, g = 1, dans = 0) { this.b && this.b.then(([n]) => { if (!this.out) return; const a = SON.ac, s = a.createBufferSource(), v = a.createGain(); v.gain.value = g; s.buffer = n; s.connect(v); v.connect(this.out); s.start(a.currentTime + dans, i * 4, 3.95); }); },
@@ -216494,7 +216589,7 @@ const DODO = {
     const houle = (p, x, f, v) => { const g = ac.createGain(), l = ac.createBiquadFilter(); l.type = "lowpass"; l.Q.value = .3; p.connect(l); l.connect(g); g.connect(v); g.gain.value = .14; l.frequency.value = f * .35;
       for (const [t, T, h, c] of vag) { const o = Math.max(0, t + 1 + c * x), y = Array.from({ length: 49 }, (_, i) => { const u = i / 48; return h * (u < .38 ? Math.sin(u / .38 * Math.PI / 2) ** 2 : Math.cos((u - .38) / .62 * Math.PI / 2) ** 2); }); if (o + T > D) break; g.gain.setValueCurveAtTime(Float32Array.from(y, q => .14 + .86 * q), o, T - 1.45); l.frequency.setValueCurveAtTime(Float32Array.from(y, q => f * (.35 + .65 * q)), o, T - 1.45); } }; // elle monte en 4 s, se retire en 7, et passe d'une oreille à l'autre
     await Promise.all(K.flatMap(k => NUITS[k].son.map(([n, g, f, O = {}]) => [n, g * ks[k] * (NUITS[k].e || 1), f, O])).map(async ([n, g, f, O]) => {
-      const r = await fetch("escale/son/" + n + ".webm"); if (!r.ok) throw Error(n); const b = await ac.decodeAudioData(await r.arrayBuffer());
+      const r = await FAP.prend("escale/son/" + n + ".webm"); if (!r.ok) throw Error(n); const b = await ac.decodeAudioData(await r.arrayBuffer());
       const fi = ac.createBiquadFilter(), v = ac.createGain(); fi.type = "lowpass"; fi.frequency.value = Math.min(11000, f * 4 ** (2 * cl - 1)); fi.Q.value = .4; v.gain.setValueAtTime(g, 0);
       for (let t = 25; t < D - 20; t += 25) v.gain.linearRampToValueAtTime(g * (.86 + .28 * Math.random()), t); v.gain.linearRampToValueAtTime(g, D); fi.connect(v); v.connect(tout);
       for (const x of O.l ? [-1, 1] : [-.75, .75]) { const p = ac.createStereoPanner(); p.pan.value = x; O.h ? houle(p, x, fi.frequency.value, fi) : p.connect(fi);
@@ -216663,7 +216758,7 @@ const bruit = (() => { const n = 256, D = new Uint8Array(n * n * 4), S = new Flo
         for (let x = 0; x < n; x++) { const X = x * k, i = X | 0, i1 = (i + 1) % o; let a = X - i; a = a * a * a * (a * (a * 6 - 15) + 10); const h = L[a0 + i] + (L[a0 + i1] - L[a0 + i]) * a, q = L[a1 + i] + (L[a1 + i1] - L[a1 + i]) * a; S[y * n + x] += (h + (q - h) * b) * am; } } am *= .5; }
     let mi = 9, ma = -9; for (const v of S) { v < mi && (mi = v); v > ma && (ma = v); } for (let i = 0; i < S.length; i++) D[i * 4 + c] = (S[i] - mi) / (ma - mi) * 255; }
   const t = tex(gl.REPEAT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, n, n, 0, gl.RGBA, gl.UNSIGNED_BYTE, D); gl.generateMipmap(gl.TEXTURE_2D); return t; })();
-const image = f => fetch("escale/img/" + f).then(r => { if (!r.ok) throw Error(f); return r.blob(); }).then(b => { return createImageBitmap(b); }).then(b => { const t = tex(f === "lune.webp" || f === "cascade-e.webp" ? gl.REPEAT : gl.CLAMP_TO_EDGE, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, b); gl.generateMipmap(gl.TEXTURE_2D); b.close(); return t; });
+const image = f => FAP.prend("escale/img/" + f).then(r => { if (!r.ok) throw Error(f); return r.blob(); }).then(b => { return createImageBitmap(b); }).then(b => { const t = tex(f === "lune.webp" || f === "cascade-e.webp" ? gl.REPEAT : gl.CLAMP_TO_EDGE, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, b); gl.generateMipmap(gl.TEXTURE_2D); b.close(); return t; });
 const charger = s => s.p || (s.p = Promise.all(s.img.map(image)).then(t => { s.t = t; pr(s.photo ? "photo" : s.id); return s; }).catch(e => { s.p = null; throw e; }));
 const fbo = (w, h, mip) => { const t = tex(gl.CLAMP_TO_EDGE, mip), f = gl.createFramebuffer(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.bindFramebuffer(gl.FRAMEBUFFER, null); return { t, f, w, h }; };
 
@@ -216771,7 +216866,7 @@ function ouvrir() {
   SON.coupe = lire("muet", false); SON.vol = lire("vol", .85); SON.demarrer(); SON.scene(sons(S0)); SON.regler(2.5); nommer(); montrer(); eveil(true);
   MUS.ouvrir().then(() => { const k = lire("mus", null); if (la() && MUS.la[k]) { MUS.choisir(k); nommer(); } });
   if (window.__calmosBack !== retour) { bk = window.__calmosBack; window.__calmosBack = retour; }
-  const s = S0; charger(s).then(() => { if (la() && S0 === s) q("#esc").classList.add("pret"); }).catch(() => { if (la() && S0 === s) q("#esGe").textContent = "Image non chargée. Choisis un autre lieu, ou réessaie."; });
+  FAP.reste(["escale/"]); const s = S0; charger(s).then(() => { if (la() && S0 === s) q("#esc").classList.add("pret"); }).catch(() => { if (la() && S0 === s) q("#esGe").textContent = "Image non chargée. Choisis un autre lieu, ou réessaie."; });
   scrollTo(0, 0); marche();
 }
 function marche() { if (!tourne) { tourne = true; av = performance.now(); requestAnimationFrame(boucle); } }
@@ -229528,7 +229623,7 @@ const pecheMu = (o) => ({
       return !1;
     }
   },
-  /* un fichier : déjà dans l'app ; sur le web il est gardé pour jouer hors ligne (sw.js ne garde pas les sons) */
+  /* un fichier : pris une seule fois dans l'app (FAP) ; sur le web il est gardé pour jouer hors ligne (sw.js ne garde pas les sons) */
   async octets(f) {
     const u = "musiques/matchalot/" + f + ".ogg",
       natif = window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform();
@@ -229540,7 +229635,7 @@ const pecheMu = (o) => ({
         r = await c.match(u);
       } catch (e) {}
     if (!r) {
-      r = await fetch(u);
+      r = await FAP.prend(u);
       if (!r.ok) throw Error(u);
       if (c)
         try {

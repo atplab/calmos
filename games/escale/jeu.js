@@ -114,7 +114,7 @@ const bruit = (() => { const n = 256, D = new Uint8Array(n * n * 4), S = new Flo
         for (let x = 0; x < n; x++) { const X = x * k, i = X | 0, i1 = (i + 1) % o; let a = X - i; a = a * a * a * (a * (a * 6 - 15) + 10); const h = L[a0 + i] + (L[a0 + i1] - L[a0 + i]) * a, q = L[a1 + i] + (L[a1 + i1] - L[a1 + i]) * a; S[y * n + x] += (h + (q - h) * b) * am; } } am *= .5; }
     let mi = 9, ma = -9; for (const v of S) { v < mi && (mi = v); v > ma && (ma = v); } for (let i = 0; i < S.length; i++) D[i * 4 + c] = (S[i] - mi) / (ma - mi) * 255; }
   const t = tex(gl.REPEAT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, n, n, 0, gl.RGBA, gl.UNSIGNED_BYTE, D); gl.generateMipmap(gl.TEXTURE_2D); return t; })();
-const image = f => fetch("escale/img/" + f).then(r => { if (!r.ok) throw Error(f); return r.blob(); }).then(b => { return createImageBitmap(b); }).then(b => { const t = tex(f === "lune.webp" || f === "cascade-e.webp" ? gl.REPEAT : gl.CLAMP_TO_EDGE, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, b); gl.generateMipmap(gl.TEXTURE_2D); b.close(); return t; });
+const image = f => FAP.prend("escale/img/" + f).then(r => { if (!r.ok) throw Error(f); return r.blob(); }).then(b => { return createImageBitmap(b); }).then(b => { const t = tex(f === "lune.webp" || f === "cascade-e.webp" ? gl.REPEAT : gl.CLAMP_TO_EDGE, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, b); gl.generateMipmap(gl.TEXTURE_2D); b.close(); return t; });
 const charger = s => s.p || (s.p = Promise.all(s.img.map(image)).then(t => { s.t = t; pr(s.photo ? "photo" : s.id); return s; }).catch(e => { s.p = null; throw e; }));
 const fbo = (w, h, mip) => { const t = tex(gl.CLAMP_TO_EDGE, mip), f = gl.createFramebuffer(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.bindFramebuffer(gl.FRAMEBUFFER, null); return { t, f, w, h }; };
 
@@ -222,7 +222,7 @@ function ouvrir() {
   SON.coupe = lire("muet", false); SON.vol = lire("vol", .85); SON.demarrer(); SON.scene(sons(S0)); SON.regler(2.5); nommer(); montrer(); eveil(true);
   MUS.ouvrir().then(() => { const k = lire("mus", null); if (la() && MUS.la[k]) { MUS.choisir(k); nommer(); } });
   if (window.__calmosBack !== retour) { bk = window.__calmosBack; window.__calmosBack = retour; }
-  const s = S0; charger(s).then(() => { if (la() && S0 === s) q("#esc").classList.add("pret"); }).catch(() => { if (la() && S0 === s) q("#esGe").textContent = "Image non chargée. Choisis un autre lieu, ou réessaie."; });
+  FAP.reste(["escale/"]); const s = S0; charger(s).then(() => { if (la() && S0 === s) q("#esc").classList.add("pret"); }).catch(() => { if (la() && S0 === s) q("#esGe").textContent = "Image non chargée. Choisis un autre lieu, ou réessaie."; });
   scrollTo(0, 0); marche();
 }
 function marche() { if (!tourne) { tourne = true; av = performance.now(); requestAnimationFrame(boucle); } }

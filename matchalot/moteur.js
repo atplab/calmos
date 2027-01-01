@@ -3667,7 +3667,7 @@ _fondEncre(g, V) { const p = this.partie, c = this.c, L = V.filter(v => v.o.o ==
   const SONS = (typeof self !== 'undefined' ? self : globalThis).AquaMonde.musiques; // { nom de la musique : ses instruments }, dans monde.js
   function creer(o) { // o.chemin : où sont les fichiers ; o.sortie() : où brancher la musique (l'app y règle le volume) ; o.ctx() : le contexte audio des sons du jeu ; o.muette ; o.change
     A.charger(TABLE); let L = null, V = null, force = o.force == null ? 1 : o.force, essai = force, id = null, muette = !!o.muette, veut = false, demande = 0; const sons = {}, attente = {};
-    const son = (ctx, f) => (sons[f] ? Promise.resolve() : attente[f] || (attente[f] = fetch((o.chemin || 'sons/') + f + '.ogg').then(r => { if (!r.ok) throw Error(f); return r.arrayBuffer(); }).then(b => new Promise((ok, ko) => { const p = ctx.decodeAudioData(b, ok, ko); if (p && p.catch) p.catch(() => { }); })).then(b => { sons[f] = b; }).finally(() => { delete attente[f]; })));
+    const son = (ctx, f) => (sons[f] ? Promise.resolve() : attente[f] || (attente[f] = (o.prend || fetch)((o.chemin || 'sons/') + f + '.ogg').then(r => { if (!r.ok) throw Error(f); return r.arrayBuffer(); }).then(b => new Promise((ok, ko) => { const p = ctx.decodeAudioData(b, ok, ko); if (p && p.catch) p.catch(() => { }); })).then(b => { sons[f] = b; }).finally(() => { delete attente[f]; })));
     function lancer() {
       const ctx = o.ctx(); if (!ctx || !veut || muette || !id) return; const k = id, n = ++demande;
       if (!L) { const c = ctx.createDynamicsCompressor(), g = ctx.createGain(); c.threshold.value = -3; c.knee.value = 2; c.ratio.value = 8; c.attack.value = .003; c.release.value = .15; g.gain.value = .75; V = ctx.createGain(); V.gain.value = Math.pow(force, 1.5); g.connect(c); c.connect(V); V.connect(o.sortie && o.sortie() || ctx.destination); L = A.creer(ctx, g, sons); L.profondeur(0, .01); }
@@ -3809,9 +3809,9 @@ MCL.CSS = "/* Matchalot dans l'app : le chemin et le plateau. Chargé avec le je
   // ---------- entrer dans un monde : ses données, son moteur, ses dessins
   function monde(m) {
     if (W && W.m === m) return Promise.resolve(W); const k = INDEX[m].k;
-    return Promise.all([script(k + '.js'), charge(DOSSIER + 'img/' + k + '.webp')]).then(([, pieces]) => {
+    return Promise.all([script(k + '.js'), FAP.url(DOSSIER + 'img/' + k + '.webp').then(charge)]).then(([, pieces]) => {
       const X = {}; MCL.avant(X); MCL.mondes[k](X); const local = { get: (c, d) => st.get(c.startsWith('su:') ? 'ml:' + c : c, d), set: (c, v) => st.set(c.startsWith('su:') ? 'ml:' + c : c, v) }; MCL.apres(X, local);
-      if (W) quitterMonde(); const images = { pieces }, NIV = X.AquaNiveaux.NIVEAUX; musique = X.AquaMusique.creer({ ctx: () => (audio(), AM), sortie: () => mgm, chemin: 'musiques/matchalot/', muette: !prefs().music, force: force('musique'), garde: garde('musique'), change: v => { prefs().music = !v; savePrefs(); apply(); } });
+      if (W) quitterMonde(); const images = { pieces }, NIV = X.AquaNiveaux.NIVEAUX; musique = X.AquaMusique.creer({ ctx: () => (audio(), AM), sortie: () => mgm, chemin: 'musiques/matchalot/', prend: FAP.prend, muette: !prefs().music, force: force('musique'), garde: garde('musique'), change: v => { prefs().music = !v; savePrefs(); apply(); } });
       W = { m, k, X, images, NIV, ORDRE: X.AquaNiveaux.ORDRE, musique, D: X.AquaDessin, ATLAS: X.AquaAtlas, Lieux: X.Lieux, M: X.AquaMonde };
       const J = W.J = new X.AquaJeu.Jeu({
         toiles: { jeu: $id('mlplateau'), decor: $id('mldecor'), vie: $id('mlvie') }, creer: toile, images, sons, musique, sortir: () => montrer('menu'), suivant: suivantDe, reglages: {},
@@ -3873,7 +3873,7 @@ MCL.CSS = "/* Matchalot dans l'app : le chemin et le plateau. Chargé avec le je
     }, rate);
   }
   /* pendant que le joueur regarde le chemin : le monde du prochain niveau arrive déjà */
-  let tiede = 0; function prevoir() { const p = R && prochain(); if (!p) return; const k = INDEX[mondeDe(p[0])].k; script(k + '.js').catch(() => { }); new Image().src = DOSSIER + 'img/' + k + '.webp'; }
+  let tiede = 0; function prevoir() { const p = R && prochain(); if (!p) return; const k = INDEX[mondeDe(p[0])].k; script(k + '.js').catch(() => { }); FAP.url(DOSSIER + 'img/' + k + '.webp').then(u => { new Image().src = u; }).catch(() => { }); FAP.reste(['matchalot/', 'musiques/matchalot/']); }
   /* un nouveau monde commence sur le chemin : on y descend, puis Zeni raconte (lobby/c1.js, jouer) */
   function entrer(n) { montrer('menu', n); charger().then(() => setTimeout(() => { if (R && ecran === 'menu' && V && !V.recit && !V.gd && !V.fen) V.jouer(n, 1); }, calme() ? 60 : 900)); }
   /* sous le doigt et pendant l'élan, toutes les images de l'écran (120 par seconde s'il le peut) ; au repos, 60 au plus, pour ne pas chauffer */

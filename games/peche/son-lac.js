@@ -218,7 +218,7 @@ const pecheMu = (o) => ({
       return !1;
     }
   },
-  /* un fichier : déjà dans l'app ; sur le web il est gardé pour jouer hors ligne (sw.js ne garde pas les sons) */
+  /* un fichier : pris une seule fois dans l'app (FAP) ; sur le web il est gardé pour jouer hors ligne (sw.js ne garde pas les sons) */
   async octets(f) {
     const u = "musiques/matchalot/" + f + ".ogg",
       natif = window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform();
@@ -230,7 +230,7 @@ const pecheMu = (o) => ({
         r = await c.match(u);
       } catch (e) {}
     if (!r) {
-      r = await fetch(u);
+      r = await FAP.prend(u);
       if (!r.ok) throw Error(u);
       if (c)
         try {

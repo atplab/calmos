@@ -13,7 +13,7 @@ const SON = {
     g.cancelScheduledValues(n); g.setTargetAtTime(this.coupe ? 0 : this.vol * k, n, t / 3);
   },
   async charger(n) {
-    if (!this.buf[n]) this.buf[n] = fetch("escale/son/" + n + ".webm").then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).then(b => { if (!this.vus.has(n)) { this.vus.add(n); this.poids += b.byteLength; } return b; }).then(b => this.ac.decodeAudioData(b));
+    if (!this.buf[n]) this.buf[n] = FAP.prend("escale/son/" + n + ".webm").then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).then(b => { if (!this.vus.has(n)) { this.vus.add(n); this.poids += b.byteLength; } return b; }).then(b => this.ac.decodeAudioData(b));
     return this.buf[n];
   },
   // couches : [{ n: fichier, g: volume ou fonction(), f: passe-bas en Hz (facultatif) }]
@@ -89,7 +89,7 @@ const MUS = {
 // tout le temps du souffle, au-dessus d'un lit de cordes dont le volume suit les poumons. Retiens : les cordes seules. Pause : rien.
 const REPERE = {
   b: null, out: null, lit: null, src: null, tm: [], f: .8,
-  async pret() { if (!this.b) this.b = Promise.all(["rep-notes", "rep-cordes"].map(n => fetch("escale/son/" + n + ".webm").then(r => { if (!r.ok) throw Error(n); return r.arrayBuffer(); }).then(a => SON.ac.decodeAudioData(a)))).catch(e => { this.b = null; throw e; }); return this.b; },
+  async pret() { if (!this.b) this.b = Promise.all(["rep-notes", "rep-cordes"].map(n => FAP.prend("escale/son/" + n + ".webm").then(r => { if (!r.ok) throw Error(n); return r.arrayBuffer(); }).then(a => SON.ac.decodeAudioData(a)))).catch(e => { this.b = null; throw e; }); return this.b; },
   async debut(f) { this.f = f; const [, c] = await this.pret(); if (!this.out) { this.out = SON.ac.createGain(); this.out.connect(SON.ac.destination); } this.arret(0); this.out.gain.setTargetAtTime(this.f, SON.ac.currentTime, .1);
     this.lit = SON.ac.createGain(); this.lit.gain.value = 0; this.lit.connect(this.out); this.src = SON.ac.createBufferSource(); this.src.buffer = c; this.src.loop = true; this.src.connect(this.lit); this.src.start(); },
   note(i, g = 1, dans = 0) { this.b && this.b.then(([n]) => { if (!this.out) return; const a = SON.ac, s = a.createBufferSource(), v = a.createGain(); v.gain.value = g; s.buffer = n; s.connect(v); v.connect(this.out); s.start(a.currentTime + dans, i * 4, 3.95); }); },

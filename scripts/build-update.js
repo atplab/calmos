@@ -64,8 +64,8 @@ for (const rel of lister(path.join(root, 'www'))) { // rel avec des « / », mê
   manifest.push({ file_name: nom, file_hash: h, download_url: SITE + 'f/' + f });
   tailles[h] = data.length;
 }
-// Musiques des aquariums et d'Escale, images et musique de Port-Calmos : publiées à côté, sous la même forme f/<sha256>, mais PAS dans le manifeste : l'app les télécharge elle-même,
-// une seule fois chacune (build-www.js, musiques-themes.js, games/demenagement/images.js).
+// Musiques des aquariums, images, sons et musiques d'Escale, dessins et instruments de Matchalot, images et musique de Port-Calmos : publiées à côté, sous la même forme f/<sha256>, mais PAS dans le manifeste : l'app les télécharge elle-même,
+// une seule fois chacune (build-www.js, musiques-themes.js, games/demenagement/images.js, shared/core/fichiers-a-part.js).
 for (const [f, h] of aPart) fs.copyFileSync(f, path.join(up, 'f', h));
 const parFichier = Object.values(tailles).reduce((a, b) => a + b, 0);
 console.log('Par fichier :', manifest.length, 'fichiers,', (parFichier / 1048576).toFixed(1), 'Mo au total (seuls les fichiers changés seront téléchargés)');
