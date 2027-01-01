@@ -35,11 +35,22 @@ const aqTl = () => (window.AQVUE && (document.querySelector(".aqfs") || window._
 const aqSurSable = (b, r) => b > -6 && b < 30 / aqTl()[1] && Math.abs(((+r || 0) + 540) % 360 - 180) <= 15;
 const dW = (e, z) => (e.w * (z || 1)) / aqTl()[0];
 const dH = (e, z) => (dW(e, z) * AQR) / (e.ar || 1);
+/* bassins réduits (v2269) : p[id].b reste enregistré en % de l'ANCIENNE hauteur du bassin (AQVUE.avant), pour que les décors déjà posés
+   ne descendent pas derrière les boutons et que les appareils pas encore à jour lisent la même chose. Jusqu'à un demi-écran du bas,
+   un décor garde sa hauteur à l'écran ; au-dessus, l'écart est resserré. sens 1 = enregistré → bassin, -1 = bassin → à enregistrer. */
+function aqHaut(e, b, z, sens) {
+  const N = aqTl()[1], O = N > 1 ? AQVUE.avant() : N, h = (dH(e, z) * N) / 100, n = N - h, o = O - h;
+  if (O === N || n <= 0) return (b * (sens > 0 ? O : N)) / (sens > 0 ? N : O);
+  const y0 = Math.min(0.5, n * 0.6), [de, a, f, g] = sens > 0 ? [O, N, o, n] : [N, O, n, o], y = (b * de) / 100;
+  return (100 / a) * (y <= y0 ? y : y < f ? y0 + ((y - y0) * (g - y0)) / (f - y0) : y + g - f);
+}
+/* hauteur à enregistrer pour un décor dessiné à b % du bassin */
+const aqBase = (e, b, z) => +aqHaut(e, b, z || 1, -1).toFixed(2);
 function dpos(e, t) {
   const a = t.p && t.p[e.id],
     o =
       a && "number" == typeof a.x && "number" == typeof a.b
-        ? { x: a.x, b: a.b }
+        ? { x: a.x, b: aqHaut(e, a.b, a.z > 0 ? a.z : 1, 1) }
         : { x: e.x, b: "ceil" === e.k ? 100 - dH(e) : (void 0 === e.b ? 7 : e.b) / aqTl()[1] },
     z = a && a.z > 0 ? a.z : 1;
   /* un décor peut sortir du cadre : il reste au moins un quart visible */

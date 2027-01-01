@@ -548,7 +548,7 @@ const AQ3 = (() => {
       net = Math.min(asp > 0.9 ? 1.3 : 1.8, window.devicePixelRatio || 1) * Math.min(1, H / 783) * Math.min(1, 2400 / (H * asp * 1.6)),
       tl = (window.AQVUE && AQVUE.taille()) || [1, 1];
     Object.assign(R, { asp, W, n: -1, bal: [], ph: R.ph || 0, vie: null });
-    R.M = AQECRAN.preparer(R.D, asp, sol, net, Math.min(1, 0.35 + (tl[0] - 1) * 1.7), dos).map((D, i) => {
+    R.M = AQECRAN.preparer(R.D, asp, sol, net, Math.min(1, 0.35 + (tl[0] - 1) * 1.7), dos, [(tl[0] - 1) / 2 + 0.03, tl[1] - 1 + 0.03]).map((D, i) => {
       const v = [], uv = [], geo = new T.BufferGeometry(), P = { D, geo, t: [null, null], pl: [], u: { carteN: { value: null }, nuit: { value: 0 } } };
       for (let y = 0; y <= EY; y++)
         for (let x = 0; x <= EX; x++) {
@@ -1213,7 +1213,7 @@ const AQ3 = (() => {
        vitre, la même hauteur est SOUS l'écran. bord(z) = hauteur, à cette profondeur, du bas visible (au-dessus des boutons), bassin vu
        du bas ; plancher(f, z) = le plus bas où l'animal reste entier (demi = ce qui dépasse sous son centre, nageoires comprises). */
     const pente = () => { const R = fenR(), m = T.MathUtils.clamp((R.bottom - zoneBas()) / (R.height || 1), 0.02, 0.3), b = B.vue; return b ? (b.fy + (2 * m - 1) * b.t * b.hy) / -(b.fz + (2 * m - 1) * b.t * b.hz) : 0; };
-    /* boutons cachés : le bas visible est celui de la caméra du moment (elle a reculé), relu 4 fois par seconde */
+    /* boutons cachés : le bas visible est le bas du bassin, relu 4 fois par seconde */
     let pte = 0, pteT = -1e9, oeilB = null;
     const eF = new V3(), eH = new V3();
     const bord = (z) => {
@@ -2133,16 +2133,14 @@ const AQ3 = (() => {
     const v = window.AQVUE && AQVUE.fen(tank);
     return v ? [v.w, v.h] : [tank.clientWidth, tank.clientHeight];
   };
-  /* vue : caméra de base (fenêtre au repos, en bas au centre) puis décalage et recul de AQVUE */
-  const CAM0 = [0, 2.2, 10], VISE0 = [0, -0.4, 0], ZP = -8.5,
-    KP = (CAM0[2] - ZP) / (CAM0[2] - VISE0[2]),
-    ANC = [0, CAM0[1] + (VISE0[1] - CAM0[1]) * KP, ZP]; /* point de l'axe sur le plan du pied des décors */
-  let U = { w: 1, h: 1 }, recul = 0, fov0 = 45;
+  /* vue : caméra de base (fenêtre au repos, en bas au centre) ; camVue() déplace ensuite son image */
+  const CAM0 = [0, 2.2, 10], VISE0 = [0, -0.4, 0], ZP = -8.5; /* ZP : plan du pied des décors */
+  let U = { w: 1, h: 1 }, fov0 = 45;
   function brouillard() {
     [SB.fog, SF.fog].forEach((f) => {
       const b = (f.userData && f.userData.b) || [8, 26];
-      f.near = b[0] + recul;
-      f.far = b[1] + recul;
+      f.near = b[0];
+      f.far = b[1];
     });
   }
   function camBase() {
@@ -2159,51 +2157,18 @@ const AQ3 = (() => {
     fondLoin.forEach(([me, x, k]) => (me.position.x = x + d * (k || 0.8)));
     decC = d;
   }
+  /* se promener et voir de loin (v2270, signalé le 1er janv. 2027 : « ça déplace un peu nos décors ») : la caméra ne bouge plus, c'est son IMAGE
+     qui glisse et rétrécit, d'un bloc, exactement comme le bassin 2D (style() de vue.js). Avant, la caméra avançait de côté : le sable
+     proche de la vitre défilait jusqu'à 1,8 fois plus vite que les décors posés dessus, qui avaient l'air de glisser. */
   function camVue() {
-    /* déplacement = caméra translatée (unités du plan du pied des décors) ; zoom = champ de vision élargi autour du
-       centre de l'écran : tout rapetisse de s, exactement comme le bassin 2D (pas de décalage entre 3D et décors) */
-    const v = (window.AQVUE && AQVUE.etat()) || { ox: 0, oy: 0, s: 1 }, s = v.s || 1,
-      dx = v.ox * U.w, dy = v.oy * U.h;
-    const pose = (r, e) => {
-      C.position.set(CAM0[0] + dx, CAM0[1] + dy + e, CAM0[2]);
-      C.lookAt(VISE0[0] + dx, VISE0[1] + dy + e, VISE0[2]);
-      C.updateMatrixWorld();
-      r && C.position.addScaledVector(C.getWorldDirection(new V3()), -r);
-      C.updateMatrixWorld();
-    };
+    const v = (window.AQVUE && AQVUE.etat()) || { ox: 0, oy: 0, s: 1 }, s = v.s || 1;
+    camBase();
+    C.fov = fov0;
+    C.updateProjectionMatrix();
     calerCote(0);
-    let r = 0;
-    if (s < 0.999) {
-      /* vue d'ensemble (v1784) : la caméra RECULE au lieu d'élargir le champ. Avec le champ élargi, le fond lointain
-         (moins de parallaxe) montrait au-delà de ce qu'on atteint en glissant ; en reculant, chaque profondeur montre
-         exactement la partie accessible. Recul et hauteur calés pour que le sol des décors (plan ZP, ligne B.sy)
-         tombe là où le bassin 2D le met : centre du sol (y) et bord droit du bassin (x). */
-      const tl = (window.AQVUE && AQVUE.taille()) || [1, 1], R = (tl[0] * U.w) / 2,
-        pA = new V3(dx, B.sy, ZP), pB = new V3(dx + R, B.sy, ZP);
-      pose(0, 0);
-      C.fov = (2 * Math.atan(Math.tan((fov0 * Math.PI) / 360) / s) * 180) / Math.PI;
-      C.updateProjectionMatrix();
-      const yA = pA.clone().project(C).y, xB = pB.clone().project(C).x;
-      C.fov = fov0;
-      C.updateProjectionMatrix();
-      let e = 0;
-      r = 18 * (1 / s - 1);
-      for (let i = 0; i < 12; i++) {
-        pose(r, e);
-        const xb = pB.clone().project(C).x, ya = pA.clone().project(C).y;
-        /* x ∝ 1 / distance ; y : décalage vertical proportionnel à la distance */
-        const L = C.position.distanceTo(pA);
-        r += L * (xb / xB - 1);
-        e += ((ya - yA) * L * Math.tan((fov0 * Math.PI) / 360)) / 1;
-        if (Math.abs(xb - xB) < 1e-4 && Math.abs(ya - yA) < 1e-4) break;
-      }
-      pose(r, e);
-    } else {
-      pose(0, 0);
-      C.fov = fov0;
-      C.updateProjectionMatrix();
-    }
-    if (Math.abs(r - recul) > 0.01) (recul = r), brouillard();
+    const e = C.projectionMatrix.elements;
+    for (let c = 0; c < 16; c += 4) (e[c] = s * (e[c] - 2 * v.ox * e[c + 3])), (e[c + 1] = s * (e[c + 1] - 2 * v.oy * e[c + 3]));
+    C.projectionMatrixInverse.copy(C.projectionMatrix).invert();
     dirtyB = 1;
   }
   function fit() {
@@ -2231,18 +2196,18 @@ const AQ3 = (() => {
     BG.position.y = sy + 2.45;
     B.sy = sy;
     { const F = C.getWorldDirection(new V3()), h = new V3().setFromMatrixColumn(C.matrixWorld, 1); B.vue = { y: C.position.y, z: C.position.z, fy: F.y, fz: F.z, hy: h.y, hz: h.z, t: Math.tan((C.fov * Math.PI) / 360) }; } /* caméra de base, pour bord(z) */
-    /* bassin agrandi (AQVUE.taille) : la nage couvre tout le bassin, pas seulement l'écran */
-    const tl = (window.AQVUE && AQVUE.taille()) || [1, 1];
+    /* bassin agrandi (AQVUE.taille) : la nage couvre tout le bassin, pas seulement l'écran ; haut = haut du bassin, en unités de l'écran */
+    const tl = (window.AQVUE && AQVUE.taille()) || [1, 1], haut = 2 * tl[1] - 1;
     U = { w: 2 * at(1, 0, ZP).x, h: at(0, 1, ZP).y - at(0, -1, ZP).y };
-    B.x = Math.max(0.5, at(1, 0, 0).x + ((tl[0] - 1) / 2) * U.w - 0.6);
+    B.x = Math.max(0.5, at(tl[0], 0, 0).x - 0.6);
     B.y0 = sy + 0.55;
     placeCotes();
     placeFont();
     placeGrotte(at);
     placeEcran(at);
-    B.y1 = Math.max(B.y0 + 1, at(0, 1 - (2 * Math.min(230, h * 0.27)) / h, 0).y - 0.35) + (tl[1] - 1) * U.h;
+    B.y1 = Math.max(B.y0 + 1, at(0, haut - (2 * Math.min(230, h * 0.27)) / h, 0).y - 0.35);
     if (ecran && ecran.D.haut) B.y1 = Math.max(B.y0 + 1, Math.min(B.y1, at(0, 1 - 2 * ecran.D.haut, 0).y)); /* sous la ligne d'eau peinte */
-    surf.position.y = Math.max(sy + 6, at(0, 1, -6).y + 0.4) + (tl[1] - 1) * U.h;
+    surf.position.y = Math.max(sy + 6, at(0, haut, -6).y + 0.4, at(0, haut - 0.1 * tl[1], -19).y); /* -19 : bord du fond, juste sous le haut du bassin */
     if (!A.bq) {
       A.bq = 1;
       for (let i = 0; i < NB; i++) bp[i * 3 + 1] = rnd(sy, sy + 7);

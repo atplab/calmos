@@ -1,11 +1,12 @@
-/* Déplacement direct des décors (déc. 2026, demandé) : hors du mode placement, toucher un décor puis glisser
-   le déplace ; une fois lâché, une barre flottante (− / + / ↺ / ↻ / ✓) apparaît au-dessus de lui.
+/* Déplacement direct des décors (déc. 2026, demandé) : hors du mode placement, garder le doigt posé sur un décor
+   (TENIR) le prend, puis glisser le déplace. Glisser tout de suite promène la vue, même en partant d'un décor (v2279, signalé le
+   1er janv. 2027 : « quand on bouge dans l'aquarium […] ça déplace un peu nos décors »). Un décor déjà choisi se reprend sans attendre ; une fois lâché, une barre flottante (− / + / ↺ / ↻ / ✓) apparaît au-dessus de lui.
    Simple toucher sans glisser = animation habituelle (act.aqdc). Toucher ailleurs ou ✓ = fin.
    Taille et rotation = taille-decors.js (AQTD.choisir + act.aqzm / act.aqrt). vue.js lit AQDD.sur/tient
    pour ne pas faire glisser la vue pendant qu'on tient un décor (et défiler près des bords). */
 (() => {
-  const SEUIL = 8;
-  let T = null, /* décor touché : {id, el, x0, y0, pid, go} */
+  const SEUIL = 8, TENIR = 320;
+  let T = null, /* décor touché : {id, el, x0, y0, x, y, pid, pris, go, t} ; pris = tenu assez longtemps, go = il bouge */
     sel = null; /* décor choisi après un déplacement */
   const vue = () => (typeof AQVUE !== "undefined" && AQVUE.etat ? AQVUE.etat() : { z: 0 });
   const cible = (e) => {
@@ -67,6 +68,24 @@
     document.body.classList.remove("aqdd");
     sel = null;
   };
+  /* le doigt est resté posé : le décor est pris (petite vibration, contour), la vue ne bouge plus */
+  function prendre() {
+    const el = T && (T.el.isConnected ? T.el : document.querySelector('#tank .dc[data-id="' + T.id + '"]'));
+    if (!el) return void (T = null);
+    const o = dpos(dget(T.id), aqRead()), r = $("#tank").getBoundingClientRect();
+    /* décalage du doigt dans le décor, en px « sans zoom » comme le calcul de poser() */
+    Object.assign(T, { el, pris: 1, x0: T.cx, y0: T.cy, z: o.z, rt: o.r, gx: T.cx - r.left - (o.x / 100) * r.width, gy: r.bottom - T.cy - (o.b / 100) * r.height });
+    if (sel === T.id) return;
+    typeof AQ3 !== "undefined" && AQ3.lacher && AQ3.lacher();
+    el.classList.add("ddsel");
+    typeof vib === "function" && vib(8);
+  }
+  const oublier = () => {
+    if (!T || T.go) return;
+    clearTimeout(T.t);
+    T.pris && sel !== T.id && T.el.classList.remove("ddsel");
+    T = null;
+  };
   const avaler = () => {
     const sw = (ev) => (ev.stopPropagation(), ev.preventDefault());
     addEventListener("click", sw, { capture: !0, once: !0 });
@@ -88,12 +107,13 @@
     (e) => {
       if (e.target.closest && e.target.closest("#aqdd")) return;
       const el = cible(e);
-      if (sel && (!el || el.dataset.id !== sel)) fin();
-      if (!el || T) return;
-      const o = dpos(dget(el.dataset.id), aqRead());
-      /* décalage du doigt dans le décor, en px « sans zoom » comme le calcul de poser() */
-      const r = $("#tank").getBoundingClientRect();
-      T = { id: el.dataset.id, el, pid: e.pointerId, x0: e.clientX, y0: e.clientY, go: 0, z: o.z, rt: o.r, gx: e.clientX - r.left - (o.x / 100) * r.width, gy: r.bottom - e.clientY - (o.b / 100) * r.height };
+      const choisi = el && el.dataset.id === sel;
+      if (sel && !choisi) fin();
+      if (T) return void oublier(); /* deuxième doigt : il pince, il ne déplace rien */
+      if (!el) return;
+      T = { id: el.dataset.id, el, pid: e.pointerId, x0: e.clientX, y0: e.clientY, cx: e.clientX, cy: e.clientY, pris: 0, go: 0 };
+      if (choisi) prendre();
+      else T.t = setTimeout(prendre, TENIR);
     },
     !0,
   );
@@ -101,8 +121,11 @@
     "pointermove",
     (e) => {
       if (!T || e.pointerId !== T.pid) return;
+      T.cx = e.clientX;
+      T.cy = e.clientY;
       if (!T.go) {
         if (Math.hypot(e.clientX - T.x0, e.clientY - T.y0) < SEUIL) return;
+        if (!T.pris) return void oublier(); /* il se promène */
         T.go = 1;
         typeof AQ3 !== "undefined" && AQ3.lacher && AQ3.lacher();
         T.el.classList.add("drag", "ddsel");
@@ -119,13 +142,14 @@
   const lacher = (e) => {
     if (!T || (e && e.pointerId !== T.pid)) return;
     const t = T;
+    clearTimeout(t.t);
+    if (!t.pris || (!t.go && (sel === t.id || e.type === "pointercancel"))) return oublier(); /* simple toucher : son animation */
     T = null;
-    if (!t.go) return;
     t.el.classList.remove("drag");
     avaler();
     if (t.x !== undefined) {
       const s = aqRead();
-      s.p[t.id] = { x: +t.x.toFixed(2), b: +t.b.toFixed(2), t: Date.now(), z: t.z, r: t.rt };
+      s.p[t.id] = { x: +t.x.toFixed(2), b: aqBase(dget(t.id), t.b, t.z), t: Date.now(), z: t.z, r: t.rt };
       aqSave(s);
     }
     typeof vib === "function" && vib(8);
@@ -133,7 +157,9 @@
   };
   document.addEventListener("pointerup", lacher, !0);
   document.addEventListener("pointercancel", lacher, !0);
+  /* doigt tenu : pas de menu du navigateur (image, copier) par-dessus */
+  document.addEventListener("contextmenu", (e) => T && T.pris && e.preventDefault(), !0);
   addEventListener("resize", () => sel && caler());
   Object.assign(act, { aqddok: () => fin() });
-  window.AQDD = { sur: (e) => !!cible(e), tient: () => !!(T && T.go), caler, fin, choisir };
+  window.AQDD = { sur: (e) => !!cible(e), tient: () => !!(T && T.pris), glisse: () => !!(T && T.go), caler, fin, choisir };
 })();

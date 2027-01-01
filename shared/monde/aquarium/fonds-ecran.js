@@ -102,15 +102,15 @@ window.AQECRAN = (() => {
     return { H, LG, W, ex: (LG - W) / 2 };
   };
   /* contexte d'un décor : asp = largeur / hauteur de l'écran ; sol(z) = ligne du sol (0 en haut, 1 en bas) ; marge = part découverte
-     en se déplaçant. Rend la liste des plans, sans rien peindre. */
-  function contexte(asp, sol, marge) {
+     en se déplaçant ; [dx, dy] = au moins ceci (v2279 : tous les plans glissent ensemble). Rend la liste des plans, sans rien peindre. */
+  function contexte(asp, sol, marge, [dx, dy] = [0, 0]) {
     const { LG, W, ex } = cadre(asp),
       plans = [];
     const O = { W, H, u: 1, ex, TAU, RNG, hx, mx, css, cl, bruit, halo, point, lisse, galet, X0: 0, X1: 0, Y0: 0, Y1: 0, solY: (z) => sol(z) * H };
     const bords = (z, i) => {
       const k = 18.5 / (10 - z),
-        m = (0.19 * k + 0.06) * marge * LG + ex;
-      return { X0: -m, X1: W + m, Y0: -(0.42 * k + 0.07) * marge * H, Y1: Math.min(1.02, i ? sol(z) + 0.03 : Math.max(sol(z) + 0.06, sol(-20) + 0.02)) * H };
+        m = Math.max((0.19 * k + 0.06) * marge, dx) * LG + ex;
+      return { X0: -m, X1: W + m, Y0: -Math.max((0.42 * k + 0.07) * marge, dy) * H, Y1: Math.min(1.02, i ? sol(z) + 0.03 : Math.max(sol(z) + 0.06, sol(-20) + 0.02)) * H };
     };
     O.plan = (z, dessin, { zone: q, bouge } = {}) => {
       const b = bords(z, plans.length);
@@ -123,9 +123,9 @@ window.AQECRAN = (() => {
     return { O, plans };
   }
   /* prépare un décor : plans avec leurs bords en fractions d'écran et peint(nuit) → toile. dos(x, z) = bord du sable devant ce plan, à l'écran */
-  function preparer(D, asp, sol, net, marge, dos) {
+  function preparer(D, asp, sol, net, marge, dos, bord) {
     const jeux = [0, 1].map((N) => {
-      const c = contexte(asp, sol, marge);
+      const c = contexte(asp, sol, marge, bord);
       D.peindre(c.O, N);
       return c;
     });

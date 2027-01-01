@@ -49,7 +49,7 @@
     const loin = toile(2048, 900, 32, 14, -16, (g) => {
       const r = RNG(83), V = voile(P, 0.34), sol = (x) => SOL + 0.9 + 0.45 * Math.sin(x * 0.34 + 1) + 0.2 * Math.sin(x * 1.1);
       [[-14.5, 3.4], [-11.4, 4.2], [-8.1, 3.6], [-5, 3], [-2.5, 2.3], [2.9, 2.5], [5.6, 3.2], [8.6, 4.1], [11.8, 3.6], [14.8, 4.2]].forEach(([x, k]) => paletuvier(g, r, V(["#a9786a", "#b88672", "#98706c"][Math.floor(r() * 3)]), x, sol(x) - 0.3, 13.6, k, 3, 0.9));
-      feuillage(g, r, V, 11.6, 150, -16, 16);
+      feuillage(g, r, V, 10.1, 150, -16, 16); /* descendu avec le haut du bassin (1,6 → 1,3) */
       profil(g, -16, 16, sol, 0.1); masse(g, V("#a98a72"), P, sol, -16, 16, 0.5);
       for (let i = 0; i < 26; i++) { const x = (r() - 0.5) * 30; herbe(g, r, P, V, x, sol(x) - 0.1, 0.5 + r() * 0.5, "#8a9a62", 5); }
       brume(g, P, -16, 16, 2, 0.45);
@@ -57,7 +57,7 @@
     const moyen = toile(2048, 860, 28, 12, -14, (g) => {
       const r = RNG(85), V = voile(P, 0.1), sol = (x) => SOL + 0.3 + 0.22 * Math.sin(x * 0.7 + 0.5) + 0.12 * Math.sin(x * 2);
       [[-10.6, 4.6, 1.5], [-6.6, 3.2, 1.15], [-3.3, 3, 1.05], [3.5, 3.3, 1.12], [7.2, 3.5, 1.2], [10.9, 4.9, 1.55]].forEach(([x, k, w]) => paletuvier(g, r, V(["#80625a", "#8a6c62"][Math.floor(r() * 2)]), x, sol(x) - 0.15, 12, k, 4, w));
-      feuillage(g, r, voile(P, 0.12), 10.3, 90, -14, 14);
+      feuillage(g, r, voile(P, 0.12), 8.4, 90, -14, 14);
       profil(g, -14, 14, sol, 0.1); masse(g, V("#8a6a5c"), P, sol, -14, 14, 0.55);
       for (let i = 0; i < 34; i++) { const x = (r() - 0.5) * 27, k = 0.25 + r() * 0.5; r() < 0.5 ? rocher(g, r, P, V, x, sol(x) - 0.08, k * 1.6, k * 0.8, ["#a88474", "#94746c", "#b89a80"][i % 3]) : herbe(g, r, P, V, x, sol(x) - 0.05, 0.5 + r() * 0.5, "#8a9068", 6); }
       /* jeunes palétuviers : une pousse, deux feuilles */

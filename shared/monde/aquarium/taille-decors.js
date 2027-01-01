@@ -23,7 +23,7 @@
       o = dpos(n, s),
       z = Math.min(ZMAX, Math.max(ZMIN, +(o.z * (dir > 0 ? 1.15 : 1 / 1.15)).toFixed(3))),
       i = dcl(n, o.x, o.b, z);
-    s.p[id] = { x: +i.x.toFixed(2), b: +i.b.toFixed(2), t: Date.now(), z: z, r: o.r };
+    s.p[id] = { x: +i.x.toFixed(2), b: aqBase(n, i.b, z), t: Date.now(), z: z, r: o.r };
     aqSave(s);
     document.querySelectorAll('#tank .dc[data-id="' + id + '"]').forEach((el) => {
       el.style.width = dW(n, z) + "%";
@@ -38,7 +38,7 @@
     const s = aqRead(),
       o = dpos(n, s),
       r = (((o.r + 15 * dir) % 360) + 360) % 360;
-    s.p[sel] = { x: +o.x.toFixed(2), b: +o.b.toFixed(2), t: Date.now(), z: o.z, r: r };
+    s.p[sel] = { x: +o.x.toFixed(2), b: aqBase(n, o.b, o.z), t: Date.now(), z: o.z, r: r };
     aqSave(s);
     document.querySelectorAll('#tank .dc[data-id="' + sel + '"]').forEach((el) => (el.style.rotate = r + "deg"));
     aqPanel();

@@ -41064,6 +41064,9 @@ Object.assign(LANGUES.en.mots, {
   "Voir le feu d’artifice": "Watch the fireworks",
   "Bonne année 2027 ! Zeni offre la Lumière d’artifice du calendrier à tout le monde : elle t’attend dans ton aquarium.":
     "Happy New Year 2027! Zeni is giving everyone the calendar’s Firework light: it’s waiting in your aquarium.",
+  "Aquarium : glisse le doigt pour te promener, tes décorations ne bougent plus par accident. Pour en déplacer une, garde le doigt posé dessus un instant.":
+    "Aquarium: swipe to look around, your decorations no longer move by accident. To move one, keep your finger on it for a moment.",
+  "Aquariums : ils sont plus petits, et chacun se montre au complet à l’ouverture avant que la vue s’approche.": "Aquariums: they are smaller, and each one shows itself in full when it opens, before the view moves closer.",
   "La fenêtre de la clé de Zeni ne s’ouvre plus toute seule.": "The Zeni’s Key window no longer opens by itself.",
   "Ta clé de Zeni et tes packs restent à toi à chaque ouverture, même si ton compte s’est déconnecté.":
     "Your Zeni’s Key and your packs stay yours every time you open the game, even if your account was signed out.",
@@ -124442,7 +124445,7 @@ function netUI() {
   ));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2277 · gs1530";
+const APPV = "v2279 · gs1532";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -127903,11 +127906,22 @@ const aqTl = () => (window.AQVUE && (document.querySelector(".aqfs") || window._
 const aqSurSable = (b, r) => b > -6 && b < 30 / aqTl()[1] && Math.abs(((+r || 0) + 540) % 360 - 180) <= 15;
 const dW = (e, z) => (e.w * (z || 1)) / aqTl()[0];
 const dH = (e, z) => (dW(e, z) * AQR) / (e.ar || 1);
+/* bassins réduits (v2269) : p[id].b reste enregistré en % de l'ANCIENNE hauteur du bassin (AQVUE.avant), pour que les décors déjà posés
+   ne descendent pas derrière les boutons et que les appareils pas encore à jour lisent la même chose. Jusqu'à un demi-écran du bas,
+   un décor garde sa hauteur à l'écran ; au-dessus, l'écart est resserré. sens 1 = enregistré → bassin, -1 = bassin → à enregistrer. */
+function aqHaut(e, b, z, sens) {
+  const N = aqTl()[1], O = N > 1 ? AQVUE.avant() : N, h = (dH(e, z) * N) / 100, n = N - h, o = O - h;
+  if (O === N || n <= 0) return (b * (sens > 0 ? O : N)) / (sens > 0 ? N : O);
+  const y0 = Math.min(0.5, n * 0.6), [de, a, f, g] = sens > 0 ? [O, N, o, n] : [N, O, n, o], y = (b * de) / 100;
+  return (100 / a) * (y <= y0 ? y : y < f ? y0 + ((y - y0) * (g - y0)) / (f - y0) : y + g - f);
+}
+/* hauteur à enregistrer pour un décor dessiné à b % du bassin */
+const aqBase = (e, b, z) => +aqHaut(e, b, z || 1, -1).toFixed(2);
 function dpos(e, t) {
   const a = t.p && t.p[e.id],
     o =
       a && "number" == typeof a.x && "number" == typeof a.b
-        ? { x: a.x, b: a.b }
+        ? { x: a.x, b: aqHaut(e, a.b, a.z > 0 ? a.z : 1, 1) }
         : { x: e.x, b: "ceil" === e.k ? 100 - dH(e) : (void 0 === e.b ? 7 : e.b) / aqTl()[1] },
     z = a && a.z > 0 ? a.z : 1;
   /* un décor peut sortir du cadre : il reste au moins un quart visible */
@@ -130405,7 +130419,7 @@ function aqAdoptGr(g, noms, s) {
         const a = dget(t);
         if (a) {
           const s = dpos(a, { p: {} });
-          e.p[t] = { x: s.x, b: s.b, t: Date.now() };
+          e.p[t] = { x: s.x, b: aqBase(a, s.b), t: Date.now() };
         }
       }),
         aqSave(e),
@@ -130549,7 +130563,7 @@ const drEnd = () => {
   const e = DR;
   if (((DR = null), e.d.classList.remove("drag"), void 0 === e.x)) return;
   const t = aqRead();
-  ((t.p[e.id] = { x: +e.x.toFixed(2), b: +e.b.toFixed(2), t: Date.now(), z: e.z, r: e.rt }), aqSave(t), aqPanel());
+  ((t.p[e.id] = { x: +e.x.toFixed(2), b: aqBase(dget(e.id), e.b, e.z), t: Date.now(), z: e.z, r: e.rt }), aqSave(t), aqPanel());
 };
 function aqRemT() {
   const e = aqRead();
@@ -130584,7 +130598,7 @@ function aqRemSync() {
       n = dget(t.dataset.id),
       o = dpos(n, s),
       i = dcl(n, o.x + a[0], o.b + a[1], o.z);
-    ((s.p[n.id] = { x: +i.x.toFixed(2), b: +i.b.toFixed(2), t: Date.now(), z: o.z, r: o.r }),
+    ((s.p[n.id] = { x: +i.x.toFixed(2), b: aqBase(n, i.b, o.z), t: Date.now(), z: o.z, r: o.r }),
       aqSave(s),
       aqPanel(),
       (t.style.left = i.x + "%"),
@@ -206342,6 +206356,8 @@ body.calm #snow {
      du dimanche au samedi. Tout est local : 0 lecture Firestore. Toucher la notification ouvre le détail (qui). */
   // [date AAAA-MM-JJ, n = nouveau | c = changé | f = corrigé, emoji, texte, groupe facultatif (sinon « Jeu : … »)] ; une date future sort toute seule ce jour-là.
   const NV = [
+    ["2027-01-01", "c", "🐠", "Aquariums : ils sont plus petits, et chacun se montre au complet à l’ouverture avant que la vue s’approche.", "Aquariums"],
+    ["2027-01-01", "c", "👆", "Aquarium : glisse le doigt pour te promener, tes décorations ne bougent plus par accident. Pour en déplacer une, garde le doigt posé dessus un instant.", "Aquariums"],
     ["2027-01-01", "n", "🐠", "Aquarium : six petits poissons redessinés, chacun avec son âge, sa façon de vivre et ses gestes : le Néon bleu, le Tétra cardinal, le Danio zébré, le Rasbora arlequin, le Rasbora galaxie et le Poisson-hachette. Touche-les plusieurs fois !", "Aquariums"],
     ["2027-01-01", "c", "🫧", "Aquarium : les poissons redessinés ont de vrais bruits d’eau, plus doux, et toucher un poisson fait une grosse bulle molle. La harpe du Gourami perlé joue moins fort, avec une main de chaque côté.", "Aquariums"],
     ["2027-01-01", "n", "🎆", "Bonne année 2027 ! Zeni offre la Lumière d’artifice du calendrier à tout le monde : elle t’attend dans ton aquarium.", "Aquariums"],
@@ -245181,7 +245197,7 @@ body:has(.tank.ed) .aqhd,body:has(.tank.ed) .aqhd *{pointer-events:none}
       o = dpos(n, s),
       z = Math.min(ZMAX, Math.max(ZMIN, +(o.z * (dir > 0 ? 1.15 : 1 / 1.15)).toFixed(3))),
       i = dcl(n, o.x, o.b, z);
-    s.p[id] = { x: +i.x.toFixed(2), b: +i.b.toFixed(2), t: Date.now(), z: z, r: o.r };
+    s.p[id] = { x: +i.x.toFixed(2), b: aqBase(n, i.b, z), t: Date.now(), z: z, r: o.r };
     aqSave(s);
     document.querySelectorAll('#tank .dc[data-id="' + id + '"]').forEach((el) => {
       el.style.width = dW(n, z) + "%";
@@ -245196,7 +245212,7 @@ body:has(.tank.ed) .aqhd,body:has(.tank.ed) .aqhd *{pointer-events:none}
     const s = aqRead(),
       o = dpos(n, s),
       r = (((o.r + 15 * dir) % 360) + 360) % 360;
-    s.p[sel] = { x: +o.x.toFixed(2), b: +o.b.toFixed(2), t: Date.now(), z: o.z, r: r };
+    s.p[sel] = { x: +o.x.toFixed(2), b: aqBase(n, o.b, o.z), t: Date.now(), z: o.z, r: r };
     aqSave(s);
     document.querySelectorAll('#tank .dc[data-id="' + sel + '"]').forEach((el) => (el.style.rotate = r + "deg"));
     aqPanel();
@@ -246710,7 +246726,7 @@ body.calm .tank .aqb.a3q span {
     const loin = toile(2048, 900, 32, 14, -16, (g) => {
       const r = RNG(83), V = voile(P, 0.34), sol = (x) => SOL + 0.9 + 0.45 * Math.sin(x * 0.34 + 1) + 0.2 * Math.sin(x * 1.1);
       [[-14.5, 3.4], [-11.4, 4.2], [-8.1, 3.6], [-5, 3], [-2.5, 2.3], [2.9, 2.5], [5.6, 3.2], [8.6, 4.1], [11.8, 3.6], [14.8, 4.2]].forEach(([x, k]) => paletuvier(g, r, V(["#a9786a", "#b88672", "#98706c"][Math.floor(r() * 3)]), x, sol(x) - 0.3, 13.6, k, 3, 0.9));
-      feuillage(g, r, V, 11.6, 150, -16, 16);
+      feuillage(g, r, V, 10.1, 150, -16, 16); /* descendu avec le haut du bassin (1,6 → 1,3) */
       profil(g, -16, 16, sol, 0.1); masse(g, V("#a98a72"), P, sol, -16, 16, 0.5);
       for (let i = 0; i < 26; i++) { const x = (r() - 0.5) * 30; herbe(g, r, P, V, x, sol(x) - 0.1, 0.5 + r() * 0.5, "#8a9a62", 5); }
       brume(g, P, -16, 16, 2, 0.45);
@@ -246718,7 +246734,7 @@ body.calm .tank .aqb.a3q span {
     const moyen = toile(2048, 860, 28, 12, -14, (g) => {
       const r = RNG(85), V = voile(P, 0.1), sol = (x) => SOL + 0.3 + 0.22 * Math.sin(x * 0.7 + 0.5) + 0.12 * Math.sin(x * 2);
       [[-10.6, 4.6, 1.5], [-6.6, 3.2, 1.15], [-3.3, 3, 1.05], [3.5, 3.3, 1.12], [7.2, 3.5, 1.2], [10.9, 4.9, 1.55]].forEach(([x, k, w]) => paletuvier(g, r, V(["#80625a", "#8a6c62"][Math.floor(r() * 2)]), x, sol(x) - 0.15, 12, k, 4, w));
-      feuillage(g, r, voile(P, 0.12), 10.3, 90, -14, 14);
+      feuillage(g, r, voile(P, 0.12), 8.4, 90, -14, 14);
       profil(g, -14, 14, sol, 0.1); masse(g, V("#8a6a5c"), P, sol, -14, 14, 0.55);
       for (let i = 0; i < 34; i++) { const x = (r() - 0.5) * 27, k = 0.25 + r() * 0.5; r() < 0.5 ? rocher(g, r, P, V, x, sol(x) - 0.08, k * 1.6, k * 0.8, ["#a88474", "#94746c", "#b89a80"][i % 3]) : herbe(g, r, P, V, x, sol(x) - 0.05, 0.5 + r() * 0.5, "#8a9068", 6); }
       /* jeunes palétuviers : une pousse, deux feuilles */
@@ -247272,15 +247288,15 @@ window.AQECRAN = (() => {
     return { H, LG, W, ex: (LG - W) / 2 };
   };
   /* contexte d'un décor : asp = largeur / hauteur de l'écran ; sol(z) = ligne du sol (0 en haut, 1 en bas) ; marge = part découverte
-     en se déplaçant. Rend la liste des plans, sans rien peindre. */
-  function contexte(asp, sol, marge) {
+     en se déplaçant ; [dx, dy] = au moins ceci (v2279 : tous les plans glissent ensemble). Rend la liste des plans, sans rien peindre. */
+  function contexte(asp, sol, marge, [dx, dy] = [0, 0]) {
     const { LG, W, ex } = cadre(asp),
       plans = [];
     const O = { W, H, u: 1, ex, TAU, RNG, hx, mx, css, cl, bruit, halo, point, lisse, galet, X0: 0, X1: 0, Y0: 0, Y1: 0, solY: (z) => sol(z) * H };
     const bords = (z, i) => {
       const k = 18.5 / (10 - z),
-        m = (0.19 * k + 0.06) * marge * LG + ex;
-      return { X0: -m, X1: W + m, Y0: -(0.42 * k + 0.07) * marge * H, Y1: Math.min(1.02, i ? sol(z) + 0.03 : Math.max(sol(z) + 0.06, sol(-20) + 0.02)) * H };
+        m = Math.max((0.19 * k + 0.06) * marge, dx) * LG + ex;
+      return { X0: -m, X1: W + m, Y0: -Math.max((0.42 * k + 0.07) * marge, dy) * H, Y1: Math.min(1.02, i ? sol(z) + 0.03 : Math.max(sol(z) + 0.06, sol(-20) + 0.02)) * H };
     };
     O.plan = (z, dessin, { zone: q, bouge } = {}) => {
       const b = bords(z, plans.length);
@@ -247293,9 +247309,9 @@ window.AQECRAN = (() => {
     return { O, plans };
   }
   /* prépare un décor : plans avec leurs bords en fractions d'écran et peint(nuit) → toile. dos(x, z) = bord du sable devant ce plan, à l'écran */
-  function preparer(D, asp, sol, net, marge, dos) {
+  function preparer(D, asp, sol, net, marge, dos, bord) {
     const jeux = [0, 1].map((N) => {
-      const c = contexte(asp, sol, marge);
+      const c = contexte(asp, sol, marge, bord);
       D.peindre(c.O, N);
       return c;
     });
@@ -251241,7 +251257,7 @@ const AQ3 = (() => {
       net = Math.min(asp > 0.9 ? 1.3 : 1.8, window.devicePixelRatio || 1) * Math.min(1, H / 783) * Math.min(1, 2400 / (H * asp * 1.6)),
       tl = (window.AQVUE && AQVUE.taille()) || [1, 1];
     Object.assign(R, { asp, W, n: -1, bal: [], ph: R.ph || 0, vie: null });
-    R.M = AQECRAN.preparer(R.D, asp, sol, net, Math.min(1, 0.35 + (tl[0] - 1) * 1.7), dos).map((D, i) => {
+    R.M = AQECRAN.preparer(R.D, asp, sol, net, Math.min(1, 0.35 + (tl[0] - 1) * 1.7), dos, [(tl[0] - 1) / 2 + 0.03, tl[1] - 1 + 0.03]).map((D, i) => {
       const v = [], uv = [], geo = new T.BufferGeometry(), P = { D, geo, t: [null, null], pl: [], u: { carteN: { value: null }, nuit: { value: 0 } } };
       for (let y = 0; y <= EY; y++)
         for (let x = 0; x <= EX; x++) {
@@ -251906,7 +251922,7 @@ const AQ3 = (() => {
        vitre, la même hauteur est SOUS l'écran. bord(z) = hauteur, à cette profondeur, du bas visible (au-dessus des boutons), bassin vu
        du bas ; plancher(f, z) = le plus bas où l'animal reste entier (demi = ce qui dépasse sous son centre, nageoires comprises). */
     const pente = () => { const R = fenR(), m = T.MathUtils.clamp((R.bottom - zoneBas()) / (R.height || 1), 0.02, 0.3), b = B.vue; return b ? (b.fy + (2 * m - 1) * b.t * b.hy) / -(b.fz + (2 * m - 1) * b.t * b.hz) : 0; };
-    /* boutons cachés : le bas visible est celui de la caméra du moment (elle a reculé), relu 4 fois par seconde */
+    /* boutons cachés : le bas visible est le bas du bassin, relu 4 fois par seconde */
     let pte = 0, pteT = -1e9, oeilB = null;
     const eF = new V3(), eH = new V3();
     const bord = (z) => {
@@ -252826,16 +252842,14 @@ const AQ3 = (() => {
     const v = window.AQVUE && AQVUE.fen(tank);
     return v ? [v.w, v.h] : [tank.clientWidth, tank.clientHeight];
   };
-  /* vue : caméra de base (fenêtre au repos, en bas au centre) puis décalage et recul de AQVUE */
-  const CAM0 = [0, 2.2, 10], VISE0 = [0, -0.4, 0], ZP = -8.5,
-    KP = (CAM0[2] - ZP) / (CAM0[2] - VISE0[2]),
-    ANC = [0, CAM0[1] + (VISE0[1] - CAM0[1]) * KP, ZP]; /* point de l'axe sur le plan du pied des décors */
-  let U = { w: 1, h: 1 }, recul = 0, fov0 = 45;
+  /* vue : caméra de base (fenêtre au repos, en bas au centre) ; camVue() déplace ensuite son image */
+  const CAM0 = [0, 2.2, 10], VISE0 = [0, -0.4, 0], ZP = -8.5; /* ZP : plan du pied des décors */
+  let U = { w: 1, h: 1 }, fov0 = 45;
   function brouillard() {
     [SB.fog, SF.fog].forEach((f) => {
       const b = (f.userData && f.userData.b) || [8, 26];
-      f.near = b[0] + recul;
-      f.far = b[1] + recul;
+      f.near = b[0];
+      f.far = b[1];
     });
   }
   function camBase() {
@@ -252852,51 +252866,18 @@ const AQ3 = (() => {
     fondLoin.forEach(([me, x, k]) => (me.position.x = x + d * (k || 0.8)));
     decC = d;
   }
+  /* se promener et voir de loin (v2270, signalé le 1er janv. 2027 : « ça déplace un peu nos décors ») : la caméra ne bouge plus, c'est son IMAGE
+     qui glisse et rétrécit, d'un bloc, exactement comme le bassin 2D (style() de vue.js). Avant, la caméra avançait de côté : le sable
+     proche de la vitre défilait jusqu'à 1,8 fois plus vite que les décors posés dessus, qui avaient l'air de glisser. */
   function camVue() {
-    /* déplacement = caméra translatée (unités du plan du pied des décors) ; zoom = champ de vision élargi autour du
-       centre de l'écran : tout rapetisse de s, exactement comme le bassin 2D (pas de décalage entre 3D et décors) */
-    const v = (window.AQVUE && AQVUE.etat()) || { ox: 0, oy: 0, s: 1 }, s = v.s || 1,
-      dx = v.ox * U.w, dy = v.oy * U.h;
-    const pose = (r, e) => {
-      C.position.set(CAM0[0] + dx, CAM0[1] + dy + e, CAM0[2]);
-      C.lookAt(VISE0[0] + dx, VISE0[1] + dy + e, VISE0[2]);
-      C.updateMatrixWorld();
-      r && C.position.addScaledVector(C.getWorldDirection(new V3()), -r);
-      C.updateMatrixWorld();
-    };
+    const v = (window.AQVUE && AQVUE.etat()) || { ox: 0, oy: 0, s: 1 }, s = v.s || 1;
+    camBase();
+    C.fov = fov0;
+    C.updateProjectionMatrix();
     calerCote(0);
-    let r = 0;
-    if (s < 0.999) {
-      /* vue d'ensemble (v1784) : la caméra RECULE au lieu d'élargir le champ. Avec le champ élargi, le fond lointain
-         (moins de parallaxe) montrait au-delà de ce qu'on atteint en glissant ; en reculant, chaque profondeur montre
-         exactement la partie accessible. Recul et hauteur calés pour que le sol des décors (plan ZP, ligne B.sy)
-         tombe là où le bassin 2D le met : centre du sol (y) et bord droit du bassin (x). */
-      const tl = (window.AQVUE && AQVUE.taille()) || [1, 1], R = (tl[0] * U.w) / 2,
-        pA = new V3(dx, B.sy, ZP), pB = new V3(dx + R, B.sy, ZP);
-      pose(0, 0);
-      C.fov = (2 * Math.atan(Math.tan((fov0 * Math.PI) / 360) / s) * 180) / Math.PI;
-      C.updateProjectionMatrix();
-      const yA = pA.clone().project(C).y, xB = pB.clone().project(C).x;
-      C.fov = fov0;
-      C.updateProjectionMatrix();
-      let e = 0;
-      r = 18 * (1 / s - 1);
-      for (let i = 0; i < 12; i++) {
-        pose(r, e);
-        const xb = pB.clone().project(C).x, ya = pA.clone().project(C).y;
-        /* x ∝ 1 / distance ; y : décalage vertical proportionnel à la distance */
-        const L = C.position.distanceTo(pA);
-        r += L * (xb / xB - 1);
-        e += ((ya - yA) * L * Math.tan((fov0 * Math.PI) / 360)) / 1;
-        if (Math.abs(xb - xB) < 1e-4 && Math.abs(ya - yA) < 1e-4) break;
-      }
-      pose(r, e);
-    } else {
-      pose(0, 0);
-      C.fov = fov0;
-      C.updateProjectionMatrix();
-    }
-    if (Math.abs(r - recul) > 0.01) (recul = r), brouillard();
+    const e = C.projectionMatrix.elements;
+    for (let c = 0; c < 16; c += 4) (e[c] = s * (e[c] - 2 * v.ox * e[c + 3])), (e[c + 1] = s * (e[c + 1] - 2 * v.oy * e[c + 3]));
+    C.projectionMatrixInverse.copy(C.projectionMatrix).invert();
     dirtyB = 1;
   }
   function fit() {
@@ -252924,18 +252905,18 @@ const AQ3 = (() => {
     BG.position.y = sy + 2.45;
     B.sy = sy;
     { const F = C.getWorldDirection(new V3()), h = new V3().setFromMatrixColumn(C.matrixWorld, 1); B.vue = { y: C.position.y, z: C.position.z, fy: F.y, fz: F.z, hy: h.y, hz: h.z, t: Math.tan((C.fov * Math.PI) / 360) }; } /* caméra de base, pour bord(z) */
-    /* bassin agrandi (AQVUE.taille) : la nage couvre tout le bassin, pas seulement l'écran */
-    const tl = (window.AQVUE && AQVUE.taille()) || [1, 1];
+    /* bassin agrandi (AQVUE.taille) : la nage couvre tout le bassin, pas seulement l'écran ; haut = haut du bassin, en unités de l'écran */
+    const tl = (window.AQVUE && AQVUE.taille()) || [1, 1], haut = 2 * tl[1] - 1;
     U = { w: 2 * at(1, 0, ZP).x, h: at(0, 1, ZP).y - at(0, -1, ZP).y };
-    B.x = Math.max(0.5, at(1, 0, 0).x + ((tl[0] - 1) / 2) * U.w - 0.6);
+    B.x = Math.max(0.5, at(tl[0], 0, 0).x - 0.6);
     B.y0 = sy + 0.55;
     placeCotes();
     placeFont();
     placeGrotte(at);
     placeEcran(at);
-    B.y1 = Math.max(B.y0 + 1, at(0, 1 - (2 * Math.min(230, h * 0.27)) / h, 0).y - 0.35) + (tl[1] - 1) * U.h;
+    B.y1 = Math.max(B.y0 + 1, at(0, haut - (2 * Math.min(230, h * 0.27)) / h, 0).y - 0.35);
     if (ecran && ecran.D.haut) B.y1 = Math.max(B.y0 + 1, Math.min(B.y1, at(0, 1 - 2 * ecran.D.haut, 0).y)); /* sous la ligne d'eau peinte */
-    surf.position.y = Math.max(sy + 6, at(0, 1, -6).y + 0.4) + (tl[1] - 1) * U.h;
+    surf.position.y = Math.max(sy + 6, at(0, haut, -6).y + 0.4, at(0, haut - 0.1 * tl[1], -19).y); /* -19 : bord du fond, juste sous le haut du bassin */
     if (!A.bq) {
       A.bq = 1;
       for (let i = 0; i < NB; i++) bp[i * 3 + 1] = rnd(sy, sy + 7);
@@ -272807,11 +272788,16 @@ body.calm #aqrb .aqrbc{transform:none}`;
      des bords. Vue d'ensemble : tout le bassin, rien à toucher. Pincer ou toucher deux fois pour passer de l'une à l'autre.
    - Jardin (v2166) : il est dans la coquille de Zeni (monde/jardin/coquille.js), plus à droite du bassin. Il couvre la vue, qui ne bouge
      pas dessous ; glisser au bord n'ouvre plus rien.
+   - Ouverture (v2269) : tout le bassin, puis la vue s'approche (ENT). Les boutons restent là et rien n'est bloqué.
    - Mouvements amortis ; en mode calme, fondu au lieu du mouvement. */
 (() => {
   if (typeof tankHTML !== "function") return;
-  /* tailles des bassins (largeur × hauteur, en écrans) ; toujours carrées depuis v1784 ; hausse divisée par 2 en v2007 (demandé) */
-  const TAILLES = { a: [1, 1], b: [1.1, 1.1], c: [1.2, 1.2], d: [1.3, 1.3], e: [1.4, 1.4], f: [1.5, 1.5], h: [1.6, 1.6], po: [1.25, 1.25] },
+  /* tailles des bassins (largeur × hauteur, en écrans) ; toujours carrées depuis v1784 ; hausse divisée par 2 en v2007, puis
+     réduites le 1er janv. 2027 (« même le 1,4x est gros », « on le voit jamais au complet »). Quatre marches choisies par lui : 1, 1,1, 1,2
+     et 1,3, jamais plus (volcan et abysses : 1,3) ; Polaire : la marche la plus proche */
+  const TAILLES = { a: [1, 1], b: [1.1, 1.1], c: [1.1, 1.1], d: [1.2, 1.2], e: [1.2, 1.2], f: [1.3, 1.3], h: [1.3, 1.3], po: [1.1, 1.1] },
+    /* hauteurs d'avant la v2269 : les décors posés restent enregistrés dans cette mesure (aqHaut, ecran.js) */
+    AVANT = { b: 1.1, c: 1.2, d: 1.3, e: 1.4, f: 1.5, h: 1.6, po: 1.25 },
     ETATS = {},
     calme = () => document.body.classList.contains("calm");
   const mode = () => (typeof window.AQMD === "function" ? AQMD() : "a"),
@@ -272840,6 +272826,7 @@ body.calm #aqrb .aqrbc{transform:none}`;
     return v;
   }
   const peutDefiler = () => {
+    if (ENT) return !0;
     const [sx, sy] = taille(), s = S().s;
     return sx * s > 1.001 || sy * s > 1.001;
   };
@@ -272886,11 +272873,11 @@ body.calm #aqrb .aqrbc{transform:none}`;
   /* ---------- transitions amorties ---------- */
   let anim = 0;
   const lisse = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
-  function vers(cible, ms = 480) {
+  function vers(cible, ms = 480, voile) {
     const v = S(), a = { ox: v.ox, oy: v.oy, s: v.s }, t0 = performance.now();
     cancelAnimationFrame(anim);
     if (calme()) {
-      const t = $("#tank"), f = fenEl(t);
+      const t = $("#tank"), f = voile || fenEl(t);
       f && (f.style.transition = "opacity .22s", (f.style.opacity = 0));
       setTimeout(() => {
         Object.assign(v, cible);
@@ -272918,19 +272905,85 @@ body.calm #aqrb .aqrbc{transform:none}`;
   function zoom(z) {
     const v = S();
     if (v.z === z) return;
-    const [, sy] = taille(), B = document.body;
+    const [, sy] = taille(), B = document.body, but = ENT && ENT.n;
+    ENT = null; /* la vue repart d'où elle en est */
     /* l'interface part et revient en fondu, tout ensemble ; un message déjà lu ne revient pas avec elle */
     B.classList.add("aqovt");
     clearTimeout(ovT);
     ovT = setTimeout(() => (B.classList.remove("aqovt"), S().z && sansMsg()), 700);
     z || sansMsg();
-    if (z === 1) (v.n = { ox: v.ox, oy: v.oy }), (v.z = 1), vers({ ox: 0, oy: (sy - 1) / 2, s: sOv() });
+    if (z === 1) (v.n = but || { ox: v.ox, oy: v.oy }), (v.z = 1), vers({ ox: 0, oy: (sy - 1) / 2, s: sOv() });
     else (v.z = 0), vers(Object.assign({ s: 1 }, v.n || { ox: 0, oy: 0 }));
     try {
       sfx(z ? 520 : 660, 0.12);
     } catch (x) {}
   }
   const basculer = () => zoom(S().z ? 0 : 1);
+
+  /* ---------- ouverture (v2269, demandé le 1er janv. 2027) : on voit tout le bassin, puis on s'approche doucement ----------
+     ENT = { v : état du bassin, m : aquarium, n : place d'arrivée (là où il l'avait laissé), h : heure de la dernière image, t : temps passé
+     (une image en retard compte pour 100 ms au plus : pas de saut si le téléphone cale), vu : décor visible, go : départ }.
+     À l'ouverture et en changeant d'aquarium. Les boutons restent à l'écran ; un toucher fait approcher tout de suite et agit comme
+     d'habitude. Même mouvement que le retour de la vue d'ensemble : aucun calque créé ni redimensionné (règle de la v2085). */
+  const TOUT = 1400, APPROCHE = 1600, VITEFAIT = 700;
+  let ENT = null, mEnt = null;
+  function finEntree() {
+    ENT && Object.assign(ENT.v, ENT.n, { s: 1 });
+    ENT = null;
+  }
+  function entrer() {
+    finEntree();
+    const v = S(), s = sOv();
+    if (v.z || s > 0.999) return;
+    ENT = { v, m: mode(), n: { ox: v.ox, oy: v.oy }, h: 0, t: 0, t0: performance.now() };
+    Object.assign(v, { ox: 0, oy: (taille()[1] - 1) / 2, s });
+    requestAnimationFrame(tour);
+  }
+  function approcher(ms) {
+    if (!ENT || ENT.go) return;
+    const { v, n } = ENT;
+    if (calme()) return (ENT = null), vers({ ...n, s: 1 }, 0, $("#tank"));
+    Object.assign(ENT, { go: 1, t: 0, ms, a: { ox: v.ox, oy: v.oy, s: v.s } });
+  }
+  function tour(n) {
+    const t = $("#tank"), e = ENT;
+    if (!e) return;
+    /* écran quitté, autre aquarium, jardin ouvert par-dessus : la vue normale tout de suite */
+    if (!t || mode() !== e.m || t.closest(".aujardin")) return finEntree(), t && appliquer();
+    const dt = e.h ? Math.min(100, n - e.h) : 0;
+    e.h = n;
+    if (!e.go) {
+      if (e.vu) (e.t += dt) > TOUT && approcher(APPROCHE);
+      else e.vu = t.classList.contains("g3on") || !t.classList.contains("g3") || n - e.t0 > 4000;
+      if (!ENT) return;
+    } else {
+      e.t += dt;
+      const k = Math.min(1, e.t / e.ms), q = lisse(k);
+      e.v.ox = e.a.ox + (e.n.ox - e.a.ox) * q;
+      e.v.oy = e.a.oy + (e.n.oy - e.a.oy) * q;
+      e.v.s = e.a.s + (1 - e.a.s) * q;
+      if (k === 1) ENT = null;
+      appliquer();
+      if (k === 1) return;
+    }
+    requestAnimationFrame(tour);
+  }
+  document.addEventListener("pointerdown", () => approcher(VITEFAIT), !0);
+  const ouvre = () => {
+    const m = mode();
+    ($("#tank") && m === mEnt) || entrer();
+    mEnt = m;
+  };
+  const _as = aquaScreen;
+  aquaScreen = function () {
+    ouvre();
+    return _as.apply(this, arguments);
+  };
+  const _ar = aquaRefresh; /* changer d'aquarium passe par ici (jardins.js) */
+  aquaRefresh = function () {
+    $("#tank") && ouvre();
+    return _ar.apply(this, arguments);
+  };
 
   /* ---------- gestes ---------- */
   const P = new Map();
@@ -272949,7 +273002,15 @@ body.calm #aqrb .aqrbc{transform:none}`;
      vite (avant : 2,3 fois), avec un élan court : ELAN en ms, amorti à 60 % de la vitesse du doigt, VMAX en px/ms */
   const VITE = 1.2, ELAN = 160, AMORTI = 0.6, VMAX = 1.2;
   function deplacer(dx, dy) {
-    const v = S(), F = fen();
+    const F = fen(), v = ENT ? ENT.n : S();
+    if (ENT) {
+      /* le doigt glisse pendant l'ouverture : il déplace l'endroit où la vue arrive */
+      approcher(VITEFAIT);
+      if (ENT) {
+        const b = borner({ ox: v.ox - dx / F.w, oy: v.oy + dy / F.h, s: 1 }, F);
+        return (v.ox = b.ox), void (v.oy = b.oy);
+      }
+    }
     v.ox -= dx / (F.w * v.s);
     v.oy += dy / (F.h * v.s);
     appliquer();
@@ -273000,8 +273061,8 @@ body.calm #aqrb .aqrbc{transform:none}`;
         g.my = my;
         return;
       }
-      if (ed || p.dd) {
-        if (p.dc || (p.dd && AQDD.tient())) bord(e);
+      if (ed || (p.dd && AQDD.tient())) {
+        if (p.dc || (p.dd && AQDD.glisse())) bord(e);
         return;
       }
       if (!g && P.size === 1 && peutDefiler() && !$("#aqstw") && Math.hypot(p.x - p.x0, p.y - p.y0) > 9) {
@@ -273128,7 +273189,7 @@ body.calm.aqovw #nav{transform:none!important}
 .aqfs input,.aqfs textarea,.aqfs [contenteditable]{-webkit-user-select:text;user-select:text}`;
   document.head.appendChild(css);
 
-  window.AQVUE = { taille, fen, etat: () => S(), appliquer, zoom, basculer, TAILLES };
+  window.AQVUE = { taille, avant: () => AVANT[mode()] || taille()[1], fen, etat: () => S(), appliquer, zoom, basculer, TAILLES };
 })();
 
 /* Thèmes des aquariums (refonte étape 4, partie 3) : chaque aquarium a un thème fixe et unique.
@@ -288579,14 +288640,15 @@ body.calm #aqdd {
   outline: none !important;
   background: none !important;
 }
-</style><script id="aqddj">/* Déplacement direct des décors (déc. 2026, demandé) : hors du mode placement, toucher un décor puis glisser
-   le déplace ; une fois lâché, une barre flottante (− / + / ↺ / ↻ / ✓) apparaît au-dessus de lui.
+</style><script id="aqddj">/* Déplacement direct des décors (déc. 2026, demandé) : hors du mode placement, garder le doigt posé sur un décor
+   (TENIR) le prend, puis glisser le déplace. Glisser tout de suite promène la vue, même en partant d'un décor (v2279, signalé le
+   1er janv. 2027 : « quand on bouge dans l'aquarium […] ça déplace un peu nos décors »). Un décor déjà choisi se reprend sans attendre ; une fois lâché, une barre flottante (− / + / ↺ / ↻ / ✓) apparaît au-dessus de lui.
    Simple toucher sans glisser = animation habituelle (act.aqdc). Toucher ailleurs ou ✓ = fin.
    Taille et rotation = taille-decors.js (AQTD.choisir + act.aqzm / act.aqrt). vue.js lit AQDD.sur/tient
    pour ne pas faire glisser la vue pendant qu'on tient un décor (et défiler près des bords). */
 (() => {
-  const SEUIL = 8;
-  let T = null, /* décor touché : {id, el, x0, y0, pid, go} */
+  const SEUIL = 8, TENIR = 320;
+  let T = null, /* décor touché : {id, el, x0, y0, x, y, pid, pris, go, t} ; pris = tenu assez longtemps, go = il bouge */
     sel = null; /* décor choisi après un déplacement */
   const vue = () => (typeof AQVUE !== "undefined" && AQVUE.etat ? AQVUE.etat() : { z: 0 });
   const cible = (e) => {
@@ -288648,6 +288710,24 @@ body.calm #aqdd {
     document.body.classList.remove("aqdd");
     sel = null;
   };
+  /* le doigt est resté posé : le décor est pris (petite vibration, contour), la vue ne bouge plus */
+  function prendre() {
+    const el = T && (T.el.isConnected ? T.el : document.querySelector('#tank .dc[data-id="' + T.id + '"]'));
+    if (!el) return void (T = null);
+    const o = dpos(dget(T.id), aqRead()), r = $("#tank").getBoundingClientRect();
+    /* décalage du doigt dans le décor, en px « sans zoom » comme le calcul de poser() */
+    Object.assign(T, { el, pris: 1, x0: T.cx, y0: T.cy, z: o.z, rt: o.r, gx: T.cx - r.left - (o.x / 100) * r.width, gy: r.bottom - T.cy - (o.b / 100) * r.height });
+    if (sel === T.id) return;
+    typeof AQ3 !== "undefined" && AQ3.lacher && AQ3.lacher();
+    el.classList.add("ddsel");
+    typeof vib === "function" && vib(8);
+  }
+  const oublier = () => {
+    if (!T || T.go) return;
+    clearTimeout(T.t);
+    T.pris && sel !== T.id && T.el.classList.remove("ddsel");
+    T = null;
+  };
   const avaler = () => {
     const sw = (ev) => (ev.stopPropagation(), ev.preventDefault());
     addEventListener("click", sw, { capture: !0, once: !0 });
@@ -288669,12 +288749,13 @@ body.calm #aqdd {
     (e) => {
       if (e.target.closest && e.target.closest("#aqdd")) return;
       const el = cible(e);
-      if (sel && (!el || el.dataset.id !== sel)) fin();
-      if (!el || T) return;
-      const o = dpos(dget(el.dataset.id), aqRead());
-      /* décalage du doigt dans le décor, en px « sans zoom » comme le calcul de poser() */
-      const r = $("#tank").getBoundingClientRect();
-      T = { id: el.dataset.id, el, pid: e.pointerId, x0: e.clientX, y0: e.clientY, go: 0, z: o.z, rt: o.r, gx: e.clientX - r.left - (o.x / 100) * r.width, gy: r.bottom - e.clientY - (o.b / 100) * r.height };
+      const choisi = el && el.dataset.id === sel;
+      if (sel && !choisi) fin();
+      if (T) return void oublier(); /* deuxième doigt : il pince, il ne déplace rien */
+      if (!el) return;
+      T = { id: el.dataset.id, el, pid: e.pointerId, x0: e.clientX, y0: e.clientY, cx: e.clientX, cy: e.clientY, pris: 0, go: 0 };
+      if (choisi) prendre();
+      else T.t = setTimeout(prendre, TENIR);
     },
     !0,
   );
@@ -288682,8 +288763,11 @@ body.calm #aqdd {
     "pointermove",
     (e) => {
       if (!T || e.pointerId !== T.pid) return;
+      T.cx = e.clientX;
+      T.cy = e.clientY;
       if (!T.go) {
         if (Math.hypot(e.clientX - T.x0, e.clientY - T.y0) < SEUIL) return;
+        if (!T.pris) return void oublier(); /* il se promène */
         T.go = 1;
         typeof AQ3 !== "undefined" && AQ3.lacher && AQ3.lacher();
         T.el.classList.add("drag", "ddsel");
@@ -288700,13 +288784,14 @@ body.calm #aqdd {
   const lacher = (e) => {
     if (!T || (e && e.pointerId !== T.pid)) return;
     const t = T;
+    clearTimeout(t.t);
+    if (!t.pris || (!t.go && (sel === t.id || e.type === "pointercancel"))) return oublier(); /* simple toucher : son animation */
     T = null;
-    if (!t.go) return;
     t.el.classList.remove("drag");
     avaler();
     if (t.x !== undefined) {
       const s = aqRead();
-      s.p[t.id] = { x: +t.x.toFixed(2), b: +t.b.toFixed(2), t: Date.now(), z: t.z, r: t.rt };
+      s.p[t.id] = { x: +t.x.toFixed(2), b: aqBase(dget(t.id), t.b, t.z), t: Date.now(), z: t.z, r: t.rt };
       aqSave(s);
     }
     typeof vib === "function" && vib(8);
@@ -288714,9 +288799,11 @@ body.calm #aqdd {
   };
   document.addEventListener("pointerup", lacher, !0);
   document.addEventListener("pointercancel", lacher, !0);
+  /* doigt tenu : pas de menu du navigateur (image, copier) par-dessus */
+  document.addEventListener("contextmenu", (e) => T && T.pris && e.preventDefault(), !0);
   addEventListener("resize", () => sel && caler());
   Object.assign(act, { aqddok: () => fin() });
-  window.AQDD = { sur: (e) => !!cible(e), tient: () => !!(T && T.go), caler, fin, choisir };
+  window.AQDD = { sur: (e) => !!cible(e), tient: () => !!(T && T.pris), glisse: () => !!(T && T.go), caler, fin, choisir };
 })();
 </script><script id="aqfij">/* Fiches des espèces pour l'écran d'adoption (déc. 2026, demandé) : window.AQFICHE[id] =
    { l: où il vit dans la vraie vie, la: nom latin, d: description, t: taille, e: eau, m: ce qu'il mange }.

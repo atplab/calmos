@@ -7,11 +7,16 @@
      des bords. Vue d'ensemble : tout le bassin, rien à toucher. Pincer ou toucher deux fois pour passer de l'une à l'autre.
    - Jardin (v2166) : il est dans la coquille de Zeni (monde/jardin/coquille.js), plus à droite du bassin. Il couvre la vue, qui ne bouge
      pas dessous ; glisser au bord n'ouvre plus rien.
+   - Ouverture (v2269) : tout le bassin, puis la vue s'approche (ENT). Les boutons restent là et rien n'est bloqué.
    - Mouvements amortis ; en mode calme, fondu au lieu du mouvement. */
 (() => {
   if (typeof tankHTML !== "function") return;
-  /* tailles des bassins (largeur × hauteur, en écrans) ; toujours carrées depuis v1784 ; hausse divisée par 2 en v2007 (demandé) */
-  const TAILLES = { a: [1, 1], b: [1.1, 1.1], c: [1.2, 1.2], d: [1.3, 1.3], e: [1.4, 1.4], f: [1.5, 1.5], h: [1.6, 1.6], po: [1.25, 1.25] },
+  /* tailles des bassins (largeur × hauteur, en écrans) ; toujours carrées depuis v1784 ; hausse divisée par 2 en v2007, puis
+     réduites le 1er janv. 2027 (« même le 1,4x est gros », « on le voit jamais au complet »). Quatre marches choisies par lui : 1, 1,1, 1,2
+     et 1,3, jamais plus (volcan et abysses : 1,3) ; Polaire : la marche la plus proche */
+  const TAILLES = { a: [1, 1], b: [1.1, 1.1], c: [1.1, 1.1], d: [1.2, 1.2], e: [1.2, 1.2], f: [1.3, 1.3], h: [1.3, 1.3], po: [1.1, 1.1] },
+    /* hauteurs d'avant la v2269 : les décors posés restent enregistrés dans cette mesure (aqHaut, ecran.js) */
+    AVANT = { b: 1.1, c: 1.2, d: 1.3, e: 1.4, f: 1.5, h: 1.6, po: 1.25 },
     ETATS = {},
     calme = () => document.body.classList.contains("calm");
   const mode = () => (typeof window.AQMD === "function" ? AQMD() : "a"),
@@ -40,6 +45,7 @@
     return v;
   }
   const peutDefiler = () => {
+    if (ENT) return !0;
     const [sx, sy] = taille(), s = S().s;
     return sx * s > 1.001 || sy * s > 1.001;
   };
@@ -86,11 +92,11 @@
   /* ---------- transitions amorties ---------- */
   let anim = 0;
   const lisse = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
-  function vers(cible, ms = 480) {
+  function vers(cible, ms = 480, voile) {
     const v = S(), a = { ox: v.ox, oy: v.oy, s: v.s }, t0 = performance.now();
     cancelAnimationFrame(anim);
     if (calme()) {
-      const t = $("#tank"), f = fenEl(t);
+      const t = $("#tank"), f = voile || fenEl(t);
       f && (f.style.transition = "opacity .22s", (f.style.opacity = 0));
       setTimeout(() => {
         Object.assign(v, cible);
@@ -118,19 +124,85 @@
   function zoom(z) {
     const v = S();
     if (v.z === z) return;
-    const [, sy] = taille(), B = document.body;
+    const [, sy] = taille(), B = document.body, but = ENT && ENT.n;
+    ENT = null; /* la vue repart d'où elle en est */
     /* l'interface part et revient en fondu, tout ensemble ; un message déjà lu ne revient pas avec elle */
     B.classList.add("aqovt");
     clearTimeout(ovT);
     ovT = setTimeout(() => (B.classList.remove("aqovt"), S().z && sansMsg()), 700);
     z || sansMsg();
-    if (z === 1) (v.n = { ox: v.ox, oy: v.oy }), (v.z = 1), vers({ ox: 0, oy: (sy - 1) / 2, s: sOv() });
+    if (z === 1) (v.n = but || { ox: v.ox, oy: v.oy }), (v.z = 1), vers({ ox: 0, oy: (sy - 1) / 2, s: sOv() });
     else (v.z = 0), vers(Object.assign({ s: 1 }, v.n || { ox: 0, oy: 0 }));
     try {
       sfx(z ? 520 : 660, 0.12);
     } catch (x) {}
   }
   const basculer = () => zoom(S().z ? 0 : 1);
+
+  /* ---------- ouverture (v2269, demandé le 1er janv. 2027) : on voit tout le bassin, puis on s'approche doucement ----------
+     ENT = { v : état du bassin, m : aquarium, n : place d'arrivée (là où il l'avait laissé), h : heure de la dernière image, t : temps passé
+     (une image en retard compte pour 100 ms au plus : pas de saut si le téléphone cale), vu : décor visible, go : départ }.
+     À l'ouverture et en changeant d'aquarium. Les boutons restent à l'écran ; un toucher fait approcher tout de suite et agit comme
+     d'habitude. Même mouvement que le retour de la vue d'ensemble : aucun calque créé ni redimensionné (règle de la v2085). */
+  const TOUT = 1400, APPROCHE = 1600, VITEFAIT = 700;
+  let ENT = null, mEnt = null;
+  function finEntree() {
+    ENT && Object.assign(ENT.v, ENT.n, { s: 1 });
+    ENT = null;
+  }
+  function entrer() {
+    finEntree();
+    const v = S(), s = sOv();
+    if (v.z || s > 0.999) return;
+    ENT = { v, m: mode(), n: { ox: v.ox, oy: v.oy }, h: 0, t: 0, t0: performance.now() };
+    Object.assign(v, { ox: 0, oy: (taille()[1] - 1) / 2, s });
+    requestAnimationFrame(tour);
+  }
+  function approcher(ms) {
+    if (!ENT || ENT.go) return;
+    const { v, n } = ENT;
+    if (calme()) return (ENT = null), vers({ ...n, s: 1 }, 0, $("#tank"));
+    Object.assign(ENT, { go: 1, t: 0, ms, a: { ox: v.ox, oy: v.oy, s: v.s } });
+  }
+  function tour(n) {
+    const t = $("#tank"), e = ENT;
+    if (!e) return;
+    /* écran quitté, autre aquarium, jardin ouvert par-dessus : la vue normale tout de suite */
+    if (!t || mode() !== e.m || t.closest(".aujardin")) return finEntree(), t && appliquer();
+    const dt = e.h ? Math.min(100, n - e.h) : 0;
+    e.h = n;
+    if (!e.go) {
+      if (e.vu) (e.t += dt) > TOUT && approcher(APPROCHE);
+      else e.vu = t.classList.contains("g3on") || !t.classList.contains("g3") || n - e.t0 > 4000;
+      if (!ENT) return;
+    } else {
+      e.t += dt;
+      const k = Math.min(1, e.t / e.ms), q = lisse(k);
+      e.v.ox = e.a.ox + (e.n.ox - e.a.ox) * q;
+      e.v.oy = e.a.oy + (e.n.oy - e.a.oy) * q;
+      e.v.s = e.a.s + (1 - e.a.s) * q;
+      if (k === 1) ENT = null;
+      appliquer();
+      if (k === 1) return;
+    }
+    requestAnimationFrame(tour);
+  }
+  document.addEventListener("pointerdown", () => approcher(VITEFAIT), !0);
+  const ouvre = () => {
+    const m = mode();
+    ($("#tank") && m === mEnt) || entrer();
+    mEnt = m;
+  };
+  const _as = aquaScreen;
+  aquaScreen = function () {
+    ouvre();
+    return _as.apply(this, arguments);
+  };
+  const _ar = aquaRefresh; /* changer d'aquarium passe par ici (jardins.js) */
+  aquaRefresh = function () {
+    $("#tank") && ouvre();
+    return _ar.apply(this, arguments);
+  };
 
   /* ---------- gestes ---------- */
   const P = new Map();
@@ -149,7 +221,15 @@
      vite (avant : 2,3 fois), avec un élan court : ELAN en ms, amorti à 60 % de la vitesse du doigt, VMAX en px/ms */
   const VITE = 1.2, ELAN = 160, AMORTI = 0.6, VMAX = 1.2;
   function deplacer(dx, dy) {
-    const v = S(), F = fen();
+    const F = fen(), v = ENT ? ENT.n : S();
+    if (ENT) {
+      /* le doigt glisse pendant l'ouverture : il déplace l'endroit où la vue arrive */
+      approcher(VITEFAIT);
+      if (ENT) {
+        const b = borner({ ox: v.ox - dx / F.w, oy: v.oy + dy / F.h, s: 1 }, F);
+        return (v.ox = b.ox), void (v.oy = b.oy);
+      }
+    }
     v.ox -= dx / (F.w * v.s);
     v.oy += dy / (F.h * v.s);
     appliquer();
@@ -200,8 +280,8 @@
         g.my = my;
         return;
       }
-      if (ed || p.dd) {
-        if (p.dc || (p.dd && AQDD.tient())) bord(e);
+      if (ed || (p.dd && AQDD.tient())) {
+        if (p.dc || (p.dd && AQDD.glisse())) bord(e);
         return;
       }
       if (!g && P.size === 1 && peutDefiler() && !$("#aqstw") && Math.hypot(p.x - p.x0, p.y - p.y0) > 9) {
@@ -328,5 +408,5 @@ body.calm.aqovw #nav{transform:none!important}
 .aqfs input,.aqfs textarea,.aqfs [contenteditable]{-webkit-user-select:text;user-select:text}`;
   document.head.appendChild(css);
 
-  window.AQVUE = { taille, fen, etat: () => S(), appliquer, zoom, basculer, TAILLES };
+  window.AQVUE = { taille, avant: () => AVANT[mode()] || taille()[1], fen, etat: () => S(), appliquer, zoom, basculer, TAILLES };
 })();

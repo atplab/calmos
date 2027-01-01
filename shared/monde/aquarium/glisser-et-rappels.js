@@ -29,7 +29,7 @@ const drEnd = () => {
   const e = DR;
   if (((DR = null), e.d.classList.remove("drag"), void 0 === e.x)) return;
   const t = aqRead();
-  ((t.p[e.id] = { x: +e.x.toFixed(2), b: +e.b.toFixed(2), t: Date.now(), z: e.z, r: e.rt }), aqSave(t), aqPanel());
+  ((t.p[e.id] = { x: +e.x.toFixed(2), b: aqBase(dget(e.id), e.b, e.z), t: Date.now(), z: e.z, r: e.rt }), aqSave(t), aqPanel());
 };
 function aqRemT() {
   const e = aqRead();
@@ -64,7 +64,7 @@ function aqRemSync() {
       n = dget(t.dataset.id),
       o = dpos(n, s),
       i = dcl(n, o.x + a[0], o.b + a[1], o.z);
-    ((s.p[n.id] = { x: +i.x.toFixed(2), b: +i.b.toFixed(2), t: Date.now(), z: o.z, r: o.r }),
+    ((s.p[n.id] = { x: +i.x.toFixed(2), b: aqBase(n, i.b, o.z), t: Date.now(), z: o.z, r: o.r }),
       aqSave(s),
       aqPanel(),
       (t.style.left = i.x + "%"),

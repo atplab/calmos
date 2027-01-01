@@ -315,6 +315,9 @@ Object.assign(LANGUES.en.mots, {
   "Voir le feu d’artifice": "Watch the fireworks",
   "Bonne année 2027 ! Zeni offre la Lumière d’artifice du calendrier à tout le monde : elle t’attend dans ton aquarium.":
     "Happy New Year 2027! Zeni is giving everyone the calendar’s Firework light: it’s waiting in your aquarium.",
+  "Aquarium : glisse le doigt pour te promener, tes décorations ne bougent plus par accident. Pour en déplacer une, garde le doigt posé dessus un instant.":
+    "Aquarium: swipe to look around, your decorations no longer move by accident. To move one, keep your finger on it for a moment.",
+  "Aquariums : ils sont plus petits, et chacun se montre au complet à l’ouverture avant que la vue s’approche.": "Aquariums: they are smaller, and each one shows itself in full when it opens, before the view moves closer.",
   "La fenêtre de la clé de Zeni ne s’ouvre plus toute seule.": "The Zeni’s Key window no longer opens by itself.",
   "Ta clé de Zeni et tes packs restent à toi à chaque ouverture, même si ton compte s’est déconnecté.":
     "Your Zeni’s Key and your packs stay yours every time you open the game, even if your account was signed out.",

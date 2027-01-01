@@ -151,7 +151,7 @@ function aqAdoptGr(g, noms, s) {
         const a = dget(t);
         if (a) {
           const s = dpos(a, { p: {} });
-          e.p[t] = { x: s.x, b: s.b, t: Date.now() };
+          e.p[t] = { x: s.x, b: aqBase(a, s.b), t: Date.now() };
         }
       }),
         aqSave(e),
