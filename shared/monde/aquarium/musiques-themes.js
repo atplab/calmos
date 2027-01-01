@@ -323,13 +323,21 @@ var aqMT = {
     this.etat(!0);
     this.precharger();
   },
+  /* un poisson joue d'un instrument (harpe.js) : la musique s'efface un moment, puis revient (k = 1) */
+  baisse(k, d = 0.5) {
+    this.bas = k;
+    if (!this.out || !this.on) return;
+    const t = AM.currentTime;
+    this.out.gain.cancelScheduledValues(t);
+    this.out.gain.setTargetAtTime(0.9 * k, t, d);
+  },
   /* volume selon les réglages ; on = notre musique s'entend vraiment */
   etat(veut) {
     const on = !!(veut && this.src && this.peut());
     if (this.out) {
       const t = AM.currentTime;
       this.out.gain.cancelScheduledValues(t);
-      this.out.gain.setTargetAtTime(on ? 0.9 : 0, t, on ? 0.5 : 0.35);
+      this.out.gain.setTargetAtTime(on ? 0.9 * (this.bas || 1) : 0, t, on ? 0.5 : 0.35);
     }
     if (on === this.on) return;
     this.on = on;

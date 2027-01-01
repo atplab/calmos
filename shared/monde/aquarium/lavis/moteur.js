@@ -79,7 +79,18 @@
   const ABSENCE = memo(() => { try { const n = Date.now(), v = st.get("aq:vu", 0) || 0; st.set("aq:vu", n); return { oui: v && n - v > 3 * 864e5, n }; } catch (x) { return { oui: 0 }; } });
   const absent = () => { const q = ABSENCE(); return q.oui && Date.now() - q.n < 2e4; };
 
+  /* ÂGE (fiche : age) : la même âme, vécue autrement. [allure, virage, vivacité du regard, curiosité du regard, entre deux clignements, paupière du haut,
+     part de siestes le jour, durée des siestes, chance d'être curieux]. Ne change ni le corps ni la vitesse des nageoires. */
+  const AGES = {
+    jeune: [1.18, 1.2, 1.45, 1.3, 0.8, 0.06, 0, 0.7, 0.95],
+    "jeune adulte": [1.07, 1.08, 1.15, 1.1, 0.9, 0.03, 0.03, 0.85, 0.65],
+    adulte: [1, 1, 1, 1, 1, 0, 0.08, 1, 0.45],
+    ancien: [0.9, 0.9, 0.85, 0.85, 1.15, -0.04, 0.3, 1.5, 0.25],
+  };
+  const vecu = (V, A) => ({ ...V, vit: V.vit.map((q) => q * A[0]), tour: V.tour * A[1], oeilv: V.oeilv * A[2], vif: V.vif * A[3], entre: V.entre.map((q) => q * A[4]), repos: [V.repos[0] + A[5], ...V.repos.slice(1)] });
+
   const ANIMAL = (e) => {
+  const AGE = AGES[e.age] || AGES.adulte;
   const S = e.S, X = (x) => (x - e.c[0]) * S, Y = (y) => (e.c[1] - y) * S, PEAU = e.peau;
   /* profil : lignes [x, dos, ventre, largeur/hauteur], arrondi au museau et à la base de la queue */
   const PR = suit(e.profil), x0 = e.profil[0][0], x1 = e.profil[e.profil.length - 1][0];
@@ -106,6 +117,7 @@
     e.motif && e.motif(g, O, R);
     e.ecailles && ecailles(g, R, e.ecailles);
     e.dessus && e.dessus(g, O, R);
+    if (e.rayures) { g.globalCompositeOperation = "destination-out"; g.globalAlpha = 1; e.rayures(g, O, R); }
   });
 
   /* ---------- nageoires ---------- */
@@ -119,7 +131,7 @@
   const finGeo = (f, d) => {
     const RY = suit(f.rayons), NU = f.nu || 12, NV = f.nv || 7, P = [], RR = [], CC = [], TT = [], pos = [], uv = [], tri = [], U = [];
     for (let i = 0; i <= NU; i++) {
-      const u = i / NU, [a, L, c = 0] = RY(u), [x, y] = base(f, u), an = (a * PI) / 180, dx = Math.cos(an), dy = Math.sin(an), l = L * S, z = f.paire ? d * (f.z === undefined ? pose(x, y)[2] - 0.006 : f.z) : 0;
+      const u = i / NU, [a, L, c = 0] = RY(u), [x, y] = base(f, u), an = (a * PI) / 180, dx = Math.cos(an), dy = Math.sin(an), l = L * S, z = f.paire ? d * (f.z === undefined ? pose(x, y)[2] - 0.0005 : f.z) : 0; /* à fleur de peau : enfoncée (0,006), la racine visible glissait à chaque battement */
       const p = [X(x), Y(y), z], r = [dx * l, dy * l, 0], q = [-dy * l * c, dx * l * c, 0], t = f.plat ? [0, 0, l] : [0, 0, (f.paire ? d : 1) * l];
       for (let j = 0; j <= NV; j++) { const v = j / NV; P.push(...p); RR.push(...r); CC.push(...q); TT.push(...t); uv.push(u, v); pos.push(p[0] + r[0] * v + q[0] * v * v, p[1] + r[1] * v + q[1] * v * v, z); }
     }
@@ -167,6 +179,8 @@
         /* près du corps, ni or ni marge : la nageoire sort de la peau */
         q.globalCompositeOperation = "source-atop";
         q.fillStyle = deg(q, [0, Lm, 0, Lm * 0.72], [[0, rgba(V[0], 1)], [0.35, rgba(V[0], 0.92)], [1, rgba(V[0], 0)]]); q.fillRect(0, Lm * 0.72, Au, Lm * 0.28);
+        /* nageoires de côté : la racine se fond dans la peau, sans bord net */
+        if (f.nom === "pect") { q.globalCompositeOperation = "destination-out"; q.fillStyle = deg(q, [0, Lm, 0, Lm * 0.86], [[0, "rgba(0,0,0,1)"], [0.15, "rgba(0,0,0,.85)"], [1, "rgba(0,0,0,0)"]]); q.fillRect(0, Lm * 0.86, Au, Lm * 0.14); }
       }) };
   };
   /* une seule texture par espèce : la peau et chaque nageoire, rangées par étagères, à la densité la plus grande qui tient */
@@ -228,7 +242,7 @@
   const ALEA = "float h3(vec3 p){p=fract(p*0.3183099+vec3(0.1,0.2,0.3));p*=17.0;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}\n";
   const PART = (0.35 * n + 0.55 * k).toFixed(3);
   /* onde du corps : presque rien à la tête, tout à la queue */
-  const ONDE = `uniform float uX;float on(float x){float q=(1.0-max(x,uX))*0.5;return uA*q*q*sin(uT-2.3*(1.0-max(x,uX)));}\n`, GENRE = e.raie ? "raie" : "poisson";
+  const ONDE = `uniform float uX;uniform float uCb;float on(float x){float q=(1.0-max(x,uX))*0.5,b=max(0.0,(1.0-max(x,uX-0.45))*0.5-0.3);return uA*q*q*sin(uT-2.3*(1.0-max(x,uX)))+4.0*uCb*b*b;}\n` /* uCb : virage, le corps s'arrondit vers l'intérieur, la tête ne bouge pas */, GENRE = e.raie ? "raie" : "poisson";
   /* vol de la raie : le bout de l'aile suit le milieu avec du retard, l'arrière suit l'avant */
   const VOL = `float vol(vec2 p){float a=abs(p.y);return uA*pow(a,1.4)*sin(uT-1.45*a-(0.42-p.x)*0.95)+0.014*a*sin(uT*1.9+p.x*9.0);}\n`;
   /* profondeur : ce qui est plus près de nous que le milieu de l'animal est un peu plus clair, ce qui s'éloigne plus sombre et plus froid */
@@ -237,7 +251,7 @@
   /* bouche dessinée par le programme, sur la peau (aucune pièce en plus). uB = [sourire -1 à 1, ouverture, longueur, (libre)] ;
      uBp = [bout du museau x, y, longueur, demi-trait] ; uJ = joue [x, y, rayon, rougeur]. La lèvre du poisson fait le tour du museau et se
      retrouve de l'autre côté ; celle de la raie est vue de dessus, d'un coin à l'autre. La mâchoire bouge vraiment (sommets). */
-  const LEVRE = `uniform vec4 uB;uniform vec4 uBp;uniform vec2 uO;
+  const LEVRE = `uniform vec4 uB;uniform vec4 uBp;uniform vec2 uO;uniform vec3 uRc;uniform vec2 uRv;
 float lip(float t){return ${e.raie ? "0.62*uB.x*t*t-min(uB.x,0.0)*0.5" : "uB.x*(1.05*t*t-0.85*t)+min(uB.x,0.0)*0.22*t"};}
 `;
   /* mâchoire (poisson) : les lèvres s'écartent et le fond de la bouche recule, on voit donc un vrai creux de profil ;
@@ -292,10 +306,12 @@ outgoingLight*=1.0+0.05*ca*exp(-dot(z,z)*2.2);outgoingLight=mix(outgoingLight,uC
     m.userData.ondule = 1;
     m.customProgramCacheKey = () => "lavis-corps-" + GENRE;
     m.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, { uT: U.uT, uA: U.uA, uX: U.uX, uB: U.uB, uBp: U.uBp, uBc: U.uBc, uJ: U.uJ, uO: U.uO, uG: U.uG, uCi: U.uCi, uCc: U.uCc, uLu: U.uLu, uLc: U.uLc });
+      Object.assign(s.uniforms, { uCb: U.uCb, uRc: U.uRc, uRv: U.uRv, uT: U.uT, uA: U.uA, uX: U.uX, uB: U.uB, uBp: U.uBp, uBc: U.uBc, uJ: U.uJ, uO: U.uO, uG: U.uG, uCi: U.uCi, uCc: U.uCc, uLu: U.uLu, uLc: U.uLc });
       s.vertexShader = "uniform float uT;\nuniform float uA;\nvarying vec3 vP;\nvarying vec2 vM;\nvarying float vD;\n" + LEVRE + (e.raie ? VOL : ONDE) + s.vertexShader.replace("#include <begin_vertex>", e.raie ? "vec3 transformed=position;vP=position;float dz=vol(position.xy);transformed.z+=dz;transformed.y-=sign(position.y)*0.32*dz*dz;vM=position.xy;" : "vec3 transformed=position;vP=position;transformed.z+=on(position.x);" + MACHOIRE + "vM=vec2(position.x,transformed.y);").replace("#include <project_vertex>", LOIN);
       if (e.raie) s.vertexShader = s.vertexShader.replace("#include <beginnormal_vertex>", "vec2 pe=position.xy;float v0=vol(pe);vec3 objectNormal=normalize(vec3(normal.x-(vol(pe+vec2(0.02,0.0))-v0)/0.02*normal.z,normal.y-(vol(pe+vec2(0.0,0.02))-v0)/0.02*normal.z,normal.z));");
-      s.fragmentShader = "uniform float uT;\nvarying vec3 vP;\nvarying float vD;\n" + ALEA + LEVRE + BOUCHE + s.fragmentShader.replace(SORTIE, TETE + `float gr=h3(floor(vP*vec3(95.0)));
+      /* rayures (fiche : raye = couleur, et rayures(g) qui les trace) : gardées à part, dans la transparence de la peau ; elles peuvent pâlir et revenir.
+         uRv = [force, d'où elles sont revenues (x)] */
+      s.fragmentShader = "uniform float uT;\nvarying vec3 vP;\nvarying float vD;\n" + ALEA + LEVRE + BOUCHE + s.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\n{float ry=smoothstep(0.06,0.5,1.0-diffuseColor.a/max(0.001,opacity))*max(uRv.x,smoothstep(uRv.y-0.05,uRv.y+0.05,vP.x));diffuseColor.rgb=mix(diffuseColor.rgb,uRc,0.9*ry);diffuseColor.a=opacity;}").replace(SORTIE, TETE + `float gr=h3(floor(vP*vec3(95.0)));
 ${e.raie ? "base=mix(vec3(0.90,0.84,0.78),base,smoothstep(-0.006,0.004,vP.z));outgoingLight=base*clamp(0.72+eclai*0.2,0.74,1.06);" : ""}
 outgoingLight=mix(mix(outgoingLight*0.84,base*0.96,0.6)+vec3(1.0,0.85,0.7)*0.06*fr*fr,base*(0.93+0.05*min(1.3,eclai))*(0.98+0.04*gr),${PART});
 ${JOUE}${PROF("0.5")}${e.raie ? "if(vP.z>0.0)" : ""}outgoingLight=bouche(outgoingLight);
@@ -315,9 +331,9 @@ ${LARME}${CILS}${LUEUR}
     m.userData.ondule = 1;
     m.customProgramCacheKey = () => "lavis-fin-" + GENRE;
     m.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, { uT: U.uT, uA: U.uA, uX: U.uX, uLu: U.uLu, uLc: U.uLc }, u);
+      Object.assign(s.uniforms, { uFo: U.uFo, uMa: U.uMa, uMb: U.uMb, uMc: U.uMc, uMd: U.uMd, uCb: U.uCb, uFi: U.uFi, uT: U.uT, uA: U.uA, uX: U.uX, uLu: U.uLu, uLc: U.uLc }, u);
       s.vertexShader = `attribute vec3 aP;attribute vec3 aR;attribute vec3 aC;attribute vec3 aT;attribute vec3 aU;attribute vec2 aQ;attribute vec4 aS;attribute float aI;
-uniform float uT;uniform float uA;uniform vec4 uM[${NF}];uniform vec4 uN[${NF}];
+uniform float uT;uniform float uA;uniform vec4 uFi;uniform vec3 uFo;uniform vec4 uMa;uniform vec4 uMb;uniform vec3 uMc;uniform vec3 uMd;uniform vec4 uM[${NF}];uniform vec4 uN[${NF}];
 varying vec3 vP;varying vec2 vQ;varying float vD;
 ` + (e.raie ? VOL : ONDE) + `
 vec4 M,N;
@@ -330,6 +346,11 @@ float gf=gonfle(q),gu=(gonfle(q+vec2(0.02,0.0))-gf)/0.02,gv=(gonfle(q+vec2(0.0,0
 vec3 nt=aT*ct-aR*st,ray=aR+aC*2.0*q.y,dv=ray*ct+aT*st+nt*gv,dw=aU+q.y*du*nt+nt*gu;
 vec3 objectNormal=normalize(cross(dw,dv));`)
         .replace("#include <begin_vertex>", `vec3 transformed=aP+(aR*q.y+aC*q.y*q.y)*ct+aT*q.y*st+nt*gf+aU*((q.x-0.5)*q.y*N.z*0.3+q.y*q.y*aS.x*(0.7*sin(N.x*0.85-2.6*q.y+M.w*0.8*q.x+0.6)+0.35*sin(N.x*0.5-1.3*q.y-M.w*1.3*q.x)));
+/* filaments (fiche : fil: 1) : uFi = [vers l'avant à gauche, à droite, frisson, sa phase] ; la racine tourne moins que le bout */
+if(aS.w<-0.5){float fa=(aT.z>0.0?uFi.x:uFi.y)*(0.62+0.38*q.y)+uFi.z*q.y*sin(uFi.w-5.0*q.y+(aT.z>0.0?0.0:1.6)),fc=cos(fa),fs=sin(fa);vec2 fd=transformed.xy-aP.xy;transformed.xy=aP.xy+vec2(fd.x*fc-fd.y*fs,fd.x*fs+fd.y*fc);
+/* « mains » : le bout du filament va exactement où on le demande (uMa, uMb = point, présence ; uMc, uMd = coude) ; il garde sa longueur, le coude descend */
+vec4 mt=aT.z>0.0?uMa:uMb;if(mt.w>0.001){vec3 mb=vec3(uFo.xy,aP.z),mc=aT.z>0.0?uMc:uMd,md=2.0*(1.0-q.y)*(mc-mb)+2.0*q.y*(mt.xyz-mc);vec2 mn=normalize(vec2(-md.y,md.x)+vec2(0.00001));
+vec3 mp=mb+2.0*q.y*(1.0-q.y)*(mc-mb)+q.y*q.y*(mt.xyz-mb);mp.xy+=mn*(0.5-q.x)*uFo.z*(1.0-0.45*q.y);transformed=mix(transformed,mp,mt.w);}}
 ${e.raie ? "transformed.z+=vol(aP.xy);" : "transformed.z+=on(mix(aP.x,transformed.x,0.5));"}vP=position;vQ=q;`)
         .replace("#include <project_vertex>", LOIN);
       s.fragmentShader = "uniform vec2 uLu;uniform vec3 uLc;varying vec3 vP;varying vec2 vQ;varying float vD;\n" + ALEA + s.fragmentShader.replace(SORTIE, TETE + `float gr=h3(floor(vec3(vP.xy*95.0,1.0)));
@@ -400,7 +421,7 @@ ${SORTIE}`);
     M.forEach((q, i) => {
       const { m, f } = q, add = (n, A) => { for (let j = 0; j < A.length; j++) TB[n].push(A[j]); };
       add("position", m.pos); add("aP", m.P); add("aR", m.RR); add("aC", m.CC); add("aT", m.TT); add("aU", m.U); add("aQ", m.uv);
-      for (let j = 0; j < m.nb; j++) TB.uv.push(...q.uv(m.uv[j * 2], m.uv[j * 2 + 1])), TB.aS.push(f.souple === undefined ? 0.05 : f.souple, f.paire ? (f.mini === undefined ? 0.16 : f.mini) : -9, ...(f.volume || VOLUME[f.nom] || [0, 0])), TB.aI.push(i);
+      for (let j = 0; j < m.nb; j++) TB.uv.push(...q.uv(m.uv[j * 2], m.uv[j * 2 + 1])), TB.aS.push(f.souple === undefined ? 0.05 : f.souple, f.paire ? (f.mini === undefined ? 0.16 : f.mini) : -9, ...(f.fil ? [0, -1] : f.volume || VOLUME[f.nom] || [0, 0])), TB.aI.push(i);
       q.tri = m.tri.map((t) => t + v0);
       v0 += m.nb;
     });
@@ -441,18 +462,20 @@ ${SORTIE}`);
       g.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); g.setAttribute("normal", new T.Float32BufferAttribute(nor, 3)); g.setAttribute("aO", new T.Float32BufferAttribute(aO, 3)); g.setAttribute("aL", new T.Float32BufferAttribute(aL, 1)); g.setAttribute("aPe", new T.Float32BufferAttribute(aPe, 2)); g.setIndex(idx);
       return g;
     })();
-        const tube = (pts, r, fin) => { const c = new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(...p))), N = 14, q = new T.TubeGeometry(c, N, r, 6), p = q.attributes.position; for (let i = 0; i <= N; i++) { const o = c.getPointAt(i / N), w = fin(i / N); for (let j = 0; j <= 6; j++) { const a = i * 7 + j; p.setXYZ(a, o.x + (p.getX(a) - o.x) * w, o.y + (p.getY(a) - o.y) * w, o.z + (p.getZ(a) - o.z) * w); } } q.computeVertexNormals(); return q; };
+        const tube = (pts, r, fin, N = 14) => { const c = new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(...p))), q = new T.TubeGeometry(c, N, r, 6), p = q.attributes.position; for (let i = 0; i <= N; i++) { const o = c.getPointAt(i / N), w = fin(i / N); for (let j = 0; j <= 6; j++) { const a = i * 7 + j; p.setXYZ(a, o.x + (p.getX(a) - o.x) * w, o.y + (p.getY(a) - o.y) * w, o.z + (p.getZ(a) - o.z) * w); } } q.computeVertexNormals(); return q; };
     const R = { M, map: AT.map, dens: AT.d, fins, yeux, corps: e.raie ? disque(T, AT.uv[0]) : corps(T, AT.uv[0]) };
     if (e.raie) {
-      R.queue = tube([[0.12, 0, -0.05], [0, 0, 0], [-0.3, 0, 0], [-0.7, 0, 0], [-1.15, 0, 0]], 0.05, (t) => 1 - 0.86 * Math.pow(t, 0.55));
+      /* elle naît en pointe DANS le corps et grossit en sortant : dessous comme dessus, aucun bout ouvert ni collerette */
+      R.queue = tube([[0.24, 0, 0.022], [0.12, 0, 0.018], [0, 0, 0.006], [-0.3, 0, 0], [-0.7, 0, 0], [-1.15, 0, 0]], 0.042, (t) => lisse(0, 0.2, t) * (1 - 0.84 * Math.pow(t, 0.7)) + 0.002, 34);
       R.halo = K.tex(64, 64, (g) => { g.fillStyle = rond(g, 32, 32, 1, 32, [[0, "rgba(255,250,226,1)"], [0.25, "rgba(190,250,240,.6)"], [1, "rgba(150,230,240,0)"]]); g.fillRect(0, 0, 64, 64); });
     }
     if (e.poils) {
       /* sourcils et moustaches en un seul maillage ; aG = [pivot x, pivot y, moustache ?] */
-      const L = [], sc = pose(...e.poils.sourcil), co = pose(...e.poils.coin), pos = [], nor = [], aG = [], idx = [];
+      /* tête étroite : ecart = demi-distance minimum entre les sourcils, sinon ils se croisent sur le crâne ; grandeur, tourne (0 = parallèles) */
+      const { ecart: ec = 0, grandeur: ms = 1, tourne: to = 0.42 } = e.poils, L = [], sc = pose(...e.poils.sourcil), co = pose(...e.poils.coin), pos = [], nor = [], aG = [], idx = [];
       [1, -1].forEach((d) => {
         const b = tube(e.poils.barbe.map((p) => [p[0], p[1], p[2] * d]), 0.0115, (t) => 1 - 0.75 * t).translate(co[0], co[1], d * (co[2] - 0.012));
-        const q = tube([[0.075, 0.012, d * -0.012], [0.02, 0.03, d * 0.006], [-0.045, 0.012, d * 0.006], [-0.1, -0.035, 0]].map((p) => p.map((v) => v * 0.92)), 0.02, (t) => Math.max(0.05, Math.pow(Math.sin(PI * Math.min(1, 0.12 + t * 0.88)), 0.6))).applyMatrix4(new T.Matrix4().compose(new T.Vector3(sc[0], sc[1], d * (sc[2] + 0.006)), new T.Quaternion().setFromEuler(new T.Euler(d * -0.42, d * 0.42, 0)), new T.Vector3(1, 1, 1)));
+        const q = tube([[0.075, 0.012, d * -0.012], [0.02, 0.03, d * 0.006], [-0.045, 0.012, d * 0.006], [-0.1, -0.035, 0]].map((p) => p.map((v) => v * 0.92 * ms)), 0.02 * ms, (t) => Math.max(0.05, Math.pow(Math.sin(PI * Math.min(1, 0.12 + t * 0.88)), 0.6))).applyMatrix4(new T.Matrix4().compose(new T.Vector3(sc[0], sc[1], d * Math.max(ec, sc[2] + 0.006)), new T.Quaternion().setFromEuler(new T.Euler(d * -0.42, d * to, 0)), new T.Vector3(1, 1, 1)));
         L.push([b, co, 1], [q, sc, 0]);
       });
       L.forEach(([q, c, m]) => { const v = pos.length / 3; pos.push(...q.attributes.position.array); nor.push(...q.attributes.normal.array); for (let i = 0; i < q.attributes.position.count; i++) aG.push(c[0], c[1], m); idx.push(...[...q.index.array].map((t) => t + v)); });
@@ -464,8 +487,9 @@ ${SORTIE}`);
   });
 
   const creer = (K) => {
-    const { T, V3, rnd, TAU, bump } = K, R = pieces(K), V = e.ame;
-    const U = { uT: { value: rnd(0, 6) }, uA: { value: 0.1 }, uX: { value: xq }, uB: { value: new T.Vector4(0.7, 0, 1, 0) }, uBp: { value: new T.Vector4(X(e.bouche[0]), Y(e.bouche[1]), e.bouche[2] * S, 0.62 * S * (e.trait || 1)) }, uG: { value: new T.Vector4(0, 0, 1.75 * S, 0) }, uCi: { value: new T.Vector2() }, uLu: { value: new T.Vector2() }, uLc: { value: new T.Color(e.lueur || "#fff0c0").convertSRGBToLinear() }, uCc: { value: new T.Color(e.cil || "#734058").convertSRGBToLinear() }, uO: { value: new T.Vector2(0, S * (e.rond || Math.max(2.1, 0.25 * e.bouche[2]))) }, uBc: { value: new T.Color(e.levre || "#a8584c").convertSRGBToLinear() }, uJ: { value: new T.Vector4(X(e.joue[0]), e.raie ? Math.abs(Y(e.joue[1])) : Y(e.joue[1]), (e.joue[2] || 7) * S, 0) } }, g = new T.Group(), c = new T.Group();
+    const f0 = {}, { T, V3, rnd, TAU, bump } = K, R = pieces(K), V = vecu(e.ame, AGE);
+    const FL = e.nageoires.find((q) => q.fil), FO = FL ? [X((FL.pied[0][0] + FL.pied[1][0]) / 2), Y((FL.pied[0][1] + FL.pied[1][1]) / 2), FL.z || 0, suit(FL.rayons)(0.5)[1] * S * 1.02] : [0, 0, 0, 1];
+    const U = { uFo: { value: new T.Vector3(FO[0], FO[1], 3.3 * S) }, uMa: { value: new T.Vector4() }, uMb: { value: new T.Vector4() }, uMc: { value: new V3() }, uMd: { value: new V3() }, uCb: { value: 0 }, uRc: { value: new T.Color(e.raye || "#000").convertSRGBToLinear().multiplyScalar(0.72) }, uRv: { value: new T.Vector2(e.raye ? 1 : 0, e.raye ? -9 : 9) }, uFi: { value: new T.Vector4() }, uT: { value: rnd(0, 6) }, uA: { value: 0.1 }, uX: { value: xq }, uB: { value: new T.Vector4(0.7, 0, 1, 0) }, uBp: { value: new T.Vector4(X(e.bouche[0]), Y(e.bouche[1]), e.bouche[2] * S, 0.62 * S * (e.trait || 1)) }, uG: { value: new T.Vector4(0, 0, 1.75 * S, 0) }, uCi: { value: new T.Vector2() }, uLu: { value: new T.Vector2() }, uLc: { value: new T.Color(e.lueur || "#fff0c0").convertSRGBToLinear() }, uCc: { value: new T.Color(e.cil || "#734058").convertSRGBToLinear() }, uO: { value: new T.Vector2(0, S * (e.rond || Math.max(2.1, 0.25 * e.bouche[2]))) }, uBc: { value: new T.Color(e.levre || "#a8584c").convertSRGBToLinear() }, uJ: { value: new T.Vector4(X(e.joue[0]), e.raie ? Math.abs(Y(e.joue[1])) : Y(e.joue[1]), (e.joue[2] || 7) * S, 0) } }, g = new T.Group(), c = new T.Group();
     g.rotation.order = "YZX";
     g.add(c);
     if (e.raie) c.rotation.x = -0.8; /* couchée, un peu penchée vers nous : on voit son dos et ses ailes */
@@ -484,7 +508,10 @@ ${SORTIE}`);
     body.frustumCulled = voiles.frustumCulled = !1;
     /* le regard */
     const lin = (h) => new T.Color(h).convertSRGBToLinear(), OE = { uP: { value: new T.Vector4(...V.repos) }, uR: { value: new T.Vector2() }, uFl: { value: 1 }, uS: { value: lin(e.paupiere) }, uC: { value: lin(e.cil || "#734058") }, uI: { value: lin(e.iris || "#95613c") }, uE: { value: 0 }, uClos: { value: 0 }, uTr: { value: 0 }, uPl: { value: new T.Vector2() }, uVu: { value: new T.Vector2() }, uMap: { value: R.map } };
-    c.add(new T.Mesh(R.yeux, matOeil(K, OE)));
+    const oeilM = new T.Mesh(R.yeux, matOeil(K, OE)), TE = new T.Color("#7fa86a").convertSRGBToLinear();
+    let fdu = 0;
+    c.add(oeilM);
+    f0.corps = [body, voiles, oeilM]; /* le reflet du betta en reprend les pièces */
     let queue = null, lampe = null;
     const UQ = { uQ: { value: 0 } }, UP = { uG: { value: new T.Vector3() } };
     if (e.poils) {
@@ -496,7 +523,7 @@ ${SORTIE}`);
     if (e.raie) {
       const m = new T.MeshToonMaterial({ color: lin("#4cc6d0").multiplyScalar(0.7), gradientMap: K.GM });
       m.customProgramCacheKey = () => "lavis-fouet";
-      m.onBeforeCompile = (s) => { s.uniforms.uQ = UQ.uQ; s.vertexShader = "uniform float uQ;\n" + s.vertexShader.replace("#include <begin_vertex>", "vec3 transformed=position;float ql=max(0.0,-position.x);transformed.y+=0.13*ql*ql*sin(uQ-ql*2.6);transformed.z+=0.09*ql*ql*sin(uQ*0.8-ql*2.2+1.0);"); };
+      m.onBeforeCompile = (s) => { s.uniforms.uQ = UQ.uQ; /* dessous clair, comme le ventre */ s.fragmentShader = "varying float vDs;\n" + s.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb=mix(vec3(0.60,0.54,0.50),diffuseColor.rgb,smoothstep(-0.75,-0.05,vDs));"); s.vertexShader = "uniform float uQ;varying float vDs;\n" + s.vertexShader.replace("#include <begin_vertex>", "vDs=normal.z;vec3 transformed=position;float ql=max(0.0,-position.x);transformed.y+=0.13*ql*ql*sin(uQ-ql*2.6);transformed.z+=0.09*ql*ql*sin(uQ*0.8-ql*2.2+1.0);"); };
       queue = new T.Group();
       queue.position.set(X(e.disque[0][2] + 3), 0, -0.012);
       queue.add(new T.Mesh(R.queue, m));
@@ -525,20 +552,29 @@ ${SORTIE}`);
     const entre = (a, b, c, d, x) => lisse(a, b, x) * (1 - lisse(c, d, x));
     /* GESTES du toucher : ceux de la fiche (propres à l'espèce, un différent à chaque fois), puis celui de son caractère */
     const GE = [...(e.gestes || []), { duree: V.duree, fais: (a, G, o) => V.geste(a, G, o) }];
-    let cg = 0, gi = 0, ge = GE[0], hop = 0, sens = 1, haut = 1, bas = 1;
+    let cg = 0, gx = 0, gi = 0, ge = GE[0], hop = 0, sens = 1, haut = 1, bas = 1;
     f.duree = ge.duree;
     f.gestes = GE; /* outils/poissons */
     const LW = new V3(), pointe = (x, y, z = 0) => c.localToWorld(LW.set(x, y, z)).clone();
     /* o.point(x, y, z) = un point de l'animal dans le monde ; o.trace, o.bulle, o.etoile = effets ; o.sens = côté où il nage (1 droite) ;
        o.haut, o.bas = la place libre au-dessus et au-dessous ; o.fois(clé, G, quand) = vrai une seule fois ; o.rythme(clé, dt, s) = toutes les s secondes */
     /* objets que le geste tient lui-même (balles, souvenir, nez, nid) : dès qu'il finit ou qu'un autre commence, ils s'effacent en 0,3 s, jamais figés en l'air */
-    const tenus = [], lache = () => { tenus.forEach((q) => q.t < q.L && (q.L = Math.min(q.L, q.t + 0.3), (q.fin = q.L))); tenus.length = 0; };
-    const O2 = { entre, lisse, borne, f, K, V3, point: pointe, trace: (p, col, sz, L, q) => K.trace(p, col, sz, L, q), etoile: (p, sz = 0.22, L = 1.6, col) => K.trace(p, col, sz, L, { etoile: 1 }), bulle: (p, sz, L, vy) => { const q = K.bulle(p, sz, L, vy); if (q && vy < 0.05) tenus.push(q); return q; }, objet: (map, p, sz, L) => { const q = K.objet(map, p, sz, L); tenus.push(q); return q; },
+    const tenus = [], lache = () => { tenus.forEach((q) => q.fini ? q.fini() : q.t < q.L && (q.L = Math.min(q.L, q.t + 0.3), (q.fin = q.L))); tenus.length = 0; };
+    /* o.fini(fn) : rangement de ce que le geste a posé lui-même (anneau, reflet), dès qu'il finit ou qu'un autre commence ;
+       o.cadrer(x) = de combien reculer (≤ 0, vers l'avant de l'animal) pour que x unités devant lui tiennent dans le bassin */
+    f.dispose = () => lache();
+    /* o.degager(x, y) : les autres, devant lui, s'écartent vers le fond le temps du geste ; o.monter(h) = de combien monter pour que h unités sous lui restent visibles */
+    const degager = (x = 2.4, y = 1.3, ar = 1.6) => { const w = f.sc || 1; Object.values(AQ3.anim || {}).forEach((q) => { if (q === f || q.suit || !K.libre(q) || f.pos.lengthSq() < 1e-6) return; const dx = (q.pos.x - f.pos.x) * sens, dy = Math.abs(q.pos.y - f.pos.y); if (dx > -ar * w && dx < (x + 0.8) * w && dy < (y + 0.4) * w) q.tgt.set(q.pos.x, Math.min(K.B.y1, q.pos.y + (q.pos.y > f.pos.y ? 0.7 : 0.3)), -2.5), (q.depl = 0.8); }); };
+    /* o.poser(x, y, z) : le geste l'a emmené ailleurs, il reste là (mettre a.x, a.y, a.z à 0 dans la même image) */
+    /* geste coupé en route : il continue de là où on le voit, au lieu de glisser jusqu'à son point de départ */
+    const rester = () => { if (f.pos.lengthSq() > 1e-6) f.pos.copy(f.g.position); };
+    /* o.dedans(point du monde) = le même point dans le repère de l'animal (pour a.main) */
+    const O2 = { dedans: (v) => (f.g.updateMatrixWorld(!0), c.worldToLocal(v.clone())), poser: (x, y, z, cap) => (f.pos.set(x, y, z), (gx = x), cap !== undefined && (f.yaw = cg = cap)), degager, monter: (h) => (f.pos.lengthSq() < 1e-6 ? 0 : borne(h - 0.62 - (f.pos.y - K.plancher(f, f.pos.z)) / (f.sc || 1), 0, Math.max(0, haut))), fini: (fn) => tenus.push({ fini: fn }), cadrer: (x) => Math.min(0, (K.B.x + 0.3 - sens * f.pos.x) / (f.sc || 1) - x), entre, lisse, borne, f, K, V3, point: pointe, trace: (p, col, sz, L, q) => K.trace(p, col, sz, L, q), etoile: (p, sz = 0.22, L = 1.6, col) => K.trace(p, col, sz, L, { etoile: 1 }), bulle: (p, sz, L, vy) => { const q = K.bulle(p, sz, L, vy); if (q && vy < 0.05) tenus.push(q); return q; }, objet: (map, p, sz, L) => { const q = K.objet(map, p, sz, L); tenus.push(q); return q; },
       fois: (n, G, q) => G > q && !O2.vu[n] && (O2.vu[n] = 1), rythme: (n, q) => (O2.vu[n] = (O2.vu[n] || 0) - O2.dt) < 0 && ((O2.vu[n] = q), !0), lueur: (x, v) => U.uLu.value.set(x, v), vu: {}, dt: 0, nageoire: { x: X(e.nageoires[0].pied ? e.nageoires[0].pied[0][0] - 34 : -40) } };
     /* réaction immédiate à chaque toucher : petit bond, bulles, yeux ronds */
     f.bond = () => { if (hop < 0.35) hop = 0.7; f.joy = 1; f.wig = Math.max(f.wig, 0.6); f.blink = 1; const m = pointe(...f.bec); for (let i = 0; i < 4; i++) K.bulle(m, rnd(0.05, 0.1), rnd(0.8, 1.4), rnd(0.35, 0.7)); };
     /* touché encore : passe tout de suite au geste suivant s'il est assez droit pour enchaîner sans se tordre ; sinon, juste après. */
-    f.change = () => { if (G < 0 || G < 1.2 || Math.abs(ptv) > 0.7) return !1; lache(); G = -1; return !0; };
+    f.change = () => { if (G < 0 || G < 1.2 || Math.abs(ptv) > 0.7) return !1; lache(); rester(); G = -1; return !0; };
     let clics = 0, dc = 0;
     f.encore = () => { clics = t - dc < 1.2 ? clics + 1 : 1; dc = t; if (clics > 2) tim = 2.4; }; /* harcelé de clics : timide */
     /* la souris passe au-dessus : il la regarde, curieux */
@@ -548,10 +584,12 @@ ${SORTIE}`);
     f.direct = 1; /* un toucher passe avant ses habitudes (A.toucher) */
     f.tap = () => {
       if (G >= 0) return;
-      ge = GE[gi++ % GE.length]; G = 0; cg = f.yaw; f.joy = 1; f.dit = f.nez = 0; f.busy = ge.duree; O2.vu = {};
+      ge = GE[gi++ % GE.length]; G = 0; cg = f.yaw; gx = f.pos.x; f.joy = 1; f.dit = f.nez = 0; f.busy = ge.duree; O2.vu = {};
       sens = Math.cos(yd === null ? f.yaw : yd) >= 0 ? 1 : -1;
       haut = Math.max(0, (K.B.y1 + 0.3 - f.pos.y) / (f.sc || 1)); bas = Math.max(0, (f.pos.y - K.B.y0) / (f.sc || 1));
       if (f.pos.lengthSq() < 1e-6) haut = bas = 1; /* fiche d'adoption, galerie */
+      /* geste qui a besoin de place devant lui (place, en unités) : s'il y en a plus de l'autre côté, il se retourne d'abord */
+      { const d = (q) => (K.B.x + 0.3 - q * f.pos.x) / (f.sc || 1); if (ge.place && d(sens) < ge.place - 0.3 && d(-sens) > d(sens) + 0.3) (sens = -sens), (cg = f.yaw = sens > 0 ? 0 : PI); }
       f.duree = GE[gi % GE.length].duree; /* celui d'après, lu par la fiche et la galerie avant de toucher */
     };
     /* repas et visite, pour toutes les espèces ; une fiche peut remplacer chaque geste dans vivre(K, f, outils) */
@@ -570,14 +608,14 @@ ${SORTIE}`);
         const m = f.g.localToWorld(new V3(f.bec[0] + 0.04, f.bec[1], 0));
         for (const n of K.food) if (n.wait <= 0 && !n.eat && K.aMoi(f, n) && n.p.distanceTo(m) < 0.8) { n.p.lerp(m, 1 - Math.exp(-dt * ((V.aspire || 2.2) + 4 * (asp += dt)))); break; } /* aspiré de plus en plus fort : il ne le pousse plus devant lui sans l'attraper */
       } else asp = 0;
-      const dy = K.act(f, dt, 2.2), roule = K.rollAng(f, dt), v0 = f.vel.length(), v = (vs += (v0 - vs) * Math.min(1, dt * 3.5)), a = { face: 0, x: 0, y: 0, z: 0, rl: 0, pt: 0, ry: 0, paup: null, pk: 0, reg: null, prof: 0, ouvre: 0, bou: 0, src: 0, mine: null };
+      const dy = K.act(f, dt, 2.2), roule = K.rollAng(f, dt), v0 = f.vel.length(), v = (vs += (v0 - vs) * Math.min(1, dt * 3.5)), a = { face: 0, x: 0, y: 0, z: 0, rl: 0, pt: 0, ry: 0, paup: null, pk: 0, reg: null, prof: 0, ouvre: 0, bou: 0, src: 0, mine: null, fil: null, main: null, fond: 0, raye: null };
       /* demi-tour : il ralentit tant que son corps n'a pas suivi, au lieu de glisser de côté ou à reculons */
       if (!f.vis && !f.couche && !f.mange && v0 > 0.02) f.vel.multiplyScalar(Math.exp(-dt * 1.5 * (1 - (f.vel.x * Math.cos(f.yaw) - f.vel.z * Math.sin(f.yaw)) / v0)));
-      if (f.vis || f.couche || f.mange) { if (G >= 0) lache(), (G = -1), (f.busy = 0); }
+      if (f.vis || f.couche || f.mange) { if (G >= 0) lache(), rester(), (G = -1), (f.busy = 0); }
       U.uLu.value.y = 0;
-      if (G >= 0) { f.yaw = cg; f.yr = 0; /* il ne change pas de côté au milieu d'un geste */ G += dt; f.busy = Math.max(0, ge.duree - G); f.vel.multiplyScalar(Math.exp(-dt * 3)); O2.dt = dt; O2.t = t; O2.sens = sens; O2.haut = haut; O2.bas = bas; ge.fais(a, G, O2); if (G > ge.duree) lache(), (G = -1); }
+      if (G >= 0) { f.pos.x += (gx - f.pos.x) * Math.min(1, dt * 2.5); /* il ne dérive pas : ce qu'il a posé devant lui reste à l'écran */ f.yaw = cg; f.yr = 0; /* il ne change pas de côté au milieu d'un geste */ G += dt; f.busy = Math.max(0, ge.duree - G); f.vel.multiplyScalar(Math.exp(-dt * 3)); O2.dt = dt; O2.t = t; O2.sens = sens; O2.haut = haut; O2.bas = bas; ge.fais(a, G, O2); if (G > ge.duree || O2.vu.stop) lache(), (G = -1), O2.vu.stop && (f.busy = 0); /* o.vu.stop : le geste se termine quand il veut (trajet simulé) */ }
       if (hop > 0) { hop = Math.max(0, hop - dt); const q = 1 - hop / 0.7; a.y += 0.09 * Math.sin(PI * q); a.rl += 0.16 * Math.sin(PI * 2 * q) * (1 - q); if (q < 0.6 && !a.mine) a.mine = "surpris"; }
-      if (V.calme) { cw += ((G < 0 && !f.vis && !f.couche ? 1 : 0) - cw) * Math.min(1, dt * 3); const b = { face: 0, y: 0, rl: 0, src: 0 }; V.calme(b, t, lisse); for (const q in b) a[q] += b[q] * cw; }
+      if (V.calme) { cw += ((G < 0 && !f.vis && !f.couche ? 1 : 0) - cw) * Math.min(1, dt * 3); const b = { face: 0, y: 0, rl: 0, pt: 0, src: 0 }; V.calme(b, t, lisse); if (b.fil) (a.fil = a.fil || b.fil), delete b.fil; for (const q in b) a[q] += b[q] * cw; }
       /* visite : de trois quarts devant la vitre, il parle, puis salue */
       const ph = f.vis && f.vis.ph;
       fv += ((ph && ph !== "arr" ? 1 : 0) - fv) * Math.min(1, dt * 2.5);
@@ -615,7 +653,8 @@ ${SORTIE}`);
       if (yd === null) (yd = cap), (yv = 0);
       let er = angle(cap - yd);
       if (Math.abs(er) > 2.5 && Math.abs(yv) > 0.08) er = Math.sign(yv) * Math.abs(er);
-      yv += (RES * RES * borne(er, (-2 * V.tour) / RES, (2 * V.tour) / RES) - 2 * RES * yv) * dt;
+      const vt = V.tour * (f.hate || 1);
+      yv += (RES * RES * borne(er, (-2 * vt) / RES, (2 * vt) / RES) - 2 * RES * yv) * dt;
       yd += yv * dt;
       const yaw = yd + SA.ry(a.ry, 5, dt);
       if (e.raie) { const cy = Math.cos(yaw); c.rotation.x = -PI / 2 + 0.77 * cy; OE.uFl.value = cy < 0 ? -1 : 1; }
@@ -625,6 +664,7 @@ ${SORTIE}`);
       const vy = ya === null || dt <= 0 ? 0 : borne(angle(yaw - ya) / dt, -4, 4);
       ya = yaw;
       tr += (borne(vy * 0.3, -0.75, 0.75) - tr) * Math.min(1, dt * 4);
+      U.uCb.value += (borne(vy * -0.24, -0.4, 0.4) - U.uCb.value) * Math.min(1, dt * 4.5);
       ouvre += (a.ouvre - ouvre) * Math.min(1, dt * 3);
       /* rythme : l'onde accélère avec la nage ; la raie abaisse ses ailes plus vite qu'elle ne les remonte */
       U.uT.value += dt * (e.raie ? (1.25 + v * 1.5 + wg * 1.5) * (1 + 0.28 * Math.cos(U.uT.value)) : V.onde + v * 5 + wg * 6);
@@ -654,6 +694,24 @@ ${SORTIE}`);
         N.z += ((q.nom === "pect" ? 0 : ouvre + 0.16 * Math.sin(t * 0.7 + (q.vie[5] || 0))) - N.z) * Math.min(1, dt * 3);
       });
       if (voiles.geometry !== R.fins[cote + 2 * der]) voiles.geometry = R.fins[cote + 2 * der];
+      /* filaments, rayures, et se fondre dans le décor (a.fond 0-1, a.teinte = couleur) */
+      const fi = a.fil || [0, 0, 0], kf = Math.min(1, dt * (a.filv || 5)), F4 = U.uFi.value;
+      F4.x += (fi[0] - F4.x) * kf; F4.y += (fi[1] - F4.y) * kf; F4.z += ((fi[2] || 0) + 0.05 - F4.z) * kf; F4.w += dt * (1.3 + 9 * (fi[2] || 0));
+      /* mains : a.main = [celle qu'on voit, l'autre], chacune [x, y, z, présence] dans son repère, ou null */
+      if (FL) [0, 1].forEach((i) => {
+        const m = a.main && a.main[sens > 0 ? i : 1 - i], M = i ? U.uMb.value : U.uMa.value, C = i ? U.uMd.value : U.uMc.value;
+        if (m) M.set(...m); else if (M.w) M.w = M.w < 0.004 ? 0 : M.w * Math.exp(-dt * 6);
+        if (!M.w) return;
+        const dx = M.x - FO[0], dy = M.y - FO[1], D = Math.hypot(dx, dy) || 1e-3, h = D * Math.sqrt(0.375 * Math.max(0, FO[3] / D - 1)) * 2, c = dx < 0 ? -1 : 1;
+        C.set(FO[0] + dx / 2 + ((c * dy) / D) * Math.min(0.62, h), FO[1] + dy / 2 - ((c * dx) / D) * Math.min(0.62, h), (M.z + (i ? -1 : 1) * FO[2]) / 2);
+      });
+      const ry = (e.raye && a.raye) || (e.raye ? [1, -9] : [0, 9]); U.uRv.value.x += (ry[0] - U.uRv.value.x) * Math.min(1, dt * 3.2); U.uRv.value.y = ry[1];
+      if (a.fond > 0.01 || fdu > 0.01) {
+        fdu += (a.fond - fdu) * Math.min(1, dt * 3);
+        const cache = fdu > 0.01;
+        if (a.teinte) TE.set(a.teinte).convertSRGBToLinear();
+        [[body, 0.8], [voiles, 0.86], [oeilM, 0.3]].forEach(([m, k]) => { const q = m.material; if (m !== voiles && q.transparent !== cache) q.transparent = cache; q.opacity = 1 - k * (cache ? fdu : 0); q.color.setScalar(m === oeilM ? 1 : 0.72); if (cache && m !== oeilM) q.color.lerp(TE, 0.75 * fdu); });
+      }
       f.joy = Math.max(0, f.joy - dt * 0.4);
       const re = 1 + 0.012 * Math.sin(t * 1.6);
       if (!e.raie) body.scale.set(1, 1, re);
@@ -695,7 +753,9 @@ ${SORTIE}`);
       if (lampe) { const q = t * 1.3, l = 1.15; lampe.position.set(-l, 0.13 * l * l * Math.sin(q - l * 2.6), 0.09 * l * l * Math.sin(q * 0.8 - l * 2.2 + 1)); lampe.scale.setScalar(0.2 + 0.04 * Math.sin(t * 1.3) + 0.12 * ouvre); }
       K.shadowUpd(f);
     };
+    f.corps = f0.corps;
     K.place(f, rnd(...(e.taille || [0.78, 0.88])), ...(e.ombre || [2, 0.8]));
+    f.age = e.age || "adulte"; f.sieste = AGE[6]; f.longue = AGE[7]; f.curious = Math.random() < AGE[8];
     return f;
   };
   /* préparation par petites étapes (une toile à la fois), pour ouvrir l'aquarium sans à-coup : voir sync() dans scene-3d.js */

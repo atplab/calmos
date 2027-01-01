@@ -447,6 +447,7 @@ const AQ3 = (() => {
       if (N ? !(n > 0) : !(n < 1)) continue;
       const L = manque(N);
       if (!L.length) continue;
+      if (avance) return void (R.n = -1); /* préparé d'avance : un plan par étape, voir preparer() */
       if (tout) L.forEach((P) => peintEcran(P, N));
       else {
         /* la nuit tombe doucement : on attend que tous les plans soient peints */
@@ -1343,6 +1344,7 @@ const AQ3 = (() => {
       let d = -1;
       for (let i = 0; i < 5; i++) {
         pick1(f);
+        if (f.aime) f.aime(f.tgt), (f.tgt.y = Math.min(B.y1, Math.max(f.tgt.y, plancher(f, f.tgt.z)))); /* lavis : l'endroit qu'il préfère (vivre) */
         const e = Math.min(1.8, place0(f, f.tgt));
         if (e > d) (d = e), pkP.copy(f.tgt);
         if (d >= 1.8) break;
@@ -1366,7 +1368,7 @@ const AQ3 = (() => {
       let dy = Math.atan2(Math.sin(ty - f.yaw), Math.cos(ty - f.yaw));
       f.yr = f.yr || 0;
       if (Math.abs(dy) > 2.6 && Math.abs(f.yr) > 0.05) dy = Math.sign(f.yr) * Math.abs(dy);
-      const want = T.MathUtils.clamp(dy * turn, -1.8, 1.8), k = Math.min(1, dt * 3);
+      const h = f.hate || 1 /* hâte : panique du poisson rouge */, want = T.MathUtils.clamp(dy * turn * h, -1.8 * h, 1.8 * h), k = Math.min(1, dt * 3 * h);
       f.yr += (want - f.yr) * k;
       f.yaw += f.yr * dt;
       const hz = Math.hypot(f.vel.x, f.vel.z);
@@ -1382,7 +1384,7 @@ const AQ3 = (() => {
       const fon = f.mange && dist < 0.7, sp = f.depl > 0 ? f.depl : f.spd * (f.boost > 0 ? (f.mange ? (fon ? 3.4 : 2.5) : 1.8) : 1) * (f.mange ? 1 : VIE.k);
       f.boost = Math.max(0, f.boost - dt);
       if (f.depl && (dist < 1.2 || f.mange)) f.depl = 0;
-      if (dist > 0.01) f.vel.lerp(d.normalize().multiplyScalar(sp), 1 - Math.exp(-dt * (f.mange ? (fon ? 5 : 2.2) : 1.1)));
+      if (dist > 0.01) f.vel.lerp(d.normalize().multiplyScalar(sp), 1 - Math.exp(-dt * (f.mange ? (fon ? 5 : 2.2) : 1.1 * (f.hate || 1))));
       f.pos.addScaledVector(f.vel, dt);
       /* sorti des limites (fin de visite, sieste, geste) : il y revient en nageant, sans sauter */
       f.pos.y += T.MathUtils.clamp(T.MathUtils.clamp(f.pos.y, f.lave ? B.sy + 0.25 : f.mange ? Math.max(B.y0 - 0.2, Math.min(plancher(f), f.tgt.y)) : plancher(f), B.y1 + 0.4) - f.pos.y, -0.7 * dt, 0.7 * dt);
@@ -1500,7 +1502,7 @@ const AQ3 = (() => {
       }
       if (f.mode === "go" && f.pos.distanceTo(f.tgt) < 0.45) {
         f.mode = "hold";
-        f.hold = f.rest ? (VIE.nuit ? 14 : 8) : f.deco === "anemone" ? 10 : f.deco === "plante" ? 6 : f.deco === "cache" ? 3.5 : 3.4;
+        f.hold = f.rest ? (VIE.nuit ? 14 : 8) * (f.longue || 1) : f.deco === "anemone" ? 10 : f.deco === "plante" ? 6 : f.deco === "cache" ? 3.5 : 3.4;
         f.zt = 0;
         if (f.deco === "cache" || (f.rest && f.pos.y - B.sy < 0.9)) poussiere(new V3(f.pos.x, B.sy + 0.12, f.pos.z), 5);
         if (f.deco === "anemone") emote(f, "heart");
@@ -2030,6 +2032,28 @@ const AQ3 = (() => {
     return on;
   };
   A.refaire = () => tank && sync(aqRead());
+  const creer = (id) => {
+    if (A.anim[id]) return;
+    try {
+      const f = A.especes[id](K);
+      f.cid = id;
+      A.anim[id] = f;
+      /* v2008 : bancs, deux ou trois compagnons nagent avec le meneur */
+      if (BANC[id]) {
+        f.banc = [];
+        for (let j = 0; j < BANC[id]; j++) {
+          const s = A.especes[id](K);
+          Object.assign(s, { cid: id, suit: f, slot: j, curious: !1 });
+          s.sc = (s.sc || 1) * 0.88;
+          s.g.scale.multiplyScalar(0.88);
+          s.pos.copy(f.pos).add(new V3(rnd(-0.5, 0.5), rnd(-0.3, 0.3), rnd(-0.4, 0.4)));
+          f.banc.push(s);
+        }
+      }
+    } catch (x) {
+      console.warn("AQ3", id, x);
+    }
+  };
   function sync(e) {
     const on = A.voulus(e);
     for (const id in A.anim)
@@ -2046,30 +2070,8 @@ const AQ3 = (() => {
         });
         delete A.anim[id];
       }
-    /* poissons au lavis (lavis/) : peints par petites étapes, une par image, pour ouvrir l'aquarium sans à-coup */
-    const creer = (id) => {
-      if (A.anim[id]) return;
-      try {
-        const f = A.especes[id](K);
-        f.cid = id;
-        A.anim[id] = f;
-        /* v2008 : bancs, deux ou trois compagnons nagent avec le meneur */
-        if (BANC[id]) {
-          f.banc = [];
-          for (let j = 0; j < BANC[id]; j++) {
-            const s = A.especes[id](K);
-            Object.assign(s, { cid: id, suit: f, slot: j, curious: !1 });
-            s.sc = (s.sc || 1) * 0.88;
-            s.g.scale.multiplyScalar(0.88);
-            s.pos.copy(f.pos).add(new V3(rnd(-0.5, 0.5), rnd(-0.3, 0.3), rnd(-0.4, 0.4)));
-            f.banc.push(s);
-          }
-        }
-      } catch (x) {
-        console.warn("AQ3", id, x);
-      }
-    };
     const pas = [];
+    /* poissons au lavis (lavis/) : peints par petites étapes, une par image, pour ouvrir l'aquarium sans à-coup */
     on.forEach((id) => {
       const E = A.especes[id];
       if (A.anim[id] || !E.etapes || E.pret) return creer(id);
@@ -2123,7 +2125,9 @@ const AQ3 = (() => {
   }
 
   /* ---------- mise en page : le sable arrive là où les décors 2D sont posés ---------- */
+  let avance = null; /* [largeur, hauteur] : préparation en cours, avant que le bassin soit à l'écran */
   const tailleFen = () => {
+    if (avance) return avance;
     const v = window.AQVUE && AQVUE.fen(tank);
     return v ? [v.w, v.h] : [tank.clientWidth, tank.clientHeight];
   };
@@ -2219,7 +2223,7 @@ const AQ3 = (() => {
       const d = new V3(nx, ny, 0.5).unproject(C).sub(C.position).normalize(), t = (z - C.position.z) / d.z;
       return C.position.clone().addScaledVector(d, t);
     };
-    const sb = tank.closest(".aqfs") ? 0.14 * innerHeight : 0,
+    const sb = !tank || avance || tank.closest(".aqfs") ? 0.14 * innerHeight : 0,
       hf = Math.min(0.55, 0.16 + sb / h),
       sy = at(0, -1 + 2 * hf, -8.5).y - 0.02;
     BG.position.y = sy + 2.45;
@@ -2300,6 +2304,7 @@ const AQ3 = (() => {
   /* ---------- branchement sur #tank (survit aux rafraîchissements de l'aquarium) ---------- */
   let fenSale = 1, fenRO = null;
   function attach(t, on) {
+    finPrep();
     tank = t;
     fenSale = 1;
     if (window.ResizeObserver) {
@@ -2330,6 +2335,7 @@ const AQ3 = (() => {
     jour = -1;
     lumiere();
     dirtyB = 1;
+    fondFait = [wId, W, H].join();
     on || requestAnimationFrame(() => t.classList.add("g3on"));
   }
   function start(on) {
@@ -2343,16 +2349,128 @@ const AQ3 = (() => {
     const t = document.getElementById("tank");
     t && t !== tank && t.classList.remove("g3");
   };
+  /* ---------- tout préparer d'avance (signalé, 31 déc. 2026 : « il prend du temps comme à charger les trucs et bug ») ----------
+     Avant, tout se faisait au moment d'ouvrir : l'écran figeait, puis les poissons arrivaient un par un, avec un à-coup chacun.
+     Maintenant le même travail (moteur, décor plan par plan, poissons, programmes et textures de la carte graphique) est une file de
+     petites étapes : une à la fois, au calme, pendant que la page d'accueil est affichée ; ou, si on ouvre avant la fin, quelques
+     millisecondes par image, et le bassin apparaît d'un coup, poissons compris. */
+  let file = null, montre = null, essai = 0, fondFait = "";
+  /* dessine UN objet de la scène : sa texture et son programme partent à la carte graphique sans tout bloquer */
+  const chauffer = (R, S, racine) => {
+    const L = [];
+    racine.traverse((o) => (o.isMesh || o.isPoints || o.isSprite) && L.push(o));
+    return L.map((o) => () => {
+      const v = [], fc = o.frustumCulled;
+      S.traverse((q) => (q.isMesh || q.isPoints || q.isSprite) && v.push([q, q.visible]));
+      const pv = [];
+      for (let q = o.parent; q; q = q.parent) pv.push([q, q.visible]), (q.visible = !0);
+      v.forEach(([q]) => (q.visible = q === o));
+      o.frustumCulled = !1;
+      try {
+        R.render(S, C);
+      } finally {
+        o.frustumCulled = fc;
+        v.forEach(([q, x]) => (q.visible = x));
+        pv.forEach(([q, x]) => (q.visible = x));
+      }
+    });
+  };
+  const preparer = () => {
+    /* __aqin : lire l'aquarium qui s'ouvrira (le dernier choisi), pas le premier (jardins.js) */
+    const av = window.__aqin;
+    window.__aqin = 1;
+    try {
+      return etapesPrep();
+    } finally {
+      window.__aqin = av;
+    }
+  };
+  const etapesPrep = () => {
+    const v = window.AQVUE && AQVUE.fen(document.getElementById("tank")), e = aqRead(), w = e.w || "nuit", cle = [w, ...(v ? [v.w, v.h] : [innerWidth, innerHeight])].join();
+    /* décor déjà prêt (préparé à l'accueil, ou bassin déjà ouvert) : rien à refaire */
+    const fond = A.ok && w === wId && cle === fondFait ? [] : [
+      () => A.ok || init() || (file = null),
+      () => {
+        avance = v ? [v.w, v.h] : [innerWidth, innerHeight];
+        w !== wId && theme(w);
+      },
+      () => {
+        jour = -1;
+        fit();
+        lumiere();
+        const R = ecran;
+        if (!R || !R.G || !file) return;
+        const n = 1 - (typeof GS === "number" ? GS : 1);
+        file.unshift(...[0, 1].flatMap((N) => ((N ? n > 0 : n < 1) ? R.M.filter((P) => !P.t[N]).map((P) => () => ecran === R && peintEcran(P, N)) : [])));
+      },
+      () => ((avance = null), (jour = -1), ecran && lumiere()),
+      () => file && file.unshift(...chauffer(RB, SB, SB), () => (fondFait = cle)),
+    ];
+    const poissons = [...A.voulus(e)].flatMap((id) => {
+      const E = A.especes[id];
+      if (A.anim[id]) return [];
+      return [
+        () => A.anim[id] || !E.etapes || E.pret || (file && file.unshift(...E.etapes(K))),
+        () => A.anim[id] || (creer(id), file && A.anim[id] && file.unshift(...chauffer(RF, SF, A.anim[id].g))),
+      ];
+    });
+    return [...fond, ...poissons];
+  };
+  const finPrep = () => {
+    file = null;
+    avance = null;
+  };
+  const etape = () => {
+    try {
+      file.shift()();
+    } catch (x) {
+      console.warn("AQ3 préparation", x);
+    }
+    file && !file.length && finPrep();
+  };
+  /* au calme : page d'accueil affichée, pas de doigt à l'écran, une étape à la fois */
+  let doigtT = 0;
+  ["pointerdown", "pointermove", "touchmove", "wheel", "keydown"].forEach((t) => addEventListener(t, () => (doigtT = performance.now()), { passive: !0, capture: !0 }));
+  const auCalme = () => {
+    if (A.ko) return;
+    if (montre) return void setTimeout(auCalme, 1500);
+    const nav = document.getElementById("nav"),
+      libre = !document.hidden && nav && !nav.hidden && nav.offsetHeight > 0 && !document.getElementById("tank") && !document.body.classList.contains("dbut") && performance.now() - doigtT > 450;
+    if (!libre) return void setTimeout(auCalme, essai++ < 60 ? 400 : 1500);
+    const pas = () => {
+      if (montre || A.ko) return void auCalme();
+      if (!window.THREE) return void charger().then(() => setTimeout(auCalme, 60)).catch(() => {});
+      if (!file) file = preparer();
+      if (!file.length) return finPrep(), void setTimeout(auCalme, 5000); /* tout est prêt : on regarde de temps en temps (nouveau poisson, autre bassin) */
+      etape();
+      setTimeout(auCalme, file ? 45 : 1500);
+    };
+    window.requestIdleCallback ? requestIdleCallback(pas, { timeout: 700 }) : setTimeout(pas, 30);
+  };
   A.ouvrir = () => {
     if (A.ko) return rate();
+    const t0 = performance.now(), moi = (montre = {});
     charger()
-      .then(() => ((A.ok || init()) ? start() : rate()))
-      .catch(rate);
+      .then(() => {
+        /* au plus 1,6 s d'attente : ce qui manque encore (bassin très peuplé) arrive ensuite, un poisson à la fois */
+        if (!file) file = preparer();
+        if (!file.length) return finPrep(), (montre = null), start();
+        const suite = () => {
+          if (montre !== moi) return;
+          const n = performance.now();
+          if (!document.getElementById("tank")) return finPrep(), void (montre = null);
+          while (file && (!A.ok || performance.now() - n < 9)) etape();
+          if (file && n - t0 < 1600) return void requestAnimationFrame(suite);
+          finPrep();
+          montre = null;
+          A.ok ? start() : rate();
+        };
+        suite();
+      })
+      .catch(() => ((montre = null), rate()));
   };
-  /* Three.js chargé en avance, au calme, quelques secondes après le démarrage : l'aquarium s'ouvre plus vite */
-  addEventListener("load", () =>
-    setTimeout(() => (window.requestIdleCallback || setTimeout)(() => window.THREE || A.ko || charger().catch(() => {})), 4000),
-  );
+  /* petits téléphones (2 Go et moins) : seulement le moteur d'avance, pas la scène */
+  addEventListener("load", () => setTimeout(() => (navigator.deviceMemory || 8) > 2 ? auCalme() : window.THREE || A.ko || charger().catch(() => {}), 1200));
 
   /* ---------- toucher : réaction, appel en glissant le doigt ---------- */
   /* Toucher un animal = voir SON geste (v2239, demandé : trop souvent, seulement des cœurs).
@@ -2382,7 +2500,7 @@ const AQ3 = (() => {
   };
   const rc = { r: null, n: null };
   let drag = 0, lastCall = null;
-  const fenR = () => (cvF && cvF.isConnected ? cvF : tank).getBoundingClientRect();
+  const fenR = () => { const e = cvF && cvF.isConnected ? cvF : tank; return e ? e.getBoundingClientRect() : { left: 0, top: 0, right: W, bottom: H, width: W, height: H }; }; /* préparé d'avance : pas encore de bassin */
   function ray(e) {
     rc.r = rc.r || new T.Raycaster();
     rc.n = rc.n || new T.Vector2();

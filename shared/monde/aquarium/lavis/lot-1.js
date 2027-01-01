@@ -35,7 +35,7 @@
 
   /* ---------- KOÏ CÉLESTE, la Vieille amie ---------- */
   const TACHES = ["M67 14C62 31 65 40 73 44C78 47 80 53 87 53C95 53 95 46 102 45C109 43 111 34 107 14Z", "M30 34C42 40 53 38 58 41C62 46 58 52 52 51C47 51 44 55 30 57Z", "M112 14C107 29 111 41 114 48C117 56 126 59 132 54C136 50 138 44 147 39L144 14Z"];
-  const koi = { id: "koi", S: 0.0135, c: [91.4, 50], ame: AMIE, lueur: "#ffd27a",
+  const koi = { id: "koi", age: "ancien", S: 0.0135, c: [91.4, 50], ame: AMIE, lueur: "#ffd27a",
     gestes: [
       /* le petit somme : elle lutte, pique du nez, s'endort pour de bon ; sa bulle gonfle quand elle ronfle, éclate, et la réveille en sursaut */
       { duree: 10.4, fais(a, G, o) {
@@ -123,7 +123,7 @@
 
   /* ---------- COMBATTANT (Betta splendens, forme demi-lune) : corps en fuseau, bouche tournée vers le haut, dorsale reculée,
      longue anale jusqu'à la queue, caudale en demi-cercle, fines ventrales ---------- */
-  const combattant = { id: "combattant", S: 0.0128, c: [86, 47], ame: FIER, taille: [0.72, 0.8], lueur: "#bfeaff",
+  const combattant = { id: "combattant", age: "adulte", S: 0.0128, c: [86, 47], ame: FIER, taille: [0.72, 0.8], lueur: "#bfeaff",
     gestes: [
       /* la grande parade : vexé, puis il déploie toutes ses voiles et tourne lentement sur lui-même, la lumière court dessus */
       { duree: 8.4, fais(a, G, o) {
@@ -176,7 +176,7 @@
   /* ---------- POISSON-CLOWN (Amphiprion ocellaris) : corps ovale et plat, dorsale basse à l'avant puis arrondie,
      queue en éventail rond, grandes nageoires de côté en rames, trois bandes dont une bombée ---------- */
   const bande = (g, O, d) => { const q = new Path2D(d); g.fillStyle = O.deg(g, [0, 20, 0, 80], [[0, "#fffaf0"], [1, "#fdeee6"]]); g.fill(q); g.save(); g.clip(q); trait(g, q, "#cdb6e4", 5, 0.07); g.restore(); trait(g, q, "#54343a", 1.7, 0.92); trait(g, q, "#f3bd5e", 0.5, 0.9); };
-  const clown = { id: "clown", S: 0.0138, c: [86, 50], ame: VIF, taille: [0.57, 0.63], ombre: [1.5, 0.8], lueur: "#fff0c0",
+  const clown = { id: "clown", age: "jeune adulte", S: 0.0138, c: [86, 50], ame: VIF, taille: [0.57, 0.63], ombre: [1.5, 0.8], lueur: "#fff0c0",
     gestes: [
       /* le jongleur : trois balles qui rebondissent chacune leur tour sur son front (il les pousse d'un coup de tête), tout fier…
          jusqu'à ce qu'il en reçoive une sur la tête. u entier = la balle touche le front, à l'endroit où il est à cet instant. */
@@ -263,7 +263,7 @@
   const AURORE = ["#5fe8b8", "#ff9ed0", "#7ff0d0", "#ffa8dc"];
   /* le bord d'or s'affine sur la tête, où la peau plonge */
   const O2 = (g, E) => { const a = new Path2D(), b = new Path2D(); a.rect(-60, -100, 84, 200); b.rect(24, -100, 60, 200); return [a, b]; };
-  const raie = { id: "raie", raie: 1, S: 0.0118, c: [-4, 0], ame: SEREIN, taille: [0.76, 0.84], ombre: [2.1, 1.5], lueur: "#8cffe0",
+  const raie = { id: "raie", age: "adulte", raie: 1, S: 0.0118, c: [-4, 0], ame: SEREIN, taille: [0.76, 0.84], ombre: [2.1, 1.5], lueur: "#8cffe0",
     gestes: [
       /* la grande boucle : les raies manta font de vraies culbutes dans l'eau ; la sienne laisse deux rubans d'aurore au bout des ailes */
       { duree: 7.6, fais(a, G, o) {

@@ -32,6 +32,7 @@ But : refaire toutes les espèces 3D de l'aquarium dans le style choisi par l'ut
 Caractères : `AMIE` (douce, sourcils), `FIER` (ouvre ses voiles), `VIF` (rame, curieux), `SEREIN` (plane). En créer d'autres dans le lot si l'animal le demande : mêmes champs, `geste(a, G, o)` = ce qu'il fait quand on le touche.
 `vivre(K, f, outils)` : ses habitudes. Reprendre celles de l'ancienne espèce (`grep -n "E.<id> = " shared/monde/aquarium/especes-*3d.js`, lire seulement ce bloc) : repos (`K.sigPret`), repas (`f.repas`, `f.repasFin`), visite (`f.vToc`…). Rend `{ avant(dt), geste(a, dt) }`.
 Canaux de `a` : face (vers nous), x y z, rl roulis, pt tangage, ry tour, paup [haut, bas, penché, sourire], reg [x, y], ouvre (nageoires), bou (bouche), src (sourcils).
+Outils du lot 2 : nageoire `fil: 1` (filaments) menée par `a.fil = [gauche, droite, frisson]` en radians vers l'avant, `a.filv` vitesse · `a.main = [celle qu'on voit, l'autre]`, chacune [x, y, z, présence] : le bout du filament va PILE à ce point (avec `o.dedans(point du monde)` et `main(o, partition, G, recul)` de lot-2.js) · `raye: couleur` + `rayures(g)` et `a.raye = [force, x d'où elles sont revenues]` · `a.fond` 0-1 et `a.teinte` (se fondre) · `o.fini(fn)` range ce que le geste a ajouté à la scène · `o.cadrer(x)` recul pour que x unités devant lui tiennent à l'écran · `f.corps` ses pièces (reflet) · `o.vu.stop = 1` termine le geste quand il veut · grand déplacement = NAGÉ, jamais des points reliés à vitesse constante : courbe lisse + allure simulée (pousse, file, glisse), cap = direction réelle (voir le cerceau de betta) · le corps se courbe tout seul dans les virages (`uCb`) · `place: x` dans un geste = unités libres devant lui (sinon il se retourne d'abord) · `o.degager(x, y)` les autres s'écartent · `o.monter(h)` · objet traversé = deux moitiés, `renderOrder` -20 derrière et 20 devant (voir le cerceau) · `f.hate` presse la nage et les virages (panique du poisson rouge). Dans `calme`, `a` n'a que face, y, rl, pt, src et fil.
 `f.jeu = (a, dt) => {…}` : prévu pour les scènes avec un décor ou entre poissons (étape finale) ; `f.jeu = null` pour rendre la main.
 
 ## Expressions (toutes les espèces, rien à peindre)
@@ -54,9 +55,14 @@ Objets tenus par un geste : toujours par `o.objet` ou `o.bulle(…, vy 0)`, ils 
 | royal | la grande parade (voiles, tour sur lui-même) · le nid de bulles |
 | clown | le jongleur (3 balles qui rebondissent sur son front, une lui retombe dessus) · le nez rouge (couine, gonfle en ballon, le soulève, éclate) |
 | raieaur | la boucle d'aurore (SEULE à faire une culbute) · les vagues de lumière |
+| betta | le rival dans la vitre (son reflet, il se cogne le nez) · le cerceau de lumière (numéro de dauphin : élan, deux sauts, demi-tours en nageant) |
+| bettagal | la constellation qui devient couronne · la révérence sous les pétales |
+| ange | la feuille (se fond entre deux feuilles, seuls les yeux) · l'auréole qui glisse |
+| gourami | dessine un sourire de lumière sur la vitre · la harpe |
+| rouge | le caillou oublié · le bocal invisible |
+| discus | les petits collés à ses flancs · la frousse, les rayures s'effacent |
 
 Idées pour la suite, une par espèce (à compléter d'une deuxième, à montrer sur la pellicule) :
-- Lot 2 (les deux gestes de chacun VALIDÉS, 31 déc.) : betta, se voit dans la vitre et gonfle face à son reflet + passe dans un cerceau de lumière · bettagal, une constellation se dessine sur ses voiles + révérence de reine · ange, se fige debout comme une feuille, on ne le voit presque plus + son auréole penche, il la redresse · gourami, tâte la vitre avec ses longs filaments + joue de la harpe avec eux · rouge, fouille le sable, recrache un caillou, oublie ce qu'il faisait + se croit dans un bocal, se cogne à un mur invisible · discus, de tout petits viennent se coller à ses flancs + ses rayures s'effacent puis reviennent.
 - Lot 3 : neon, s'éteint puis se rallume en morse · cardinal, le banc dessine un cœur · danio, course en zigzag, un tour de bassin · rasbora, tout le banc tourne d'un coup, comme un seul · galaxie, ses points s'allument un à un · hachette, saute hors de l'eau et plane.
 - Lot 4 : platy, petite danse à reculons · molly, broute la vitre et laisse un rond propre · cory, fait un clin d'œil et remue ses moustaches dans le sable · ancistrus, se colle à la vitre, on voit sa ventouse · archer, tire un jet d'eau sur une goutte · flowerhorn, déplace un caillou, pas content du ménage.
 - Lot 5 : chirurgien, fait le mort, couché sur le côté · papillon, nage à reculons, son faux œil devant · gramma, nage la tête en bas sous un plafond imaginaire · devil, change de bleu d'un coup, presque noir, puis revient · mandarin, montée en spirale au crépuscule · perroquet, croque du corail et laisse un petit nuage de sable.
@@ -68,9 +74,9 @@ Contrôles : `gestes.py id1,id2` (pellicule) et `toucher.py id1,id2` (vrais clic
 
 ## Âge et façon de vivre (demandé, 31 déc. 2026)
 Chaque espèce a sa personnalité : un âge et une vie à elle, pas seulement ses gestes. En majorité adultes et jeunes adultes ; quelques jeunes, quelques vieux, par-ci par-là.
-À faire au début du lot 2 : champ `age` dans la fiche (`jeune`, `jeune adulte`, `adulte`, `ancien`), lu par le moteur : vitesse, durée des siestes, regard, paupières, curiosité. L'âge ne change JAMAIS un poisson en bébé ni en caricature. La vie propre (où il aime être, ce qu'il fait seul, à quel moment de la journée) va dans `vivre`.
+Champ `age` dans la fiche (`jeune`, `jeune adulte`, `adulte`, `ancien`), lu par le moteur (`AGES`) : vitesse, durée des siestes, regard, paupières, curiosité. Préférer un endroit : `f.aime = (t) => {…}` dans `vivre` (change t.x, t.y, t.z). Une âme (caractère) par espèce, tout en haut de sa fiche. L'âge ne change JAMAIS un poisson en bébé ni en caricature. La vie propre (où il aime être, ce qu'il fait seul, à quel moment de la journée) va dans `vivre`.
 Lot 1 : koiciel ancienne · raieaur adulte · royal adulte · clown jeune adulte.
-Lot 2 (proposé, à confirmer avec la planche) : betta jeune adulte, coquet, près de la vitre · bettagal adulte, posée, garde son coin · ange adulte, rêveur, près des plantes · gourami ancien, sage, touche à tout doucement · rouge jeune, étourdi, change d'idée en route · discus adulte, parent tendre, reste au milieu.
+Lot 2 (fait, v2255) : betta jeune adulte, coquet, près de la vitre · bettagal adulte, posée, garde son coin · ange adulte, rêveur, près des plantes · gourami ancien, sage, touche à tout doucement · rouge jeune, étourdi, change d'idée en route · discus adulte, parent tendre, reste au milieu.
 Gestes du toucher : SEULEMENT quand on le touche. Seul, il fait ses habitudes de `vivre` (`K.sigPret`). Ne pas mélanger les deux sans que l'utilisateur le demande.
 
 ## Mouvement (ne pas défaire)
@@ -90,7 +96,7 @@ Gestes du toucher : SEULEMENT quand on le touche. Seul, il fait ses habitudes de
 ## Ordre
 - [x] Lot 1 : koiciel, raieaur, clown, royal
 - [x] **Étape A : expressions** (v2240, voir « Expressions »). Demande d'origine : aujourd'hui le sourire est PEINT sur la peau (`sourire()` dans `dessus`). Le détacher en petite bouche dessinée par un programme comme l'œil (content, rieur, surpris « o », boudeur, endormi, gourmand), placée par un champ `bouche: [x, y, taille]` ; expressions nommées `f.mine("surpris", durée)` utilisées par toucher, repas, visite, sommeil. Joue qui rosit, larme ou éclat au besoin. Rester sobre : attachant, pas dessin animé.
-- [ ] Lot 2 (voiles) : betta, bettagal, ange, gourami, rouge, discus
+- [x] Lot 2 (voiles) : betta, bettagal, ange, gourami, rouge, discus
 - [ ] Lot 3 (petits bancs, `net: 0.5`) : neon, cardinal, danio, rasbora, galaxie, hachette
 - [ ] Lot 4 (eau douce) : platy, molly, cory, ancistrus, archer, flowerhorn
 - [ ] Lot 5 (récif) : chirurgien, papillon, gramma, devil, mandarin, perroquet
