@@ -280,10 +280,8 @@
       lum += `<g style="animation-delay:${f1(i * 0.6)}s"><text x="${x}" y="${f1(ty)}" text-anchor="middle" font-size="13" font-weight="800" fill="#ffe9a6">${n}</text></g>`;
       flash += `<g style="animation-delay:${f1(i * 0.08)}s"><text x="${x}" y="${f1(ty)}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff7d6">${n}</text></g>`;
     });
-    const ta = ton("#4f9a6a", 0.08);
     return (
-      sol(50, 42) +
-      G("dpr-sw", 91, 97, algue(91, 97, 22, 3, 3.4, ta, 5), "animation-duration:3.9s") +
+      sol(50, 42, 94.6) +
       pierres +
       grav +
       `<g class="dpr-xgl">${lum}</g><g class="dpt-xgl">${flash}</g>` +

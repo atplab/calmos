@@ -79,4 +79,5 @@ Object.assign(LANGUES.en.mots, {
   "Les nouveautés ont maintenant des images, de la plus grosse à la plus petite. Touche-en une pour voir le détail et y aller.": "What’s new now comes with pictures, from biggest to smallest. Tap one to see the details and go there.",
   "Ça arrive…": "Almost there…",
   "Page Jeux : chaque jeu reste dans sa catégorie, même quand l’appli met du temps à s’ouvrir.": "Games page: every game stays in its category, even when the app is slow to open.",
+  "Déco de la semaine : on la voit enfin en entier et en grand, posée sur le sable, dans l’eau du récif.": "Decoration of the week: you can finally see all of it, nice and big, resting on the sand in the reef’s water.",
 });

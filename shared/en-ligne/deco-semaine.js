@@ -441,7 +441,31 @@
   const P = () => window.PORT || {};
   const esc3 = (s) => (P().esc2 ? P().esc2(s) : String(s || "").replace(/[&<>"]/g, (c) => "&#" + c.charCodeAt(0) + ";"));
   const nb = (n) => String(Math.round(+n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
-  const art = (d, cls = "") => (d ? `<span class="ds-art${cls}"><svg viewBox="${d.vb || "0 0 100 100"}" aria-hidden="true">${d.svg}</svg></span>` : "");
+  /* cadre de la déco = ce qu'on voit du dessin (sans l'ombre au sol, les bulles ni les étincelles), mesuré une fois :
+     chaque déco, passée ou à venir, se montre en entier et posée sur le sable, sans réglage. b = basse et large */
+  const CADRE = {};
+  function cadre(d) {
+    if (CADRE[d.id]) return CADRE[d.id];
+    const v = d.vb || "0 0 100 100",
+      h = document.createElement("div");
+    h.style.cssText = "position:fixed;left:0;top:0;width:100px;height:100px;visibility:hidden;pointer-events:none;contain:strict";
+    h.innerHTML = `<svg viewBox="${v}" width="100" height="100">${d.svg}</svg>`;
+    h.querySelectorAll('.dpt-s,.dpt-b,.dpr-b,.dpt-p,[fill="#0e1f2c"],[fill="#06111b"]').forEach((e) => e.remove());
+    let r = null;
+    try {
+      document.body.appendChild(h);
+      const b = h.firstChild.getBBox();
+      b.width > 5 && b.height > 5 && (r = { v: [b.x, b.y, b.width, b.height].map((n) => Math.round(n * 10) / 10).join(" "), b: b.width > 2 * b.height });
+    } catch (e) {}
+    h.remove();
+    return r ? (CADRE[d.id] = r) : { v, b: !1 };
+  }
+  /* la déco dans sa petite vitrine d'eau : cls = "" (accueil), " ds-pt" (petite), " ds-gr" (grande) */
+  const art = (d, cls = "") => {
+    if (!d) return "";
+    const c = cadre(d);
+    return `<span class="ds-vit${cls}${c.b ? " ds-bas" : ""}"><svg viewBox="${c.v}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${d.svg}</svg></span>`;
+  };
   const JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"],
     MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
   /* « Fin samedi à 9 h 59 » (heure de l'appareil) */
@@ -486,13 +510,13 @@
     const { S, d, c, q, ok } = etat();
     if (!d)
       return `<button class="pt-btn soon pt-deco ds-c" data-a="dsOpen">${P().ci ? P().ci(P().IC.deco, 44) : ""}<span><b>La déco de la semaine</b><small>La prochaine arrive bientôt</small></span></button>`;
-    return `<button class="pt-btn ver pt-deco ds-c" data-a="dsOpen" aria-label="La déco de la semaine : ${esc3(d.n)}"><span class="pt-ci ds-ci" style="width:56px;height:56px">${art(d)}</span><span class="ds-ct"><span class="ds-l"><b>La déco de la semaine</b><b class="ds-pc">${c ? (ok ? "✓" : q + " %") : ""}</b></span>${barre(c ? q : 0)}<small>${esc3(d.n)} · ${ok ? "objectif atteint" : fin(S.f).replace(/^Fin/, "fin")}</small></span></button>`;
+    return `<button class="pt-btn ver pt-deco ds-c" data-a="dsOpen" aria-label="La déco de la semaine : ${esc3(d.n)}">${art(d)}<span class="ds-ct"><span class="ds-l"><b>La déco de la semaine</b><b class="ds-pc">${c ? (ok ? "✓" : q + " %") : ""}</b></span>${barre(c ? q : 0)}<small>${esc3(d.n)} · ${ok ? "objectif atteint" : fin(S.f).replace(/^Fin/, "fin")}</small></span></button>`;
   }
   /* « Ma part de la déco » sur mon profil */
   function profil() {
     const { d } = etat(),
       n = total();
-    return `<button class="pt-btn ver ds-pf" data-a="dsOpen">${P().ci ? `<span class="pt-ci ds-ci" style="width:44px;height:44px">${d ? art(d) : P().IC.deco}</span>` : ""}<span><b>Ma part de la déco</b><small>${d ? (n ? n + (n > 1 ? " niveaux" : " niveau") + " cette semaine" : "Finis un niveau pour participer") : "La prochaine déco arrive bientôt"}</small></span></button>`;
+    return `<button class="pt-btn ver ds-pf" data-a="dsOpen">${d ? art(d, " ds-pt") : P().ci ? P().ci(P().IC.deco, 44) : ""}<span><b>Ma part de la déco</b><small>${d ? (n ? n + (n > 1 ? " niveaux" : " niveau") + " cette semaine" : "Finis un niveau pour participer") : "La prochaine déco arrive bientôt"}</small></span></button>`;
   }
   /* amis visibles (non bloqués) et leur part de la semaine */
   function amis(me) {
@@ -529,7 +553,7 @@
     let h = `<div class="pt-corps ds">`;
     /* la déco en cours */
     h += d
-      ? `<section class="pt-btn ver ds-big"><span class="pt-ci ds-ci" style="width:104px;height:104px">${art(d)}</span><div class="ds-bt"><b class="ds-nm">${esc3(d.n)}</b><p class="ds-ch">${c ? `${nb(c.n)} / ${nb(o)} niveaux` : co() ? "Chargement…" : "Connexion au port nécessaire"}</p>${barre(c ? q : 0)}<p class="ds-fin">${ok ? (moi ? "Objectif atteint ! Elle sera dans ton inventaire samedi." : "Objectif atteint ! Finis un niveau avant samedi pour la recevoir.") : fin(S.f)}</p></div></section>`
+      ? `<section class="pt-btn ver ds-big">${art(d, " ds-gr")}<div class="ds-bt"><b class="ds-nm">${esc3(d.n)}</b><p class="ds-ch">${c ? `${nb(c.n)} / ${nb(o)} niveaux` : co() ? "Chargement…" : "Connexion au port nécessaire"}</p>${barre(c ? q : 0)}<p class="ds-fin">${ok ? (moi ? "Objectif atteint ! Elle sera dans ton inventaire samedi." : "Objectif atteint ! Finis un niveau avant samedi pour la recevoir.") : fin(S.f)}</p></div></section>`
       : `<section class="pt-btn soon ds-big ds-vide">${P().ci ? P().ci(P().IC.deco, 64) : ""}<div class="ds-bt"><b class="ds-nm">Bientôt</b><p class="ds-fin">La prochaine déco de la semaine arrive bientôt.</p></div></section>`;
     /* toi et tes amis */
     if (d) {
@@ -557,7 +581,7 @@
           const r = R[x.sem],
             a = possede(x.id),
             pill = a ? `<span class="ds-pil ok">obtenue</span>` : r ? (r.ok ? `<span class="ds-pil">atteinte</span>` : `<span class="ds-pil">pas atteinte</span>`) : "";
-          return `<div class="pt-rw ds-rw"><span class="pt-ci ds-ci" style="width:44px;height:44px">${art(x)}</span><span class="ds-rt"><b>${esc3(x.n)}</b><br><small class="mu">${periode(x.sem)}</small> ${pill}</span><b class="ds-mp">${nb(H[x.sem] || 0)} niv.</b></div>`;
+          return `<div class="pt-rw ds-rw">${art(x, " ds-pt")}<span class="ds-rt"><b>${esc3(x.n)}</b><br><small class="mu">${periode(x.sem)}</small> ${pill}</span><b class="ds-mp">${nb(H[x.sem] || 0)} niv.</b></div>`;
         }).join("")}</div>`
       : `<p class="pt-vide">Les semaines passées apparaîtront ici, avec ta part.</p>`;
     return h + `</div>`;

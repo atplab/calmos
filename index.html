@@ -38966,6 +38966,7 @@ Object.assign(LANGUES.en.mots, {
   "Les nouveautés ont maintenant des images, de la plus grosse à la plus petite. Touche-en une pour voir le détail et y aller.": "What’s new now comes with pictures, from biggest to smallest. Tap one to see the details and go there.",
   "Ça arrive…": "Almost there…",
   "Page Jeux : chaque jeu reste dans sa catégorie, même quand l’appli met du temps à s’ouvrir.": "Games page: every game stays in its category, even when the app is slow to open.",
+  "Déco de la semaine : on la voit enfin en entier et en grand, posée sur le sable, dans l’eau du récif.": "Decoration of the week: you can finally see all of it, nice and big, resting on the sand in the reef’s water.",
 });
 
 /* Anglais : la clé de Zeni et les paliers de l'aquarium (shared/monde/aquarium/cle-de-zeni.js). */
@@ -124874,7 +124875,7 @@ function netUI() {
   ));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2295 · gs1548";
+const APPV = "v2296 · gs1549";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -206885,6 +206886,7 @@ body.calm #snow {
      im = identifiant d'une fiche peinte de la page Jeux (FJI) ou chemin d'une image (nouvelles/*.webp, vraie photo de l'app, 600 px de large).
      a = jeu:<id> | nav:<onglet> | peche:<monde> | fusion:<mode> | quiz:<mode> | zeni | jardin | cartes. Sans vedette, la ligne va avec son jeu, en petit. */
   const NV = [
+    ["2027-01-02", "c", "🪸", "Déco de la semaine : on la voit enfin en entier et en grand, posée sur le sable, dans l’eau du récif.", "Social"],
     ["2027-01-02", "f", "🏒", "Jouer en ligne : une seule invitation suffit à l’air hockey, même si la connexion rate au premier essai ou si vous vous invitez en même temps.", "Jeux"],
     ["2027-01-02", "f", "🎱", "Billard en ligne : on voit mieux l’autre viser et tirer, et tu vois se jouer le coup fait pendant ton absence.", "Jeux"],
     ["2027-01-02", "f", "💌", "Parties entre amis : tu peux réinviter quelqu’un qui n’a pas répondu, au billard, aux échecs, aux dames et à Motuiles.", "Jeux"],
@@ -288869,10 +288871,8 @@ body.calm .tank .dc .dpr-xlu > g {
       lum += `<g style="animation-delay:${f1(i * 0.6)}s"><text x="${x}" y="${f1(ty)}" text-anchor="middle" font-size="13" font-weight="800" fill="#ffe9a6">${n}</text></g>`;
       flash += `<g style="animation-delay:${f1(i * 0.08)}s"><text x="${x}" y="${f1(ty)}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff7d6">${n}</text></g>`;
     });
-    const ta = ton("#4f9a6a", 0.08);
     return (
-      sol(50, 42) +
-      G("dpr-sw", 91, 97, algue(91, 97, 22, 3, 3.4, ta, 5), "animation-duration:3.9s") +
+      sol(50, 42, 94.6) +
       pierres +
       grav +
       `<g class="dpr-xgl">${lum}</g><g class="dpt-xgl">${flash}</g>` +
@@ -298548,27 +298548,74 @@ button.pt-hbw:active .pt-hb {
   window.VITRINE = { ouvrir, quitter, publier, monDoc, aquariums, lire, actif: () => !!V, test: null, ICON: VIS };
 })();
 </script><style id="dsc">/* Social, étape 9 : la déco de la semaine (deco-semaine.js), d'après la maquette « La déco de la semaine ». */
-.ds-art {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-}
-.ds-art svg {
-  width: 100%;
-  height: auto;
+/* v2296 (demandé) : la déco en entier, sur un fond d'eau simple. Petite vitrine (.ds-vit) au lieu du rond blanc qui la
+   coupait : l'eau claire au milieu, le récif flou au loin et le vrai sable du Grand récif (peint par fonds-ecran.js, adouci).
+   Le dessin est cadré sur ce qu'on voit (cadre(), deco-semaine.js) : rien à régler pour une nouvelle déco. */
+.ds-vit {
+  position: relative;
   display: block;
-  transform: translateY(3%) scale(1.12);
+  flex: none;
+  width: var(--vl, 84px);
+  height: var(--vh, 62px);
+  box-sizing: border-box;
+  border: 2px solid rgba(255, 255, 255, 0.92);
+  border-radius: 17px;
+  overflow: hidden;
+  background: #6cc6e0 url(data:image/webp;base64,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) 50% 100% / auto 100% no-repeat;
+  background-size: cover;
+  box-shadow: 0 2px 6px rgba(0, 30, 60, 0.25);
+}
+.ds-vit svg {
+  position: absolute;
+  left: 5%;
+  top: 8%;
+  width: 90%;
+  height: 80%;
+  overflow: visible;
+}
+/* déco basse et large : posée un peu plus loin sur le sable, pour ne pas coller au bord */
+.ds-vit.ds-bas svg {
+  height: 72%;
+}
+/* le soir et la nuit, l'eau s'assombrit ; la déco garde ses couleurs */
+.ds-vit::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(8, 30, 74, 0.62), rgba(12, 42, 84, 0.34) 60%, rgba(10, 32, 66, 0.44));
+  opacity: 0;
+}
+.m-couchant .ds-vit::before {
+  opacity: 0.5;
+}
+.m-nuit .ds-vit::before {
+  opacity: 1;
 }
 /* image fixe : pas de bulles ni d'étincelles hors du bassin */
-.ds-art .dpt-s,
-.ds-art .dpt-b,
-.ds-art .dpr-b,
-.ds-art .dpt-p {
+.ds-vit .dpt-s,
+.ds-vit .dpt-b,
+.ds-vit .dpr-b,
+.ds-vit .dpt-p {
   display: none;
 }
-.ds-ci {
-  overflow: hidden;
+.ds-vit.ds-pt {
+  --vl: 64px;
+  --vh: 48px;
+  border-radius: 14px;
+}
+.ds-vit.ds-gr {
+  --vl: 100%;
+  --vh: auto;
+  aspect-ratio: 1.92;
+  min-height: 150px;
+  max-height: 230px;
+  border-radius: 20px;
+}
+@media (max-width: 375px) {
+  .ds-c .ds-vit {
+    --vl: 66px;
+    --vh: 52px;
+  }
 }
 .ds-bar {
   height: 9px;
@@ -298608,10 +298655,12 @@ button.pt-hbw:active .pt-hb {
   gap: 8px;
 }
 .pt-deco .ds-pc {
+  white-space: nowrap;
   font: 900 13px "Nunito Sans", system-ui, sans-serif;
 }
 .ds-c small {
   font-size: 12px;
+  text-wrap: balance; /* jamais « 9 h » puis « 59 » seul sur sa ligne */
   font-weight: 700;
 }
 
@@ -298654,6 +298703,15 @@ button.pt-hbw:active .pt-hb {
   border-radius: 24px;
   padding: 12px 14px;
   gap: 12px;
+}
+/* la déco en grand, son nom et la progression dessous */
+.ds-big:not(.ds-vide) {
+  flex-direction: column;
+  align-items: stretch;
+  padding: 10px 10px 14px;
+}
+.ds-big:not(.ds-vide) .ds-bt {
+  padding: 0 6px;
 }
 .ds-bt {
   flex: 1;
@@ -298848,8 +298906,8 @@ button.pt-hbw:active .pt-hb {
 @keyframes dsbvB { 0% { transform: translateY(0); opacity: 0; } 10% { opacity: .9; } 85% { opacity: .7; } 100% { transform: translate(6px, -340px); opacity: 0; } }
 body.calm #dsbv .dsbv-b { animation: none; opacity: .6; }
 body.calm #dsbv .dsbv-b:nth-of-type(2) { bottom: 140px; } body.calm #dsbv .dsbv-b:nth-of-type(4) { bottom: 220px; }
-#dsbv .dsbv-i { display: block; width: 116px; height: 116px; margin: 0 auto 4px; filter: drop-shadow(0 6px 8px rgba(4, 30, 52, .35)); }
-#dsbv .dsbv-i .ds-art { width: 100%; height: 100%; }
+#dsbv .dsbv-i { display: block; width: min(100%, 224px); margin: 0 auto 10px; filter: drop-shadow(0 6px 8px rgba(4, 30, 52, .35)); }
+#dsbv .dsbv-i .ds-vit { --vl: 100%; --vh: 140px; }
 #dsbv h2 { margin: 0 0 2px; font-family: Fraunces, Georgia, serif; font-size: 30px; font-weight: 800; color: #fff; text-shadow: 0 2px 0 rgba(6, 40, 66, .35); }
 #dsbv p { margin: 0 0 8px; }
 #dsbv .dsbv-n { display: inline-block; margin: 2px 0 10px; padding: 7px 16px; font-size: 17px; color: #0b2f4a;
@@ -299304,7 +299362,31 @@ body.calm #dsbv .dsbv-b:nth-of-type(2) { bottom: 140px; } body.calm #dsbv .dsbv-
   const P = () => window.PORT || {};
   const esc3 = (s) => (P().esc2 ? P().esc2(s) : String(s || "").replace(/[&<>"]/g, (c) => "&#" + c.charCodeAt(0) + ";"));
   const nb = (n) => String(Math.round(+n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
-  const art = (d, cls = "") => (d ? `<span class="ds-art${cls}"><svg viewBox="${d.vb || "0 0 100 100"}" aria-hidden="true">${d.svg}</svg></span>` : "");
+  /* cadre de la déco = ce qu'on voit du dessin (sans l'ombre au sol, les bulles ni les étincelles), mesuré une fois :
+     chaque déco, passée ou à venir, se montre en entier et posée sur le sable, sans réglage. b = basse et large */
+  const CADRE = {};
+  function cadre(d) {
+    if (CADRE[d.id]) return CADRE[d.id];
+    const v = d.vb || "0 0 100 100",
+      h = document.createElement("div");
+    h.style.cssText = "position:fixed;left:0;top:0;width:100px;height:100px;visibility:hidden;pointer-events:none;contain:strict";
+    h.innerHTML = `<svg viewBox="${v}" width="100" height="100">${d.svg}</svg>`;
+    h.querySelectorAll('.dpt-s,.dpt-b,.dpr-b,.dpt-p,[fill="#0e1f2c"],[fill="#06111b"]').forEach((e) => e.remove());
+    let r = null;
+    try {
+      document.body.appendChild(h);
+      const b = h.firstChild.getBBox();
+      b.width > 5 && b.height > 5 && (r = { v: [b.x, b.y, b.width, b.height].map((n) => Math.round(n * 10) / 10).join(" "), b: b.width > 2 * b.height });
+    } catch (e) {}
+    h.remove();
+    return r ? (CADRE[d.id] = r) : { v, b: !1 };
+  }
+  /* la déco dans sa petite vitrine d'eau : cls = "" (accueil), " ds-pt" (petite), " ds-gr" (grande) */
+  const art = (d, cls = "") => {
+    if (!d) return "";
+    const c = cadre(d);
+    return `<span class="ds-vit${cls}${c.b ? " ds-bas" : ""}"><svg viewBox="${c.v}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${d.svg}</svg></span>`;
+  };
   const JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"],
     MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
   /* « Fin samedi à 9 h 59 » (heure de l'appareil) */
@@ -299349,13 +299431,13 @@ body.calm #dsbv .dsbv-b:nth-of-type(2) { bottom: 140px; } body.calm #dsbv .dsbv-
     const { S, d, c, q, ok } = etat();
     if (!d)
       return `<button class="pt-btn soon pt-deco ds-c" data-a="dsOpen">${P().ci ? P().ci(P().IC.deco, 44) : ""}<span><b>La déco de la semaine</b><small>La prochaine arrive bientôt</small></span></button>`;
-    return `<button class="pt-btn ver pt-deco ds-c" data-a="dsOpen" aria-label="La déco de la semaine : ${esc3(d.n)}"><span class="pt-ci ds-ci" style="width:56px;height:56px">${art(d)}</span><span class="ds-ct"><span class="ds-l"><b>La déco de la semaine</b><b class="ds-pc">${c ? (ok ? "✓" : q + " %") : ""}</b></span>${barre(c ? q : 0)}<small>${esc3(d.n)} · ${ok ? "objectif atteint" : fin(S.f).replace(/^Fin/, "fin")}</small></span></button>`;
+    return `<button class="pt-btn ver pt-deco ds-c" data-a="dsOpen" aria-label="La déco de la semaine : ${esc3(d.n)}">${art(d)}<span class="ds-ct"><span class="ds-l"><b>La déco de la semaine</b><b class="ds-pc">${c ? (ok ? "✓" : q + " %") : ""}</b></span>${barre(c ? q : 0)}<small>${esc3(d.n)} · ${ok ? "objectif atteint" : fin(S.f).replace(/^Fin/, "fin")}</small></span></button>`;
   }
   /* « Ma part de la déco » sur mon profil */
   function profil() {
     const { d } = etat(),
       n = total();
-    return `<button class="pt-btn ver ds-pf" data-a="dsOpen">${P().ci ? `<span class="pt-ci ds-ci" style="width:44px;height:44px">${d ? art(d) : P().IC.deco}</span>` : ""}<span><b>Ma part de la déco</b><small>${d ? (n ? n + (n > 1 ? " niveaux" : " niveau") + " cette semaine" : "Finis un niveau pour participer") : "La prochaine déco arrive bientôt"}</small></span></button>`;
+    return `<button class="pt-btn ver ds-pf" data-a="dsOpen">${d ? art(d, " ds-pt") : P().ci ? P().ci(P().IC.deco, 44) : ""}<span><b>Ma part de la déco</b><small>${d ? (n ? n + (n > 1 ? " niveaux" : " niveau") + " cette semaine" : "Finis un niveau pour participer") : "La prochaine déco arrive bientôt"}</small></span></button>`;
   }
   /* amis visibles (non bloqués) et leur part de la semaine */
   function amis(me) {
@@ -299392,7 +299474,7 @@ body.calm #dsbv .dsbv-b:nth-of-type(2) { bottom: 140px; } body.calm #dsbv .dsbv-
     let h = `<div class="pt-corps ds">`;
     /* la déco en cours */
     h += d
-      ? `<section class="pt-btn ver ds-big"><span class="pt-ci ds-ci" style="width:104px;height:104px">${art(d)}</span><div class="ds-bt"><b class="ds-nm">${esc3(d.n)}</b><p class="ds-ch">${c ? `${nb(c.n)} / ${nb(o)} niveaux` : co() ? "Chargement…" : "Connexion au port nécessaire"}</p>${barre(c ? q : 0)}<p class="ds-fin">${ok ? (moi ? "Objectif atteint ! Elle sera dans ton inventaire samedi." : "Objectif atteint ! Finis un niveau avant samedi pour la recevoir.") : fin(S.f)}</p></div></section>`
+      ? `<section class="pt-btn ver ds-big">${art(d, " ds-gr")}<div class="ds-bt"><b class="ds-nm">${esc3(d.n)}</b><p class="ds-ch">${c ? `${nb(c.n)} / ${nb(o)} niveaux` : co() ? "Chargement…" : "Connexion au port nécessaire"}</p>${barre(c ? q : 0)}<p class="ds-fin">${ok ? (moi ? "Objectif atteint ! Elle sera dans ton inventaire samedi." : "Objectif atteint ! Finis un niveau avant samedi pour la recevoir.") : fin(S.f)}</p></div></section>`
       : `<section class="pt-btn soon ds-big ds-vide">${P().ci ? P().ci(P().IC.deco, 64) : ""}<div class="ds-bt"><b class="ds-nm">Bientôt</b><p class="ds-fin">La prochaine déco de la semaine arrive bientôt.</p></div></section>`;
     /* toi et tes amis */
     if (d) {
@@ -299420,7 +299502,7 @@ body.calm #dsbv .dsbv-b:nth-of-type(2) { bottom: 140px; } body.calm #dsbv .dsbv-
           const r = R[x.sem],
             a = possede(x.id),
             pill = a ? `<span class="ds-pil ok">obtenue</span>` : r ? (r.ok ? `<span class="ds-pil">atteinte</span>` : `<span class="ds-pil">pas atteinte</span>`) : "";
-          return `<div class="pt-rw ds-rw"><span class="pt-ci ds-ci" style="width:44px;height:44px">${art(x)}</span><span class="ds-rt"><b>${esc3(x.n)}</b><br><small class="mu">${periode(x.sem)}</small> ${pill}</span><b class="ds-mp">${nb(H[x.sem] || 0)} niv.</b></div>`;
+          return `<div class="pt-rw ds-rw">${art(x, " ds-pt")}<span class="ds-rt"><b>${esc3(x.n)}</b><br><small class="mu">${periode(x.sem)}</small> ${pill}</span><b class="ds-mp">${nb(H[x.sem] || 0)} niv.</b></div>`;
         }).join("")}</div>`
       : `<p class="pt-vide">Les semaines passées apparaîtront ici, avec ta part.</p>`;
     return h + `</div>`;
