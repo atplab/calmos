@@ -8,13 +8,14 @@
      im = identifiant d'une fiche peinte de la page Jeux (FJI) ou chemin d'une image (nouvelles/*.webp, vraie photo de l'app, 600 px de large).
      a = jeu:<id> | nav:<onglet> | peche:<monde> | fusion:<mode> | quiz:<mode> | zeni | jardin | cartes. Sans vedette, la ligne va avec son jeu, en petit. */
   const NV = [
+    ["2027-01-01", "n", "🏋️", "Aquarium : six poissons d’eau douce redessinés, chacun avec son âge, sa façon de vivre et ses gestes : le Platy corail, le Molly noir, le Corydoras, l’Ancistrus, le Poisson archer et le Flowerhorn. Touche-les plusieurs fois !", "Aquariums"],
     ["2027-01-01", "f", "🗂️", "Page Jeux : chaque jeu reste dans sa catégorie, même quand l’appli met du temps à s’ouvrir.", "Jeux"],
     ["2027-01-01", "f", "📦", "App Android : les mises à jour se téléchargent beaucoup plus vite. Les images et les sons d’Escale et de Matchalot arrivent une seule fois, quand tu ouvres le jeu.", "Application"],
     ["2027-01-01", "f", "⚡", "Aquarium plus fluide : il s’ouvre déjà complet, la boutique et les achats répondent plus vite, et la consigne ne cache plus la décoration que tu places.", "Aquariums"],
     ["2027-01-01", "c", "🗓️", "Les nouveautés ont maintenant des images, de la plus grosse à la plus petite. Touche-en une pour voir le détail et y aller.", "Ta semaine"],
     ["2027-01-01", "c", "🐠", "Aquariums : ils sont plus petits, et chacun se montre au complet à l’ouverture avant que la vue s’approche.", "Aquariums"],
     ["2027-01-01", "c", "👆", "Aquarium : glisse le doigt pour te promener, tes décorations ne bougent plus par accident. Pour en déplacer une, garde le doigt posé dessus un instant.", "Aquariums"],
-    ["2027-01-01", "n", "🐠", "Aquarium : six petits poissons redessinés, chacun avec son âge, sa façon de vivre et ses gestes : le Néon bleu, le Tétra cardinal, le Danio zébré, le Rasbora arlequin, le Rasbora galaxie et le Poisson-hachette. Touche-les plusieurs fois !", "Aquariums", { p: 50, im: "nouvelles/poissons.webp", t: "16 poissons redessinés", s: "Aquarium", c: "Chacun a son âge, son caractère et ses gestes.", a: "nav:aqua" }],
+    ["2027-01-01", "n", "🐠", "Aquarium : six petits poissons redessinés, chacun avec son âge, sa façon de vivre et ses gestes : le Néon bleu, le Tétra cardinal, le Danio zébré, le Rasbora arlequin, le Rasbora galaxie et le Poisson-hachette. Touche-les plusieurs fois !", "Aquariums", { p: 50, im: "nouvelles/poissons.webp", t: "22 poissons redessinés", s: "Aquarium", c: "Chacun a son âge, son caractère et ses gestes.", a: "nav:aqua" }],
     ["2027-01-01", "c", "🫧", "Aquarium : les poissons redessinés ont de vrais bruits d’eau, plus doux, et toucher un poisson fait une grosse bulle molle. La harpe du Gourami perlé joue moins fort, avec une main de chaque côté.", "Aquariums"],
     ["2027-01-01", "n", "🎆", "Bonne année 2027 ! Zeni offre la Lumière d’artifice du calendrier à tout le monde : elle t’attend dans ton aquarium.", "Aquariums"],
     ["2027-01-01", "f", "🗝️", "Ta clé de Zeni et tes packs restent à toi à chaque ouverture, même si ton compte s’est déconnecté.", "Aquariums"],

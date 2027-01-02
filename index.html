@@ -38869,12 +38869,13 @@ Object.assign(LANGUES.en.mots, {
 /* Anglais : « Ta semaine » (shared/ui/semaine.js), titres, phrases courtes et lignes de la semaine du 2 janv. 2027. */
 Object.assign(LANGUES.en.mots, {
   "Aquariums": "Aquariums",
-  "16 poissons redessinés": "16 redrawn fish",
+  "22 poissons redessinés": "22 redrawn fish",
   "Chacun a son âge, son caractère et ses gestes.": "Each one has its own age, character and gestures.",
   "Aquarium : les paliers montent plus doucement à partir du 35, et les poissons et les décors donnent moins de bulles. Ton palier ne change pas.": "Aquarium: levels now rise more slowly from level 35, and fish and decorations give fewer bubbles. Your level doesn’t change.",
   "Aquarium : le Gourami perlé joue de la vraie harpe, le Combattant lilas saute dans un cerceau de lumière et le Poisson rouge panique parfois sans savoir pourquoi.": "Aquarium: the Pearl gourami plays a real harp, the Lilac betta jumps through a hoop of light, and the Goldfish sometimes panics for no reason.",
   "Aquarium : les poissons redessinés nagent plus naturellement : leur corps se courbe dans les virages et leurs nageoires restent bien attachées.": "Aquarium: the redrawn fish swim more naturally: their bodies bend in turns and their fins stay well attached.",
   "Aquarium : il s’ouvre tout de suite, avec tous ses poissons déjà là. Fini l’écran vide et les à-coups du début.": "Aquarium: it opens right away, with all its fish already there. No more empty screen or stutters at the start.",
+  "Aquarium : six poissons d’eau douce redessinés, chacun avec son âge, sa façon de vivre et ses gestes : le Platy corail, le Molly noir, le Corydoras, l’Ancistrus, le Poisson archer et le Flowerhorn. Touche-les plusieurs fois !": "Aquarium: six redrawn freshwater fish, each with its own age, way of life and moves: the Coral platy, Black molly, Corydoras, Ancistrus, Archerfish and Flowerhorn. Tap them a few times!",
   "Aquarium : six poissons redessinés, chacun avec son âge, sa façon de vivre et ses gestes : le Combattant lilas, le Betta couronne, le Poisson-ange, le Gourami perlé, le Poisson rouge et le Discus. Touche-les plusieurs fois !": "Aquarium: six redrawn fish, each with its own age, way of life and gestures: the Lilac betta, Crowntail betta, Angelfish, Pearl gourami, Goldfish and Discus. Tap them several times!",
   "Le mode Fruits devient un verger : les fruits poussent sur leur branche et chaque niveau aide un ami, du hérisson à l’écureuil. La saison change tous les dix niveaux, avec une nouveauté à chaque fois : le hamac, les abeilles, la pluie, la neige, les lucioles… Tes niveaux réussis et tes records restent.": "Fruit mode becomes an orchard: fruits grow on their branch and each level helps a friend, from the hedgehog to the squirrel. The season changes every ten levels, with something new each time: the hammock, bees, rain, snow, fireflies… Your finished levels and records stay.",
   "Le verger": "The orchard",
@@ -124633,7 +124634,7 @@ function netUI() {
   ));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2286 · gs1539";
+const APPV = "v2288 · gs1541";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -206586,13 +206587,14 @@ body.calm #snow {
      im = identifiant d'une fiche peinte de la page Jeux (FJI) ou chemin d'une image (nouvelles/*.webp, vraie photo de l'app, 600 px de large).
      a = jeu:<id> | nav:<onglet> | peche:<monde> | fusion:<mode> | quiz:<mode> | zeni | jardin | cartes. Sans vedette, la ligne va avec son jeu, en petit. */
   const NV = [
+    ["2027-01-01", "n", "🏋️", "Aquarium : six poissons d’eau douce redessinés, chacun avec son âge, sa façon de vivre et ses gestes : le Platy corail, le Molly noir, le Corydoras, l’Ancistrus, le Poisson archer et le Flowerhorn. Touche-les plusieurs fois !", "Aquariums"],
     ["2027-01-01", "f", "🗂️", "Page Jeux : chaque jeu reste dans sa catégorie, même quand l’appli met du temps à s’ouvrir.", "Jeux"],
     ["2027-01-01", "f", "📦", "App Android : les mises à jour se téléchargent beaucoup plus vite. Les images et les sons d’Escale et de Matchalot arrivent une seule fois, quand tu ouvres le jeu.", "Application"],
     ["2027-01-01", "f", "⚡", "Aquarium plus fluide : il s’ouvre déjà complet, la boutique et les achats répondent plus vite, et la consigne ne cache plus la décoration que tu places.", "Aquariums"],
     ["2027-01-01", "c", "🗓️", "Les nouveautés ont maintenant des images, de la plus grosse à la plus petite. Touche-en une pour voir le détail et y aller.", "Ta semaine"],
     ["2027-01-01", "c", "🐠", "Aquariums : ils sont plus petits, et chacun se montre au complet à l’ouverture avant que la vue s’approche.", "Aquariums"],
     ["2027-01-01", "c", "👆", "Aquarium : glisse le doigt pour te promener, tes décorations ne bougent plus par accident. Pour en déplacer une, garde le doigt posé dessus un instant.", "Aquariums"],
-    ["2027-01-01", "n", "🐠", "Aquarium : six petits poissons redessinés, chacun avec son âge, sa façon de vivre et ses gestes : le Néon bleu, le Tétra cardinal, le Danio zébré, le Rasbora arlequin, le Rasbora galaxie et le Poisson-hachette. Touche-les plusieurs fois !", "Aquariums", { p: 50, im: "nouvelles/poissons.webp", t: "16 poissons redessinés", s: "Aquarium", c: "Chacun a son âge, son caractère et ses gestes.", a: "nav:aqua" }],
+    ["2027-01-01", "n", "🐠", "Aquarium : six petits poissons redessinés, chacun avec son âge, sa façon de vivre et ses gestes : le Néon bleu, le Tétra cardinal, le Danio zébré, le Rasbora arlequin, le Rasbora galaxie et le Poisson-hachette. Touche-les plusieurs fois !", "Aquariums", { p: 50, im: "nouvelles/poissons.webp", t: "22 poissons redessinés", s: "Aquarium", c: "Chacun a son âge, son caractère et ses gestes.", a: "nav:aqua" }],
     ["2027-01-01", "c", "🫧", "Aquarium : les poissons redessinés ont de vrais bruits d’eau, plus doux, et toucher un poisson fait une grosse bulle molle. La harpe du Gourami perlé joue moins fort, avec une main de chaque côté.", "Aquariums"],
     ["2027-01-01", "n", "🎆", "Bonne année 2027 ! Zeni offre la Lumière d’artifice du calendrier à tout le monde : elle t’attend dans ton aquarium.", "Aquariums"],
     ["2027-01-01", "f", "🗝️", "Ta clé de Zeni et tes packs restent à toi à chaque ouverture, même si ton compte s’est déconnecté.", "Aquariums"],
@@ -255390,218 +255392,6 @@ diffuseColor.rgb=pow(hc,vec3(2.2));
       r.position.z = (i ? -1 : 1) * 0.022;
       e.g.add(r);
     });
-  /* =====================================================================================
-     PLATY CORAIL — petit et dodu, rouge corail vers rose pâle, points blancs nacrés, queue arrondie.
-     Repos : sautille sur le sable comme à la marelle. Toucher : rougit et se tortille, timide.
-     Repas : croque puis fait trois petits tours en mâchant.
-     Visite : se cogne, recule surpris, retape plus doucement ; se trémousse ; petit saut de joie.
-     ===================================================================================== */
-  const platy = memo((K) => {
-    const P = poisson(K);
-    const BODY = `
-float kAng=vP.y/max(length(vP.yz),0.0001);float ht=kAng*0.5+0.5;
-vec3 c=mix(vec3(1.0,0.84,0.8),vec3(1.0,0.42,0.32),smoothstep(0.18,0.6,ht));
-c=mix(c,vec3(0.9,0.28,0.22),smoothstep(0.75,0.97,ht));
-vec2 dq=vec2(vP.x*22.0,kAng*7.0);vec2 di=floor(dq);float dr=h3(vec3(di,3.0));vec2 dp=fract(dq)-0.5-0.25*vec2(h3(vec3(di,1.0))-0.5,h3(vec3(di,2.0))-0.5);
-float dot1=step(0.55,dr)*(1.0-smoothstep(0.1,0.16,length(dp)))*smoothstep(-0.5,-0.3,vP.x)*(1.0-smoothstep(0.25,0.35,vP.x))*smoothstep(0.35,0.5,ht);
-c=mix(c,vec3(1.0,0.97,0.95),dot1*0.85);
-float chx=(vP.x-0.42)/0.06,chy=(vP.y+0.07)/0.045;c=mix(c,vec3(1.0,0.5,0.55),(0.45+0.45*uL)*exp(-(chx*chx+chy*chy)));
-float gd=abs(length(vec2(vP.x-0.4,vP.y*1.05))-0.16);c*=1.0-0.18*(1.0-smoothstep(0.004,0.01,gd))*step(vP.x,0.32)*(1.0-smoothstep(0.12,0.22,abs(vP.y)));
-c+=0.07*smoothstep(0.5,0.7,kAng)*(1.0-smoothstep(0.78,0.9,kAng));
-diffuseColor.rgb=pow(c,vec3(2.2));
-`;
-    const bodyG = P.bodyGeo(-0.6, 0.55, 0.0, 0.33, 1.6, 1.4, 0.72, 80, 32);
-    const pal = ["rgba(255,214,200,.92)", "rgba(255,110,90,.55)", "rgba(220,80,70,.38)"];
-    const rond = (g) => {
-      g.moveTo(256, 96);
-      g.bezierCurveTo(190, 40, 40, 10, 14, 110);
-      g.bezierCurveTo(0, 150, 30, 236, 110, 230);
-      g.bezierCurveTo(190, 222, 230, 180, 256, 160);
-    };
-    const FINS = nageoires(K, P, { pal, prof: P.profil(-0.6, 0.55, 0.0, 0.33, 1.6, 1.4), queue: [0.46, 0.5, -0.52], queueSh: rond, dors: [0.32, 0.2, -0.06, 0.38], anal: [0.22, 0.13, -0.22, -0.3], pec: [0.22, 0.13, 0.22, -0.13, 0.16] });
-    return { P, BODY, bodyG, FINS };
-  });
-  E.platy = (K) => {
-    const { T, V3, rnd, TAU, bump, B } = K, R = platy(K), U = UU(K), m = monter(K, R, U, "1.0,0.9,0.86");
-    const g = m.g, eyes = [K.eye(1, 0.38, 0.08, 0.15), K.eye(-1, 0.38, 0.08, 0.15)];
-    eyes.forEach((e) => g.add(e.g));
-    const mouth = bouche(K, g, 0xff8f8a, 0.55, -0.05);
-    const f = { g, U, eyes, spd: rnd(0.28, 0.36), emo: [0.3, 0.45], bouche: 0.3, avant: 0.56, bec: [0.56, -0.05, 0] };
-    K.hitOn(m.body, f);
-    let mar = 0, mc = null, mh = 0, tim = 0, tours = 0, tc = null, ta = 0, tr = 0, dance = 0, saut = 0;
-    f.tap = () => {
-      tim = 1.9;
-      f.busy = 1.9;
-      f.pause = 1.9;
-      K.emote(f, "heart");
-    };
-    f.repas = () => {
-      tours = 3.6;
-      f.pause = 3.6;
-      ta = f.yaw - Math.PI / 2;
-      tc = f.pos.clone().sub(new V3(Math.cos(ta) * 0.14, 0, -Math.sin(ta) * 0.14));
-    };
-    f.vTocD = 2;
-    f.vToc = (q, v) => {
-      v.dz = 0.16 * bump(q, 0.02, 0.22) - 0.14 * bump(q, 0.2, 0.6) + 0.06 * bump(q, 0.66, 0.86);
-      if (!v.o1 && q > 0.12) (v.o1 = 1), K.onde(f, [0.57, -0.03, 0], 1);
-      if (!v.o2 && q > 0.25) (v.o2 = 1), K.emote(f, "bang");
-      if (!v.o3 && q > 0.76) (v.o3 = 1), K.onde(f, [0.57, -0.03, 0], 0.45);
-    };
-    f.vAdieu = (q, v) => ((v.dy = 0.28 * bump(q, 0, 0.45)), q > 0.05 && !v.ah && ((v.ah = 1), K.emote(f, "note")));
-    f.update = (dt) => {
-      /* repos : marelle sur le sable */
-      if (K.sigPret(f, dt, 15, 26)) (f.mode = "sig"), f.tgt.set(T.MathUtils.clamp(f.pos.x, -B.x * 0.6, B.x * 0.6), B.sy + 0.36, T.MathUtils.clamp(f.pos.z, -1.6, 0.6));
-      if (f.mode === "sig" && f.pos.distanceTo(f.tgt) < 0.3) (f.mode = null), (mar = 3), (f.pause = 3), (f.busy = 3), (mc = f.pos.clone()), (mh = 0);
-      let hy = 0, rz = 0;
-      const dy = nage(K, f, dt, 2.2);
-      if (mar > 0) {
-        mar = Math.max(0, mar - dt);
-        f.busy = mar;
-        const q = 1 - mar / 3, hq = q * 3, k = Math.floor(hq);
-        hy = 0.26 * Math.sin(Math.PI * (hq - k));
-        f.pos.set(mc.x + Math.cos(f.yaw) * 0.22 * hq, mc.y, mc.z - Math.sin(f.yaw) * 0.22 * hq);
-        if (k > mh || (mar <= 0 && mh < 3)) (mh = k), K.poussiere(new V3(f.pos.x, B.sy + 0.1, f.pos.z), 3);
-        rz = -0.2 * Math.cos(Math.PI * (hq - k));
-      }
-      if (tours > 0) {
-        /* trois petits tours en mâchant */
-        tours = Math.max(0, tours - dt);
-        const q = 1 - tours / 3.6, a = ta + q * TAU * 3;
-        f.pos.lerp(tc.clone().add(new V3(Math.cos(a) * 0.14, 0.04 * Math.sin(q * 20), -Math.sin(a) * 0.14)), 1 - Math.exp(-dt * 6));
-        f.yaw = a + Math.PI / 2;
-        mouth.scale.y = 0.012 + 0.012 * Math.max(0, Math.sin(q * 40));
-      } else mouth.scale.y = 0.012;
-      let bank = f.bank;
-      if (tim > 0) {
-        /* timide : rougit et se tortille */
-        tim = Math.max(0, tim - dt);
-        const q = 1 - tim / 1.9;
-        U.uL.value = bump(q, 0, 1);
-        bank += 0.35 * Math.sin(q * TAU * 3) * bump(q, 0, 1);
-        f.wig = 0.6;
-      } else U.uL.value *= 0.9;
-      if (f.vis && f.vis.ph === "lire") (dance += dt), (bank += 0.12 * Math.sin(dance * 7)), (rz += 0.06 * Math.sin(dance * 3.5));
-      f.g.position.copy(f.pos);
-      f.g.position.y += hy;
-      f.g.rotation.set(bank, f.yaw, f.pitch + rz);
-      K.blinkUpd(f, dt, 1.1);
-      if (tim > 0) eyes.forEach((e) => (e.g.scale.y *= 0.35));
-      K.shadowUpd(f);
-    };
-    K.place(f, rnd(0.6, 0.68), 1.3, 0.8);
-    return f;
-  };
-
-  /* =====================================================================================
-     MOLLY NOIR — noir velouté bleuté, paillettes violettes, grande dorsale en voile, lèvres argentées.
-     Repos : racle les algues de la vitre, laisse un rond propre. Toucher : hisse sa dorsale, paillettes.
-     Repas : paillettes qui scintillent en vague. Visite : frotte un rond propre puis tape au milieu ;
-     dorsale qui s'ouvre à chaque phrase ; baisse la voile et recule.
-     ===================================================================================== */
-  const molly = memo((K) => {
-    const P = poisson(K), { T } = K;
-    const BODY = `
-float kAng=vP.y/max(length(vP.yz),0.0001);float ht=kAng*0.5+0.5;` + IRIS + `
-vec3 c=mix(vec3(0.2,0.22,0.3),vec3(0.1,0.11,0.17),smoothstep(0.3,0.85,ht));
-c+=vec3(0.16,0.22,0.4)*pow(1.0-irs,2.0);
-vec2 q2=vec2(vP.x*30.0,kAng*9.0);vec2 qi=floor(q2);float qh=h3(vec3(qi,7.0));
-float pa=step(0.7,qh)*(1.0-smoothstep(0.12,0.2,length(fract(q2)-0.5)))*smoothstep(-0.6,-0.4,vP.x)*(1.0-smoothstep(0.3,0.42,vP.x));
-float tw=0.45+0.55*sin(uT*0.7+qh*40.0);float wv=exp(-pow((vP.x-uW)*6.0,2.0));
-c+=vec3(0.62,0.5,0.95)*pa*(0.25*tw+uL*0.8+wv*1.2);
-float chx=(vP.x-0.44)/0.06,chy=(vP.y+0.06)/0.04;c=mix(c,vec3(0.75,0.45,0.6),0.4*exp(-(chx*chx+chy*chy)));
-float gd=abs(length(vec2(vP.x-0.42,vP.y*1.1))-0.16);c+=0.06*(1.0-smoothstep(0.004,0.011,gd))*step(vP.x,0.34)*(1.0-smoothstep(0.1,0.2,abs(vP.y)));
-diffuseColor.rgb=pow(c,vec3(2.2));
-`;
-    const bodyG = P.bodyGeo(-0.72, 0.6, 0.02, 0.3, 1.7, 1.5, 0.65, 80, 32);
-    const pal = ["rgba(70,70,100,.85)", "rgba(40,40,70,.55)", "rgba(170,140,230,.5)"];
-    const FINS = nageoires(K, P, { pal, prof: P.profil(-0.72, 0.6, 0.02, 0.3, 1.7, 1.5), queue: [0.6, 0.6, -0.62], anal: [0.3, 0.16, -0.22, -0.28], pec: [0.24, 0.14, 0.26, -0.12, 0.15] });
-    /* grande dorsale en voile, base au pivot (0, 0) */
-    const voile = P.finT((g) => {
-      g.moveTo(0, 256);
-      g.bezierCurveTo(10, 120, 60, 30, 150, 20);
-      g.bezierCurveTo(230, 14, 256, 120, 256, 256);
-    }, 200, 320, -2.7, -1.0, null, ["rgba(80,70,120,.88)", "rgba(50,40,90,.5)", "rgba(190,160,255,.55)"]);
-    const VOILE_G = new T.PlaneGeometry(0.66, 0.44).translate(-0.06, 0.2, 0);
-    const lipM = new T.MeshToonMaterial({ color: 0xd6dbe6, gradientMap: K.GM });
-    lipM.color.convertSRGBToLinear();
-    return { P, BODY, bodyG, FINS, voile, VOILE_G, lipM };
-  });
-  E.molly = (K) => {
-    const { T, V3, rnd, TAU, bump, B } = K, R = molly(K), U = UU(K), m = monter(K, R, U, "0.6,0.7,1.0");
-    const g = m.g, eyes = [K.eye(1, 0.42, 0.08, 0.14), K.eye(-1, 0.42, 0.08, 0.14)];
-    eyes.forEach((e) => g.add(e.g));
-    const dv = new T.Group();
-    dv.position.set(-0.12, 0.2, 0);
-    R.P.fin(dv, U, { tex: R.voile, geo: R.VOILE_G, b: [0, 0] }, -0.12);
-    g.add(dv);
-    const lips = new T.Mesh(BOUCHE_G(K), R.lipM);
-    lips.position.set(0.6, -0.04, 0);
-    lips.scale.set(0.02, 0.016, 0.04);
-    g.add(lips);
-    const f = { g, U, eyes, spd: rnd(0.26, 0.34), emo: [0.3, 0.55], bouche: 0.3, avant: 0.62, bec: [0.62, -0.04, 0], ancH: 0.62 };
-    K.hitOn(m.body, f);
-    let rac = 0, rp = 0, voi = 0, wave = 0, phr = 0, recul = 0;
-    f.tap = () => {
-      voi = 2.2;
-      f.busy = 2.2;
-      K.emote(f, "star");
-    };
-    f.repas = () => (wave = 1.2);
-    f.vTocD = 2.4;
-    f.vToc = (q, v) => {
-      /* frotte un petit rond puis tape au milieu */
-      const r = bump(q, 0.02, 0.6), a = q * TAU * 3.2;
-      v.dz = 0.06 * r + 0.1 * bump(q, 0.66, 0.9);
-      v.dx = 0.05 * Math.cos(a) * r;
-      v.dy = 0.05 * Math.sin(a) * r;
-      if (!v.o0 && q > 0.12) (v.o0 = 1), K.propre(f, [0.63, -0.04, 0], 46);
-      if (!v.o1 && q > 0.78) (v.o1 = 1), K.onde(f, [0.63, -0.04, 0]);
-    };
-    f.vLire = (k) => {
-      const s = f.vis.sp[k - 1];
-      if (s && /[.,!?;:…]$/.test(s.textContent)) phr = 1;
-    };
-    f.vAdieu = (q, v) => ((v.dz = -0.45 * ease(q)), (recul = q));
-    f.update = (dt) => {
-      /* repos : vient racler les algues de la vitre */
-      if (K.sigPret(f, dt, 18, 30)) (f.mode = "sig"), f.tgt.set(rnd(-0.5, 0.5) * B.x, rnd(B.y0 + 0.6, B.y1 - 0.4), 2.2);
-      if (f.mode === "sig" && f.pos.distanceTo(f.tgt) < 0.3) (f.mode = null), (rac = 3.2), (f.pause = 3.2), (f.busy = 3.2), (rp = 0);
-      const dy = nage(K, f, dt, 2);
-      let ox = 0, oy = 0;
-      if (rac > 0) {
-        rac = Math.max(0, rac - dt);
-        f.busy = rac;
-        const q = 1 - rac / 3.2;
-        f.yaw += (-Math.PI / 2 - f.yaw) * Math.min(1, dt * 3);
-        f.pitch *= 0.9;
-        ox = 0.08 * Math.sin(q * TAU * 2.5) * bump(q, 0.1, 0.95);
-        oy = 0.03 * Math.sin(q * TAU * 5);
-        lips.scale.y = 0.016 + 0.01 * Math.max(0, Math.sin(q * 50));
-        if (q > 0.3 && !rp) (rp = 1), K.propre(f, [0.63, -0.04, 0], 54);
-      } else lips.scale.y = 0.016;
-      /* voile : hissée au toucher, ouverte à chaque phrase, baissée au départ */
-      let vs = 1;
-      if (voi > 0) (voi = Math.max(0, voi - dt)), (vs += 0.55 * bump(1 - voi / 2.2, 0, 1));
-      phr = Math.max(0, phr - dt * 1.2);
-      vs += 0.4 * phr;
-      if (f.vis && f.vis.ph === "dep") vs *= 1 - 0.45 * bump(recul, 0, 1);
-      dv.scale.set(1, vs, 1);
-      dv.rotation.z = 0.04 * Math.sin(K.G.value * 1.3);
-      U.uL.value = voi > 0 ? bump(1 - voi / 2.2, 0, 1) : 0;
-      if (wave > 0) (wave = Math.max(0, wave - dt)), (U.uW.value = 0.7 - 1.6 * (1 - wave / 1.2));
-      else U.uW.value = -9;
-      f.g.position.copy(f.pos);
-      f.g.position.x += ox;
-      f.g.position.y += oy;
-      f.g.rotation.set(f.bank, f.yaw, f.pitch);
-      K.blinkUpd(f, dt, 1.05);
-      K.shadowUpd(f);
-    };
-    K.place(f, rnd(0.62, 0.7), 1.8, 0.7);
-    return f;
-  };
-
   /* ---------- lot 3 : redesign d'après les espèces réelles ---------- */
   /* texture de nageoire libre : dégradé, rayons, points (perles), bandes, liseré */
   const finX = (K, draw, o) =>
@@ -258902,320 +258692,6 @@ diffuseColor.rgb=pow(c,vec3(2.2));
   };
   /* animal de surface : reste juste sous la surface */
   const surf = (K, f, dy = -0.1) => !f.vis && !f.mange && (f.tgt.y = K.B.y1 + dy);
-  /* =====================================================================================
-     CORYDORAS — petit poisson cuirassé du fond : bronze beige moucheté de noir, plaques d'armure, ventre
-     plat, museau qui plonge avec ses barbillons, grands yeux hauts, dorsale en triangle. Petits bonds.
-     Repos : fouille le sable le nez dedans. Toucher : clin d'œil et petit bond. Repas : fouille avec ses
-     barbillons. Visite : monte en flèche gober de l'air à la surface puis redescend toquer ; barbillons
-     qui frétillent par mot ; replonge au fond.
-     ===================================================================================== */
-  const coryP = memo((K) => {
-    const P = poisson(K);
-    const BODY = `
-float kAng=vP.y/max(length(vec2(vP.y,vP.z/0.8)),0.0001);float ht=kAng*0.5+0.5;` + IRIS + `
-vec3 c=mix(vec3(0.9,0.84,0.7),vec3(0.64,0.56,0.4),smoothstep(0.45,0.85,ht));
-c=mix(c,vec3(0.97,0.94,0.87),1.0-smoothstep(0.12,0.38,ht));
-vec2 g2=vec2(vP.x*26.0,kAng*7.0);float sp=step(0.55,h3(vec3(floor(g2),5.0)))*(1.0-smoothstep(0.17,0.32,length(fract(g2)-0.5)));
-c=mix(c,vec3(0.17,0.14,0.11),sp*smoothstep(0.3,0.5,ht)*0.85);
-float fx=abs(fract(vP.x*11.0+0.25*kAng)-0.5);c*=1.0-0.16*smoothstep(0.43,0.49,fx)*smoothstep(0.3,0.5,ht)*step(vP.x,0.3);
-c*=1.0-0.2*(1.0-smoothstep(0.005,0.016,abs(ht-0.56)))*step(vP.x,0.3);
-c=mix(c,vec3(0.42,0.66,0.56),0.35*exp(-pow((vP.x-0.28)/0.04,2.0))*smoothstep(0.3,0.6,ht));
-c+=0.1*(1.0-irs)*vec3(0.6,0.8,0.7);
-diffuseColor.rgb=pow(c,vec3(2.2));
-`;
-    const G = [-0.5, 0.48, 0.1, 0.21, 1.5, 1.6];
-    const sl = (x) => (x > 0.3 ? -(x - 0.3) * 0.25 : 0);
-    const bodyG = deform(P.bodyGeo(...G, 0.8, 64, 28), (x, y, z) => [x, (y < 0 ? y * 0.55 : y * 1.1) + sl(x), z]);
-    const prof = P.profil(...G), pT = (x) => prof(x) * 1.1;
-    const pal = ["rgba(240,225,200,.85)", "rgba(200,180,150,.5)", "rgba(110,90,70,.6)"];
-    const FINS = [
-      ...nageoires(K, P, { pal, prof: pT, queue: [0.3, 0.34, -0.48], dors: [0.2, 0.2, 0.06, 0], dorsH: (u) => 0.22 * (1 - u) + 0.02, pec: [0.15, 0.07, 0.22, -0.1, 0.13] }),
-      { tex: P.finT(P.SH.dorsale, 210, 320, -2.6, -1.1, null, pal), geo: P.finCorps(pT, -0.38, -0.28, (u) => 0.05 * Math.sin(Math.PI * u) + 0.006, 0), b: [0, 0], v: 1 },
-    ];
-    const BARB_G = [1, -1].map((sd) => tube(K, [[0, 0, 0], [0.02, -0.03, sd * 0.015], [0.03, -0.06, sd * 0.022]], 0.005));
-    return { P, BODY, bodyG, FINS, BARB_G, bM: toonM(K, 0xe8d8b8) };
-  });
-  E.cory = (K) => {
-    const { T, V3, rnd, bump, B } = K, R = coryP(K), U = UU(K), m = monter(K, R, U, "0.9,0.95,0.85");
-    const g = m.g, eyes = [K.eye(1, 0.33, 0.055, 0.1), K.eye(-1, 0.33, 0.055, 0.1)];
-    cercler(K, eyes, 0x8aa070);
-    eyes.forEach((e) => g.add(e.g));
-    bouche(K, g, 0x8a6a58, 0.47, -0.07);
-    const barbs = [];
-    [[0.025, 0], [0.05, 0]].forEach(([dz]) =>
-      [1, -1].forEach((sd, i) => {
-        const b = pivot(K, g, 0.455, -0.07, sd * dz);
-        b.add(new T.Mesh(R.BARB_G[i], R.bM));
-        barbs.push(b);
-      }),
-    );
-    const vol = volants(K);
-    const f = { g, U, eyes, spd: rnd(0.15, 0.18), emo: [0.25, 0.7], bouche: 0.3, avant: 0.5, bec: [0.48, -0.07, 0], ancH: 0.55 };
-    f.spd0 = f.spd;
-    K.hitOn(m.body, f);
-    f.dispose = () => vol.vider();
-    let t = 0, fou = 0, fp = 0, wink = 0, hop = 0, fr = 0, gb = 0;
-    f.tap = () => ((wink = 0.6), (hop = 0.6), K.emote(f, "heart"));
-    f.repas = () => ((fr = 0.9), (f.pause = 0.9));
-    f.vTocD = 2.6;
-    f.vToc = (q, v) => {
-      v.dy = 1.7 * bump(q, 0.02, 0.8);
-      if (!v.o0 && q > 0.38) (v.o0 = 1), bulleV(K, vol, K.bouchePt(f, new V3()), 0.07, new V3(0, 0.4, 0)), ding(1500);
-      v.dz = 0.1 * bump(q, 0.82, 0.98);
-      if (!v.o1 && q > 0.88) (v.o1 = 1), K.onde(f, [0.48, -0.06, 0], 0.55);
-    };
-    f.vLire = () => (gb = 1);
-    f.vAdieu = (q, v) => (v.dy = -1.3 * ease(q));
-    f.update = (dt) => {
-      t += dt;
-      const oy0 = fond(K, f, dt, 0.1 * f.sc);
-      f.spd = f.mange ? 0.34 : f.spd0 * (0.25 + 0.75 * Math.max(0, Math.sin(t * 1.6)));
-      if (K.sigPret(f, dt, 10, 18)) (fou = 3.6), (f.pause = f.busy = 3.6), (fp = 0);
-      nage(K, f, dt, 2, 0.9);
-      let oy = oy0, pa = f.pitch * (1 - f.w), bk = f.bank * (1 - f.w), bw = 0;
-      if (fou > 0 || fr > 0) {
-        /* fouille : le nez dans le sable, petits nuages */
-        const k = fou > 0 ? bump(1 - fou / 3.6, 0, 1) : bump(1 - fr / 0.9, 0, 1);
-        fou = Math.max(0, fou - dt);
-        fr = Math.max(0, fr - dt);
-        f.busy = fou;
-        pa -= 0.42 * k;
-        bk += 0.1 * Math.sin(t * 14) * k;
-        bw = k;
-        if ((fp += dt) > 0.4 && k > 0.5) (fp = 0), K.poussiere(K.bouchePt(f, new V3()), 3);
-      }
-      if (hop > 0) (hop = Math.max(0, hop - dt)), (oy += 0.14 * Math.sin(Math.PI * (1 - hop / 0.6)));
-      if (wink > 0) wink = Math.max(0, wink - dt);
-      gb = Math.max(0, gb - dt * 2.5);
-      barbs.forEach((b, i) => (b.rotation.x = (i % 2 ? -1 : 1) * (0.25 * Math.sin(t * 10 + i) * Math.max(gb, bw) + 0.05 * Math.sin(t * 2 + i))));
-      vol.upd(dt);
-      f.g.position.copy(f.pos);
-      f.g.position.y += oy;
-      f.g.rotation.set(bk, f.yaw, pa);
-      K.blinkUpd(f, dt, 0.9);
-      if (wink > 0) eyes[0].g.scale.y *= 1 - 0.92 * bump(1 - wink / 0.6, 0, 1);
-      K.shadowUpd(f);
-    };
-    K.place(f, rnd(0.6, 0.64), 1.2, 0.7);
-    f.pos.y = B.y0 - 0.2;
-    f.pos.z = solZ(K);
-    return f;
-  };
-
-  /* =====================================================================================
-     ANCISTRUS — poisson-chat ventouse : brun moucheté de crème, ventre plat, tête large, bouche-ventouse
-     ronde sous le museau, moustaches ramifiées sur le museau, grande dorsale en voile. Glisse collé au sol.
-     Repos : râpe le sol par petites glissades, moustaches qui frémissent. Toucher : se plaque et déploie
-     ses épines de joue. Repas : la ventouse s'ouvre en rond et aspire le flocon. Visite : se colle ventre
-     à la vitre (on voit la ventouse) ; la bouche mâchonne à chaque mot ; se décolle et glisse vers le bas.
-     ===================================================================================== */
-  const ancisP = memo((K) => {
-    const P = poisson(K), { T } = K;
-    const BODY = `
-float kAng=vP.y/max(length(vec2(vP.y,vP.z/1.3)),0.0001);float ht=kAng*0.5+0.5;` + IRIS + `
-vec3 c=mix(vec3(0.36,0.31,0.26),vec3(0.23,0.19,0.16),smoothstep(0.5,0.9,ht));
-c=mix(c,vec3(0.52,0.48,0.42),1.0-smoothstep(0.18,0.42,ht));
-vec2 g2=vec2(vP.x*34.0,vP.z*34.0+kAng*5.0);float sp=step(0.42,h3(vec3(floor(g2),9.0)))*(1.0-smoothstep(0.15,0.3,length(fract(g2)-0.5)));
-c=mix(c,vec3(0.86,0.81,0.68),sp*0.75*smoothstep(0.32,0.52,ht));
-c*=0.9+0.14*fbm(vP*30.0);c+=0.06*(1.0-irs)*vec3(0.8,0.7,0.5);
-diffuseColor.rgb=pow(c,vec3(2.2));
-`;
-    const G = [-0.55, 0.45, 0.12, 0.19, 2.0, 1.5];
-    const bodyG = deform(P.bodyGeo(...G, 1.3, 64, 28), (x, y, z) => [x, y < 0 ? y * 0.42 : y * 0.95, z * (1 + 0.25 * Math.max(0, (x - 0.1) / 0.35))]);
-    const prof = P.profil(...G), pT = (x) => prof(x) * 0.95;
-    const pal = ["rgba(115,92,72,.92)", "rgba(70,55,45,.62)", "rgba(230,215,190,.72)"];
-    const FINS = [
-      ...nageoires(K, P, { pal, prof: pT, queue: [0.3, 0.36, -0.52], dors: [0.34, 0.24, -0.02, 0], dorsH: (u) => 0.24 * Math.sin(Math.PI * (0.15 + 0.7 * u)) + 0.03, pec: [0.24, 0.09, 0.18, -0.05, 0.2] }),
-      { tex: P.finT(P.SH.dorsale, 210, 320, -2.6, -1.1, null, pal), geo: P.finCorps(pT, -0.44, -0.34, (u) => 0.045 * Math.sin(Math.PI * u) + 0.006, 0), b: [0, 0], v: 1 },
-    ];
-    const BR_G = [tube(K, [[0, 0, 0], [0.01, 0.035, 0], [0.032, 0.065, 0]], 0.008), tube(K, [[0.01, 0.035, 0], [0.036, 0.044, 0.016]], 0.006)];
-    return {
-      P, BODY, bodyG, FINS, BR_G,
-      LEV_G: new T.TorusGeometry(0.058, 0.014, 8, 24).rotateX(Math.PI / 2),
-      DIS_G: sph(K, 0.05, 0.006, 0.05, 0, 0, 0, 16, 6),
-      EP_G: new T.ConeGeometry(0.013, 0.085, 6).rotateX(Math.PI / 2).translate(0, 0, 0.042),
-      brM: toonM(K, 0xd8c8a8), lM: toonM(K, 0x8a7a66), dM: toonM(K, 0x2a2018), eM: toonM(K, 0xe8dcc0),
-    };
-  });
-  E.ancistrus = (K) => {
-    const { T, V3, rnd, bump, B } = K, R = ancisP(K), U = UU(K), m = monter(K, R, U, "0.9,0.85,0.75");
-    const g = m.g, eyes = [K.eye(1, 0.27, 0.085, 0.13), K.eye(-1, 0.27, 0.085, 0.13)];
-    cercler(K, eyes, 0xb09060);
-    eyes.forEach((e) => g.add(e.g));
-    const brs = [];
-    [[0.4, 0.05], [0.43, -0.05], [0.37, 0.09], [0.37, -0.09], [0.44, 0.0], [0.34, 0.03]].forEach(([x, z], i) => {
-      const b = pivot(K, g, x, 0.045 - (x - 0.34) * 0.4, z);
-      b.rotation.set(0, 0, -0.2 + 0.1 * i);
-      R.BR_G.forEach((geo) => b.add(new T.Mesh(geo, R.brM)));
-      brs.push(b);
-    });
-    const vent = new T.Group();
-    vent.position.set(0.35, -0.062, 0);
-    const lev = new T.Mesh(R.LEV_G, R.lM), dis = new T.Mesh(R.DIS_G, R.dM);
-    vent.add(lev, dis);
-    g.add(vent);
-    const eps = [1, -1].map((sd) => {
-      const e = new T.Mesh(R.EP_G, R.eM);
-      e.position.set(0.28, -0.015, sd * 0.2);
-      e.rotation.y = sd > 0 ? -0.5 : Math.PI + 0.5;
-      e.scale.setScalar(0.001);
-      g.add(e);
-      return e;
-    });
-    const f = { g, U, eyes, spd: rnd(0.11, 0.13), emo: [0.2, 0.65], bouche: 0.3, avant: 0.4, bec: [0.36, -0.07, 0], ancH: 0.5 };
-    f.spd0 = f.spd;
-    K.hitOn(m.body, f);
-    let t = 0, rape = 0, pl = 0, asp = 0, vert = 0, ch = 0;
-    f.tap = () => ((pl = 1.8), (f.busy = f.pause = 1.8), K.emote(f, "bang"));
-    f.repas = () => ((asp = 0.8), (f.pause = 0.8));
-    f.vTour = (q) => (vert = ease(q));
-    f.vToc = (q, v) => {
-      v.dz = 0.12 * bump(q, 0.2, 0.7);
-      if (!v.o1 && q > 0.45) (v.o1 = 1), K.onde(f, [0.36, -0.07, 0], 0.7);
-    };
-    f.vLire = () => (ch = 1);
-    f.vAdieu = (q, v) => (v.dy = -0.9 * ease(q));
-    f.update = (dt) => {
-      t += dt;
-      const oy = fond(K, f, dt, 0.06 * f.sc);
-      f.spd = f.mange ? 0.3 : f.spd0 * (0.15 + 0.85 * Math.max(0, Math.sin(t * 0.9)));
-      if (K.sigPret(f, dt, 12, 20)) (rape = 4), (f.pause = f.busy = 4);
-      nage(K, f, dt, 1.4, 0.7);
-      let sy = 1, mo = 0, sh = 0.04;
-      if (rape > 0) {
-        /* râpe : petites glissades, moustaches qui frémissent, ventouse qui travaille */
-        rape = Math.max(0, rape - dt);
-        f.busy = rape;
-        const k = Math.max(0, Math.sin((1 - rape / 4) * Math.PI * 3));
-        f.pos.x += Math.cos(f.yaw) * 0.07 * dt * k;
-        f.pos.z -= Math.sin(f.yaw) * 0.07 * dt * k;
-        mo = 0.5 + 0.5 * Math.sin(t * 9);
-        sh = 0.2;
-      }
-      if (pl > 0) (pl = Math.max(0, pl - dt)), (sy = 1 - 0.15 * bump(1 - pl / 1.8, 0, 1));
-      const ep = pl > 0 ? bump(1 - pl / 1.8, 0, 1) : 0;
-      eps.forEach((e) => e.scale.setScalar(0.001 + ep));
-      if (asp > 0) (asp = Math.max(0, asp - dt)), (mo = bump(1 - asp / 0.8, 0, 1) * 1.2);
-      if (f.vis) {
-        if (f.vis.ph === "lire") (ch = Math.max(0, ch - dt * 3)), (mo = 0.3 + 0.7 * ch);
-      } else vert *= Math.exp(-dt * 3);
-      lev.scale.set(1 + 0.35 * mo, 1, 1 + 0.35 * mo);
-      dis.scale.set(1 + 0.5 * mo, 1, 1 + 0.5 * mo);
-      brs.forEach((b, i) => (b.rotation.x = sh * Math.sin(t * 16 + i * 1.7)));
-      f.g.position.copy(f.pos);
-      f.g.position.y += oy;
-      f.g.scale.y = f.g.scale.x * sy;
-      f.g.rotation.set(f.bank * (1 - f.w) * 0.5, f.yaw, f.pitch * (1 - f.w) * 0.5 + vert * (Math.PI / 2 - 0.15));
-      K.blinkUpd(f, dt, 0.75);
-      K.shadowUpd(f);
-    };
-    K.place(f, rnd(0.78, 0.82), 1.6, 0.8);
-    f.pos.y = B.y0 - 0.2;
-    f.pos.z = solZ(K);
-    return f;
-  };
-
-  /* =====================================================================================
-     POISSON ARCHER — argenté à cinq bandes noires en coin, dos jaunâtre, grands yeux, bouche tournée vers
-     le haut, dorsale et anale reculées. Vit juste sous la surface.
-     Repos : guette un insecte imaginaire, les yeux vers le haut. Toucher : bondit à moitié hors de l'eau
-     et replonge. Repas : crache un jet d'eau sur le flocon, qui tombe, puis le gobe. Visite : crache un
-     petit jet sur la vitre (gouttes qui coulent) ; ses yeux suivent les mots ; plonge.
-     ===================================================================================== */
-  const archerP = memo((K) => {
-    const P = poisson(K);
-    const BODY = `
-float kAng=vP.y/max(length(vec2(vP.y,vP.z/0.5)),0.0001);float ht=kAng*0.5+0.5;` + IRIS + `
-vec3 c=mix(vec3(0.93,0.94,0.92),vec3(0.8,0.8,0.6),smoothstep(0.6,0.93,ht));
-float bd=0.0;for(int i=0;i<5;i++){float xb=0.31-0.18*float(i);float w=(0.012+0.04*smoothstep(0.25,0.88,ht))*(i==0?0.6:1.0);bd=max(bd,1.0-smoothstep(w-0.006,w+0.006,abs(vP.x-xb)));}
-c=mix(c,vec3(0.06,0.06,0.07),bd*0.92);
-c+=0.24*pow(1.0-irs,1.5)*vec3(0.85,0.92,1.0)+uL*0.35;
-diffuseColor.rgb=pow(c,vec3(2.2));
-`;
-    const G = [-0.55, 0.5, 0.0, 0.27, 1.5, 1.6];
-    const bodyG = deform(P.bodyGeo(...G, 0.5, 64, 28), (x, y, z) => [x, y < 0 ? y * (1 - 0.55 * Math.max(0, (x - 0.3) / 0.2)) : y * (1 - 0.35 * Math.max(0, (x - 0.25) / 0.25)), z]);
-    const prof = P.profil(...G);
-    const pal = ["rgba(240,232,175,.82)", "rgba(200,190,120,.5)", "rgba(40,40,40,.6)"];
-    const FINS = nageoires(K, P, { pal, prof, queue: [0.3, 0.36, -0.52], dors: [0.22, 0.14, -0.28, 0], anal: [0.3, 0.13, -0.26, 0], pec: [0.15, 0.08, 0.24, -0.06, 0.1] });
-    return { P, BODY, bodyG, FINS };
-  });
-  E.archer = (K) => {
-    const { T, V3, rnd, bump, B, food } = K, R = archerP(K), U = UU(K), m = monter(K, R, U), PT = PLANCTON_T(K);
-    const g = m.g, eyes = [K.eye(1, 0.35, 0.07, 0.09), K.eye(-1, 0.35, 0.07, 0.09)];
-    cercler(K, eyes, 0xd8d8c0);
-    eyes.forEach((e) => g.add(e.g));
-    bouche(K, g, 0x9a8a7a, 0.5, 0.03);
-    const vol = volants(K);
-    const f = { g, U, eyes, spd: rnd(0.28, 0.32), emo: [0.25, 0.65], bouche: 0.36, avant: 0.52, bec: [0.5, 0.03, 0], ancH: 0.62 };
-    K.hitOn(m.body, f);
-    f.dispose = () => vol.vider();
-    let t = 0, guet = 0, saut = 0, sp = 0, jet = 0, jn = null, jp = 0, oe = 0, gy = 0;
-    const gicle = (p, v, n, s = 0.035) => {
-      for (let i = 0; i < n; i++) vol.add(PT, p, v.clone().add(new V3(rnd(-0.15, 0.15), rnd(-0.1, 0.15), rnd(-0.15, 0.15))), s, rnd(0.4, 0.7));
-    };
-    f.tap = () => ((saut = 1.4), (f.pause = f.busy = 1.4), (sp = 0));
-    f.vToc = (q, v) => {
-      v.dz = 0.06 * bump(q, 0.1, 0.5);
-      if (!v.o1 && q > 0.35) {
-        v.o1 = 1;
-        gicle(K.bouchePt(f, new V3()), new V3(0, 0.3, 1.6), 8);
-        [[0.52, 0.05, 0.02], [0.53, 0.1, -0.04], [0.5, 0.0, 0.05]].forEach((lp, i) => setTimeout(() => K.marque(f, lp, "a3goutte", 4000), 150 + i * 120));
-      }
-    };
-    f.vLire = (k) => (oe = 0.45 * Math.sin(k * 1.7));
-    f.vAdieu = (q, v) => (v.dy = -1.1 * ease(q));
-    f.update = (dt) => {
-      t += dt;
-      if (!saut) surf(K, f, -0.15);
-      if (K.sigPret(f, dt, 12, 20)) (guet = 4), (f.pause = f.busy = 4);
-      /* repas : un jet d'eau fait tomber le flocon */
-      if (f.mange && !jet && !f.vis)
-        for (const n of food)
-          if (n.wait <= 0 && !n.eat && !n.jet && K.aMoi(f, n) && n.p.distanceTo(f.pos) < 1.4 && n.p.distanceTo(f.pos) > 0.45) {
-            (jet = 0.7), (jn = n), (n.jet = 1), (f.pause = 0.7), (jp = 0);
-            break;
-          }
-      nage(K, f, dt, 2.2, 1);
-      let oy = 0, pa = f.pitch, ey = 0, ez = 0;
-      if (guet > 0) {
-        guet = Math.max(0, guet - dt);
-        f.busy = guet;
-        ez = 0.55 * bump(1 - guet / 4, 0, 1);
-        ey = 0.35 * Math.sin(t * 1.3);
-        pa += 0.15 * bump(1 - guet / 4, 0, 1);
-      }
-      if (saut > 0) {
-        saut = Math.max(0, saut - dt);
-        const q = 1 - saut / 1.4;
-        oy = 0.95 * Math.sin(Math.PI * q);
-        pa = 0.9 * (1 - 2 * q);
-        const sx = new V3(f.pos.x, B.y1 + 0.35, f.pos.z);
-        if (q > 0.22 && sp < 1) (sp = 1), gicle(sx, new V3(0, 0.6, 0), 10, 0.05);
-        if (q > 0.8 && sp < 2) (sp = 2), gicle(sx, new V3(0, 0.7, 0), 14, 0.05), ding(500);
-      }
-      if (jet > 0 && jn) {
-        jet = Math.max(0, jet - dt);
-        const q = 1 - jet / 0.7, mo = K.bouchePt(f, new V3()), d = jn.p.clone().sub(mo);
-        const want = Math.atan2(d.y, Math.hypot(d.x, d.z));
-        f.yaw += Math.atan2(Math.sin(Math.atan2(-d.z, d.x) - f.yaw), Math.cos(Math.atan2(-d.z, d.x) - f.yaw)) * Math.min(1, dt * 8);
-        pa = want;
-        if ((jp += dt) > 0.05 && q < 0.7) (jp = 0), vol.add(PT, mo, d.clone().normalize().multiplyScalar(2.4), 0.03, Math.min(0.5, d.length() / 2.4));
-        if (q > 0.6 && !jn.eat) (jn.v = Math.max(jn.v, 0.9)), (jn.p.x += rnd(-0.01, 0.01));
-      }
-      if (!f.vis) oe *= 0.9;
-      eyes.forEach((e) => ((e.g.rotation.z = ez), (e.g.rotation.y = ey + oe)));
-      vol.upd(dt);
-      f.g.position.copy(f.pos);
-      f.g.position.y += oy;
-      f.g.rotation.set(f.bank, f.yaw, pa);
-      K.blinkUpd(f, dt, 1.1);
-      K.shadowUpd(f);
-    };
-    K.place(f, rnd(0.62, 0.66), 1.6, 0.8);
-    f.pos.y = B.y1 - 0.15;
-    return f;
-  };
-
   /* ---------- lot 10 : nouvelles espèces de récif (d'après les vraies) ---------- */
   /* voile libre (nageoire posée dans un pivot, sans l'ondulation du corps) */
   const voileM = (K, tex) => {
@@ -260975,84 +260451,6 @@ c=mix(c,rk,uC);`;
     g.moveTo(256, 96);
     g.bezierCurveTo(140, 20, 10, 30, 6, 128);
     g.bezierCurveTo(10, 226, 140, 236, 256, 160);
-  };
-
-  /* =====================================================================================
-     FLOWERHORN — grosse bosse sur le front (le « kok »), corps rouge rosé semé de perles nacrées,
-     taches noires en ligne sur le flanc, yeux rouges, lèvres épaisses, nageoires perlées.
-     Repos : gonfle sa bosse qui se met à briller. Toucher : se pavane, nageoires dressées. Repas : gobe d'un
-     coup de tête. Visite : pose sa bosse contre la vitre, elle brille ; ses perles scintillent par mot ;
-     repart en se pavanant.
-     ===================================================================================== */
-  const flowP = memo((K) => {
-    const P = poisson(K);
-    const BODY = `
-float kAng=vP.y/max(length(vec2(vP.y,vP.z/0.5)),0.0001);float ht=kAng*0.5+0.5;` + IRIS + `
-vec3 c=mix(vec3(1.0,0.72,0.62),vec3(0.92,0.32,0.36),smoothstep(0.3,0.8,ht));
-c=mix(c,vec3(0.95,0.2,0.28),smoothstep(0.15,0.3,vP.x));
-float bl=0.0;for(int i=0;i<6;i++){float xb=0.16-0.1*float(i);bl=max(bl,1.0-smoothstep(0.03,0.05,length(vec2((vP.x-xb)*1.2,(vP.y-0.01*sin(float(i)*2.0))*1.6))));}
-c=mix(c,vec3(0.12,0.05,0.08),bl*0.85*step(vP.x,0.2));
-vec2 q=vec2(vP.x*30.0,kAng*9.0);float pe=(1.0-smoothstep(0.12,0.22,length(fract(q)-0.5)))*step(0.45,h3(vec3(floor(q),2.0)))*step(vP.x,0.22);
-c=mix(c,vec3(0.85,1.0,1.0)*(1.0+uL),pe*0.7);
-c+=0.15*(1.0-irs)*vec3(1.0,0.7,0.8)+uL*0.25*vec3(1.0,0.5,0.6)*smoothstep(0.2,0.3,vP.x);
-diffuseColor.rgb=pow(c,vec3(2.2));
-`;
-    const G = [-0.5, 0.5, 0.0, 0.3, 1.6, 1.5];
-    const bodyG = P.bodyGeo(...G, 0.5, 64, 30), prof = P.profil(...G);
-    const pal = ["rgba(240,90,100,.88)", "rgba(180,40,60,.55)", "rgba(220,255,255,.7)"];
-    const FINS = [
-      ...nageoires(K, P, { pal, prof, dors: [0.6, 0.14, -0.08, 0], dorsH: (u) => 0.12 + 0.08 * u, anal: [0.36, 0.13, -0.2, 0], pec: [0.15, 0.09, 0.24, -0.06, 0.12] }),
-      FP(K, finX(K, ronde, { cs: [[0, "rgba(240,90,100,.9)"], [1, "rgba(180,40,60,.6)"]], ray: "rgba(255,200,200,.4)", ax: 300, ay: 128, a0: 2.6, a1: 3.7, dots: 60, dc: "rgba(220,255,255,.8)", dr: 4 }), 0.34, 0.38, -0.65, 0, [-0.5, 0]),
-    ];
-    return { P, BODY, bodyG, FINS, KOK_G: sph(K, 0.17, 0.15, 0.12, 0.3, 0.2, 0, 28, 18) };
-  });
-  E.flowerhorn = (K) => {
-    const { T, V3, rnd, bump } = K, R = flowP(K), U = { ...UU(K), uE: { value: 0 } }, m = monter(K, R, U, "1.0,0.8,0.85");
-    const g = m.g, kok = new T.Mesh(R.KOK_G, m.bm);
-    g.add(kok);
-    const eyes = [K.eye(1, 0.38, 0.06, 0.11), K.eye(-1, 0.38, 0.06, 0.11)];
-    cercler(K, eyes, 0xd82020);
-    eyes.forEach((e) => g.add(e.g));
-    const mouth = bouche(K, g, 0xff9a9a, 0.5, -0.06);
-    const f = { g, U, eyes, spd: rnd(0.28, 0.32), emo: [0.3, 0.75], bouche: 0.34, avant: 0.5, bec: [0.5, -0.05, 0], ancH: 0.72 };
-    K.hitOn(m.body, f);
-    K.hitOn(kok, f);
-    let t = 0, gon = 0, pav = 0, snp = 0, bk = 0, per = 0;
-    f.tap = () => ((pav = 2.2), (f.pause = f.busy = 2.2), K.emote(f, "star"));
-    f.repas = () => (snp = 0.3);
-    f.vToc = (q, v) => {
-      bk = bump(q, 0.15, 0.85);
-      v.dz = 0.1 * bk;
-      if (!v.o1 && q > 0.45) (v.o1 = 1), K.onde(f, [0.42, 0.32, 0], 0.7, "rgba(255,170,190,.9)");
-    };
-    f.vLire = () => (per = 1);
-    f.update = (dt) => {
-      t += dt;
-      if (K.sigPret(f, dt, 12, 20)) (gon = 4), (f.pause = f.busy = 4);
-      nage(K, f, dt, 1.8, 0.9);
-      let ks = 1, L = 0, bank = 0, lo = 0;
-      if (gon > 0) (gon = Math.max(0, gon - dt)), (f.busy = gon), (ks = 1 + 0.18 * bump(1 - gon / 4, 0, 1) * (0.8 + 0.2 * Math.sin(t * 8))), (L = 0.8 * bump(1 - gon / 4, 0, 1));
-      if (pav > 0) (pav = Math.max(0, pav - dt)), (bank = 0.35 * Math.sin((1 - pav / 2.2) * Math.PI * 2)), U.uE && (U.uE.value = 0.15 * bump(1 - pav / 2.2, 0, 1)), (L = 0.4);
-      else U.uE.value *= 0.9;
-      if (snp > 0) (snp = Math.max(0, snp - dt)), (lo = 0.09 * Math.sin((1 - snp / 0.3) * Math.PI));
-      if (f.vis) {
-        if (f.vis.ph === "toc") (L = bk), (ks = 1 + 0.1 * bk);
-        if (f.vis.ph === "lire") (per = Math.max(0, per - dt * 2.5)), (L = 0.3 + 0.7 * per);
-        if (f.vis.ph === "dep") bank = 0.25 * Math.sin(t * 4);
-      }
-      U.uL.value += (L - U.uL.value) * Math.min(1, dt * 8);
-      kok.scale.setScalar(ks);
-      kok.position.set(-0.3 * (ks - 1), -0.2 * (ks - 1), 0);
-      mouth.scale.y = 0.012 + (snp > 0 ? 0.02 : 0);
-      f.g.position.copy(f.pos);
-      f.g.position.x += Math.cos(f.yaw) * lo;
-      f.g.position.z -= Math.sin(f.yaw) * lo;
-      f.g.rotation.set(f.bank + bank, f.yaw, f.pitch);
-      K.blinkUpd(f, dt, 1);
-      K.shadowUpd(f);
-    };
-    K.place(f, rnd(0.82, 0.86), 1.8, 0.9);
-    return f;
   };
 
   /* =====================================================================================
@@ -265070,6 +264468,8 @@ transformed=vec3(position.x+(transformed.x-position.x)-transformed.y*ps,uY*plA(p
         (f.bandes || []).forEach(([v0, v1, c, al]) => { q.globalAlpha = al; q.fillStyle = c; q.beginPath(); for (let i = 0; i <= 40; i++) q.lineTo(px(i / 40), py(v1 * B(i / 40))); for (let i = 40; i >= 0; i--) q.lineTo(px(i / 40), py(v0 * B(i / 40))); q.fill(); q.globalAlpha = 1; });
         /* rayures qui suivent les rayons : [[où 0-1, demi-largeur, couleur, force, jusqu'où 0-1], …] (queue du danio, de la galaxie, du rasbora) */
         (f.bandeU || []).forEach(([u, l, c, al = 0.78, bo = 0.84]) => { q.fillStyle = c || f.encre || "#33418f"; q.globalAlpha = al; q.beginPath(); q.moveTo(px(u - l), py(0.06)); q.lineTo(px(u - l * 0.8), py(bo)); q.quadraticCurveTo(px(u), py(bo + 0.06), px(u + l * 0.8), py(bo)); q.lineTo(px(u + l), py(0.06)); q.fill(); q.globalAlpha = 1; });
+        /* motif de la nageoire (fiche : motif(q, largeur, hauteur, hasard), racine en bas) : points de l'ancistrus, perles du flowerhorn */
+        if (f.motif) { f.motif(q, Au, Lm, R); q.globalAlpha = 1; }
         /* lavis : le pigment gagne vers le bord */
         for (let i = 0; i < 70; i++) { const v = R(), l = v < 0.4 ? e.pres : e.loin; tache(q, R, R() * Au, py(v), Au * (0.05 + R() * 0.1), l[Math.floor(R() * l.length)], (0.05 * n + 0.1 * k) * (0.3 + 1.1 * v)); }
         /* membrane : un pli doux entre deux rayons */
@@ -267455,6 +266855,548 @@ window.HARPEG = (() => {
     ] };
 
   Object.assign(AQ3.especes, { neon: ANIMAL(neon), cardinal: ANIMAL(cardinal), danio: ANIMAL(danio), rasbora: ANIMAL(rasbora), galaxie: ANIMAL(galaxie), hachette: ANIMAL(hachette) });
+}
+</script><script id="aq3l4">/* POISSONS AU LAVIS, lot 4, l'eau douce : platy corail (platy), molly noir (molly), corydoras poivré (cory), ancistrus, poisson archer (archer),
+   flowerhorn. Mode d'emploi : docs/poissons-lavis.md. Chacun a son âge (age) et sa façon de vivre (vivre).
+   Chaque geste se joue sur un PLATEAU (plus bas) : l'animal y NAGE d'abord, puis les objets sont posés autour de lui, à une vraie profondeur ;
+   rien ne le traverse, il ne traverse rien, et les autres poissons font le tour. */
+{
+  const { ANIMAL, AMES: { AMIE, FIER, VIF }, outils: { trait, plume, etoile, deg, rond, hasard, tache, flou, lisse, borne, suit, joue, ouie, PI } } = LAVIS;
+  const son = (nom, q) => { window.SONEAU && SONEAU(nom, q); }, TAU = PI * 2, tourne = (x) => Math.atan2(Math.sin(x), Math.cos(x));
+  const TX = {}, image = (K, nom, w, h, f) => TX[nom] || (TX[nom] = K.tex(w, h, f));
+  const DROIT = (d) => (d > 0 ? -0.3 : PI + 0.3), mel = (a, b, k) => a + (b - a) * k;
+
+  /* ---------- LE PLATEAU. q = { large (largeur utile en tailles d'animal), sol (hauteur du centre de l'animal au-dessus du sable ; absent = en pleine eau),
+     x (sa place au départ), d (côté regardé, 1 = devant), haut, bas (place qu'il faut au-dessus, au-dessous), fond (recul de la fiche) }.
+     Rend S : S.g = temps depuis qu'il est en place (0 tant qu'il arrive) ; S.va(x, y, cap) = où il se tient ; S.piece, S.ruban = les objets ;
+     S.ou(x, y, z) = un point du plateau dans le monde ; S.dans(point du monde) = l'inverse. Unités : tailles d'animal ; x positif devant lui. ---------- */
+  const plateau = (o, q) => {
+    const { f, K, dt } = o, H = K.T, v = o.vu;
+    if (!v.S) {
+      const s = f.sc || 1, fiche = f.fiche, d = o.sens, B = K.B, S = (v.S = { s, d, g: 0, t: 0, al: 0, L: [], fiche }); let x = 0, y = 0, sol = -0.62 * s;
+      if (fiche) { f.large = (q.fond || q.large + 0.5) * s; if (q.sol) (sol = (-0.1 - q.sol) * s), (y = -0.1 * s); }
+      else {
+        const m0 = AQ3.monde(innerWidth / 2, innerHeight / 2, 0), m1 = AQ3.monde(innerWidth, innerHeight / 2, 0), l = m1 && m0 ? m1.x - m0.x - 0.08 : B.x, cx = m0 ? m0.x : 0, w = (q.large / 2) * s;
+        x = borne(f.pos.x, cx - Math.max(0, l - w), cx + Math.max(0, l - w)); sol = Math.max(K.bord(0) + 0.08 * s, B.sy + 0.04); S.l = l / s;
+        const h = B.y1 + 0.1 - (q.haut || 0.5) * s, b = K.plancher(f, 0) + (q.bas || 0) * s; y = q.sol ? sol + q.sol * s : borne(f.pos.y, Math.min(b, h), h);
+      }
+      f.pl = S; S.C = { p: f.pos.clone(), v: f.vel.clone(), th: f.yaw, w: 0, tb: 0 }; S.but = { x: q.x || 0, y: 0, d: q.d || 1 }; S.o = new K.V3(x, y, 0); S.sol = (sol - y) / s;
+      f.mene = (c, h) => { const C = S.C; c.pos.copy(C.p); c.vel.copy(C.v); c.pause = 0; const y0 = c.yaw; c.yaw = C.th; c.yr = tourne(c.yaw - y0) / Math.max(h, 1e-3); c.bank = (c.bank || 0) + (borne(-c.yr * 0.12, -0.26, 0.26) - (c.bank || 0)) * Math.min(1, h * 4); c.pitch = (c.pitch || 0) + ((S.g ? 0 : Math.atan2(C.v.y, Math.max(Math.hypot(C.v.x, C.v.z), 0.3)) * 0.6) - (c.pitch || 0)) * Math.min(1, h * 4); return 0; };
+      const G = (S.G = new H.Group()); G.position.copy(S.o); G.scale.set(s * d, s, s); f.g.parent.add(G);
+      const TP = new K.V3(); S.ou = (X, Y, Z = 0) => new K.V3(S.o.x + X * s * d, S.o.y + Y * s, S.o.z + Z * s); S.dans = (p) => TP.copy(p).sub(S.o).divideScalar(s).multiply({ x: d, y: 1, z: 1 }).clone();
+      /* le pied d'un objet posé se fond dans le VRAI sable de l'aquarium : sous la ligne uSol, il s'efface. Aucun sable peint par-dessus : il n'aurait ni la
+         couleur du monde, ni celle de la nuit, et cacherait les voisins. La nuit, les objets foncent comme les animaux. */
+      const uSol = { value: q.sol ? S.o.y + (S.sol - 0.02) * s : -99 }, uBord = { value: 0.1 * s }, TON = new H.Color(1, 1, 1); if (!fiche) TON.lerp(new H.Color(0.62, 0.66, 0.78), 1 - (typeof GS === "number" ? GS : 1));
+      const enfonce = (p) => { p.uniforms.uSol = uSol; p.uniforms.uBord = uBord; p.vertexShader = "varying vec3 vMo;\n" + p.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\nvMo=(modelMatrix*vec4(transformed,1.0)).xyz;"); p.fragmentShader = "uniform float uSol;\nuniform float uBord;\nvarying vec3 vMo;\n" + p.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\ndiffuseColor.a*=smoothstep(0.0,uBord,vMo.y-uSol+uBord*0.22*sin(vMo.x*19.0)+uBord*0.14*sin(vMo.x*43.0));"); };
+      const mat = (map, libre) => { const m = new H.MeshBasicMaterial({ map, color: TON, transparent: !0, opacity: 0, depthWrite: !1, fog: !1, side: H.DoubleSide }); if (!libre) (m.onBeforeCompile = enfonce), (m.customProgramCacheKey = () => "plateau-sol"); return m; };
+      S.piece = (map, w, h, X = 0, Y = 0, Z = 0, ord = 0, pere = G) => { const m = new H.Mesh(new H.PlaneGeometry(w, h), mat(map)); m.position.set(X, Y, Z); m.renderOrder = ord; m.o = 1; pere.add(m); S.L.push(m); return m; };
+      S.groupe = (X = 0, Y = 0, Z = 0, pere = G) => { const g = new H.Group(); g.position.set(X, Y, Z); pere.add(g); return g; };
+      /* ruban : n morceaux, toujours à plat vers nous ; forme(u) rend [x, y, z, demi-largeur] */
+      S.ruban = (map, n, ord = 0) => { const g = new H.BufferGeometry(), P = new Float32Array((n + 1) * 6), uv = [], ix = []; for (let i = 0; i <= n; i++) uv.push(i / n, 1, i / n, 0); for (let i = 0; i < n; i++) ix.push(2 * i, 2 * i + 1, 2 * i + 2, 2 * i + 2, 2 * i + 1, 2 * i + 3); g.setAttribute("position", new H.BufferAttribute(P, 3)); g.setAttribute("uv", new H.Float32BufferAttribute(uv, 2)); g.setIndex(ix); const m = new H.Mesh(g, mat(map)); m.frustumCulled = !1; m.renderOrder = ord; m.o = 1; G.add(m); S.L.push(m); let nx = 0, ny = 1;
+        m.forme = (F) => { const Q = []; for (let i = 0; i <= n; i++) Q.push(F(i / n)); for (let i = 0; i <= n; i++) { const a = Q[Math.max(0, i - 1)], b = Q[Math.min(n, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); if (l > 1e-4) { let X = -dy / l, Y = dx / l; if (i && X * nx + Y * ny < 0) (X = -X), (Y = -Y); (nx = i ? mel(nx, X, 0.7) : X), (ny = i ? mel(ny, Y, 0.7) : Y); } const [x, y, z, w] = Q[i]; P.set([x + nx * w, y + ny * w, z, x - nx * w, y - ny * w, z], i * 6); } g.attributes.position.needsUpdate = !0; }; return m; };
+      /* S.pied(x, z, l) : l'ombre douce d'un objet posé là, derrière lui */
+      S.pied = (X, Z = 0.14, l = 0.6, pere = G, Y = S.sol) => { const m = S.piece(OMBRE(K), l, l * 0.24, X, Y + 0.02, Math.min(Z, 0.05), -8, pere); m.material.dispose(); m.material = mat(OMBRE(K), 1); m.material.color.set(0xffffff); return m; };
+      if (!fiche && q.sol) teindre(S);
+      o.fini(() => { f.mene = null; f.hate = 1; if (!fiche) { f.vel.copy(S.C.v); f.ty = f.yaw; f.pos.copy(S.C.p); } f.large = 0; const c0 = f.g.children[0], r0 = c0.rotation.z, e0 = c0.scale.clone(); const a0 = S.al, t0 = performance.now(), pas = (t) => { const k = 1 - Math.max(0, t - t0) / 320; S.L.forEach((m) => (m.material.opacity = m.o * a0 * Math.max(0, k))); if (f.pl === S) { const q = Math.max(0, k); c0.rotation.z = r0 * q; c0.scale.set(mel(1, e0.x, q), mel(1, e0.y, q), mel(1, e0.z, q)); } if (k > 0 && G.parent) return requestAnimationFrame(pas); G.parent && G.parent.remove(G); S.L.forEach((m) => { m.geometry.dispose(); m.material.dispose(); m.aoi && m.aoi.dispose(); }); }; requestAnimationFrame(pas); });
+      if (!fiche) o.degager(q.large, 1.6, q.large);
+      /* S.vise(x, y, z, z1) : le point, à la profondeur z1, qu'on voit PILE derrière (x, y, z) ; S.pente : de combien on regarde d'en haut, ici */
+      S.vise = (X, Y, Z, z1) => { if (fiche) return { x: X, y: Y }; const e = AQ3.ecran(S.ou(X, Y, Z)), w = AQ3.monde(e[0], e[1], S.o.z + z1 * s); return w ? S.dans(w) : { x: X, y: Y }; };
+      S.pente = 0; if (!fiche) { const a0 = S.vise(0, 0, 0, 1); S.pente = borne(a0.y, 0, 0.7); }
+    }
+    const S = v.S, { C, s, d, but } = S, tx = S.o.x + but.x * s * d, ty = S.o.y + but.y * s, cap = DROIT(d * but.d); S.t += dt;
+    /* il arrive : il nage vers sa place ; ensuite il s'y tient, sur l'eau, comme au bout d'un ressort doux */
+    const dx = tx - C.p.x, dy = ty - C.p.y, dz = -C.p.z, D = Math.hypot(dx, dy, dz), loin = !S.g && D > 0.5 * s;
+    const m = loin ? 2.5 * s : (but.v || 1.15) * s, k = D > 1e-5 ? (Math.min(m, D * (loin ? 2.4 : 3)) * (1 + 0.1 * Math.sin((C.tb += dt * 9)))) / D : 0, hh = loin ? Math.atan2(-dz, dx) : cap, al = loin ? 0.3 + 0.7 * Math.max(0, Math.cos(tourne(hh - C.th))) : 1, e = 1 - Math.exp(-dt * (loin ? 3 : 4.5));
+    C.v.x += (dx * k * al - C.v.x) * e; C.v.y += (dy * k - C.v.y) * e; C.v.z += (dz * k * al - C.v.z) * e; C.p.addScaledVector(C.v, dt);
+    const er = tourne(hh - C.th); C.w += (borne(er * 4.6, -3.1, 3.1) - C.w) * (1 - Math.exp(-dt * 8)); C.th += C.w * dt; S.loin = D / s; S.er = Math.abs(er); f.hate = 1.7; /* il se tourne franchement */
+    if (S.g || (D < 0.14 * s && Math.abs(er) < 0.25 && Math.abs(tourne(cap - f.g.rotation.y)) < 0.4) || S.t > 9) S.g += dt; /* en place pour de vrai, corps tourné : les objets n'apparaissent qu'après */
+    S.al = Math.min(1, S.al + dt * (S.g ? 2.6 : 0)); S.L.forEach((m) => (m.material.opacity = m.o * S.al)); if (loin) f.wig = Math.max(f.wig, 0.5);
+    /* vu d'en haut, un poisson tourné vers nous a l'air de piquer du nez : on le redresse d'autant */
+    { const c = f.g.children[0].rotation; c.z += (Math.atan(0.9 * S.pente * Math.max(0, -Math.sin(f.g.rotation.y))) * Math.min(1, S.g * 1.5) - c.z) * (1 - Math.exp(-dt * 6)); }
+    /* personne ne passe à travers ce qui est posé là : les autres font le tour, par le fond */
+    if (!S.fiche && o.rythme("place", 0.7)) o.degager(q.large * 0.75, 1.5, q.large * 0.75);
+    /* quelqu'un est encore dans la scène : il glisse doucement derrière (ou devant, s'il y est déjà), sans coup de nageoire */
+    if (!S.fiche) Object.values(AQ3.anim || {}).forEach((a) => [a, ...(a.banc || [])].forEach((c) => { if (c === f || c.mene || c.vis) return; const X = (c.pos.x - S.o.x) / s, Y = (c.pos.y - S.o.y) / s, Z = c.pos.z / s, dv = Z > 0.5 ? 1 : -1, w = Math.abs(X) < q.large / 2 + 0.5 && Math.abs(Y) < 1.5 && Z > -1.35 && Z < 1.1 ? dv : 0; c.gl = (c.gl || 0) + (w - (c.gl || 0)) * (1 - Math.exp(-dt * 3)); if (Math.abs(c.gl) > 0.01) { c.pos.z += c.gl * 1.15 * s * dt; if (c.tgt && w && Math.abs(c.tgt.z / s) < 1.35) c.tgt.z = dv * 1.5 * s; } }));
+    S.va = (x, y = 0, dd = 1, vit = 1.15) => { but.x = x; but.y = y; but.d = dd; but.v = vit; }; S.la = S.loin < 0.07 && S.er < 0.14;
+    return S;
+  };
+  /* les grains qui volent ont la couleur du sable d'ici, à cette heure : on la lit une fois dans l'image du fond, juste après qu'il a été dessiné */
+  let SABLE = ["#e8d2a2", "#d8bd8a", "#f4e6c2"], LU = null;
+  const teindre = (S, n = 0) => Promise.resolve().then(() => {
+    const cv = document.querySelector(".aq3b"); SABLE = SABLE0; if (!cv || !cv.clientWidth) return;
+    try {
+      LU = LU || document.createElement("canvas").getContext("2d", { willReadFrequently: !0 }); const e = AQ3.ecran(S.ou(0, S.sol, 0)), b = cv.getBoundingClientRect(), x = ((e[0] - b.left) / b.width) * cv.width, y = ((e[1] - b.top) / b.height) * cv.height;
+      LU.canvas.width = LU.canvas.height = 8; LU.drawImage(cv, borne(x - 60, 0, cv.width - 120), borne(y - 12, 0, cv.height - 24), 120, 24, 0, 0, 8, 8); const d = LU.getImageData(0, 0, 8, 8).data, c = [0, 0, 0]; for (let i = 0; i < 256; i++) i % 4 < 3 && (c[i % 4] += d[i] / 64);
+      if (c[0] + c[1] + c[2] < 24) return n < 30 && requestAnimationFrame(() => teindre(S, n + 1)); /* le fond n'est pas dessiné à chaque image */
+      SABLE = [[1.12, 10], [0.84, 0], [1.28, 22]].map(([k, p]) => `rgb(${c.map((v) => Math.round(Math.min(255, v * k + p)))})`);
+    } catch (x) {}
+  });
+  const soir = (h) => { const n = 1 - (typeof GS === "number" ? GS : 1); return `rgb(${[1, 3, 5].map((i, k) => Math.round(parseInt(h.slice(i, i + 2), 16) * (1 - n * [0.38, 0.36, 0.24][k])))})`; };
+  /* sur : vrai une fois, au temps t du geste ; gonfle(f, y, z, x) : l'animal enfle ou s'étire un instant */
+  const gonfle = (f, x, y, z) => f.g.children[0].scale.set(x, y, z), SABLE0 = ["#e8d2a2", "#d8bd8a", "#f4e6c2"], grain = (o, p, t, vy = 0.3, L = 1.2) => o.trace(p, SABLE[Math.floor(Math.random() * 3)], t, L, { vy });
+  const nuee = (o, S, x, y, z, n, l = 0.3, t = 0.24) => { for (let i = 0; i < n; i++) grain(o, S.ou(x + (Math.random() - 0.5) * l * 2, y + Math.random() * 0.12, z + Math.random() * 0.2), t * (0.5 + 0.7 * Math.random()), 0.12 + 0.4 * Math.random(), 1 + 0.7 * Math.random()); };
+  const tenir = (q, p, s, o = 1) => { q.t = Math.max(q.t, 1); q.sp.position.copy(p); q.s = Math.max(0.001, s); q.o = o; };
+  const CLIN = [-0.2, -0.24, 0, 0.9];
+
+  /* ---------- les objets, peints une fois, au premier besoin ---------- */
+  const OMBRE = (K) => image(K, "ombre", 128, 32, (g) => { g.scale(1, 0.25); g.fillStyle = rond(g, 64, 64, 4, 63, [[0, "rgba(14,28,62,.42)"], [0.5, "rgba(14,28,62,.24)"], [1, "rgba(14,28,62,0)"]]); g.fillRect(0, 0, 128, 128); });
+  /* Style des décorations de l'app : formes à plat, trois tons coupés net (clair, moyen, foncé, la lumière vient de la gauche), un éclat pâle,
+     aucun contour noir. Couleurs relevées dans leurs dessins (algues, corail, coquillage, bambous, coffre, pierres).
+     facettes(g, forme, [clair, moyen, foncé, éclat], boîte x y l h, k = où tombe la première coupe) */
+  const facettes = (g, P, T, [x, y, l, h], k = 0.4) => {
+    const coupe = (u, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(x + l * (u + 0.34), y - 2); g.bezierCurveTo(x + l * (u + 0.1), y + h * 0.2, x + l * (u + 0.06), y + h * 0.6, x + l * (u - 0.3), y + h + 2); g.lineTo(x + l + 60, y + h + 2); g.lineTo(x + l + 60, y - 2); g.fill(); };
+    g.fillStyle = T[0]; g.fill(P); g.save(); g.clip(P); coupe(k, T[1]); coupe(k + 0.34, T[2]); g.globalAlpha = 0.45; g.fillStyle = T[3]; g.beginPath(); g.ellipse(x + l * 0.24, y + h * 0.24, l * 0.2, h * 0.11, -0.45, 0, 7); g.fill(); g.restore();
+  };
+  const ALG = ["#4db38a", "#3b8e7c", "#328481", "#9ad3b7"], PIERRE = ["#87a0ba", "#64819e", "#456687", "#bed1df"], CORAIL = ["#da92af", "#c47797", "#8f6486", "#eecedd"], BAMB = ["#8cb971", "#75af67", "#568a63", "#c5ddaf"];
+  /* une feuille à deux tons, pointue : de (x0, y0) à (x1, y1), courbée par (cx, cy), demi-largeur w */
+  const feuille = (g, x0, y0, cx, cy, x1, y1, w, [a, b, , e]) => { const H = [], B = [], M = []; for (let i = 0; i <= 30; i++) { const u = i / 30, v = 1 - u, X = v * v * x0 + 2 * u * v * cx + u * u * x1, Y = v * v * y0 + 2 * u * v * cy + u * u * y1, dx = 2 * v * (cx - x0) + 2 * u * (x1 - cx), dy = 2 * v * (cy - y0) + 2 * u * (y1 - cy), n = Math.hypot(dx, dy) || 1, r = w * Math.pow(Math.sin(PI * Math.min(1, 0.2 + 0.8 * u)), 0.8) * (1 + 0.05 * Math.sin(i * 0.9)); H.push([X - (dy / n) * r, Y + (dx / n) * r]); B.push([X + (dy / n) * r, Y - (dx / n) * r]); M.push([X, Y]); }
+    const z = (L, c, o = 1) => { g.globalAlpha = o; g.fillStyle = c; g.beginPath(); L.forEach((p, i) => (i ? g.lineTo(...p) : g.moveTo(...p))); g.fill(); g.globalAlpha = 1; }; z([...H, ...[...B].reverse()], a); z([...H, ...[...M].reverse()], b); z([...B.slice(5, 22), ...B.slice(5, 22).map((p, i) => [mel(p[0], M[i + 5][0], 0.34 * Math.sin((PI * i) / 16)), mel(p[1], M[i + 5][1], 0.34 * Math.sin((PI * i) / 16))]).reverse()], e, 0.6); };
+  /* ruban d'algue : la tige en bas de la toile à gauche, le bout à droite */
+  const ALGUE = (K) => image(K, "algue", 512, 64, (g) => { g.save(); g.translate(0, 64); g.scale(1, -1); feuille(g, -70, 32, 200, 32, 510, 32, 23, ALG); g.restore(); });
+  const CORDE = (K) => image(K, "corde", 1024, 32, (g) => { g.fillStyle = "#e0b987"; g.fillRect(0, 3, 1024, 26); g.fillStyle = "#b68d63"; g.fillRect(0, 19, 1024, 10); for (let x = -24; x < 1040; x += 24) { g.fillStyle = "#8f6f55"; g.beginPath(); g.moveTo(x, 29); g.quadraticCurveTo(x + 7, 15, x + 17, 3); g.lineTo(x + 23, 3); g.quadraticCurveTo(x + 13, 16, x + 7, 29); g.fill(); g.fillStyle = "rgba(244,232,212,.8)"; g.beginPath(); g.moveTo(x + 11, 17); g.quadraticCurveTo(x + 16, 9, x + 25, 5); g.lineTo(x + 30, 5); g.quadraticCurveTo(x + 21, 10, x + 16, 17); g.fill(); } });
+  const HIC = (K, n) => image(K, "hic" + n, 256, 160, (g) => { g.font = `900 ${n ? 104 : 78}px "Baloo 2","Nunito",system-ui,sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round"; g.translate(128, 82); g.rotate(-0.09); g.strokeStyle = "#fffaf0"; g.lineWidth = 20; g.strokeText("hic !", 0, 0); g.strokeStyle = "#b53a24"; g.lineWidth = 7; g.strokeText("hic !", 0, 0); g.fillStyle = n ? "#ff6a45" : "#ff9a62"; g.fillText("hic !", 0, 0); });
+  const FLOCON = (K) => image(K, "flocon", 64, 64, (g) => { const R = hasard(8); g.fillStyle = rond(g, 32, 32, 2, 31, [[0, "rgba(255,255,255,.9)"], [0.45, "rgba(255,255,255,.6)"], [1, "rgba(255,255,255,0)"]]); g.fillRect(0, 0, 64, 64); for (let i = 0; i < 22; i++) { const w = R() * 7, r = R() * 13; g.globalAlpha = 0.9; g.fillStyle = i % 3 ? "#ffffff" : "#e8f0ff"; g.beginPath(); g.arc(32 + r * Math.cos(w), 32 + r * Math.sin(w), 3 + 4 * R(), 0, 7); g.fill(); } });
+  const REFLETS = (K) => image(K, "refletsv", 256, 256, (g) => { [[40, 60], [92, 22], [196, 30]].forEach(([x, l]) => { g.fillStyle = deg(g, [x, 0, x + l, 0], [[0, "rgba(255,255,255,0)"], [0.5, "rgba(255,255,255,.34)"], [1, "rgba(255,255,255,0)"]]); g.beginPath(); g.moveTo(x + 40, 0); g.lineTo(x + l + 40, 0); g.lineTo(x + l - 40, 256); g.lineTo(x - 40, 256); g.fill(); }); g.globalCompositeOperation = "destination-in"; g.fillStyle = rond(g, 128, 128, 30, 128, [[0, "#000"], [0.6, "rgba(0,0,0,.8)"], [1, "rgba(0,0,0,0)"]]); g.fillRect(0, 0, 256, 256); });
+  const MOUSTACHE = (K) => image(K, "moustache", 256, 128, (g) => { const R = hasard(4), P = new Path2D("M128 50C112 30 84 32 66 54C52 72 34 74 22 52C14 38 26 28 34 38C20 20 2 36 6 60C12 96 52 108 84 94C106 84 120 74 128 70C136 74 150 84 172 94C204 108 244 96 250 60C254 36 236 20 222 38C230 28 242 38 234 52C222 74 204 72 190 54C172 32 144 30 128 50Z"); g.fillStyle = "#e0c9a0"; g.fill(P); g.save(); g.clip(P); g.fillStyle = "#bfa27a"; g.fill(new Path2D("M0 66C30 100 60 84 90 68C108 58 118 60 128 62C140 60 150 58 168 68C198 84 226 100 256 66V128H0Z")); g.fillStyle = "#98805f"; g.fill(new Path2D("M6 84C40 108 74 98 104 78Q128 66 152 78C182 98 216 108 250 84V128H6Z")); g.globalAlpha = 0.6; g.fillStyle = "#fbf0d6"; g.fill(new Path2D("M72 54Q94 36 118 50Q94 44 76 64ZM184 54Q162 36 138 50Q162 44 180 64Z")); for (let i = 0; i < 70; i++) { g.globalAlpha = 0.55; g.fillStyle = i % 2 ? "#fbf0d6" : "#8a7150"; g.beginPath(); g.arc(R() * 256, 24 + R() * 84, 1.2 + R() * 1.4, 0, 7); g.fill(); } g.restore(); });
+  /* valve de coquille Saint-Jacques, charnière en bas */
+  const VALVE = (K, n) => image(K, "valve" + n, 256, 224, (g) => { const P = new Path2D(), N = 9, T = n ? ["#f3d4dc", "#e3b8cb", "#bf97b5", "#fef7f5"] : ["#f099ba", "#d077a1", "#946690", "#f8d1de"]; P.moveTo(100, 218); for (let i = 0; i <= N; i++) { const a = PI + (PI * i) / N, x = 128 + 114 * Math.cos(a), y = 132 + 120 * Math.sin(a); if (!i) P.lineTo(x, y + 10); else { const b = PI + (PI * (i - 0.5)) / N; P.quadraticCurveTo(128 + 134 * Math.cos(b), 132 + 140 * Math.sin(b), x, y + (i === N ? 10 : 0)); } } P.lineTo(156, 218); P.closePath(); facettes(g, P, T, [10, 0, 236, 224], 0.42); g.save(); g.clip(P); for (let i = 1; i < N; i++) { const a = PI + (PI * i) / N, X = 128 + 132 * Math.cos(a), Y = 132 + 132 * Math.sin(a); trait(g, `M128 214L${X} ${Y}`, n ? "#b083a6" : "#845683", 4.4, 0.45); trait(g, `M124 212L${X - 5} ${Y}`, T[3], 2, 0.55); } g.fillStyle = T[2]; g.globalAlpha = 0.6; g.beginPath(); g.ellipse(128, 222, 42, 16, 0, 0, 7); g.fill(); g.restore(); });
+  const NACRE = (K) => image(K, "nacre", 128, 128, (g) => { g.fillStyle = rond(g, 64, 64, 20, 63, [[0, "rgba(255,244,207,.75)"], [0.5, "rgba(255,240,200,.28)"], [1, "rgba(255,236,190,0)"]]); g.fillRect(0, 0, 128, 128); const P = new Path2D(); P.arc(64, 64, 31, 0, 7); facettes(g, P, ["#fbf7f4", "#e3e6ee", "#bcc6d8", "#ffffff"], [33, 33, 62, 62], 0.5); g.fillStyle = "#ffffff"; g.beginPath(); g.ellipse(53, 51, 8, 5, -0.6, 0, 7); g.fill(); });
+  const VENTOUSE = (K) => image(K, "ventouse", 256, 256, (g) => { const R = hasard(6); g.fillStyle = rond(g, 128, 128, 30, 122, [[0, "#f0cfa8"], [0.6, "#e3b58c"], [0.88, "#b98a66"], [1, "#7c5a42"]]); g.beginPath(); for (let i = 0; i <= 60; i++) { const a = (i / 60) * TAU, r = 114 + 4 * Math.sin(a * 11) + 3 * Math.sin(a * 7 + 1); g.lineTo(128 + r * Math.cos(a), 128 + r * 0.96 * Math.sin(a)); } g.fill(); g.lineWidth = 5; g.strokeStyle = "#5d4230"; g.globalAlpha = 0.7; g.stroke(); g.globalAlpha = 1; for (let i = 0; i < 90; i++) { const a = R() * TAU, r = 62 + R() * 44; g.globalAlpha = 0.5; g.fillStyle = i % 2 ? "#fbe6c8" : "#c48f6c"; g.beginPath(); g.arc(128 + r * Math.cos(a), 128 + r * Math.sin(a), 2 + 2.4 * R(), 0, 7); g.fill(); } g.globalAlpha = 1; g.fillStyle = rond(g, 128, 128, 6, 56, [[0, "#6d2b33"], [0.7, "#9c4a48"], [1, "#c9826c"]]); g.beginPath(); g.ellipse(128, 128, 54, 46, 0, 0, 7); g.fill(); [[108, 1], [148, -1]].forEach(([y, c]) => { for (let i = -7; i <= 7; i++) trait(g, `M${128 + i * 5.4} ${y - c * (9 - 0.12 * i * i)}L${128 + i * 5} ${y + c * 2}`, "#ffe9c2", 3, 0.95); }); });
+  const TRACE = (K) => image(K, "tracev", 256, 256, (g) => { g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 9; g.beginPath(); g.arc(128, 128, 104, 0, 7); g.stroke(); g.strokeStyle = "rgba(214,240,250,.7)"; g.lineWidth = 16; g.beginPath(); g.arc(128, 128, 88, 0, 7); g.stroke(); g.fillStyle = "rgba(255,255,255,.16)"; g.beginPath(); g.arc(128, 128, 100, 0, 7); g.fill(); });
+  const JET = (K) => image(K, "jet", 512, 64, (g) => { const R = hasard(9); g.fillStyle = deg(g, [0, 0, 0, 64], [[0, "rgba(120,200,240,0)"], [0.22, "rgba(150,216,248,.75)"], [0.5, "rgba(255,255,255,.98)"], [0.78, "rgba(150,216,248,.75)"], [1, "rgba(120,200,240,0)"]]); g.fillRect(0, 0, 512, 64); for (let i = 0; i < 26; i++) { const y = 14 + R() * 36, x = R() * 400; trait(g, `M${x} ${y}h${50 + 60 * R()}`, i % 2 ? "#ffffff" : "#7cc6ee", 2 + 2 * R(), 0.6); } for (let i = 0; i < 44; i++) { const x = R() * 512, y = 10 + R() * 44; g.strokeStyle = "rgba(90,170,220,.8)"; g.lineWidth = 1.6; g.beginPath(); g.arc(x, y, 2 + 4 * R(), 0, 7); g.stroke(); } });
+  const BARRE = (K) => image(K, "barre", 512, 48, (g) => { g.fillStyle = BAMB[0]; g.fillRect(0, 6, 512, 36); g.fillStyle = BAMB[1]; g.fillRect(0, 19, 512, 23); g.fillStyle = BAMB[2]; g.fillRect(0, 31, 512, 11); g.globalAlpha = 0.55; g.fillStyle = BAMB[3]; [14, 112, 206, 300, 392].forEach((x) => g.fillRect(x, 11, 62, 5)); g.globalAlpha = 1; [96, 190, 284, 376, 470].forEach((x) => { g.fillStyle = "#416c63"; g.fillRect(x, 4, 7, 40); g.fillStyle = "#c5ddaf"; g.fillRect(x + 7, 5, 4, 38); }); });
+  const DISQUE = (K) => image(K, "disque", 256, 256, (g) => { const P = new Path2D(), R = hasard(5); for (let i = 0; i <= 60; i++) { const a = (i / 60) * TAU, r = 119 + 2.4 * Math.sin(a * 3 + 1) + 1.6 * Math.sin(a * 5), x = 128 + r * Math.cos(a), y = 128 + r * Math.sin(a); i ? P.lineTo(x, y) : P.moveTo(x, y); } facettes(g, P, PIERRE, [8, 8, 240, 240], 0.42); g.save(); g.clip(P); const C = new Path2D(); C.arc(130, 130, 74, 0, 7); g.globalAlpha = 0.5; g.fillStyle = "#335272"; g.fill(C); g.globalAlpha = 1; const D = new Path2D(); D.arc(127, 127, 70, 0, 7); facettes(g, D, ["#a2b8ce", "#7990ad", "#587593", "#d8e5ed"], [57, 57, 140, 140], 0.44); for (let i = 0; i < 26; i++) { const a = R() * TAU, r = 84 + R() * 28; g.globalAlpha = 0.4; g.fillStyle = i % 2 ? "#d8e5ed" : "#335272"; g.beginPath(); g.ellipse(128 + r * Math.cos(a), 128 + r * Math.sin(a), 2 + 3 * R(), 1.6 + 2 * R(), a, 0, 7); g.fill(); } g.globalAlpha = 1; g.restore(); const B = new Path2D(); B.arc(128, 128, 27, 0, 7); g.fillStyle = "#416c63"; g.beginPath(); g.arc(131, 132, 30, 0, 7); g.fill(); facettes(g, B, BAMB, [101, 101, 54, 54], 0.45); g.fillStyle = "#416c63"; g.beginPath(); g.arc(128, 128, 11, 0, 7); g.fill(); });
+  /* support : un corail en fourche */
+  const FOURCHE = (K) => image(K, "fourche", 128, 512, (g) => { const d = "M64 500C60 400 68 300 64 200C62 140 30 116 26 42M64 200C68 140 98 118 102 42M62 340Q36 322 32 288M66 276Q94 258 98 230"; trait(g, d, CORAIL[2], 30, 1); g.save(); g.translate(-4, 0); trait(g, d, CORAIL[1], 21, 1); g.translate(-3.5, 0); trait(g, d, CORAIL[0], 10, 1); g.restore(); [[26, 38, 17], [102, 38, 17], [32, 284, 14], [98, 226, 14]].forEach(([x, y, r]) => { const P = new Path2D(); P.arc(x, y, r, 0, 7); facettes(g, P, ["#f4d9e4", "#e0b5cb", "#bc8eae", "#ffffff"], [x - r, y - r, 2 * r, 2 * r], 0.5); }); });
+  /* la plante du décorateur : feuilles en rubans, racines claires */
+  const PLANTE = (K) => image(K, "plante", 256, 512, (g) => { ["M128 430Q108 462 92 496", "M128 430Q126 470 124 508", "M128 430Q148 464 164 498", "M128 434Q100 450 80 470", "M128 434Q158 448 176 470"].forEach((d) => { trait(g, d, "#a19176", 7, 1); trait(g, d, "#dacdad", 3.4, 1); }); const F = ["#6bba85", "#4f9479", "", "#bae2c0"]; feuille(g, 122, 446, 96, 300, 26, 176, 21, ["#429783", "#307877", "", "#85c6b2"]); feuille(g, 134, 446, 160, 300, 232, 190, 21, ["#429783", "#307877", "", "#85c6b2"]); feuille(g, 126, 446, 122, 220, 84, 30, 25, ALG); feuille(g, 132, 446, 146, 230, 190, 66, 24, ALG); feuille(g, 124, 446, 112, 330, 62, 250, 19, F); feuille(g, 134, 446, 148, 330, 200, 262, 19, F); feuille(g, 129, 448, 134, 250, 134, 96, 24, F); });
+  /* le bois : k = 0, une bûche ; k = 1, un petit poisson sculpté sur son socle. Même toile, repeinte pendant qu'il râpe */
+  const bois = (g, k) => {
+    const R = hasard(12), N = 90, P = new Path2D(), F = new Path2D(); g.clearRect(0, 0, 320, 320); const pol = (a) => { const c = Math.cos(a), n = Math.sin(a), b = 1 / Math.pow(Math.pow(Math.abs(c) / 112, 5) + Math.pow(Math.abs(n) / 124, 5), 0.2) + 5 * Math.sin(a * 9) + 3 * Math.sin(a * 17), q = Math.abs(tourne(a)), e = 1 / Math.hypot(c / 92, n / 60), qu = q < 0.62 ? 64 * Math.pow(Math.sin((PI * q) / 0.62), 0.8) * (q > 0.05 ? 1 : 0) + 16 : 0, ta = q < 0.95 && q > 0.45 ? -16 * Math.sin((PI * (q - 0.45)) / 0.5) : 0, dr = tourne(a + 1.35), do_ = Math.abs(dr) < 0.55 ? 30 * Math.cos((dr / 0.55) * (PI / 2)) : 0; return b + (e + qu + ta + do_ - b) * k; };
+    const BO = ["#c59a6e", "#a67854", "#785a4b", "#efd2a7"];
+    /* socle */ if (k > 0.25) { const q = lisse(0.25, 0.9, k); g.globalAlpha = q; g.fillStyle = "#a67854"; g.fill(new Path2D("M146 190L174 190L182 300L138 300Z")); g.fillStyle = "#785a4b"; g.fill(new Path2D("M162 190L174 190L182 300L160 300Z")); g.fillStyle = "#c59a6e"; g.fill(new Path2D("M92 296Q160 282 228 296L236 320L84 320Z")); g.fillStyle = "#785a4b"; g.fill(new Path2D("M176 287Q204 290 228 296L236 320L164 320Z")); g.globalAlpha = 1; }
+    const cy = 170 - 26 * k; for (let i = 0; i <= N; i++) { const a = (i / N) * TAU, r = pol(a); i ? P.lineTo(160 + r * Math.cos(a), cy + r * Math.sin(a)) : P.moveTo(160 + r, cy); } P.closePath();
+    facettes(g, P, BO, [44, cy - 124, 232 + 30 * k, 248], 0.44); g.save(); g.clip(P);
+    for (let i = 0; i < 9; i++) { const y = 44 + i * 30 + 10 * R(), x = 30 + 150 * R(); g.globalAlpha = 0.34; g.fillStyle = i % 3 ? "#62493f" : "#f6e2c1"; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 50, y - 9, x + 110, y); g.quadraticCurveTo(x + 50, y - 3, x, y); g.fill(); } g.globalAlpha = 1;
+    /* la bûche : écorce en bandes, et le bout coupé avec ses cernes ; puis le poisson : œil, sourire, ouïe, écailles */
+    if (k < 0.5) { g.globalAlpha = 1 - 2 * k; [[172, 62, 52], [172, 48, 40], [171, 34, 28], [170, 20, 16], [169, 8, 6]].forEach(([x, rx, ry], i) => { g.fillStyle = ["#785a4b", "#eeca96", "#d9ab73", "#eeca96", "#a67854"][i]; g.beginPath(); g.ellipse(x, 166, rx, ry, 0.12, 0, 7); g.fill(); }); g.globalAlpha = 1; }
+    else { const q = lisse(0.6, 0.95, k); g.globalAlpha = q; g.fillStyle = "#533d35"; g.beginPath(); g.arc(104, cy - 12, 9, 0, 7); g.fill(); g.fillStyle = "#f8ebd2"; g.beginPath(); g.arc(101, cy - 15, 3.4, 0, 7); g.fill(); trait(g, `M72 ${cy + 12}Q84 ${cy + 24} 98 ${cy + 16}`, "#533d35", 4.4, 1); trait(g, `M130 ${cy - 34}Q116 ${cy} 130 ${cy + 36}`, "#62493f", 5, 0.85); [[150, -12], [172, 6], [152, 22], [194, -10], [196, 18]].forEach(([x, y]) => trait(g, `M${x + 8} ${cy + y - 9}Q${x - 6} ${cy + y} ${x + 8} ${cy + y + 9}`, "#62493f", 4, 0.7)); [-18, 0, 18].forEach((y) => trait(g, `M262 ${cy + y * 0.7}L300 ${cy + y * 2}`, "#62493f", 3.6, 0.6)); g.globalAlpha = 1; } g.restore();
+  };
+  /* toile vivante (vitre verte, bois) : sa propre texture, jetée avec le plateau */
+  const vivante = (K, S, w, h, peins, l, H, x, y, z, ord) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); peins(g); const t = new K.T.CanvasTexture(c); t.encoding = K.T.sRGBEncoding; const m = S.piece(t, l, H, x, y, z, ord); m.aoi = t; m.dessine = (F) => { F(g); t.needsUpdate = !0; }; return m; };
+
+  const GESTES = {
+    platy: [
+      /* la corde à sauter : deux algues font tourner la corde ; il saute, saute, saute… il nous regarde, tout fier, et s'emmêle. Il rit, la corde se défait */
+      { duree: 27, fais(a, G, o) {
+        const { K, f, dt, lisse, entre } = o, v = o.vu, S = plateau(o, { large: 3, sol: 0.86, haut: 0.9 }), g = S.g, H0 = 0.1, RC = 0.7;
+        if (!v.co) { v.al = [-1, 1].map((c) => S.ruban(ALGUE(K), 22, -2)); v.co = S.ruban(CORDE(K), 72, 2); S.pied(-1.3, 0.1, 0.8); S.pied(1.3, 0.1, 0.8); v.ph = 0.42 - TAU; v.om = 0; v.n = 0; v.em = 0; v.k = 0; }
+        /* l'angle de la corde : 0 = sous lui ; elle arrive par devant, passe dessous, remonte derrière */
+        if (g > 0.9 && !v.em) { v.om += (5.1 + 0.16 * v.n - v.om) * (1 - Math.exp(-dt * 2.2)); const av = v.ph; v.ph += v.om * dt; if (v.n >= 5 && v.ph % TAU > TAU - 1.05) (v.em = g), (v.ph = -1.05); else if (Math.floor(v.ph / TAU) > Math.floor(av / TAU)) { v.n++; son("bulle", { v: 0.7, h: 0.86 + 0.05 * v.n }); nuee(o, S, 0, S.sol + 0.04, 0.1, 4, 0.3, 0.16); } }
+        const p = tourne(v.ph), em = v.em ? g - v.em : 0, noue = v.em ? lisse(0, 0.75, em) * (1 - lisse(4.1, 5, em)) : 0, sa = v.em || g < 0.9 ? 0 : Math.max(0, 1 - (p / 1.5) ** 2), prep = v.em || g < 0.9 ? 0 : Math.exp(-(((p + 1.95) / 0.4) ** 2));
+        v.y = 0.4 * sa - 0.07 * prep - 0.1 * noue; a.y = v.y; a.pt = 0.26 * sa * (p < 0 ? 1 : -0.7) * Math.min(1, Math.abs(p)) - 0.06 * prep; if (sa > 0.2) f.wig = Math.max(f.wig, 0.8);
+        /* la corde : un grand arc entre les deux algues ; emmêlée, elle s'enroule AUTOUR de lui, sans jamais le toucher au passage */
+        const main = (c) => [c * (1.16 + 0.03 * Math.cos(v.ph)), H0 - 0.07 * Math.cos(v.ph) * (1 - noue) + 0.03 * noue * Math.sin(em * 7 + c), -0.07 * Math.sin(v.ph) * (1 - noue)], A = main(-1), B = main(1), yc = a.y - 0.02;
+        v.co.forme((u) => {
+          const e = Math.sin(PI * u), R0 = RC * Math.pow(e, 0.75), X0 = mel(A[0], B[0], u), Y0 = mel(A[1], B[1], u), Z0 = mel(A[2], B[2], u) * (1 - e), p0 = [X0, Y0 - R0 * Math.cos(v.ph), Z0 - R0 * Math.sin(v.ph)]; if (!noue) return [...p0, 0.034];
+          /* emmêlée : de l'algue de gauche, elle passe derrière la queue, fait trois tours entre la nageoire du dos et l'ouïe, puis repart à droite */
+          const k = borne((u - 0.3) / 0.4), x = mel(-0.04, 0.33, k), an = -1.05 + (k - 0.5) * 3 * TAU, hb = mel(0.285, 0.185, k), pb = mel(0.2, 0.16, k); let q = [x, yc - hb * Math.cos(an), -pb * Math.sin(an)];
+          if (u < 0.3) { const w = u / 0.3, z = -1.05 - 1.5 * TAU, b = [-0.04, yc - 0.285 * Math.cos(z), -0.2 * Math.sin(z)]; q = [mel(A[0], b[0], w), mel(A[1], b[1], w) + 0.06 * Math.sin(w * PI * 2 + em * 3) * Math.sin(PI * w), mel(A[2], b[2], w) - 0.3 * Math.sin(PI * w)]; } else if (u > 0.7) { const w = (u - 0.7) / 0.3, z = -1.05 + 1.5 * TAU, b = [0.33, yc - 0.185 * Math.cos(z), -0.16 * Math.sin(z)]; q = [mel(b[0], B[0], w), mel(b[1], B[1], w) + 0.06 * Math.sin(w * PI * 2 + em * 3) * Math.sin(PI * w), mel(b[2], B[2], w) + 0.2 * Math.sin(PI * w)]; }
+          /* entre les deux : le grand arc s'ouvre d'abord en tournant autour de lui, puis se resserre */
+          const am = mel(v.ph, an, noue), c1 = lisse(0.55, 1, noue), g0 = [mel(X0, x, noue), mel(Y0, yc, noue) - mel(R0, hb + 0.25, noue) * Math.cos(am), -mel(R0, pb + 0.3, noue) * Math.sin(am)]; return [mel(g0[0], q[0], c1), mel(g0[1], q[1], c1), mel(g0[2], q[2], c1), 0.034]; });
+        /* les deux algues : plantées dans le sable, le bout recourbé sur la corde */
+        v.al.forEach((m, i) => { const c = i ? 1 : -1, h = main(c), ri = v.em ? 0.05 * Math.sin(em * 8 + i) * entre(1.4, 1.8, 3.8, 4.4, em) : 0; m.forme((u) => { const q = u * u, x = mel(c * 1.34, h[0] + ri, q) + c * 0.24 * Math.sin(PI * u) + c * 0.13 * Math.sin(PI * Math.max(0, (u - 0.8) / 0.2)), y = u < 0.86 ? mel(S.sol - 0.14, h[1] + 0.1, u / 0.86) : h[1] + 0.1 - 0.14 * Math.sin((PI / 2) * ((u - 0.86) / 0.14)); return [x + 0.02 * Math.sin(G * 1.6 + u * 5 + i), y, h[2] * q - 0.02, 0.13]; }); });
+        if (v.em && o.fois("noeud", G, 0)) { son("frou", { h: 0.9 }); son("bulles", { v: 0.6, dans: 0.3 }); K.emote(f, "bang"); } a.rl = 0.2 * noue * Math.sin(em * 5.2) * (1 - lisse(1.2, 2, em)) + 0.1 * noue * Math.sin(em * 2.4); a.ry = 0.08 * noue * Math.sin(em * 3.3);
+        if (v.em && em > 1.9 && o.fois("rire", G, 0)) son("joie", { v: 0.7 }), K.emote(f, "note"); if (v.em && em > 4.3 && o.fois("lib", G, 0)) son("sourire");
+        a.mine = g < 0.9 ? "curieux" : !v.em ? (v.n > 3 ? "rieur" : "content") : em < 1.4 ? "surpris" : "rieur"; a.reg = g < 0.9 ? [0.6, 0.1] : !v.em ? (v.n > 3 ? [0.1, 0.05] : [0.5, -0.3]) : em < 1.4 ? [0.5 * Math.sin(em * 9), -0.5] : [0.1, 0.05]; if (v.em) v.co.o = 1 - lisse(5, 5.5, em); if (v.em && em > 6) v.stop = 1;
+      } },
+      /* le hoquet : « hic ! », une bulle et un sursaut, de plus en plus souvent. Il gonfle les joues et retient son souffle… c'est passé ! Ouf. Et… HIC ! une bulle énorme */
+      { duree: 22, fais(a, G, o) {
+        const { K, f, dt, lisse, entre } = o, v = o.vu, S = plateau(o, { large: 2.6, x: -0.2, haut: 1.1, bas: 0.3 }), g = S.g, HI = [0.7, 2.3, 3.6, 4.6], t0 = 6, t1 = 9, GR = 11.2;
+        let se = 0; HI.forEach((t, i) => { const q = g - t; if (q > 0 && q < 1.2) se = Math.max(se, lisse(0, 0.07, q) * Math.exp(-q * 4.4) * (0.85 + 0.12 * i)); if (o.fois("h" + i, g, t)) { const b = o.point(0.66, 0, 0); o.bulle(b, 0.13 + 0.035 * i, 2.2, 0.32); const h = o.objet(HIC(K, 0), S.ou(0.62, 0.5), (0.62 + 0.05 * i) * S.s, 1.15); h.d.y = 0.16; son("bulle", { h: 1.05 - 0.04 * i, v: 0.9 }); f.wig = 1; } });
+        const big = g - GR, sb = big > 0 ? lisse(0, 0.08, big) * Math.exp(-big * 1.5) : 0, tient = entre(t0, t0 + 0.7, t1 - 0.15, t1, g);
+        a.y = 0.15 * se + 0.24 * sb; a.pt = 0.24 * se + 0.3 * sb; a.x = -S.d * 0.34 * lisse(0, 0.5, big) * (1 - lisse(3, 4.4, big)); a.rl = 0.05 * tient * Math.sin(g * 26) + 0.16 * entre(0.9, 1.3, 2.6, 3.2, big) * Math.sin(big * 5); a.pk = 14; gonfle(f, 1 - 0.03 * tient, 1 + 0.1 * tient, 1 + 0.42 * tient);
+        a.face = 0.42 * entre(0, 0.01, 0.02, 0.03, g) + 0.5 * tient + 0.45 * entre(t1 + 0.5, t1 + 1, GR - 0.02, GR + 0.3, g) + 0.35 * lisse(2.8, 3.6, big);
+        if (o.fois("insp", g, t0 - 0.35)) son("souffle", { h: 1.06 }); if (o.fois("ouf", g, t1)) { son("bulles", { v: 0.7 }); for (let i = 0; i < 6; i++) o.bulle(o.point(0.66, 0, 0), 0.05 + 0.05 * Math.random(), 1.4, 0.3); } if (o.fois("ok", g, t1 + 0.9)) K.emote(f, "star"), son("sourire", { v: 0.8 });
+        if (big > 0 && !v.b) { v.b = o.bulle(o.point(0.68, 0, 0), 0.1, 60, 0); const h = o.objet(HIC(K, 1), S.ou(0.1, 0.86), 1.15 * S.s, 1.8); h.d.y = 0.08; son("bulle", { h: 0.72, v: 0.95 }); son("bulles", { v: 0.55, dans: 0.16 }); }
+        if (v.b && !v.pop) { const k = lisse(0, 0.5, big), r = 0.1 + 0.72 * k; tenir(v.b, S.ou(0.72 + 0.16 * k, 0.02 + 0.5 * lisse(0.4, 3, big), 0.05), r * S.s * (1 + 0.05 * Math.exp(-big * 1.4) * Math.sin(big * 16))); if (big > 3) { v.pop = 1; v.b.L = 0.01; const p = S.ou(0.88, 0.52, 0.05); son("pop", { h: 0.72 }); for (let i = 0; i < 9; i++) o.etoile(new K.V3(p.x + 0.3 * S.s * Math.cos(i * 0.7), p.y + 0.3 * S.s * Math.sin(i * 0.7), p.z), 0.16, 1, "#fff2b8"); } }
+        a.mine = g < 0.7 ? "content" : se > 0.16 ? "surpris" : g < t0 - 0.4 ? "curieux" : g < t0 ? "souffle" : tient > 0.3 ? "timide" : g < t1 + 0.5 ? "souffle" : g < GR ? "content" : big < 2.9 ? "surpris" : "rieur"; if (tient > 0.3) a.paup = [0.08, -0.3, -0.16, 0]; a.reg = big > 0 && big < 3 ? [0.85, 0.2 + 0.12 * big] : se > 0.16 ? [0.7, 0] : [0.14, 0.05]; a.ouvre = 0.8 * tient + sb; if (big > 4.8) v.stop = 1;
+      } },
+    ],
+    molly: [
+      /* le hublot : la vitre a verdi. Il broute en rond, le rond propre s'agrandit, il recule d'un coup de nageoire et nous regarde au travers, ravi */
+      { duree: 21, fais(a, G, o) {
+        const { K, f, dt, lisse, entre } = o, v = o.vu, S = plateau(o, { large: 3, haut: 0.95, bas: 0.55 }), g = S.g, Z = 0.66, W = 384, H = 288, LX = 2.9, LY = 2.18;
+        if (!v.m) { v.m = vivante(K, S, W, H, (c) => { const R = hasard(11); c.fillStyle = "#5f8f4a"; c.fillRect(0, 0, W, H); for (let i = 0; i < 230; i++) tache(c, R, R() * W, R() * H, 10 + R() * 30, ["rgba(122,160,70,1)", "rgba(66,112,62,1)", "rgba(150,176,84,1)", "rgba(84,130,74,1)"][i % 4], 0.3); for (let i = 0; i < 240; i++) { const x = R() * W, y = R() * H; trait(c, `M${x} ${y}q${3 * (R() - 0.5)} 5 ${5 * (R() - 0.5)} ${6 + 9 * R()}`, i % 2 ? "#b6cc72" : "#3f6b40", 1.3, 0.5); } c.globalCompositeOperation = "destination-in"; c.translate(W / 2, H / 2); c.scale(1, H / W); c.fillStyle = rond(c, 0, 0, W * 0.3, W * 0.5, [[0, "#000"], [0.55, "rgba(0,0,0,.92)"], [1, "rgba(0,0,0,0)"]]); c.fillRect(-W / 2, -W / 2, W, W); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "destination-out"; }, LX, LY, 0, 0, Z, 6); v.m.o = 0.86; v.re = S.piece(REFLETS(K), 2.6, 2.1, 0, 0, Z + 0.01, 7); v.re.o = 0.5; v.av = null; }
+        /* son museau dessine une spirale contre la vitre : la tête va en rond, le corps suit */
+        const fr = entre(0.9, 1.4, 8.6, 9, g), k = borne((g - 1.2) / 7.2), r = 0.04 + 0.44 * Math.pow(k, 0.7), w = g * 2.55, cx = fr * r * Math.cos(w), cy = fr * r * Math.sin(w), rec = lisse(9, 10, g), la = lisse(0.05, 0.8, g) * (1 - lisse(16.6, 17.4, g));
+        a.face = 0.92 * la; a.z = -0.06 * la - 0.36 * rec * la; a.pk = 9; const P = S.dans(o.point(mel(0.63, 0.36, rec), 0, 0)), V = S.vise(cx * (1 - rec), cy * (1 - rec), Z, P.z), kv = (1 - Math.exp(-dt * 5)) * Math.min(1, g * 2); v.mx = borne((v.mx || 0) + (V.x - P.x) * kv, -1.3, 1.3); v.my = borne((v.my || 0) + (V.y - P.y) * kv, -1, 1); a.x = S.d * v.mx * la; a.y = v.my * la; a.bou = 0.75 * fr * Math.max(0, Math.sin(g * 9)); a.rl = 0.05 * fr * Math.sin(w + 1);
+        if (fr > 0.4 && g > 1.25) { const px = ((cx / LX + 0.5) * W) | 0, py = ((0.5 - cy / LY) * H) | 0; if (!v.av || Math.hypot(px - v.av[0], py - v.av[1]) > 2) { const a0 = v.av || [px, py]; v.av = [px, py]; v.m.dessine((c) => { [[32, 0.3], [25, 0.55], [19, 1]].forEach(([l, al]) => { c.globalAlpha = al; c.strokeStyle = "#000"; c.lineWidth = l; c.lineCap = "round"; c.beginPath(); c.moveTo(...a0); c.lineTo(px + 0.1, py); c.stroke(); }); }); } if (o.rythme("miette", 0.16)) o.trace(S.ou(cx + 0.1 * (Math.random() - 0.5), cy, Z + 0.03), ["#8fb35a", "#5f8f4a", "#b6cc72"][(g * 7) % 3 | 0], 0.09, 1.3, { vy: -0.28 }); }
+        for (let i = 0; i < 6; i++) if (o.fois("f" + i, g, 1.3 + i * 1.25)) son(i % 2 ? "bulles" : "frou", { v: 0.5, h: 0.92 + 0.03 * i });
+        if (o.fois("net", g, 9.9)) { son("sourire"); for (let i = 0; i < 10; i++) o.etoile(S.ou(0.54 * Math.cos(i * 0.63), 0.54 * Math.sin(i * 0.63), Z + 0.05), 0.2, 1.4, "#fffbe0"); } if (o.fois("la", g, 11.4)) K.emote(f, "heart");
+        /* il regarde à gauche, à droite, puis nous ; un clin d'œil à travers son hublot */
+        a.mine = g < 0.9 ? "curieux" : fr > 0.3 ? "gourmand" : g < 9.9 ? "curieux" : g < 12.4 ? "content" : "rieur"; a.reg = g < 0.9 ? [0.4, 0.2] : fr > 0.3 ? [0.3, 0] : g < 11 ? [0.1, 0.05] : g < 11.8 ? [-0.7, 0.1] : g < 12.6 ? [0.8, 0.1] : [0.1, 0.05]; if (g > 13.2 && g < 13.7) a.paup = CLIN; a.rl += 0.12 * entre(12.4, 12.9, 14.4, 15, g); v.m.o = 0.86 * (1 - lisse(15.4, 16.6, g)); v.re.o = 0.5 * (1 - lisse(15.6, 16.8, g)) * (0.6 + 0.9 * rec); if (g > 17.6) v.stop = 1;
+      } },
+      /* la poussière : sur son velours noir, le moindre grain blanc se voit. Un grain : il se secoue. Deux : plus fort. Une averse : il s'ébroue comme un chien. Impeccable ! Il repart, fier… avec un dernier grain sur la pointe de sa nageoire */
+      { duree: 27, fais(a, G, o) {
+        const { K, f, dt, lisse, entre } = o, v = o.vu, S = plateau(o, { large: 2.8, haut: 1.15, bas: 0.3 }), g = S.g;
+        /* [arrive à, où sur lui x, y, z, s'envole à] ; le dernier reste */
+        const D = [[1.7, 0.02, 0.19, 0.06, 3.35], [5, -0.24, 0.16, 0.07, 6.55], [5.4, 0.2, 0.17, 0.08, 6.6], [8.2, -0.36, 0.1, 0.07, 11], [8.5, 0.06, 0.06, 0.16, 11.05], [8.75, 0.32, 0.12, 0.09, 11.1], [9, -0.14, 0.02, 0.15, 11.15], [9.2, 0.18, -0.04, 0.16, 11.2], [9.35, -0.02, 0.2, 0.05, 11.1], [9.5, -0.3, -0.03, 0.1, 11.25], [15.6, -0.1, 0.4, 0.02, 99]];
+        const s1 = entre(3, 3.2, 3.9, 4.3, g), s2 = entre(6.2, 6.4, 7.2, 7.6, g), s3 = entre(10.5, 10.8, 12.1, 12.7, g), fier = entre(13, 13.7, 18.6, 19.6, g); S.va(0.34 * lisse(16.4, 18.6, g), 0, 1, 0.5);
+        a.rl = 0.17 * s1 * Math.sin(g * 17) + 0.28 * s2 * Math.sin(g * 18) + 0.5 * s3 * Math.sin(g * 16); a.ry = 0.14 * s3 * Math.sin(g * 16 + 1.2) + 0.1 * s2 * Math.sin(g * 18 + 1); a.y = 0.03 * Math.sin(g * 1.4); if (s1 + s2 + s3 > 0.3) f.wig = 1; a.pt = 0.13 * fier; a.ouvre = 1.5 * fier + 0.8 * s3;
+        D.forEach(([t, x, y, z, e], i) => { if (g < t - 1.7) return; const q = v["d" + i] || (v["d" + i] = { o: o.objet(FLOCON(K), S.ou(0, 1.2), 0.01, 90), r: Math.random() * 6 }); if (q.fin) return; const ou = o.point(x, y, z * o.sens), c = lisse(t - 1.7, t, g), pose = g >= t; let p = ou;
+          if (!pose) { p = ou.clone(); p.y += (1 - (g - t + 1.7) / 1.7) * 1.15 * S.s; p.x += 0.12 * S.s * Math.sin(g * 3 + q.r) * (1 - c); p.z += 0.1 * (1 - c); } else if (!q.p) { q.p = 1; if (i < 3 || i === 10 || i === 5) son("bulle", { v: i === 10 ? 0.35 : 0.5, h: 1.22 }); }
+          if (g > e) { q.fin = 1; q.o.L = 0.01; for (let j = 0; j < 4; j++) o.trace(ou, "#ffffff", 0.13, 1, { vy: 0.25 * Math.random() }); return; } q.o.sp.renderOrder = 8; tenir(q.o, p, (i === 10 ? 0.17 : 0.14) * S.s * 1.25, Math.min(1, (g - t + 1.7) * 3)); });
+        if (o.fois("s1", g, 3.05)) son("frou", { v: 0.8, h: 1.05 }); if (o.fois("s2", g, 6.25)) son("frou", { v: 0.95, h: 1.1 }); if (o.fois("s3", g, 10.6)) son("frou", { v: 1.1 }); if (o.fois("s4", g, 11.2)) son("joie", { v: 0.7 }); if (o.fois("net", g, 13.2)) son("sourire"), K.emote(f, "star"); o.lueur(-0.7 + 1.5 * lisse(13, 14.2, g), 0.6 * entre(13, 13.2, 14, 14.2, g));
+        const vu = entre(1.9, 2.1, 2.9, 3.1, g) + entre(5.5, 5.6, 6.1, 6.3, g); a.mine = g < 1.7 ? "content" : vu > 0.4 ? "boudeur" : s1 + s2 + s3 > 0.4 ? "boudeur" : g > 8.1 && g < 10.5 ? "surpris" : g > 16.6 ? "rieur" : "content"; a.reg = vu > 0.4 ? [-0.85, 0.65] : g > 7.7 && g < 10.4 ? [0.1, 0.9] : fier > 0.3 ? [0.5, 0.25] : [0.3, 0.1]; if (fier > 0.5 && g < 16) a.paup = [-0.06, -0.28, 0.06, 0.55]; if (g > 20) v.stop = 1;
+      } },
+    ],
+    cory: [
+      /* la moustache : il fouille le nez dans le sable et ressort avec une grosse moustache. Très sérieux, il prend la pose, à gauche, à droite… ça chatouille… atchoum ! Elle s'envole. Clin d'œil */
+      { duree: 22, fais(a, G, o) {
+        const { K, f, dt, lisse, entre } = o, v = o.vu, S = plateau(o, { large: 2.5, sol: 0.56, x: -0.15 }), g = S.g, ATCH = 10.6;
+        const pl = entre(0.5, 1.1, 2.6, 3.3, g), se = entre(3.4, 4, 8.4, 8.8, g), ch = entre(8.5, 8.8, 9.2, 9.4, g) + 1.3 * entre(9.5, 9.9, 10.5, 10.58, g), at = g > ATCH ? lisse(0, 0.07, g - ATCH) * Math.exp(-(g - ATCH) * 3) : 0;
+        a.pt = -0.62 * pl + 0.2 * ch - 0.5 * at; a.y = -0.16 * pl + 0.1 * se + 0.05 * ch; a.x = S.d * (0.08 * pl - 0.16 * at); a.rl = 0.06 * pl * Math.sin(g * 15); a.src = (pl + 0.8 * ch) * Math.sin(g * 24); a.pk = 12; if (pl > 0.5) f.wig = Math.max(f.wig, 0.8); a.face = 0.66 * lisse(3, 3.9, g) * (1 - lisse(14.4, 15.2, g)); a.ry = 0.3 * entre(4.6, 5, 5.8, 6.2, g) * -S.d - 0.3 * entre(6.2, 6.6, 7.4, 7.8, g) * -S.d;
+        if (pl > 0.6 && o.rythme("s", 0.05)) grain(o, o.point(0.62 + 0.1 * Math.random(), -0.1, (Math.random() - 0.5) * 0.2), 0.2, 0.22 + 0.35 * Math.random()); if (o.fois("f1", g, 1)) son("frou", { h: 0.92 }); if (o.fois("f2", g, 1.5)) son("bulles", { v: 0.6, h: 0.85 });
+        /* la moustache suit sa bouche ; elle frémit quand ça chatouille */
+        if (g > 2.3 && g < ATCH) { if (!v.m) (v.m = S.piece(MOUSTACHE(K), 0.66, 0.33, 0, 0, 0, 9)), (v.m.material.depthTest = !1); const p = S.dans(o.point(0.64, -0.1, 0)); v.m.position.set(p.x, p.y - 0.01, p.z + 0.04); const c = Math.cos(f.g.rotation.y) * S.d; v.m.scale.set(mel(1, 0.62, Math.max(0, c)) * lisse(2.3, 2.5, g) * (1 + 0.06 * ch * Math.sin(g * 30)), lisse(2.3, 2.5, g) * (1 + 0.1 * ch * Math.sin(g * 30 + 1)), 1); v.m.rotation.z = 0.8 * pl * -1 * 0.4 + 0.05 * Math.sin(g * 2); }
+        if (o.fois("pose", g, 4)) son("perle", { n: 3, v: 0.8 }), son("perle", { n: 2, v: 0.7, dans: 0.28 }); if (o.fois("aa", g, 8.6)) son("souffle", { h: 1.1, v: 0.7 }); if (o.fois("aaa", g, 9.65)) son("souffle", { h: 1.16, v: 0.9 });
+        if (o.fois("atch", g, ATCH)) { const p = o.point(0.68, -0.1, 0); if (v.m) v.m.o = 0; son("pop", { h: 0.8, v: 1.1 }); son("bulles", { v: 0.8, dans: 0.06 }); for (let i = 0; i < 46; i++) { const w = Math.random() * TAU; const q = p.clone(); q.x += S.d * S.s * (0.1 + 0.5 * Math.random()); q.y += 0.2 * S.s * Math.sin(w); q.z += 0.12; grain(o, q, 0.1 + 0.16 * Math.random(), 0.3 * Math.sin(w), 1.1 + 0.7 * Math.random()); } f.wig = 1; }
+        a.mine = g < 0.5 ? "curieux" : pl > 0.4 ? "gourmand" : g < 3.4 ? "content" : g < 8.5 ? "boudeur" : g < ATCH ? "surpris" : g < 11.8 ? "surpris" : "rieur"; a.reg = g < 0.5 ? [0.5, -0.7] : se > 0.5 ? [0.12, 0.12] : ch > 0.4 ? [0.5, -0.7] : [0.14, 0.05]; if (se > 0.5) a.paup = [0.34, -0.72, -0.16, 0]; if (ch > 0.5) a.paup = [0.02, -0.26, 0.1, 0]; if (g > 12.7 && g < 13.3) a.paup = CLIN; if (o.fois("clin", g, 12.8)) son("sourire", { v: 0.9 }), K.emote(f, "star"); if (g > 15.4) v.stop = 1;
+      } },
+      /* le trésor : ses barbillons frémissent de plus en plus vite… c'est là ! Il creuse : un coquillage, et sa perle. Il s'approche, la bouche ouverte… clac ! Le coquillage regarde s'il est parti, et se recouche */
+      { duree: 27, fais(a, G, o) {
+        const { K, f, dt, lisse, entre } = o, v = o.vu, S = plateau(o, { large: 3, sol: 0.5, x: -0.85 }), g = S.g, XC = 0.92, Y0 = S.sol;
+        if (!v.c) { v.c = S.groupe(XC, Y0 - 0.5, 0.05); v.h = S.groupe(0, 0, -0.06, v.c); v.vh = S.piece(VALVE(K, 1), 0.72, 0.62, 0, 0.3, 0, -3, v.h); v.vo = S.piece(VALVE(K, 0), 0.72, 0.62, 0, 0.3, 0.004, -2, v.h); v.pe = S.piece(NACRE(K), 0.44, 0.44, 0, 0.25, 0.03, 1, v.c); v.b = S.groupe(0, 0, 0.06, v.c); v.vb = S.piece(VALVE(K, 0), 0.74, 0.3, 0, 0.09, 0, 2, v.b); v.vb.rotation.z = PI; v.ou = 0; v.pq = 0; v.ta = S.pied(XC, 0.16, 1.1); }
+        /* il avance le nez au ras du sable ; les notes se rapprochent */
+        const av = lisse(0.3, 5, g), x0 = -0.85 + 0.83 * av, cr = entre(5.5, 5.9, 7.4, 7.9, g), app = lisse(10, 12, g) * (1 - lisse(12.28, 12.5, g)), CLAC = 12.3, cl = g > CLAC ? lisse(0, 0.1, g - CLAC) * Math.exp(-(g - CLAC) * 1.8) : 0, rec = lisse(7.6, 8.6, g) * 0.24 + 0.12 * lisse(12.3, 12.7, g);
+        S.va(x0 - rec + 0.25 * app, 0, 1, 1.3); const nez = entre(0.2, 0.9, 5, 5.5, g); a.pt = -0.3 * nez - 0.55 * cr + 0.24 * cl - 0.06 * app; a.y = -0.07 * nez - 0.1 * cr + 0.08 * cl - 0.1 * lisse(8.4, 9.6, g) * (1 - lisse(12.3, 12.6, g)); const pr = 1 / mel(0.85, 0.15, lisse(0.8, 4.8, g)); a.src = (0.5 + 0.5 * av) * nez * Math.sin(g * (9 + 22 * av)); a.pk = 12;
+        if (g > 0.8 && g < 5) { v.pq -= dt * pr; if (v.pq < 0) { v.pq = 1; son("perle", { n: 2 + Math.round(3 * av), v: 0.55 + 0.25 * av }); o.trace(o.point(0.7, -0.16, 0), "#fff0b8", 0.16 + 0.1 * av, 0.5, { vy: 0 }); } } if (o.fois("la", g, 5.05)) K.emote(f, "bang"), son("sourire", { v: 0.8 });
+        if (cr > 0.5) { f.wig = 1; if (o.rythme("s", 0.045)) grain(o, S.ou(XC - 0.1 + 0.4 * (Math.random() - 0.5), Y0 + 0.04, 0.3), 0.22, 0.25 + 0.4 * Math.random()); a.rl = 0.08 * Math.sin(g * 17); } if (o.fois("c1", g, 5.6)) son("frou", { h: 0.9 }); if (o.fois("c2", g, 6.3)) son("bulles", { v: 0.6, h: 0.8 });
+        /* le coquillage : il sort du sable, s'ouvre, se ferme d'un coup, s'entrouvre, puis se recouche */
+        const mo = lisse(6.4, 7.8, g) - 0.96 * lisse(17, 18.6, g), vis = lisse(8.3, 9.6, g) * (1 - lisse(CLAC - 0.03, CLAC + 0.09, g)) + 0.34 * entre(14.4, 14.9, 15.4, 15.6, g); v.ou += (vis - v.ou) * (1 - Math.exp(-dt * (g > CLAC && g < 13 ? 40 : 7))); v.c.position.y = Y0 - 0.26 + 0.24 * mo + 0.03 * cl * Math.sin(g * 40); const so = lisse(0.05, 0.3, mo); v.c.scale.setScalar(mel(0.7, 1, so)); v.ta.o = so; v.h.rotation.x = mel(1.28, -0.12, v.ou); v.vh.o = v.ou > 0.12 ? so : 0; v.vo.o = v.ou > 0.12 ? 0 : so; v.vb.o = so; v.vb.position.y = mel(0.13, 0.09, v.ou); v.pe.o = lisse(0.2, 0.5, v.ou); v.pe.scale.setScalar(1 + 0.05 * Math.sin(g * 5));
+        if (o.fois("ouvre", g, 8.5)) son("lueur", { n: 5 }), son("lueur", { n: 7, dans: 0.5, v: 0.8 }); if (g > 9 && g < CLAC && o.rythme("e", 0.5)) o.etoile(S.ou(XC + 0.4 * (Math.random() - 0.5), Y0 + 0.2 + 0.3 * Math.random(), 0.1), 0.15, 1, "#fff2c0"); if (o.fois("clac", g, CLAC)) { son("toc", { v: 1.2, h: 0.9 }); son("bulles", { v: 0.5, dans: 0.08 }); nuee(o, S, XC, Y0 + 0.08, 0.3, 9, 0.4, 0.16); } if (o.fois("re", g, 15.45)) son("toc", { v: 0.6, h: 1.05 }); if (o.fois("dodo", g, 17.3)) son("bulle", { v: 0.6, h: 0.9 });
+        a.bou = 0.9 * app; a.face = 0.45 * entre(15.8, 16.5, 19.2, 20, g); a.mine = g < 0.3 ? "curieux" : g < 5 ? "curieux" : g < 5.6 ? "surpris" : cr > 0.4 ? "content" : g < 8.6 ? "curieux" : g < 10 ? "surpris" : g < CLAC ? "gourmand" : g < 13.9 ? "surpris" : g < 16.4 ? "boudeur" : "content"; a.reg = g < 5 ? [0.6, -0.75] : g < 16 ? [0.85, -0.3] : [0.12, 0.05]; if (o.fois("fin", g, 17.6)) K.emote(f, "note"); if (g > 20.2) v.stop = 1;
+      } },
+    ],
+    ancistrus: [
+      /* la ventouse coincée : il se dresse contre la vitre et s'y colle, on voit sa ventouse. Il veut partir : il tire… s'étire… s'étire… plop ! Il part à la renverse. Il ne reste qu'un rond sur la vitre */
+      { duree: 24, fais(a, G, o) {
+        const { K, f, dt, lisse, entre } = o, v = o.vu, S = plateau(o, { large: 2.2, haut: 1, bas: 0.55 }), g = S.g, Z = 0.42, PLOP = 10.2;
+        if (!v.vt) { v.re = S.piece(REFLETS(K), 2.2, 2.2, 0, 0.1, Z + 0.05, 7); v.re.o = 0.9; v.vt = S.piece(VENTOUSE(K), 0.44, 0.44, 0, 0.5, Z, 9); v.vt.material.depthTest = !1; v.tr = S.piece(TRACE(K), 0.5, 0.5, 0, 0.5, Z + 0.02, 8); v.tr.o = 0; }
+        /* dressé, le ventre vers nous : de profil il tourne d'un quart de tour, puis lève le nez à la verticale */
+        const deb = lisse(0.2, 1.6, g) * (1 - lisse(PLOP + 0.25, PLOP + 2, g)), T1 = entre(4.3, 4.8, 5.3, 5.7, g), T2 = entre(6.1, 6.7, 7.3, 7.7, g), T3 = lisse(8.1, 9.5, g) * (1 - lisse(PLOP - 0.02, PLOP + 0.1, g)), et = 0.12 * T1 + 0.24 * T2 + 0.5 * T3, tr = g - PLOP, chu = tr > 0 ? lisse(0, 0.7, tr) * (1 - lisse(1.6, 3.2, tr)) : 0;
+        a.prof = 1; a.ry = -S.d * (PI / 2 - 0.28) * deb; a.pt = (PI / 2) * deb + 0.42 * (tr > 0 ? lisse(0, 0.3, tr) * (1 - lisse(0.5, 1.4, tr)) : 0); a.pk = 9;
+        /* la bouche reste collée au même point de la vitre : c'est le corps qui s'allonge vers le bas */
+        const col = deb * (tr < 0 ? 1 : 0), MY = 0.44; gonfle(f, 1 + et, 1 - 0.3 * et, 1 - 0.3 * et); a.y = (MY - 0.53 * (1 + et)) * deb * (tr < 0 ? 1 : 0) + 0.03 * Math.sin(g * 1.3) * (1 - deb); if (tr > 0) a.y = -0.4 * chu; a.z = 0.2 * col - 0.75 * chu; a.rl = (T2 + T3) * 0.07 * Math.sin(g * 19) + 0.34 * entre(0.6, 1, 2.6, 3.6, tr) * Math.sin(tr * 3.4); if (T1 + T2 + T3 > 0.4) f.wig = 1;
+        const p = S.dans(o.point(0.53, -0.09, 0)); v.vt.o = tr < 0 ? lisse(1.15, 1.6, g) : 0; if (tr < 0) { v.px = p.x; v.vt.position.set(p.x, mel(p.y, MY, 0.5), Z); const m = 1 + 0.07 * Math.sin(g * 6) * (1 - T3); v.vt.scale.set(m * (1 - 0.1 * et), (1 / m) * (1 + 0.5 * et), 1); } v.tr.position.x = v.px || 0; v.tr.position.y = MY; v.tr.o = tr > 0 ? 1 - lisse(3.2, 5, tr) : 0; v.re.o = 0.9 * (1 - lisse(4, 5.4, tr));
+        if (o.fois("colle", g, 1.6)) son("bulle", { h: 0.85 }), son("goutte", { v: 0.5 }); [[4.35, 0.8], [6.15, 0.95], [8.2, 1.1]].forEach(([t, h], i) => { if (o.fois("t" + i, g, t)) son("souffle", { h: 0.86 + 0.06 * i, v: 0.8 }), son("bulles", { v: 0.35, h: 0.8, dans: 0.3 }); }); if (o.fois("plop", g, PLOP)) { son("pop", { h: 0.78, v: 1.2 }); son("bulles", { v: 0.8, dans: 0.15 }); K.emote(f, "bang"); for (let i = 0; i < 9; i++) o.bulle(S.ou((v.px || 0) + 0.3 * (Math.random() - 0.5), MY - 0.1 + 0.2 * Math.random(), Z), 0.05 + 0.07 * Math.random(), 1.5, 0.3); }
+        a.mine = g < 1.8 ? "curieux" : g < 4.2 ? "content" : tr < 0 ? "boudeur" : tr < 2.2 ? "surpris" : tr < 4.2 ? "boudeur" : "content"; if (tr < 0 && T1 + T2 + T3 > 0.4) a.paup = [0.02, -0.28, -0.2, 0]; a.reg = tr > 0 && tr < 2 ? [0.8 * Math.cos(tr * 7), 0.7 * Math.sin(tr * 7)] : tr > 2.2 ? [0.3, 0.55] : [0.2, 0.1]; a.ouvre = 0.9 * (T2 + T3) + chu; if (tr > 4.6 && o.fois("fin", g, 0)) son("sourire", { v: 0.8 }), K.emote(f, "note"); if (tr > 6) v.stop = 1;
+      } },
+      /* le sculpteur : il râpe une bûche, comme les vrais, qui mangent du bois. Les copeaux volent, il recule pour juger, recommence, souffle… un petit poisson de bois */
+      { duree: 28, fais(a, G, o) {
+        const { K, f, dt, lisse, entre } = o, v = o.vu, S = plateau(o, { large: 3, sol: 0.66, x: -0.62, haut: 0.9 }), g = S.g, XB = 0.84, TB = 1.16;
+        if (!v.b) (v.b = vivante(K, S, 320, 320, (c) => bois(c, 0), TB, TB, XB, S.sol + TB / 2 - 0.05, 0.02, -2)), (v.k = 0);
+        const r1 = entre(0.9, 1.3, 4.1, 4.5, g), r2 = entre(6, 6.4, 9.2, 9.6, g), r3 = entre(11, 11.3, 12.6, 12.9, g), r = Math.max(r1, r2, r3), SO = 14.2, k = borne(0.34 * lisse(1, 4.3, g) + 0.36 * lisse(6.1, 9.4, g) + 0.12 * lisse(11, 12.8, g) + 0.18 * lisse(SO + 0.1, SO + 0.7, g));
+        if (k - v.k > 0.012 || (k === 1 && v.k < 1)) (v.k = k), v.b.dessine((c) => bois(c, k));
+        /* il travaille le bord, du haut en bas ; en haut au deuxième passage */
+        const bo = 0.4 * (1 - 0.18 * k), yc = S.sol + TB / 2, hy = r1 * (0.18 * Math.sin(g * 1.7)) + r2 * (0.3 + 0.12 * Math.sin(g * 1.9)) + r3 * (0.06 + 0.12 * Math.sin(g * 3)); S.va(XB - bo - 0.7 - 0.28 * (1 - r) - 0.1 * lisse(SO + 0.6, SO + 1.6, g), yc + hy * 0.8 + 0.04, 1, 1); a.pt = -0.34 * r2 + 0.16 * r1 * Math.sin(g * 1.7 + 1) + 0.06 * r * Math.sin(g * 13); a.x = S.d * 0.035 * r * Math.sin(g * 13); a.bou = 0.7 * r * Math.max(0, Math.sin(g * 13)); a.src = r * Math.sin(g * 13 + 1); if (r > 0.5) f.wig = Math.max(f.wig, 0.6);
+        if (r > 0.6 && S.loin < 0.14 && o.rythme("c", 0.07)) { const p = o.point(0.68, -0.06, 0); p.z += 0.1; o.trace(p, soir(["#d9b78c", "#a67f5c", "#ecd6b0"][Math.floor(Math.random() * 3)]), 0.11 + 0.09 * Math.random(), 1.4, { vy: 0.24 - 0.5 * Math.random() }); } [1, 2.1, 3.2, 6.2, 7.3, 8.4, 11.2, 12.1].forEach((t, i) => { if (o.fois("r" + i, g, t)) son(i % 2 ? "bulles" : "frou", { v: 0.5, h: 0.82 + 0.02 * i }); });
+        const ju = entre(4.6, 5, 5.7, 6, g) + entre(9.8, 10.2, 10.8, 11, g); a.rl = 0.14 * ju * Math.sin(g * 2.6); const so = entre(SO - 0.6, SO - 0.1, SO + 0.7, SO + 1, g); a.ouvre = 0.6 * so; if (o.fois("ins", g, SO - 0.55)) son("souffle", { h: 1.05 }); if (o.fois("pf", g, SO)) { son("bulles", { v: 0.8 }); for (let i = 0; i < 26; i++) o.trace(S.ou(XB - 0.3 + 0.7 * Math.random(), yc - 0.3 + 0.7 * Math.random(), 0.15), soir(["#ecd6b0", "#d9b78c"][i % 2]), 0.2 + 0.14 * Math.random(), 1.2, { vy: 0.15 }); for (let i = 0; i < 5; i++) o.bulle(o.point(0.7, -0.05, 0), 0.05 + 0.05 * Math.random(), 1.2, 0.2); }
+        if (o.fois("ta", g, SO + 1)) { son("sourire"); K.emote(f, "star"); for (let i = 0; i < 10; i++) o.etoile(S.ou(XB + 0.5 * Math.cos(i * 0.63), yc + 0.1 + 0.42 * Math.sin(i * 0.63), 0.15), 0.18, 1.4, "#ffe9a8"); } const fi = lisse(SO + 2.4, SO + 3, g) * (1 - lisse(SO + 5, SO + 5.6, g)); a.face = 0.55 * fi;
+        a.mine = g < 0.9 ? "curieux" : r > 0.4 ? "boudeur" : ju > 0.3 ? "curieux" : so > 0.3 ? "souffle" : g < SO ? "curieux" : "content"; if (r > 0.4) a.paup = [0.2, -0.5, -0.12, 0.1]; a.reg = fi > 0.5 ? [0.12, 0.05] : [0.85, 0.05 + 0.2 * r2]; if (g > SO + 6) v.stop = 1;
+      } },
+    ],
+    archer: [
+      /* le tir à la cible, sous l'eau (les vrais savent aussi). Une bulle, pop ; deux, pop ; la troisième esquive, vient même le narguer sous son nez. Il nous regarde, l'air de rien… et l'a du coin de l'œil */
+      { duree: 27, fais(a, G, o) {
+        const { K, f, dt, lisse, entre } = o, v = o.vu, S = plateau(o, { large: 3.3, x: -0.95, haut: 0.95, bas: 0.5, fond: 3.9 }), g = S.g, TIRS = [[2.1, 0], [4.1, 1], [6.3, 2], [8.2, 2], [13.6, 2]], R3 = 0.34;
+        if (!v.B) { v.B = [[1.02, 0.52, 0.4], [1.2, -0.3, 0.38], [0.95, 0.1, 0.36]].map(([x, y, r]) => ({ x, y, r, q: o.bulle(S.ou(x, y), 0.01, 90, 0) })); v.j = S.ruban(JET(K), 20, 5); v.j.o = 0; }
+        /* la troisième bulle : elle descend, puis monte, puis s'approche à petits bonds */
+        const b = v.B[2], e1 = lisse(6.34, 6.6, g), e2 = lisse(8.24, 8.5, g), na = lisse(9.4, 12, g); b.cx = mel(mel(0.95, 1.05, e1), 0.1, na); b.cy = mel(mel(mel(0.1, -0.42, e1), 0.44, e2), 0.3, na) + 0.05 * Math.abs(Math.sin(g * 4.4)) * entre(9.4, 9.8, 13, 13.4, g);
+        v.B.forEach((q, i) => { if (q.pop) return; const x = i === 2 ? b.cx : q.x, y = (i === 2 ? b.cy : q.y) + 0.025 * Math.sin(g * 1.6 + i * 2); q.p = [x, y]; tenir(q.q, S.ou(x, y, 0.02), q.r * S.s * lisse(0.1 + 0.2 * i, 0.6 + 0.2 * i, g) * (1 + 0.05 * Math.sin(g * 9 + i) * (i === 2 && na > 0.1 ? 1 : 0.3))); });
+        /* viser : un œil qui se plisse, le nez sur la cible ; tirer : le jet part de sa bouche */
+        let vise = 0, jet = 0; a.face = 0; TIRS.forEach(([t, c], i) => { const q = g - t, der = i === 4; if (q > -1 && q < 0.5 && !der) { const k = entre(-1, -0.45, 0.2, 0.5, q); vise = Math.max(vise, k); const m = v.B[c].p || [1, 0]; if (q < 0 || !v["a" + i]) v["a" + i] = [...m]; const A = v["a" + i]; a.pt += k * borne(Math.atan2(A[1], A[0] + 0.95 - 0.1), -0.6, 0.6); }
+          if (q > 0 && q < 0.75) { const bm = S.dans(o.point(0.665, 0.02, 0)), A = der ? [b.cx, b.cy, 0.1] : v["a" + i] || [1, 0]; jet = 1; const D = i === 2 || i === 3 ? 1.35 : 1, X = bm.x + (A[0] - bm.x) * D, Y = bm.y + (A[1] - bm.y) * D, h = lisse(0, 0.2, q), qu = lisse(0.24, 0.62, q); v.j.o = 1 - lisse(0.42, 0.7, q); v.j.forme((u) => { const w = mel(qu, h, u); return [mel(bm.x, X, w), mel(bm.y, Y, w) + 0.012 * Math.sin(u * 14 - g * 30) * u, 0.05 + 0.02 * u, 0.02 + 0.065 * u * (0.4 + 0.6 * u)]; }); if (o.fois("j" + i, g, t)) { son("bulle", { h: 1.02, v: 0.7 }); son("bulles", { v: 0.35, h: 1.1, dans: 0.05 }); for (let j = 0; j < 4; j++) o.bulle(o.point(0.7, 0.02, 0), 0.03 + 0.03 * Math.random(), 0.8, 0.2); } a.x = -S.d * 0.06 * lisse(0, 0.08, q) * (1 - lisse(0.1, 0.5, q)); }
+          if ((i < 2 || der) && o.fois("p" + i, g, t + 0.2)) { const C = v.B[c], p = S.ou(C.p[0], C.p[1], 0.05); C.pop = 1; C.q.L = 0.01; son("pop", { h: [0.95, 1.02, 0, 0, 0.88][i] }); for (let j = 0; j < 9; j++) o.etoile(new K.V3(p.x + 0.16 * S.s * Math.cos(j * 0.7), p.y + 0.16 * S.s * Math.sin(j * 0.7), p.z), 0.15, 1, "#fff2b8"); } });
+        if (!jet) v.j.o = 0; if (o.fois("e1", g, 6.45)) son("frou", { v: 0.5, h: 1.1 }), K.emote(f, "bang"); if (o.fois("e2", g, 8.4)) son("frou", { v: 0.5, h: 1.15 }); [9.9, 10.6, 11.3].forEach((t, i) => { if (o.fois("n" + i, g, t)) son("perle", { n: 4 + i, v: 0.5 }); });
+        const coin = entre(10.4, 11.2, 14.6, 15.4, g); a.face = 0.6 * coin; a.pk = 10; a.mine = g < 1 ? "curieux" : vise > 0.5 ? "souffle" : g > 6.5 && g < 7.3 ? "surpris" : g > 8.5 && g < 10.2 ? "boudeur" : g > 13.6 && g < 14 ? "souffle" : g > 14 ? "rieur" : "content"; a.reg = coin > 0.5 && g < 12.9 ? [0.1, 0.1] : g > 12.9 && g < 14 ? [0.95, 0.4] : vise > 0.3 || g < 10 ? [0.9, 0] : [0.1, 0.05]; if (vise > 0.5) a.paup = [0.14, -0.4, -0.14, 0.1]; if (g > 15 && g < 15.45) a.paup = CLIN; if (o.fois("fin", g, 14.5)) son("sourire"), K.emote(f, "star"); if (g > 17) v.stop = 1;
+      } },
+      /* le recul : il gonfle les joues, encore, encore… et tire si fort que c'est LUI qui part en arrière. Il n'en revient pas, puis revient en riant */
+      { duree: 22, fais(a, G, o) {
+        const { K, f, dt, lisse, entre } = o, v = o.vu, S = plateau(o, { large: 3.4, x: 0.3, haut: 0.7, bas: 0.3, fond: 4.1 }), g = S.g, T = 4.9, q = g - T;
+        if (!v.j) { v.j = S.ruban(JET(K), 26, 5); v.j.o = 0; }
+        const gz = [1, 2.1, 3.1].reduce((s, t, i) => s + [0.3, 0.32, 0.38][i] * lisse(t, t + 0.45, g), 0) * (1 - lisse(0, 1.3, q)), tr = entre(3.6, 4, T - 0.05, T, g);
+        gonfle(f, 1 - 0.05 * gz, 1 + 0.19 * gz, 1 + 0.55 * gz); a.rl = 0.05 * tr * Math.sin(g * 30); a.y = 0.02 * tr * Math.sin(g * 37); a.pk = 12; a.pt = 0.07 * gz; [1, 2.1, 3.1].forEach((t, i) => { if (o.fois("g" + i, g, t)) son("souffle", { h: 0.96 + 0.07 * i, v: 0.7 }), son("bulle", { h: 0.9 + 0.08 * i, v: 0.4, dans: 0.1 }); });
+        /* le départ : il file en arrière, freiné par l'eau, sans se retourner */
+        const X = q > 0 ? 0.3 - 1.5 * (1 - Math.exp(-q * 1.5)) * (1 - lisse(4.1, 6.6, q)) - 0.1 * lisse(4.1, 6.6, q) : 0.3; S.va(X, 0, 1, q > 0 && q < 3 ? 3.4 : 0.75);
+        if (q > 0 && q < 1.5) { const bm = S.dans(o.point(0.665, 0.02, 0)), h = lisse(0, 0.3, q), qu = lisse(0.75, 1.35, q); v.j.o = 1 - lisse(1.05, 1.45, q); v.x1 = v.x1 || bm.x; v.j.forme((u) => { const w = mel(qu, h, u), x = mel(bm.x, 1.75, w); return [x, bm.y + 0.03 * Math.sin(u * 16 - g * 26) * u, 0.05, 0.03 + 0.13 * Math.pow(u, 0.7) * (1 - 0.3 * u)]; }); if (o.rythme("bu", 0.05)) o.bulle(S.ou(mel(bm.x, 1.6, Math.random() * h), bm.y + 0.16 * (Math.random() - 0.5), 0.1), 0.04 + 0.06 * Math.random(), 1.4, 0.25); } else v.j.o = 0;
+        if (o.fois("tir", g, T)) { son("pop", { h: 0.74, v: 1.1 }); son("joie", { v: 0.8, dans: 0.06 }); son("file", { h: 0.9, dans: 0.05 }); K.emote(f, "bang"); } if (q > 0.1 && q < 1.6) { a.rl = 0.2 * Math.exp(-q * 1.2) * Math.sin(q * 9); a.ouvre = 1.2; f.wig = 1; }
+        if (o.fois("eh", g, T + 2.6)) son("perle", { n: 4, v: 0.7 }), son("perle", { n: 2, v: 0.6, dans: 0.22 }); if (o.fois("rire", g, T + 4.3)) son("sourire"), K.emote(f, "note"); a.face = 0.5 * entre(2.5, 3, 4, 4.5, q);
+        a.mine = g < 1 ? "curieux" : q < 0 ? "souffle" : q < 2.4 ? "surpris" : q < 3.9 ? "timide" : "rieur"; if (q < 0 && gz > 0.6) a.paup = [0.05, -0.3, -0.2, 0]; a.reg = q < 0 ? [0.9, 0] : q < 2.4 ? [0.95, 0] : [0.12, 0.05]; if (q > 8) v.stop = 1;
+      } },
+    ],
+    flowerhorn: [
+      /* le décorateur : sa plante est au milieu. Il l'arrache, la plante à gauche, recule : non. À droite : non plus. Il la remet exactement où elle était… parfait ! (les vrais cichlidés déménagent tout) */
+      { duree: 42, fais(a, G, o) {
+        const { K, f, dt, lisse, entre } = o, v = o.vu, S = plateau(o, { large: 3.5, sol: 0.62, x: -0.98, haut: 0.7, fond: 4.2 }), g = S.g, NZ = 0.84, PA = [0, -1.42, 1.42];
+        if (!v.p) { v.p = S.groupe(0, S.sol, 0.12); v.pl = S.piece(PLANTE(K), 0.52, 1.04, 0, 0.36, 0, 1, v.p); v.ta = S.pied(0, 0.16, 0.66); v.e = 0; v.t = 0; v.x = 0; v.y = 0; v.inc = 0; v.px = 0;
+          /* [place x, côté, tient la plante, temps sur place, ce qu'il y fait] */
+          v.R = [[-0.84, 1, 0, 1.5, "prend"], [PA[1] + NZ, -1, 1, 0.9, "pose"], [0.25, -1, 0, 1.9, "non"], [PA[1] + NZ, -1, 0, 0.6, "prend"], [PA[2] - NZ, 1, 1, 0.9, "pose"], [-0.25, 1, 0, 1.9, "non"], [PA[2] - NZ, 1, 0, 0.6, "prend"], [-0.84, 1, 1, 1, "pose"], [-1.02, 1, 0, 4.4, "oui"]]; }
+        if (!g) return void ((a.mine = "curieux"), (a.reg = [0.8, -0.1]));
+        const E = v.R[v.e]; S.va(E[0], E[2] ? 0.14 * lisse(0, 0.5, v.t + (S.la ? 0 : 1)) * (S.la ? 1 - lisse(0, 0.7, v.t) : 1) : 0, E[1], 1.25); if (S.la || v.t > 0) v.t += dt; const t = v.t, fin = t > E[3], act = E[4];
+        const pl = (act === "pose" || act === "prend") && t > 0 ? entre(E[3] * 0.35, E[3] * 0.65, E[3] * 0.8, E[3] + 0.3, t) : 0; a.pt = -0.26 * pl; a.y = -0.05 * pl;
+        /* la plante : plantée, ou tenue au bout des lèvres et couchée par l'eau */
+        const bm = S.dans(o.point(0.74, -0.1, 0)), tient = E[2] && (act !== "pose" || t < E[3] * 0.7), vx = (bm.x - (v.bx === undefined ? bm.x : v.bx)) / Math.max(dt, 1e-3); v.bx = bm.x; v.inc += (borne(tient ? vx * 0.35 : 0, -0.5, 0.5) - v.inc) * (1 - Math.exp(-dt * 5)); v.ti = (v.ti || 0) + ((tient ? 1 : 0) - (v.ti || 0)) * (1 - Math.exp(-dt * 9));
+        v.p.position.set(mel(v.px, bm.x + 0.06 * Math.sign(bm.x - (S.C.p.x - S.o.x) * S.d / S.s), v.ti), mel(S.sol, bm.y - 0.02, v.ti), mel(0.12, Math.max(0.12, bm.z + 0.06), v.ti)); v.p.rotation.z = v.inc + 0.05 * Math.sin(G * 1.5) * (1 - v.ti); v.p.scale.y = 1 - 0.03 * pl; v.ta.position.x = v.px; v.ta.o = 1 - v.ti;
+        if (act === "pose" && t > E[3] * 0.66 && v.pose !== v.e) { v.pose = v.e; v.px = [0, PA[1], 0, 0, PA[2], 0, 0, PA[0]][v.e]; son("bulle", { h: 0.8, v: 1 }); son("bulles", { v: 0.4, h: 0.85, dans: 0.1 }); nuee(o, S, v.px, S.sol + 0.02, 0.3, 12, 0.3, 0.2); }
+        if (act === "prend" && t > E[3] * 0.72 && v.prend !== v.e) { v.prend = v.e; son("bulles", { v: 0.6, h: 0.95 }); nuee(o, S, v.px, S.sol + 0.02, 0.3, 10, 0.25, 0.2); } if (v.ti > 0.5 && o.rythme("gr", 0.16)) grain(o, S.ou(v.p.position.x, v.p.position.y - 0.05, 0.2), 0.08, -0.3);
+        /* « non » : il secoue la tête ; « oui » : il admire */
+        if (act === "non" && t > 0) { const n = entre(0.5, 0.7, 1.5, 1.8, t); a.ry = 0.34 * n * Math.sin((t - 0.5) * 11); a.rl = 0.1 * entre(0.05, 0.2, 0.4, 0.6, t); if (t > 0.5 && v.non !== v.e) (v.non = v.e), son("perle", { n: 3, v: 0.8 }), son("perle", { n: 1, v: 0.8, dans: 0.26 }); }
+        if (act === "oui" && t > 0) { a.ouvre = 1.4 * entre(0.3, 0.9, 3.6, 4.2, t); a.face = 0.55 * entre(1.4, 2, 3.9, 4.4, t); a.rl = 0.1 * entre(0.3, 0.8, 1.4, 2, t) * Math.sin(t * 4); if (t > 0.5 && !v.ok) { v.ok = 1; son("sourire"); K.emote(f, "heart"); for (let i = 0; i < 9; i++) o.etoile(S.ou(0.34 * Math.cos(i * 0.7), S.sol + 0.5 + 0.42 * Math.sin(i * 0.7), 0.25), 0.18, 1.4, "#ffe9a8"); } }
+        if (!S.la) f.wig = Math.max(f.wig, 0.45); if (E[2] && !S.la && v.na !== v.e) (v.na = v.e), son("frou", { v: 0.7, h: 0.92 });
+        a.mine = act === "oui" && t > 0.2 ? (t > 1.6 ? "rieur" : "content") : act === "non" ? (t > 0.45 ? "boudeur" : "curieux") : v.ti > 0.4 ? "gourmand" : "content"; a.reg = act === "oui" && t > 1.7 ? [0.12, 0.05] : [0.85, -0.1]; if (v.ti > 0.4) a.bou = 0.12;
+        if (fin) { if (v.e === v.R.length - 1) v.stop = 1; else v.e++, (v.t = 0); }
+      } },
+      /* l'haltérophile : une barre de bambou, deux coquillages. Il passe dessous, la pousse avec sa bosse, tremble, tient… puis la jette devant lui. Nuage de sable, et le champion salue */
+      { duree: 23, fais(a, G, o) {
+        const { K, f, dt, lisse, entre } = o, v = o.vu, S = plateau(o, { large: 3, sol: 0.72, haut: 1.5, x: -0.28, fond: 3.9 }), g = S.g, TJ = 8.6, KX = 0.4, KY = 0.47;
+        if (!v.h) { v.ry = S.sol + 1.18; [-1, 1].forEach((c) => (S.piece(FOURCHE(K), 0.27, 1.16, c * 0.74, S.sol + 0.54, 0.24, -4), S.pied(c * 0.74, 0.28, 0.6))); v.h = S.groupe(0, v.ry, 0.3); v.cx = -0.34; S.piece(BARRE(K), 2.1, 0.095, 0, 0, 0, 2, v.h); v.di = [-1, 1].map((c) => { const q = S.groupe(c * 0.98, 0, 0.03, v.h); S.piece(DISQUE(K), 0.62, 0.62, 0, 0, 0, 3, q); return q; }); }
+        const la = lisse(0.1, 0.9, g) * (1 - lisse(14.6, 15.4, g)), ac = entre(1.3, 1.9, 2.3, 2.9, g), mo = 0.2 * lisse(2.4, 3.5, g) + 0.24 * lisse(4.5, 5.7, g), tre = entre(2.5, 2.9, TJ - 0.1, TJ, g), j = g - TJ, ba = lisse(0, 0.35, j);
+        a.face = 0.74 * la; a.pk = 10; a.y = (-0.1 * ac + mo + 0.016 * tre * Math.sin(g * 31)) * (1 - lisse(0, 0.9, j)); a.rl = 0.05 * tre * Math.sin(g * 5.4) * (mo > 0.3 ? 1.4 : 1); a.pt = 0.05 * tre - 0.2 * entre(-0.05, 0.1, 0.3, 0.7, j); a.ouvre = 1.1 * tre + 1.5 * entre(1.5, 2.1, 4.4, 5, j);
+        /* la barre repose sur la bosse, jamais dedans : sa hauteur suit le sommet du front ; jetée, elle passe DEVANT lui */
+        const k = S.dans(o.point(KX, KY, 0)); if (j < 0) { if (g > 0.5) { const V = S.vise(0, k.y, 0.3, k.z); v.cx = borne(v.cx + (V.x - k.x) * dt * 2.4, -0.8, 0.3); S.va(v.cx, 0, 1, 0.8); } const c = Math.max(v.ry, k.y + 0.05); v.h.position.set(0, c, 0.3); if (c > v.ry + 0.005) v.leve = c; v.h.rotation.z = 0.05 * tre * Math.sin(g * 5.4 + 0.6); v.hy = v.h.position.y; } else { const ch = Math.min(1, j / 0.62), sol = S.sol + 0.33, reb = j > 0.62 ? 0.09 * Math.abs(Math.sin((j - 0.62) * 7)) * Math.exp(-(j - 0.62) * 4) : 0; v.h.position.set(0, mel(v.hy, sol, ch * ch) + reb, 0.3 + 0.5 * lisse(0, 0.4, j)); v.h.rotation.z = 0.04 * Math.exp(-j) * Math.sin(j * 12); } v.di.forEach((q, i) => (q.rotation.z = 0.12 * tre * Math.sin(g * 9 + i) + (j > 0.6 ? 0.25 * Math.exp(-j) * Math.sin(j * 6) : 0)));
+        if (o.fois("t", g, 2.35)) son("toc", { v: 0.7, h: 0.9 }); if (o.fois("s1", g, 2.6)) son("souffle", { h: 0.9, v: 0.9 }); if (o.fois("s2", g, 4.5)) son("souffle", { h: 0.98 }); if (o.fois("haut", g, 5.8)) son("lueur", { n: 5, v: 0.8 }), son("lueur", { n: 7, v: 0.8, dans: 0.3 }); if (tre > 0.5 && o.rythme("su", 0.5)) o.bulle(o.point(0.3, 0.3, 0.1 * o.sens), 0.05, 1.1, 0.35);
+        if (o.fois("jet", g, TJ)) son("file", { h: 0.9 }); if (o.fois("boum", g, TJ + 0.62)) { son("bulle", { h: 0.66, v: 1.3 }); son("bulles", { v: 0.8, h: 0.75, dans: 0.06 }); nuee(o, S, -0.98, S.sol + 0.05, 0.85, 16, 0.5, 0.42); nuee(o, S, 0.98, S.sol + 0.05, 0.85, 16, 0.5, 0.42); nuee(o, S, 0, S.sol, 0.9, 14, 0.9, 0.36); }
+        if (o.fois("ok", g, TJ + 2)) { son("sourire"); K.emote(f, "star"); for (let i = 0; i < 8; i++) o.etoile(o.point(0.1 + 0.6 * Math.cos(i * 0.8), 0.1 + 0.6 * Math.sin(i * 0.8), 0.1), 0.18, 1.3, "#ffe9a8"); } o.lueur(-0.7 + 1.5 * lisse(1.9, 3, j), 0.5 * entre(1.9, 2.1, 2.8, 3, j));
+        a.mine = g < 1 ? "curieux" : g < 2.3 ? "content" : j < 0 ? (mo > 0.4 && g > 6.2 ? "content" : "boudeur") : j < 1.3 ? "surpris" : j < 3 ? "content" : "rieur"; if (tre > 0.5 && g < 6) a.paup = [0.04, -0.3, -0.22, 0]; else if (j > 1.6 && j < 3) a.paup = [-0.08, -0.28, 0.04, 0.6]; a.reg = g < 1.2 ? [0.3, 0.8] : j > 0 && j < 1.3 ? [0.2, -0.8] : [0.1, 0.06]; if (j > 6.4) v.stop = 1;
+      } },
+    ],
+  };
+
+  /* ---------- leur vie, seuls : ce qu'ils font quand on ne les touche pas ---------- */
+  const VIVRE = {
+    /* jeune : il ne tient pas en place. Repos : il descend et sautille au ras du sable, trois ou quatre bonds, un petit nuage à chaque fois ; à table, il trépigne de joie */
+    platy(K, f) { let bo = 0, n = 0, tr = 0; f.aime = (t) => { t.y = K.B.y0 + (K.B.y1 - K.B.y0) * (0.1 + 0.5 * Math.random()); }; f.repas = () => (tr = 1.4); f.repasFin = () => K.emote(f, "note");
+      return { avant(dt) { if (K.sigPret(f, dt, 13, 23)) (f.mode = "sig"), f.tgt.set(borne(f.pos.x, -K.B.x * 0.6, K.B.x * 0.6), K.plancher(f, -0.4), -0.4); if (f.mode === "sig" && !f.couche && f.pos.distanceTo(f.tgt) < 0.35) (f.mode = null), (bo = 3.2), (n = 0), (f.pause = 3.2); },
+        geste(a, dt) { if (bo > 0) { bo = f.vis || f.mange || f.busy > 0 ? 0 : Math.max(0, bo - dt); const q = (3.2 - bo) / 0.8, k = q % 1; a.y += 0.2 * Math.sin(PI * k); a.pt += 0.24 * Math.cos(PI * k); if (Math.floor(q) > n) (n = Math.floor(q)), K.VIE && f.pos.y - K.B.sy < 1.1 && K.poussiere(new K.V3(f.pos.x, K.B.sy + 0.1, f.pos.z), 2); if (!a.mine) a.mine = "rieur"; } if (tr > 0) (tr = Math.max(0, tr - dt)), (a.rl += 0.16 * Math.sin(tr * 15) * Math.min(1, tr)); } }; },
+    /* adulte : il broute toute la journée, et rien ne traîne après lui. Repos : il descend, le nez en bas, et picore ; en visite, il nettoie d'abord un petit rond sur la vitre */
+    molly(K, f) { let br = 0; f.aime = (t) => { t.y = K.B.y0 + (K.B.y1 - K.B.y0) * (0.25 + 0.5 * Math.random()); }; f.repasFin = () => K.emote(f, "star"); f.vTocD = 2.2;
+      f.vToc = (q, v) => { f.ro = q > 0.06 && q < 0.6 ? 1 : 0; f.rq = q; if (!v.p && q > 0.14) (v.p = 1), K.propre(f, f.bec, 44); if (!v.t && q > 0.74) (v.t = 1), K.onde(f, f.bec, 0.7); v.dz = 0.12 * K.bump(q, 0.66, 0.86); };
+      return { avant(dt) { if (K.sigPret(f, dt, 12, 22)) (f.mode = "sig"), f.tgt.set(borne(f.pos.x + 1.4 * (Math.random() - 0.5), -K.B.x * 0.8, K.B.x * 0.8), K.plancher(f, -1), -1 + 0.6 * Math.random()); if (f.mode === "sig" && !f.couche && f.pos.distanceTo(f.tgt) < 0.4) (f.mode = null), (br = 4.4), (f.pause = 4.4); },
+        geste(a, dt) { if (br > 0) { br = f.vis || f.mange || f.busy > 0 ? 0 : Math.max(0, br - dt); const q = Math.min(1, br, (4.4 - br) * 1.4); a.pt -= 0.5 * q; a.bou += 0.6 * q * Math.max(0, Math.sin(br * 8)); a.reg = [0.6, -0.5]; if (!a.mine) a.mine = "gourmand"; } if (f.vis && f.vis.ph === "toc" && f.ro) (a.x += 0.07 * Math.cos(f.rq * 26)), (a.y += 0.07 * Math.sin(f.rq * 26)); } }; },
+    /* jeune adulte : toujours le nez dans le sable. Repos : il fouille par petits coups, et le sable vole ; en visite, il fait un clin d'œil avant de partir */
+    cory(K, f) { let fo = 0, po = 0; f.aime = (t) => { t.y = K.B.y0 + 0.1 * (K.B.y1 - K.B.y0) * Math.random(); t.z = -1.2 + 1.4 * Math.random(); }; f.repas = () => (fo = 0.8); f.repasFin = () => K.emote(f, "note");
+      return { avant(dt) { if (K.sigPret(f, dt, 9, 17)) (fo = 3.8), (f.pause = 3.8); },
+        geste(a, dt) { if (f.vis || f.busy > 0) fo = 0; if (fo > 0) { fo = Math.max(0, fo - dt); const q = Math.min(1, fo * 1.5, (3.8 - fo) * 1.6 + 0.2); a.pt -= 0.42 * q + 0.07 * q * Math.sin(fo * 11); a.src += 0.8 * q * Math.sin(fo * 21); a.reg = [0.6, -0.6]; if ((po -= dt) < 0 && f.pos.y - K.B.sy < 1.1) (po = 0.5), K.poussiere(new K.V3(f.pos.x + 0.3 * Math.cos(f.yaw), K.B.sy + 0.1, f.pos.z), 2); if (!a.mine) a.mine = "gourmand"; } if (f.vis && f.vis.ph === "dep" && f.vis.t > 0.3 && f.vis.t < 0.8) a.paup = CLIN; } }; },
+    /* ancien : il a son coin, tout en bas, et il n'en bouge guère. Repos : il râpe par petites glissades, les antennes qui frémissent ; il fait de longues siestes */
+    ancistrus(K, f) { let ra = 0; const coin = (Math.random() < 0.5 ? -1 : 1) * (0.35 + 0.5 * Math.random()); f.aime = (t) => { t.x = borne(K.B.x * coin + 0.9 * (Math.random() - 0.5), -K.B.x, K.B.x); t.y = K.B.y0; t.z = -1.4 + 1.1 * Math.random(); }; f.repas = () => K.onde(f, f.bec, 0.5); f.repasFin = () => K.emote(f, "heart");
+      return { avant(dt) { if (K.sigPret(f, dt, 11, 19)) (ra = 4.6), (f.pause = 4.6); }, geste(a, dt) { if (f.vis || f.mange || f.busy > 0) ra = 0; if (ra <= 0) return; ra = Math.max(0, ra - dt); const q = Math.min(1, ra, 4.6 - ra + 0.1), p = (ra * 1.1) % 1; a.pt -= 0.16 * q; a.x += Math.sign(Math.cos(f.yaw) || 1) * 0.07 * q * Math.sin(ra * 1.8); a.bou += 0.5 * q * Math.max(0, Math.sin(p * TAU)); a.src += 0.5 * q * Math.sin(ra * 12); if (!a.mine) a.mine = "gourmand"; } }; },
+    /* adulte : il chasse à l'affût, juste sous la surface. Repos : il s'immobilise, le nez vers le haut, et guette longtemps ; à table, il crache sur son flocon avant de le gober */
+    archer(K, f) { let gu = 0; f.ancH = 0.6; f.aime = (t) => { t.y = K.B.y1 - 0.25 - 0.45 * Math.random(); t.z = -0.9 + 1.3 * Math.random(); }; f.repas = () => { const p = f.g.localToWorld(new K.V3(f.bec[0], f.bec[1], 0)); for (let i = 0; i < 5; i++) K.bulle(p, 0.03 + 0.03 * Math.random(), 0.9, 0.3); }; f.repasFin = () => K.emote(f, "star");
+      return { avant(dt) { if (K.sigPret(f, dt, 12, 21)) (gu = 5), (f.pause = 5); if (gu > 0) f.wig *= 0.9; }, geste(a, dt) { if (f.vis || f.mange || f.busy > 0) gu = 0; if (gu <= 0) return; gu = Math.max(0, gu - dt); const q = Math.min(1, gu * 1.2, (5 - gu) * 1.2 + 0.1); a.pt += 0.3 * q; a.reg = [0.3 + 0.4 * Math.sin(gu * 1.3), 0.75]; a.ouvre += 0.3 * q; if (q > 0.5) a.paup = [0.34, -0.6, -0.1, 0.05]; if (!a.mine && q > 0.5) a.mine = "curieux"; } }; },
+    /* adulte : il fait sa ronde au milieu et vient souvent voir qui est là. Repos : il s'approche, gonfle ses voiles, et sa bosse luit ; quand on l'appelle, il fond */
+    flowerhorn(K, f) { let go = 0; f.aime = (t) => { t.y = K.B.y0 + (K.B.y1 - K.B.y0) * (0.3 + 0.35 * Math.random()); if (Math.random() < 0.4) t.z = 0.5; }; f.repasFin = () => ((go = 2.4), K.emote(f, "heart"));
+      return { avant(dt) { if (K.sigPret(f, dt, 13, 22)) (go = 4.4), (f.pause = 4.4); }, geste(a, dt) { if (f.vis || f.mange || f.busy > 0) go = 0; if (go <= 0) return; go = Math.max(0, go - dt); const q = Math.min(1, go, (4.4 - go) * 1.2 + 0.1); a.face = Math.max(a.face, 0.5 * q); a.ouvre += 1.3 * q; a.pt += 0.08 * q; f.U.uLu.value.set(-0.42, 0.3 * q * (0.7 + 0.3 * Math.sin(go * 4))); if (!a.mine) a.mine = "content"; } }; },
+  };
+
+  /* ================= LES SIX ANIMAUX, mesurés sur de vraies photos (profil posé sur une grille, museau x = 136, base de la queue x = 44) ================= */
+  /* points d'une nageoire, posés rayon par rayon, jamais bien alignés. r = [rangées, de, à], t taille, c couleur, n rayons */
+  const semis = (q, Au, Lm, R, { n, r: [nr, v0, v1], t, c, al = 0.9, trou = 0.12, l = 1.3 }) => { for (let i = 0; i < n; i++) for (let k = 0; k < nr; k++) { if (R() < trou) continue; const u = (i + 0.5 + 0.3 * (R() - 0.5)) / n, v = v0 + ((v1 - v0) * (k + 0.5 + 0.55 * (R() - 0.5))) / nr; q.globalAlpha = al * (0.75 + 0.25 * R()); q.fillStyle = c; q.beginPath(); q.ellipse(u * Au, (1 - v) * Lm, t * (0.6 + 0.3 * R()), t * l * (0.7 + 0.6 * R()), 0, 0, 7); q.fill(); } q.globalAlpha = 1; };
+  /* tache aux bords dentelés par les écailles : on noircit une à une les écailles qui tombent dedans ; (x, y, demi-largeur, demi-hauteur, penchée) */
+  const ecaillee = (g, R, [x, y, a, b, pe = 0], c, al, p = 2.5) => { for (let j = -12; j <= 12; j++) for (let i = -12; i <= 12; i++) { const X = x + i * p + (j & 1) * p * 0.5, Y = y + j * p * 0.62, dx = (X - x - pe * (Y - y)) / a, dy = (Y - y) / b, d = Math.hypot(dx, dy) + 0.34 * (R() - 0.5); if (d > 1) continue; g.globalAlpha = al * (d > 0.72 ? 0.5 : 1) * (0.8 + 0.2 * R()); g.fillStyle = c; g.beginPath(); g.ellipse(X, Y, p * 0.62, p * 0.5, 0, 0, 7); g.fill(); } g.globalAlpha = 1; };
+  const ovale = (g, [x, y, l, w, an], k, c, al = 1) => { g.globalAlpha = al; g.fillStyle = c; g.beginPath(); g.ellipse(x, y, (l / 2) * k, (w / 2) * k, (an * PI) / 180, 0, 7); g.fill(); g.globalAlpha = 1; };
+
+  /* ---------- PLATY CORAIL (Xiphophorus maculatus) : jeune, toujours de bonne humeur. Petit museau pointu, dos qui monte d'un trait jusqu'à la nageoire,
+     pédoncule large, écailles de nacre au flanc, grand œil jaune, queue en éventail presque transparente au bord ---------- */
+  const JOYEUX = { ...VIF, rameur: 0, sourire: 1, tour: 2, vit: [0.28, 0.36], onde: 2.1, souple: 0.085, rame: 3.9, vif: 0.95, oeilv: 6, clin: 0.24, entre: [1.8, 4.6], repos: [0.7, -0.84, 0.08, 0.16], duree: 5.4, calme: null,
+    /* il se trémousse, ravi qu'on s'occupe de lui */
+    geste(a, G, { entre, f, K }) { const la = entre(0, 0.5, 4.6, 5.4, G), da = entre(0.9, 1.3, 3.2, 3.7, G); a.face = 0.7 * la; a.z = 0.3 * la; a.pk = 12; a.rl = 0.2 * da * Math.sin(G * 6.4); a.y = 0.05 * da * Math.abs(Math.sin(G * 6.4)); a.reg = [0.1, 0.05]; a.ouvre = 0.6 * da; a.mine = G < 0.8 ? "surpris" : "rieur"; if (G > 2.6 && !f.dit) (f.dit = 1), K.emote(f, "note"); } };
+  const platy = { id: "platy", age: "jeune", S: 0.0132, c: [88, 50], ame: JOYEUX, taille: [0.56, 0.62], ombre: [1.3, 0.8], lueur: "#ffe2b0", gestes: GESTES.platy, vivre: VIVRE.platy,
+    museau: 5, peau: [38, 22, 102, 54],
+    profil: [[44, 39.4, 60, 0.36], [52, 39, 60.4, 0.38], [61, 37.4, 61, 0.42], [71, 33.6, 64.6, 0.46], [81, 31.2, 67.2, 0.48], [91, 31.8, 68, 0.5], [101, 33.9, 67.4, 0.53], [111, 37.4, 65, 0.57], [121, 41.3, 61, 0.62], [129, 44.9, 56.6, 0.7], [136, 48, 52.4, 0.84]],
+    fond: (g, { deg }) => deg(g, [0, 30, 0, 69], [[0, "#a92c16"], [0.18, "#cf3a1a"], [0.5, "#e8552a"], [0.78, "#f0703a"], [1, "#f9a06c"]]),
+    pigments: ["rgba(255,140,70,1)", "rgba(206,44,24,1)", "rgba(255,110,60,1)", "rgba(240,80,90,1)"], pres: ["rgba(236,90,40,1)", "rgba(250,150,60,1)"], loin: ["rgba(255,216,150,1)", "rgba(214,236,250,1)", "rgba(255,240,214,1)"],
+    voile: [[226, 92, 36], [240, 150, 40], [250, 196, 84], [250, 232, 190], [246, 250, 250]], rayon: "#fff6e2", rayonA: 0.62, sec: "#a5431f", plein: 0, verre: 0.34, pli: [226, 130, 60],
+    ecailles: [50, 114, 33, 66, "#9c2410", "#ffb488", 4.7], cil: "#571a10", iris: "#f2c63a", oeil: [122.8, 49.6], paupiere: "#cf3a1b", oeilT: 0.74, nez: [133.4, 47.9], bouche: [136, 50.3, 4.3], trait: 0.95, rond: 2, levre: "#8c2110", joue: [117.6, 56.6, 5],
+    motif(g, O, R) {
+      /* la tête et le dos plus rouges ; écailles de nacre dorée au milieu du flanc, relevées sur la photo : serrées au centre, rares autour */
+      flou(g, [96, 28, 44, 40], 3.4, (q) => { q.fillStyle = "#cf3517"; q.fill(new Path2D("M108 30L140 44L140 56Q126 60 112 66Q104 50 108 30Z")); });
+      for (let r = 0; r < 8; r++) for (let i = 0; i < 13; i++) { const x = 58 + i * 4.6 + (r % 2) * 2.3, y = 43 + r * 2.9, d = Math.hypot((x - 88) / 27, (y - 53) / 11); if (R() < 0.25 + 0.75 * d * d) continue; const t = 1.15 + 0.5 * R(); g.globalAlpha = (0.9 - 0.45 * d) * (0.7 + 0.3 * R()); g.fillStyle = R() < 0.3 ? "#fff3cf" : "#ffc873"; g.beginPath(); g.ellipse(x, y, t * 0.8, t * 1.15, 0.2, -PI * 0.55, PI * 0.55); g.quadraticCurveTo(x - 0.5, y, x, y - t); g.fill(); } g.globalAlpha = 1;
+    },
+    dessus(g, O, R) {
+      /* joue de nacre violette et dorée, comme le vrai */
+      flou(g, [100, 40, 26, 28], 2.6, (q) => { q.globalAlpha = 0.62; q.fillStyle = "#f9b457"; q.beginPath(); q.ellipse(112.4, 53.6, 3.8, 5.6, 0.2, 0, 7); q.fill(); q.globalAlpha = 0.5; q.fillStyle = "#d3a6dc"; q.beginPath(); q.ellipse(110.8, 57.4, 2.6, 2.2, 0, 0, 7); q.fill(); }); for (let i = 0; i < 20; i++) { g.globalAlpha = 0.4 + 0.5 * R(); g.fillStyle = ["#ffe29a", "#fff6da", "#dcb8f0"][i % 3]; g.beginPath(); g.arc(109 + R() * 7.6, 48 + R() * 12, 0.25 + 0.42 * R(), 0, 7); g.fill(); } g.globalAlpha = 1;
+      ouie(g, "M108.6 41.5Q103.4 52 109.6 63.6", "#8e2a16", "#ffd9a6"); flou(g, [56, 30, 62, 14], 1.3, (q) => trait(q, "M66 40Q86 34.6 110 40.4", "#ff9a6a", 1.9, 0.6)); joue(g, 117.6, 57, "255,70,70", 5);
+    },
+    nageoires: [
+      { nom: "caud", pied: [[46, 40.6], [46, 59.4]], rayons: [[0, 145, 30, 0.04], [0.14, 153, 37, 0.03], [0.5, 180, 38, 0], [0.86, 207, 38, -0.03], [1, 215, 31, -0.04]], n: 18, lobes: 8, creux: 0.03, coin: 0.2, vie: [0.28, 1.5, 0.4, 1.15, 0.06], volume: [0.16, 3], nu: 18, nv: 8 },
+      { nom: "dos", dos: [81, 60], rayons: [[0, 138, 15, 0.1], [0.22, 138, 20, 0.1], [0.6, 146, 18, 0.06], [1, 166, 9, 0]], n: 11, lobes: 6, creux: 0.05, pointe: 1, vie: [0.12, 1.3, -1.8, 1.2, 0.05], nu: 12, nv: 7 },
+      { nom: "anale", bas: [70, 59], rayons: [[0, 222, 20, -0.06], [0.4, 230, 20, -0.04], [1, 244, 12, 0]], n: 8, lobes: 4, creux: 0.04, pointe: 1, vie: [0.13, 1.3, -1.8, 1.25, 0.05, 1.6], nu: 9, nv: 7 },
+      { nom: "ventre", paire: 1, pied: [[88, 66.8], [84, 66.6]], z: 0.05, rayons: [[0, 214, 13, -0.04], [0.5, 204, 15, -0.04], [1, 194, 11, 0]], n: 5, lobes: 5, creux: 0.03, coin: 0.2, ecart: 0.24, decale: 1.3, vie: [0.14, 1.3, -0.8, 1.2, 0.05], nu: 6, nv: 5 },
+      { nom: "pect", paire: 1, bombe: 1.3, pied: [[106.4, 52], [105.4, 57.6]], rayons: [[0, 160, 14, -0.02], [0.35, 178, 19, -0.03], [0.7, 198, 18, -0.02], [1, 218, 12, 0]], n: 9, lobes: 9, creux: 0.03, coin: 0.2, ecart: 0.66, vie: [0.42, 1.1, -1.1, 1, 0.05], voile: [[226, 100, 52], [244, 170, 120], [250, 214, 180], [252, 240, 226], [255, 246, 230]], verre: 0.45, or: 0.5, trait: 0.5, nu: 10, nv: 6 },
+    ] };
+
+  /* ---------- MOLLY NOIR (Poecilia sphenops, queue en lyre) : adulte, maniaque de la propreté. Velours noir violacé, museau pointu et retroussé, dos presque
+     droit, longue nageoire du dos bordée d'or, deux grandes cornes à la queue ---------- */
+  const SOIGNEUX = { ...FIER, sourire: 0.6, tour: 1.45, vit: [0.2, 0.26], onde: 1.7, souple: 0.075, rame: 3.5, vif: 0.7, oeilv: 3.4, clin: 0.4, entre: [2.4, 5.4], repos: [0.58, -0.8, 0.14, 0.14], duree: 6, calme: null,
+    /* il vérifie un côté, puis l'autre : impeccable */
+    geste(a, G, { entre, f, K }) { const la = entre(0.1, 0.9, 5.2, 6, G), c1 = entre(0.8, 1.2, 1.9, 2.3, G), c2 = entre(2.2, 2.6, 3.3, 3.7, G); a.face = 0.66 * la; a.z = 0.3 * la; a.pk = 8; a.rl = 0.16 * c1 - 0.16 * c2; a.reg = c1 > 0.4 ? [-0.8, -0.3] : c2 > 0.4 ? [0.7, -0.5] : [0.1, 0.05]; a.ouvre = 1.1 * entre(3.6, 4.1, 5, 5.5, G); a.mine = G < 0.6 ? "surpris" : G < 3.6 ? "curieux" : "content"; if (G > 4 && !f.dit) (f.dit = 1), K.emote(f, "star"); } };
+  const molly = { id: "molly", age: "adulte", S: 0.0132, c: [84, 51], ame: SOIGNEUX, taille: [0.58, 0.64], ombre: [1.7, 0.7], lueur: "#b9a6ff", gestes: GESTES.molly, vivre: VIVRE.molly,
+    museau: 5, peau: [36, 26, 106, 50],
+    profil: [[42, 41, 59, 0.36], [52, 41.8, 59, 0.38], [61, 40.4, 60, 0.42], [71, 38.4, 62.6, 0.46], [81, 36.4, 66.6, 0.49], [90, 35.6, 68, 0.51], [100, 36.8, 67.2, 0.53], [110, 39.4, 64.2, 0.56], [120, 42.9, 59.6, 0.61], [129, 45.6, 55.2, 0.68], [136, 47.2, 51.2, 0.84]],
+    fond: (g, { deg }) => deg(g, [0, 34, 0, 69], [[0, "#14101c"], [0.25, "#221a30"], [0.55, "#322544"], [0.8, "#2a1f38"], [1, "#3c2a42"]]),
+    pigments: ["rgba(84,62,130,1)", "rgba(20,16,34,1)", "rgba(110,56,100,1)", "rgba(54,58,130,1)"], pres: ["rgba(40,30,62,1)", "rgba(84,50,90,1)"], loin: ["rgba(150,120,70,1)", "rgba(96,70,130,1)", "rgba(190,160,90,1)"],
+    voile: [[40, 31, 58], [52, 40, 72], [74, 58, 88], [112, 92, 92], [196, 166, 104]], rayon: "#c9b9d8", rayonA: 0.34, sec: "#0f0b18", plein: 1, pli: [24, 18, 38],
+    ecailles: [46, 112, 37, 66, "#0d0a16", "#8f7ccc", 4.4], cil: "#0c0914", iris: "#d9b866", oeil: [122.9, 50.4], paupiere: "#2c233f", oeilT: 0.72, nez: [133.6, 47.3], bouche: [136, 49.3, 4.3], trait: 1, rond: 1.9, levre: "#a294c4", joue: [117.4, 57, 4.8],
+    motif(g, O, R) {
+      /* velours : reflets violets en rangées d'écailles, plus vifs au milieu ; deux ou trois écailles bleues, pas plus */
+      for (let r = 0; r < 9; r++) for (let i = 0; i < 16; i++) { const x = 48 + i * 4.3 + (r % 2) * 2.1, y = 41.5 + r * 2.6, d = Math.hypot((x - 82) / 36, (y - 51) / 12); if (R() < 0.35 + 0.6 * d) continue; g.globalAlpha = (0.55 - 0.3 * d) * (0.5 + 0.5 * R()); g.fillStyle = R() < 0.18 ? "#7fb0ff" : R() < 0.5 ? "#8a6fd6" : "#b06fb4"; g.beginPath(); g.ellipse(x, y, 0.8, 1.35, 0.1, 0, 7); g.fill(); } g.globalAlpha = 1;
+    },
+    dessus(g, O, R) {
+      /* l'ouïe couleur de cuivre, semée d'or */
+      flou(g, [102, 42, 24, 26], 2.6, (q) => { q.globalAlpha = 0.6; q.fillStyle = "#7d4f52"; q.beginPath(); q.ellipse(113, 54.5, 4.2, 6, 0.25, 0, 7); q.fill(); });
+      for (let i = 0; i < 26; i++) { g.globalAlpha = 0.45 + 0.5 * R(); g.fillStyle = ["#ffcf73", "#f2a45c", "#fff0c0"][i % 3]; g.beginPath(); g.arc(109.6 + R() * 7.4, 49.4 + R() * 11, 0.28 + 0.5 * R(), 0, 7); g.fill(); } g.globalAlpha = 1;
+      ouie(g, "M109 41.6Q103.6 52 109.6 63", "#0b0812", "#c9a7e8"); flou(g, [54, 34, 70, 14], 1.4, (q) => trait(q, "M60 44Q86 37.6 114 42.4", "#9a88e0", 2, 0.55)); joue(g, 117.4, 57.4, "226,90,130", 4.8);
+    },
+    nageoires: [
+      { nom: "caud", pied: [[44.5, 42], [44.5, 58]], rayons: [[0, 148, 37, 0.16], [0.07, 150, 41, 0.14], [0.2, 158, 30, 0.08], [0.36, 168, 24, 0.03], [0.5, 180, 21.5, 0], [0.64, 192, 24, -0.03], [0.8, 202, 30, -0.08], [0.93, 210, 41, -0.14], [1, 212, 37, -0.16]], n: 16, lobes: 1, creux: 0, coin: 0.04, vie: [0.26, 1.6, 0.4, 1.05, 0.06], volume: [0.16, 3], nu: 26, nv: 9, motif: (q, Au, Lm, R) => semis(q, Au, Lm, R, { n: 15, r: [3, 0.55, 0.95], t: 0.7, c: "#171024", al: 0.5, l: 2.6, trou: 0.3 }) },
+      { nom: "dos", dos: [90, 57], rayons: [[0, 128, 12, 0.14], [0.2, 134, 17, 0.14], [0.55, 144, 19, 0.1], [0.84, 156, 17, 0.06], [1, 170, 10, 0]], n: 15, lobes: 8, creux: 0.05, vie: [0.13, 1.4, -2.2, 1.15, 0.05], nu: 16, nv: 8, or: 1.3 },
+      { nom: "anale", bas: [73, 60], rayons: [[0, 224, 13, -0.06], [0.35, 228, 15, -0.05], [1, 238, 9, 0]], n: 8, lobes: 4, creux: 0.05, pointe: 1, vie: [0.13, 1.3, -1.8, 1.25, 0.05, 1.6], nu: 9, nv: 6 },
+      { nom: "ventre", paire: 1, pied: [[88, 66.8], [84, 66.4]], z: 0.05, rayons: [[0, 216, 11, -0.04], [0.5, 205, 13, -0.04], [1, 194, 10, 0]], n: 5, lobes: 5, creux: 0.04, coin: 0.2, ecart: 0.24, decale: 1.3, vie: [0.14, 1.3, -0.8, 1.15, 0.05], nu: 6, nv: 5 },
+      { nom: "pect", paire: 1, bombe: 1.3, pied: [[106.6, 52.6], [105.6, 58]], rayons: [[0, 160, 18, -0.02], [0.35, 176, 23, -0.03], [0.7, 194, 21, -0.02], [1, 214, 13, 0]], n: 10, lobes: 10, creux: 0.03, coin: 0.2, ecart: 0.66, vie: [0.4, 1.1, -1.1, 0.95, 0.05], voile: [[40, 31, 58], [62, 48, 82], [92, 74, 108], [140, 118, 130], [206, 182, 130]], verre: 0.25, or: 0.7, trait: 0.5, nu: 11, nv: 6 },
+    ] };
+
+  /* ---------- CORYDORAS POIVRÉ (Corydoras paleatus) : jeune adulte, gourmand, farceur. Dos rond, ventre plat, museau qui plonge, plaques en chevrons,
+     taches noires en nuages, joue vert-doré, œil cerclé d'orange, grande épine au dos ---------- */
+  const FARCEUR = { ...VIF, rameur: 0, sourire: 0.95, tour: 1.9, vit: [0.24, 0.32], onde: 2, souple: 0.07, rame: 3.6, vif: 0.95, oeilv: 6, clin: 0.24, entre: [1.8, 4.4], repos: [0.66, -0.82, 0.08, 0.16], duree: 5.2, calme: null,
+    /* le vrai fait des clins d'œil : deux, bien appuyés, et ses barbillons frétillent */
+    geste(a, G, { entre, f, K }) { const la = entre(0, 0.6, 4.4, 5.2, G); a.face = 0.62 * la; a.z = 0.3 * la; a.pk = 15; a.src = 0.7 * la * Math.sin(G * 11); a.rl = 0.1 * entre(1.3, 1.5, 3.3, 3.6, G); a.reg = [0.12, 0.05]; a.mine = G < 0.7 ? "surpris" : "rieur"; a.paup = (G > 1.5 && G < 1.95) || (G > 2.6 && G < 3.1) ? [-0.2, -0.24, 0, 0.9] : [0.8, -0.86, 0.08, 0.2]; if (G > 2.7 && !f.dit) (f.dit = 1), K.emote(f, "star"); } };
+  const cory = { id: "cory", age: "jeune adulte", S: 0.0132, c: [87, 47], ame: FARCEUR, taille: [0.54, 0.58], ombre: [1.2, 0.7], lueur: "#e9ffb8", gestes: GESTES.cory, vivre: VIVRE.cory,
+    museau: 8, peau: [36, 22, 106, 42],
+    profil: [[42, 43.6, 54.6, 0.44], [51, 40.8, 56, 0.5], [61, 38.6, 57, 0.58], [72, 35.8, 57.8, 0.66], [82, 31.8, 58.4, 0.7], [91, 28.6, 59, 0.74], [100, 28.4, 59.4, 0.78], [109, 30.4, 59.6, 0.82], [118, 34.4, 59.4, 0.85], [127, 40.4, 58.8, 0.88], [135.6, 48.4, 57.6, 0.95]],
+    fond: (g, { deg }) => deg(g, [0, 28, 0, 60], [[0, "#665a45"], [0.2, "#8a7a5a"], [0.48, "#b39d72"], [0.7, "#d9c096"], [0.86, "#f6e2c2"], [1, "#fbeedb"]]),
+    pigments: ["rgba(190,150,90,1)", "rgba(110,120,90,1)", "rgba(232,190,140,1)", "rgba(150,130,100,1)"], pres: ["rgba(150,130,92,1)", "rgba(206,180,130,1)"], loin: ["rgba(232,214,176,1)", "rgba(200,210,190,1)", "rgba(250,232,200,1)"],
+    voile: [[140, 120, 84], [176, 154, 112], [214, 196, 156], [238, 226, 198], [250, 234, 196]], rayon: "#fff6e0", rayonA: 0.6, sec: "#5d4c34", plein: 0, verre: 0.26, pli: [150, 126, 84],
+    cil: "#2b2418", iris: "#e07a3a", oeil: [118.4, 45.6], paupiere: "#b29c74", oeilT: 0.74, nez: [131.6, 46.8], bouche: [135.6, 54.2, 4.4], trait: 0.95, rond: 2, levre: "#6e4a30", joue: [113.4, 54.6, 4.8],
+    motif(g, O, R) {
+      /* les plaques de l'armure : deux rangées de chevrons qui se rejoignent au milieu du flanc */
+      for (let i = 0; i < 21; i++) { const x = 46 + i * 2.72, m = 48.4 - 0.05 * (x - 46), d = `M${x + 1.6} ${m - 10.5 - 0.07 * (x - 46)}Q${x - 1.4} ${m - 4} ${x - 1.8} ${m}Q${x - 1.2} ${m + 4} ${x + 1.4} ${m + 7}`; trait(g, d, "#4c3d28", 0.5, 0.42); g.save(); g.translate(0.55, 0); trait(g, d, "#fff0cc", 0.5, 0.5); g.restore(); }
+      trait(g, "M44 49.4Q76 47.6 104 46", "#4c3d28", 0.55, 0.45);
+      /* taches noires : des nuages, jamais deux pareils (relevés sur la photo) ; grains autour */
+      const nuage = (P, c, al) => { flou(g, [36, 22, 106, 42], 0.95, (q) => P.forEach(([x, y, r]) => { for (let i = 0; i < 9; i++) tache(q, R, x + (R() - 0.5) * r * 1.7, y + (R() - 0.5) * r * 1.5, r * (0.42 + 0.4 * R()), c, al); })); };
+      nuage([[88.4, 31.6, 3.6], [91, 36, 3.4], [86.6, 39.6, 2.6], [95, 40.6, 2.8]], "rgba(38,32,30,1)", 0.85); nuage([[74.6, 42.4, 3], [69.6, 44.8, 3.4], [64.6, 46.4, 2.8], [79.4, 43, 2.2]], "rgba(36,32,32,1)", 0.85); nuage([[47.4, 46.4, 2.9], [45, 51, 2.6], [51.4, 45.2, 1.8]], "rgba(36,32,32,1)", 0.88); nuage([[57.4, 41.6, 2], [101.6, 43.4, 2.2], [104.6, 34.6, 2.3], [109.6, 38.2, 1.8]], "rgba(52,44,36,1)", 0.66);
+      for (let i = 0; i < 120; i++) { const x = 90 + R() * 43, y = 30 + 24 * Math.pow(R(), 1.3); g.globalAlpha = 0.3 + 0.45 * R(); g.fillStyle = "#3a3024"; g.beginPath(); g.ellipse(x, y, 0.35 + 0.75 * R(), 0.3 + 0.5 * R(), R() * 3, 0, 7); g.fill(); } g.globalAlpha = 1;
+    },
+    dessus(g, O, R) {
+      /* la joue et l'épaule vert-doré, comme du métal */
+      flou(g, [86, 32, 44, 30], 2.9, (q) => { [["#8fc24a", 108.4, 50.6, 4.2, 4.6], ["#d8e070", 107, 47, 2.4, 2], ["#57b08a", 97.4, 46.6, 3.2, 4.6], ["#bfe08a", 99, 43, 2, 1.8], ["#e6c25a", 110.6, 54.6, 2.6, 1.8]].forEach(([c, x, y, a, b]) => { q.globalAlpha = 0.5; q.fillStyle = c; q.beginPath(); q.ellipse(x, y, a, b, 0.2, 0, 7); q.fill(); }); });
+      for (let i = 0; i < 46; i++) { g.globalAlpha = 0.5 + 0.5 * R(); g.fillStyle = i % 2 ? "#f2ffb0" : "#c8ff9a"; g.beginPath(); g.arc(i % 3 ? 104 + R() * 9 : 95 + R() * 5, 43 + R() * 12, 0.22 + 0.4 * R(), 0, 7); g.fill(); } g.globalAlpha = 1;
+      ouie(g, "M105.4 33.6Q99.4 46 104.6 58", "#4a3a26", "#fff2c8"); joue(g, 113.4, 54.8, "255,120,80", 4.8);
+    },
+    poils: { coin: [131.6, 56.4], fin: 0.0085, encre: "#c9a877", barbes: [[[0, 0, -0.008], [0.016, -0.04, 0.022], [0.012, -0.088, 0.04], [0.04, -0.125, 0.05]], [[-0.012, 0.004, -0.008], [-0.022, -0.04, 0.03], [-0.046, -0.082, 0.056], [-0.052, -0.124, 0.07]]] },
+    nageoires: [
+      { nom: "caud", pied: [[44, 44.6], [44, 54.2]], rayons: [[0, 158, 30, 0.06], [0.12, 164, 33, 0.04], [0.34, 172, 23, 0.01], [0.5, 180, 17, 0], [0.66, 189, 23, -0.01], [0.88, 200, 32, -0.04], [1, 206, 28, -0.06]], n: 14, lobes: 7, creux: 0.03, coin: 0.14, vie: [0.27, 1.5, 0.4, 1.15, 0.06], volume: [0.16, 3], nu: 18, nv: 8, motif: (q, Au, Lm, R) => semis(q, Au, Lm, R, { n: 14, r: [6, 0.14, 0.94], t: 0.95, c: "#33291f", al: 0.72, l: 1.2, trou: 0.16 }) },
+      { nom: "dos", dos: [92, 74], rayons: [[0, 116, 23, 0.06], [0.14, 119, 24, 0.08], [0.5, 130, 17, 0.06], [1, 150, 9, 0]], n: 8, lobes: 7, creux: 0.09, pointe: 1, vie: [0.1, 1.2, -1.6, 1.2, 0.05], nu: 10, nv: 7, motif: (q, Au, Lm, R) => { q.globalAlpha = 0.66; q.fillStyle = "#33291f"; q.beginPath(); q.ellipse(Au * 0.1, Lm * 0.55, Au * 0.1, Lm * 0.5, 0, 0, 7); q.fill(); semis(q, Au, Lm, R, { n: 8, r: [4, 0.1, 0.8], t: 0.8, c: "#33291f", al: 0.55 }); } },
+      { nom: "anale", bas: [64, 55], rayons: [[0, 232, 13, -0.04], [0.4, 234, 13, -0.02], [1, 236, 8, 0]], n: 6, lobes: 3, creux: 0.04, pointe: 1, vie: [0.12, 1.2, -1.6, 1.2, 0.05, 1.6], nu: 7, nv: 5, motif: (q, Au, Lm, R) => semis(q, Au, Lm, R, { n: 6, r: [3, 0.2, 0.85], t: 0.7, c: "#33291f", al: 0.6 }) },
+      { nom: "ventre", paire: 1, pied: [[87, 58.2], [82, 57.9]], z: 0.1, rayons: [[0, 236, 13, -0.04], [0.5, 226, 15, -0.04], [1, 212, 11, 0]], n: 6, lobes: 6, creux: 0.03, coin: 0.2, ecart: 0.5, decale: 1.3, vie: [0.14, 1.3, -0.8, 1.15, 0.05], nu: 7, nv: 5, motif: (q, Au, Lm, R) => semis(q, Au, Lm, R, { n: 6, r: [3, 0.2, 0.85], t: 0.7, c: "#33291f", al: 0.6 }) },
+      { nom: "pect", paire: 1, bombe: 1, pied: [[104, 54.4], [102.4, 57.8]], rayons: [[0, 200, 22, -0.03], [0.2, 206, 22, -0.03], [0.6, 216, 17, -0.02], [1, 228, 10, 0]], n: 8, lobes: 7, creux: 0.05, pointe: 1, coin: 0.1, ecart: 0.78, vie: [0.36, 1.1, -1.1, 1, 0.05], verre: 0.2, or: 0.9, trait: 0.7, nu: 10, nv: 6 },
+    ] };
+
+  /* ---------- ANCISTRUS (Ancistrus, mâle) : ancien, grand-père bourru. Corps plat et large, museau rond qui plonge, grande voile sur le dos, points crème
+     relevés un à un sur la photo, petites antennes molles au museau ---------- */
+  const BOURRU = { ...AMIE, sourire: 0.45, tour: 1.25, vit: [0.16, 0.21], onde: 1.4, souple: 0.055, rame: 2.6, vif: 0.45, oeilv: 2.2, clin: 0.8, entre: [3.2, 7], repos: [0.3, -0.72, -0.1, 0.1], duree: 6.4, calme: null,
+    /* il ronchonne, puis nous regarde du coin de l'œil et sourit quand même */
+    geste(a, G, { entre, f, K }) { const la = entre(0.1, 1.1, 5.4, 6.4, G), ro = entre(0.8, 1.2, 2.4, 2.9, G); a.face = 0.5 * la; a.z = 0.25 * la; a.pk = 5; a.src = 0.8 * ro * Math.sin(G * 8); a.pt = -0.12 * ro; a.rl = 0.06 * ro * Math.sin(G * 6); a.reg = G < 3 ? [-0.5, 0.3] : [0.14, 0.05]; a.mine = G < 3.2 ? "boudeur" : "content"; a.ouvre = 0.8 * entre(3.2, 4, 5, 5.8, G); if (G > 4 && !f.dit) (f.dit = 1), K.emote(f, "heart"); } };
+  const GRAINS = [[135.5,53.4,3.6,1,94],[132.9,49.9,1.9,0.9,72],[130.8,50.6,3.1,1.3,41],[130.2,47.9,1.8,1.2,28],[129.8,52.8,1.4,1.3,79],[129.1,54.7,1.3,0.9,22],[129,48.9,1.1,0.9,57],[128.3,51.7,1.3,1.3,89],[127.9,45.2,1.3,0.9,30],[127.8,49.6,1.5,1.2,39],[127.7,46.8,2.1,0.9,62],[126.6,52,1.4,1.1,11],[126.3,48.5,1.3,0.9,41],[125.8,44.1,1.8,0.9,28],[125.8,50,1.6,1,71],[125.5,45.6,4.2,1.2,66],[124.6,51.3,1.1,1,0],[124.4,47,2,1,48],[123.9,48.9,1.8,0.9,52],[123,50,1.8,1.1,60],[122.7,44.7,1.6,1.3,48],[121.6,46.7,1.8,1.3,55],[121.4,48.3,1.3,0.9,62],[121.3,42.3,1.4,0.9,34],[120.7,43.7,1.1,0.9,167],[120.7,49.4,3,1,57],[119.3,44.6,1.9,1.4,35],[119,42.1,1.6,1.3,2],[118.4,47.1,3.1,1.8,100],[118,50.1,1.4,1.3,92],[116.7,42.4,1.8,1.3,24],[116.7,51.2,1.2,1,179],[116.4,44.4,2.1,1.4,44],[116.2,40.1,1.8,1.4,39],[116.2,49,1.7,1.3,39],[115.4,46.5,1.8,1.4,32],[114.4,43.4,1.3,1.1,14],[114.4,47.6,1.1,0.9,122],[114,50.6,1.1,0.9,110],[113.7,39.8,4.3,1.4,78],[113.5,44.7,1.7,1.5,36],[113.5,48.9,2.2,1.1,41],[112.6,46.5,1.6,1,74],[112.4,42.9,1.4,0.9,129],[111.1,44.8,1.7,1.2,15],[111,50.7,1.6,0.9,131],[110.9,48,1.9,1.7,51],[108.9,45.7,1.5,1.3,18],[108.4,49,2.2,1.5,12],[107.3,44,1.3,0.9,20],[107.1,46.7,1.7,1.2,57],[106,45.4,1.2,1.1,95],[105.9,36.5,1.5,1,3],[105.8,50.6,2.7,1.1,32],[105.6,43,1.8,1,46],[105.3,47.4,1.7,1.3,13],[104.6,38.4,1.2,1,14],[104.5,40.5,1.3,0.9,74],[104,50.6,1.9,0.9,13],[103.8,48,1.5,0.9,68],[103.7,44.9,1.9,1.5,93],[103.2,37,1.8,1.4,152],[103.2,41.7,1.6,1.4,167],[102.7,39.5,1.8,1.5,6],[102,48.4,2.1,1.7,90],[101.4,45.3,2.1,1.6,57],[100.9,42.1,2,1.6,105],[99.9,38.8,2,1.6,147],[99.7,36.4,2.6,1.6,175],[99.4,47.3,1.8,1.7,156],[98.4,41.5,1.8,1.6,130],[98.4,44.4,1.8,1.7,103],[96.9,39.5,1.6,1.5,3],[96.4,46.7,2.1,1.7,59],[96.3,35.9,2.1,1.8,149],[95.6,38.1,2.3,1.6,167],[95,42.7,3.2,1.6,116],[93,41.2,2.3,1.5,157],[92.9,36,2.1,1.2,168],[92.6,45.5,3.2,1.9,165],[92,38.5,2.1,1.8,144],[91,35.2,2.6,0.9,168],[89.8,45.2,2.9,1.5,156],[89.1,42.2,2.8,1.9,151],[88.8,39.4,2.5,1.7,124],[88.7,36.7,2.9,1.3,155],[86.7,45.3,1.4,0.9,6],[85.5,39.3,4.2,2.4,60],[85,43.3,2.9,2.2,5],[83.4,40.9,2.1,1.3,156],[81,40.7,3.8,1.4,140],[81,43.9,2.5,1.5,133],[78.5,40.5,1.5,1.2,150],[77,44.8,3.5,1.6,130],[76,41.4,2.7,2.4,34],[73.6,44.7,3.5,2.1,68],[73.2,41.2,2,1.2,137],[70.2,43.3,2.9,2,151],[70,46.9,3.4,2.3,34],[69.6,40.2,3.6,1.5,163],[67.2,44.9,4.3,1.5,98],[66.6,42.3,4.1,1.6,136],[64.2,46,1.1,0.9,109],[60,51.9,3.6,1.7,166],[59.6,48.9,1.2,0.9,135],[56.9,47.2,1.1,0.9,108],[56,49.1,3.3,2.2,29],[55.9,51.7,1.6,0.9,15],[55,52.7,2.1,0.9,7],[53.7,48.1,1.1,0.9,119],[53,52.5,1.3,0.9,33],[52.2,50.8,1.8,1,104]];
+  /* le dos, le museau et le bas de la joue étaient dans l'ombre sur la photo : mêmes points, à la même distance les uns des autres */
+  { const R = hasard(23); for (let k = 0; k < 2600; k++) { const x = 66 + R() * 69, h = x < 92 ? mel(40, 32.6, (x - 66) / 26) : x < 110 ? 32.8 : mel(33.6, 47.5, Math.pow((x - 110) / 25, 1.25)), y = h + R() * (54.5 - h), t = x > 118 ? 1.15 : 1.6, e = x > 118 ? 2.1 : 2.9; if (Math.hypot(x - 108.4, y - 42) > 5.6 && GRAINS.every((p) => Math.hypot(p[0] - x, p[1] - y) > e)) GRAINS.push([x, y, t * (0.9 + 0.5 * R()), t * (0.75 + 0.3 * R()), Math.floor(R() * 180)]); } }
+  const ancistrus = { id: "ancistrus", age: "ancien", S: 0.0132, c: [88, 47.5], ame: BOURRU, taille: [0.72, 0.77], ombre: [1.6, 0.8], lueur: "#fff1c4", gestes: GESTES.ancistrus, vivre: VIVRE.ancistrus,
+    museau: 10, peau: [38, 27, 104, 36],
+    profil: [[42, 46, 53.6, 0.5], [51, 44.4, 54, 0.62], [61, 41.6, 54.6, 0.72], [72, 37.4, 55.8, 0.82], [82, 33.8, 57, 0.9], [92, 32, 58, 0.98], [102, 32, 58.8, 1.02], [112, 33.8, 59.4, 1.06], [121, 37.2, 59.8, 1.08], [129, 41.8, 60, 1.1], [137, 48.4, 59.6, 1.14]],
+    fond: (g, { deg }) => deg(g, [0, 31, 0, 60], [[0, "#3a3326"], [0.3, "#544a35"], [0.62, "#655a40"], [0.82, "#8d7c5a"], [0.9, "#cdb88e"], [1, "#e9d8b2"]]),
+    pigments: ["rgba(96,90,54,1)", "rgba(56,48,36,1)", "rgba(130,112,70,1)", "rgba(76,84,66,1)"], pres: ["rgba(84,74,52,1)", "rgba(120,106,72,1)"], loin: ["rgba(170,156,116,1)", "rgba(140,140,116,1)", "rgba(206,190,146,1)"],
+    voile: [[82, 72, 50], [120, 106, 76], [160, 146, 110], [194, 180, 142], [222, 206, 160]], rayon: "#efe2bc", rayonA: 0.42, sec: "#2c251a", plein: 1, verre: 0.12, pli: [90, 78, 52],
+    cil: "#1d1810", iris: "#8fa6ae", oeil: [108.4, 41.4], paupiere: "#564c37", oeilT: 0.7, nez: [124.6, 42.6], bouche: [137, 54, 5.2], trait: 1, rond: 2.3, levre: "#2c2116", joue: [113.6, 51.4, 4.8],
+    motif(g, O, R) {
+      /* marbrures en long vers la queue, puis les points : halo sombre, crème, petit reflet */
+      for (let i = 0; i < 26; i++) { const x = 44 + R() * 40, y = 42 + R() * 11; trait(g, `M${x} ${y}Q${x + 4} ${y - 1.6 * R()} ${x + 6 + 4 * R()} ${y - 0.6 + R()}`, i % 2 ? "#2d2619" : "#9a8a62", 0.7 + 0.5 * R(), 0.5); }
+      GRAINS.forEach((p) => { ovale(g, p, 1.55, "#2a2418", 0.5); }); GRAINS.forEach((p) => { ovale(g, p, 1.08, "#d9caa0", 0.95); ovale(g, [p[0] + 0.1, p[1] - 0.14, ...p.slice(2)], 0.62, "#f9f0cf", 0.95); });
+      for (let i = 0; i < 26; i++) { const x = 45 + R() * 18, y = 46 + R() * 7; ovale(g, [x, y, 1.5 + R(), 0.9, 160 + 30 * R()], 1, "#d4c498", 0.75); }
+    },
+    dessus(g, O, R) { ouie(g, "M103.6 40Q98.6 47.6 102.6 55.4", "#2a2318", "#e9dab0"); joue(g, 113.6, 51.6, "230,120,80", 4.8); },
+    poils: { coin: [130.4, 46.2], fin: 0.011, encre: "#8b7a55", barbes: [[[0, 0, -0.01], [0.03, 0.05, 0.012], [0.026, 0.1, 0.03], [0.06, 0.15, 0.04]], [[0.05, -0.035, -0.02], [0.1, -0.012, -0.01], [0.124, 0.03, 0.004], [0.17, 0.05, 0.012]], [[-0.05, 0.03, 0.006], [-0.03, 0.075, 0.03], [-0.046, 0.115, 0.05], [-0.02, 0.155, 0.064]], [[0.026, -0.016, 0.03], [0.07, 0.018, 0.06], [0.08, 0.06, 0.076], [0.12, 0.085, 0.09]]] },
+    nageoires: [
+      { nom: "caud", pied: [[44, 46.4], [44, 53.2]], rayons: [[0, 150, 24, 0.06], [0.16, 158, 26, 0.04], [0.5, 180, 23, 0], [0.84, 202, 30, -0.04], [1, 210, 29, -0.06]], n: 14, lobes: 7, creux: 0.03, coin: 0.12, vie: [0.24, 1.5, 0.4, 1, 0.06], volume: [0.16, 3], nu: 16, nv: 8, motif: (q, Au, Lm, R) => semis(q, Au, Lm, R, { n: 14, r: [6, 0.1, 0.95], t: 1.05, c: "#2f281b", al: 0.82, l: 1.15, trou: 0.14 }) },
+      { nom: "dos", dos: [89, 62], rayons: [[0, 112, 25, 0.08], [0.16, 116, 31, 0.1], [0.45, 128, 31, 0.1], [0.78, 144, 24, 0.06], [1, 162, 12, 0]], n: 12, lobes: 8, creux: 0.05, pointe: 1, vie: [0.13, 1.4, -1.9, 1, 0.06], nu: 15, nv: 9, motif: (q, Au, Lm, R) => semis(q, Au, Lm, R, { n: 12, r: [7, 0.08, 0.95], t: 1.15, c: "#2f281b", al: 0.82, l: 1.2, trou: 0.13 }) },
+      { nom: "anale", bas: [62, 56], rayons: [[0, 226, 8, -0.04], [1, 214, 6, 0]], n: 4, lobes: 4, creux: 0.03, vie: [0.1, 1.2, -1.2, 1.1, 0.05, 1.6], nu: 5, nv: 4 },
+      { nom: "ventre", paire: 1, pied: [[86, 55], [80, 54.8]], z: 0.13, rayons: [[0, 214, 17, -0.04], [0.5, 200, 22, -0.03], [1, 190, 16, 0]], n: 7, lobes: 7, creux: 0.04, coin: 0.16, ecart: 0.72, decale: 1.3, vie: [0.13, 1.3, -0.8, 1, 0.05], nu: 9, nv: 6, motif: (q, Au, Lm, R) => semis(q, Au, Lm, R, { n: 7, r: [5, 0.1, 0.92], t: 1, c: "#2f281b", al: 0.8 }) },
+      { nom: "pect", paire: 1, bombe: 0.8, pied: [[107, 52.6], [104.4, 55.6]], rayons: [[0, 190, 31, -0.04], [0.2, 194, 32, -0.04], [0.6, 205, 26, -0.03], [1, 220, 15, 0]], n: 8, lobes: 7, creux: 0.04, pointe: 1, coin: 0.1, ecart: 0.8, vie: [0.32, 1.1, -1.1, 0.9, 0.05], or: 0.9, trait: 0.8, nu: 12, nv: 7, motif: (q, Au, Lm, R) => semis(q, Au, Lm, R, { n: 8, r: [7, 0.1, 0.94], t: 1, c: "#2f281b", al: 0.82 }) },
+    ] };
+
+  /* ---------- POISSON ARCHER (Toxotes jaculatrix) : adulte, patient, précis. Dos droit, ventre qui descend en biais, gueule vers le haut, très grand œil,
+     argent à reflets d'or, taches noires déchirées au bord, nageoires reculées ---------- */
+  const TIREUR = { ...FIER, sourire: 0.55, tour: 1.5, vit: [0.18, 0.24], onde: 1.6, souple: 0.06, rame: 3, vif: 0.55, oeilv: 4.6, clin: 0.45, entre: [3, 6.4], repos: [0.62, -0.82, -0.02, 0.1], duree: 6, calme: null,
+    /* il nous vise, un œil presque fermé… puis baisse les armes et salue */
+    geste(a, G, { entre, f, K }) { const la = entre(0.1, 0.9, 5.2, 6, G), vi = entre(0.9, 1.3, 2.6, 3, G), sa = entre(3.2, 3.6, 4.2, 4.8, G); a.face = 0.66 * la; a.z = 0.3 * la; a.pk = 8; a.pt = 0.12 * vi - 0.24 * sa; a.reg = [0.15, 0.1]; a.paup = vi > 0.4 ? [0.1, -0.34, -0.12, 0.1] : null; a.ouvre = 0.8 * sa; a.mine = G < 0.7 ? "surpris" : vi > 0.3 ? "souffle" : "content"; if (G > 3.5 && !f.dit) (f.dit = 1), K.emote(f, "star"); } };
+  const archer = { id: "archer", age: "adulte", S: 0.0132, c: [88, 50.5], ame: TIREUR, taille: [0.6, 0.64], ombre: [1.6, 0.7], lueur: "#fff6cf", gestes: GESTES.archer, vivre: VIVRE.archer,
+    museau: 5, peau: [38, 24, 102, 54],
+    profil: [[43, 43.8, 54.6, 0.34], [51, 41.4, 56, 0.36], [60, 36.4, 63, 0.38], [70, 32.4, 69.4, 0.4], [80, 30.8, 71, 0.42], [91, 31.8, 70.6, 0.44], [102, 34.4, 68.6, 0.47], [112, 38, 64.8, 0.51], [121, 41.6, 60, 0.56], [129, 45, 55, 0.64], [137, 47.6, 51, 0.84]],
+    fond: (g, { deg }) => deg(g, [0, 30, 0, 72], [[0, "#7f8a80"], [0.14, "#aab4a8"], [0.34, "#d3d9cf"], [0.6, "#e9e6d4"], [0.84, "#f0e2bc"], [1, "#f5dfae"]]),
+    pigments: ["rgba(190,206,206,1)", "rgba(240,222,176,1)", "rgba(206,214,196,1)", "rgba(226,206,190,1)"], pres: ["rgba(200,196,160,1)", "rgba(226,206,150,1)"], loin: ["rgba(236,214,140,1)", "rgba(214,220,190,1)", "rgba(250,232,180,1)"],
+    voile: [[196, 196, 176], [208, 200, 156], [224, 210, 148], [240, 226, 168], [252, 236, 180]], rayon: "#fffbe6", rayonA: 0.6, sec: "#5a5a48", plein: 0, verre: 0.22, pli: [170, 166, 130],
+    ecailles: [52, 114, 33, 70, "#a3ada4", "#ffffff", 4.6], cil: "#1c1e20", iris: "#c9b978", oeil: [121.4, 49.8], paupiere: "#d5d9cd", oeilT: 0.79, nez: [132.6, 46.2], bouche: [137, 49.2, 7.8], trait: 1.1, rond: 1.9, levre: "#4f5a5a", joue: [115.4, 57.8, 5],
+    motif(g, O, R) {
+      /* dos bleu-vert métallique, ventre crème ; cinq taches noires, déchirées par les écailles, plus hautes que larges, aucune pareille */
+      flou(g, [46, 28, 92, 16], 2.2, (q) => trait(q, "M52 41Q66 34 82 33Q106 33.6 134 46.6", "#5e7f86", 5, 0.6));
+      [[109.4, 44.6, 3, 5.6, 0.16], [96, 43.4, 4.6, 7, 0.1], [77.4, 41, 5.2, 9, 0.06], [60, 42.6, 4, 6.2, -0.1], [47.4, 46.4, 2.7, 3.8, 0]].forEach((t, i) => { ecaillee(g, R, [t[0], t[1], t[2] * 1.24, t[3] * 1.16, t[4]], "#5b5a50", 0.36); flou(g, [40, 26, 84, 40], 1.1, (q) => { q.globalAlpha = i === 4 ? 0.6 : 0.86; q.fillStyle = "#25211e"; q.beginPath(); for (let k = 0; k <= 26; k++) { const w = (k / 26) * TAU, e = 0.8 + 0.2 * R(); q.lineTo(t[0] + t[2] * e * Math.cos(w) + t[4] * t[3] * Math.sin(w), t[1] + t[3] * e * Math.sin(w)); } q.fill(); }); ecaillee(g, R, t, "#1d1a18", i === 4 ? 0.4 : 0.6, 1.9); });
+    },
+    dessus(g, O, R) { ouie(g, "M107.4 38Q101.6 50 108 65", "#6c7a78", "#ffffff"); flou(g, [54, 32, 66, 16], 1.3, (q) => trait(q, "M58 46Q84 38.6 112 43", "#ffffff", 2, 0.65)); for (let i = 0; i < 20; i++) { g.globalAlpha = 0.7; g.fillStyle = i % 2 ? "#fff" : "#ffe9a8"; g.beginPath(); g.arc(66 + R() * 46, 52 + R() * 14, 0.3 + 0.4 * R(), 0, 7); g.fill(); } g.globalAlpha = 1; joue(g, 115.4, 58, "255,120,100", 5); },
+    nageoires: [
+      { nom: "caud", pied: [[45.5, 44.8], [45.5, 54]], rayons: [[0, 152, 22, 0.05], [0.16, 160, 25, 0.03], [0.5, 180, 21, 0], [0.84, 201, 27, -0.03], [1, 210, 25, -0.05]], n: 14, lobes: 7, creux: 0.03, coin: 0.12, vie: [0.27, 1.5, 0.4, 1.1, 0.06], volume: [0.16, 3], nu: 15, nv: 7, bandes: [[0.86, 0.97, "#3d3a30", 0.34]] },
+      { nom: "dos", dos: [79, 56], rayons: [[0, 142, 9, 0.06], [0.16, 147, 15, 0.07], [0.4, 153, 17, 0.06], [0.72, 162, 16, 0.04], [1, 173, 11, 0]], n: 11, lobes: 10, creux: 0.07, pointe: 1, vie: [0.11, 1.3, -1.8, 1.15, 0.05], nu: 13, nv: 7, bandes: [[0.72, 0.98, "#2b2822", 0.55]] },
+      { nom: "anale", bas: [77, 53], rayons: [[0, 236, 7, -0.02], [0.2, 226, 11, -0.04], [0.55, 215, 13, -0.05], [1, 198, 10, 0]], n: 15, lobes: 12, creux: 0.05, vie: [0.12, 1.3, -2.8, 1.2, 0.05, 1.6], nu: 17, nv: 6, bandes: [[0.45, 0.99, "#1f1c18", 0.82]] },
+      { nom: "ventre", paire: 1, pied: [[97, 69], [93, 69.8]], z: 0.04, rayons: [[0, 222, 13, -0.04], [0.5, 212, 14, -0.04], [1, 202, 10, 0]], n: 5, lobes: 5, creux: 0.04, coin: 0.2, ecart: 0.24, decale: 1.3, vie: [0.13, 1.3, -0.8, 1.1, 0.05], nu: 6, nv: 5, bandes: [[0.5, 0.95, "#2b2822", 0.5]] },
+      { nom: "pect", paire: 1, bombe: 1.2, pied: [[103.6, 52.6], [102.8, 58]], rayons: [[0, 152, 20, 0.02], [0.3, 164, 23, 0.02], [0.7, 184, 19, 0], [1, 208, 12, 0]], n: 10, lobes: 10, creux: 0.03, coin: 0.2, ecart: 0.64, vie: [0.38, 1.1, -1.1, 0.95, 0.05], voile: [[206, 210, 200], [226, 226, 212], [240, 236, 220], [250, 246, 232], [255, 244, 210]], verre: 0.42, or: 0.5, trait: 0.5, nu: 10, nv: 6 },
+    ] };
+
+  /* ---------- FLOWERHORN (cichlidé d'éleveurs) : adulte, costaud au cœur tendre. Grosse bosse au front, face plate, rouge cerise semé de perles,
+     ventre crème vers l'arrière, rangée de taches noires bordées de perles, voiles qui finissent en longs fils ---------- */
+  const COSTAUD = { ...FIER, sourire: 0.6, tour: 1.4, vit: [0.18, 0.24], onde: 1.5, souple: 0.06, rame: 3.2, vif: 0.6, oeilv: 3.2, clin: 0.45, entre: [2.6, 5.8], repos: [0.56, -0.8, -0.08, 0.14], duree: 6.2, calme: null,
+    /* il bombe le torse, l'air de rien… et fond dès qu'on le regarde */
+    geste(a, G, { entre, f, K }) { const la = entre(0.1, 1, 5.2, 6.2, G), to = entre(0.7, 1.2, 2.5, 3, G), fo = entre(3, 3.5, 5, 5.6, G); a.face = 0.72 * la; a.z = 0.3 * la; a.pk = 7; a.ouvre = 1.6 * to; a.pt = 0.12 * to - 0.08 * fo; a.rl = 0.13 * fo * Math.sin(G * 2.6); a.reg = [0.12, 0.06]; a.mine = G < 2.9 ? "boudeur" : "rieur"; if (G > 3.4 && !f.dit) (f.dit = 1), K.emote(f, "heart"); } };
+  const flowerhorn = { id: "flowerhorn", age: "adulte", S: 0.0126, c: [86, 41], ame: COSTAUD, taille: [0.72, 0.77], ombre: [1.7, 0.9], lueur: "#ffd9e6", gestes: GESTES.flowerhorn, vivre: VIVRE.flowerhorn,
+    museau: 7, peau: [36, -3, 106, 79],
+    profil: [[41, 40.8, 54.4, 0.36], [50, 36.8, 57.6, 0.38], [58, 29, 63.4, 0.4], [66, 21, 67, 0.42], [76, 15.8, 69.8, 0.44], [87, 13.6, 71.4, 0.45], [97, 14.4, 71.6, 0.46], [103, 13, 71.2, 0.47], [109, 6.4, 70.2, 0.47], [116, 1.6, 68.4, 0.48], [123, 2, 65.6, 0.5], [129, 7.4, 62.2, 0.54], [133.6, 18, 59, 0.6], [137, 33, 56, 0.72]],
+    fond: (g, { deg }) => deg(g, [0, 6, 0, 72], [[0, "#c9203a"], [0.3, "#dd3044"], [0.6, "#e5434e"], [0.85, "#ee6a62"], [1, "#f39a86"]]),
+    pigments: ["rgba(240,60,80,1)", "rgba(190,24,50,1)", "rgba(250,110,110,1)", "rgba(226,70,110,1)"], pres: ["rgba(206,50,70,1)", "rgba(150,70,110,1)"], loin: ["rgba(150,120,160,1)", "rgba(226,130,150,1)", "rgba(246,190,190,1)"],
+    voile: [[206, 52, 66], [172, 66, 92], [150, 90, 124], [176, 128, 156], [240, 190, 196]], rayon: "#ffe6ee", rayonA: 0.42, sec: "#5a2036", plein: 1, verre: 0.08, pli: [110, 44, 74],
+    cil: "#3a0f1c", iris: "#e8402f", oeil: [123.6, 39.4], paupiere: "#d93246", oeilT: 0.8, nez: [134.6, 41.6], bouche: [137, 46, 5.6], trait: 1.05, rond: 2.2, levre: "#7c1428", joue: [119.6, 50, 6],
+    motif(g, O, R) {
+      /* l'arrière du ventre vire au crème ; la joue et la gorge plus vives */
+      flou(g, [36, 30, 70, 48], 5, (q) => { q.fillStyle = "#f0c8a8"; q.globalAlpha = 0.9; q.fill(new Path2D("M38 44Q60 46 84 48Q88 62 80 76L44 76Z")); });
+      flou(g, [104, 40, 38, 36], 3, (q) => { q.fillStyle = "#e0243c"; q.fill(new Path2D("M112 46Q126 42 137 52L134 64Q118 74 106 70Z")); });
+      /* taches noires : flammèches verticales serrées en nuages, chacune cerclée de perles */
+      const T = [[42.6, 46.6, 1.9, 3.4], [48.2, 45, 2.7, 4.2], [56.6, 43, 2.8, 4], [67, 41.2, 3.7, 5.6], [76.2, 38.8, 4, 7.4], [86.6, 39.4, 2.9, 4.6], [96.4, 38, 1.5, 2.6], [113.2, 39.4, 1.9, 2.3], [114.4, 24.8, 6, 7]];
+      T.forEach(([x, y, a, b], i) => { flou(g, [x - 10, y - 12, 20, 24], 1, (q) => { q.globalAlpha = i === 8 ? 0.4 : 0.8; q.fillStyle = "#f6ead8"; q.beginPath(); q.ellipse(x, y, a * 1.16, b * 1.14, 0, 0, 7); q.fill(); }); const n = Math.round(a * b * 1.35); for (let k = 0; k < n; k++) { const r = Math.sqrt((k + 0.5) / n), w = k * 2.4 + i, px = x + a * 0.92 * r * Math.cos(w), py = y + b * 0.92 * r * Math.sin(w); g.save(); g.translate(px, py); g.rotate(0.2 * (R() - 0.3)); g.fillStyle = "#1b1216"; g.globalAlpha = 0.95; const l = 1.35 + 0.9 * R(), e = 0.55 + 0.3 * R(); g.beginPath(); g.moveTo(0, -l); g.quadraticCurveTo(e * 1.5, 0, 0.1, l); g.quadraticCurveTo(-e * 1.2, 0.2, 0, -l); g.fill(); g.restore(); } });
+      /* les perles : une par écaille, allongées, en rangées un peu tremblées ; absentes des taches et du front */
+      for (let r = 0; r < 25; r++) for (let i = 0; i < 27; i++) { const x = 41 + i * 2.75 + (r % 2) * 1.38 + 0.7 * (R() - 0.5), y = 12 + r * 2.55 + 0.5 * (R() - 0.5); if (x > 110 || R() < 0.1 || T.some(([a, b, c, d]) => Math.hypot((x - a) / c, (y - b) / d) < 0.95)) continue; const arr = 1 - lisse(66, 92, x) * lisse(36, 48, y) * 0.3, t = 0.74 + 0.4 * R(); g.globalAlpha = 0.86 * arr * (0.75 + 0.25 * R()); g.fillStyle = y < 30 ? "#cdbfe6" : x < 82 && y > 46 ? "#fffaf0" : "#f3dfe6"; g.beginPath(); g.ellipse(x, y, t * 0.62, t * 1.15, 0.25 + 0.5 * (R() - 0.5), 0, 7); g.fill(); } g.globalAlpha = 1;
+    },
+    dessus(g, O, R) {
+      /* la bosse : un filet de nacre mauve, mailles de toutes les tailles */
+      const P = []; for (let k = 0; k < 600 && P.length < 58; k++) { const x = 102 + R() * 34, y = 1 + R() * 30; if (Math.hypot((x - 118.6) / 17, (y - 16) / 15) < 1 && P.every((p) => Math.hypot(p[0] - x, p[1] - y) > 3.6)) P.push([x, y]); }
+      g.lineCap = "round"; P.forEach((p, i) => { const V = P.filter((q) => q !== p).sort((a, b) => Math.hypot(a[0] - p[0], a[1] - p[1]) - Math.hypot(b[0] - p[0], b[1] - p[1])).slice(0, 5); V.forEach((q, k) => { if (R() < 0.3) return; const mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, dx = q[1] - p[1], dy = p[0] - q[0], l = 0.24 + 0.14 * R(); trait(g, `M${mx - dx * l} ${my - dy * l}Q${mx + 0.6 * (R() - 0.5)} ${my + 0.6 * (R() - 0.5)} ${mx + dx * l} ${my + dy * l}`, "#d5bfe6", 0.42 + 0.36 * R(), 0.62); }); });
+      flou(g, [100, 2, 36, 30], 2, (q) => trait(q, "M105 12Q112 4.4 121 5.4", "#ffc4cf", 3.4, 0.55)); ouie(g, "M110 34Q104.6 47 111 64", "#8a1a30", "#ffc9cf"); trait(g, "M113 62Q123 64.6 131 58.4", "#96203a", 0.9, 0.5); joue(g, 119.6, 50, "255,60,90", 6, 0.4);
+    },
+    nageoires: [
+      { nom: "caud", pied: [[43, 42], [43, 53.4]], rayons: [[0, 146, 20, 0.03], [0.14, 154, 27, 0.02], [0.5, 180, 29, 0], [0.86, 206, 27, -0.02], [1, 214, 20, -0.03]], n: 15, lobes: 8, creux: 0.03, coin: 0.22, vie: [0.25, 1.5, 0.4, 1.05, 0.06], volume: [0.16, 3], nu: 17, nv: 8, motif: (q, Au, Lm, R) => semis(q, Au, Lm, R, { n: 15, r: [8, 0.08, 0.92], t: 0.62, c: "#ffeaf2", al: 0.85, trou: 0.1, l: 1.1 }) },
+      { nom: "dos", dos: [101, 52], rayons: [[0, 126, 7, 0.06], [0.14, 128, 10, 0.08], [0.45, 138, 13, 0.08], [0.66, 147, 20, 0.06], [0.8, 158, 34, 0.05], [0.87, 165, 52, 0.05], [0.93, 172, 27, 0.02], [1, 186, 13, 0]], n: 21, lobes: 15, creux: 0.05, pointe: 1, coin: 0.02, vie: [0.12, 1.5, -2.6, 1.05, 0.06], nu: 28, nv: 9, motif: (q, Au, Lm, R) => semis(q, Au, Lm, R, { n: 20, r: [5, 0.12, 0.72], t: 0.62, c: "#e9dcf6", al: 0.8 }) },
+      { nom: "anale", bas: [80, 51], rayons: [[0, 246, 6, -0.02], [0.2, 236, 11, -0.04], [0.5, 220, 19, -0.05], [0.74, 206, 33, -0.05], [0.84, 199, 50, -0.05], [0.92, 190, 26, -0.02], [1, 178, 13, 0]], n: 15, lobes: 10, creux: 0.05, pointe: 1, coin: 0.02, vie: [0.12, 1.5, -2.4, 1.1, 0.06, 1.6], nu: 22, nv: 9, motif: (q, Au, Lm, R) => semis(q, Au, Lm, R, { n: 15, r: [5, 0.12, 0.72], t: 0.62, c: "#ffeaf0", al: 0.8 }) },
+      { nom: "ventre", paire: 1, pied: [[104, 70], [98.6, 70.6]], z: 0.05, rayons: [[0, 210, 27, -0.05], [0.25, 207, 27, -0.05], [0.6, 204, 17, -0.04], [1, 200, 11, 0]], n: 6, lobes: 5, creux: 0.05, pointe: 1, coin: 0.1, ecart: 0.2, decale: 1.3, vie: [0.13, 1.5, -0.8, 1.05, 0.05], nu: 9, nv: 7 },
+      { nom: "pect", paire: 1, bombe: 1.3, pied: [[108.4, 49], [107, 57.6]], rayons: [[0, 158, 17, -0.02], [0.3, 172, 23, -0.03], [0.7, 194, 23, -0.02], [1, 214, 15, 0]], n: 12, lobes: 12, creux: 0.03, coin: 0.2, ecart: 0.68, vie: [0.38, 1.1, -1.1, 0.95, 0.05], voile: [[214, 54, 70], [230, 84, 96], [242, 130, 136], [250, 184, 182], [255, 220, 210]], verre: 0.28, or: 0.5, trait: 0.5, nu: 11, nv: 7 },
+    ] };
+
+  Object.assign(AQ3.especes, { platy: ANIMAL(platy), molly: ANIMAL(molly), cory: ANIMAL(cory), ancistrus: ANIMAL(ancistrus), archer: ANIMAL(archer), flowerhorn: ANIMAL(flowerhorn) });
 }
 </script><style id="aqgac">/* Galerie des poissons, seulement dans Calmos copie (galerie.js) */
 /* sous les vignettes des aquariums ; dans l’en-tête, donc caché avec lui */

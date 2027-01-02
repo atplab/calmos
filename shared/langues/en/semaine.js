@@ -1,12 +1,13 @@
 /* Anglais : « Ta semaine » (shared/ui/semaine.js), titres, phrases courtes et lignes de la semaine du 2 janv. 2027. */
 Object.assign(LANGUES.en.mots, {
   "Aquariums": "Aquariums",
-  "16 poissons redessinés": "16 redrawn fish",
+  "22 poissons redessinés": "22 redrawn fish",
   "Chacun a son âge, son caractère et ses gestes.": "Each one has its own age, character and gestures.",
   "Aquarium : les paliers montent plus doucement à partir du 35, et les poissons et les décors donnent moins de bulles. Ton palier ne change pas.": "Aquarium: levels now rise more slowly from level 35, and fish and decorations give fewer bubbles. Your level doesn’t change.",
   "Aquarium : le Gourami perlé joue de la vraie harpe, le Combattant lilas saute dans un cerceau de lumière et le Poisson rouge panique parfois sans savoir pourquoi.": "Aquarium: the Pearl gourami plays a real harp, the Lilac betta jumps through a hoop of light, and the Goldfish sometimes panics for no reason.",
   "Aquarium : les poissons redessinés nagent plus naturellement : leur corps se courbe dans les virages et leurs nageoires restent bien attachées.": "Aquarium: the redrawn fish swim more naturally: their bodies bend in turns and their fins stay well attached.",
   "Aquarium : il s’ouvre tout de suite, avec tous ses poissons déjà là. Fini l’écran vide et les à-coups du début.": "Aquarium: it opens right away, with all its fish already there. No more empty screen or stutters at the start.",
+  "Aquarium : six poissons d’eau douce redessinés, chacun avec son âge, sa façon de vivre et ses gestes : le Platy corail, le Molly noir, le Corydoras, l’Ancistrus, le Poisson archer et le Flowerhorn. Touche-les plusieurs fois !": "Aquarium: six redrawn freshwater fish, each with its own age, way of life and moves: the Coral platy, Black molly, Corydoras, Ancistrus, Archerfish and Flowerhorn. Tap them a few times!",
   "Aquarium : six poissons redessinés, chacun avec son âge, sa façon de vivre et ses gestes : le Combattant lilas, le Betta couronne, le Poisson-ange, le Gourami perlé, le Poisson rouge et le Discus. Touche-les plusieurs fois !": "Aquarium: six redrawn fish, each with its own age, way of life and gestures: the Lilac betta, Crowntail betta, Angelfish, Pearl gourami, Goldfish and Discus. Tap them several times!",
   "Le mode Fruits devient un verger : les fruits poussent sur leur branche et chaque niveau aide un ami, du hérisson à l’écureuil. La saison change tous les dix niveaux, avec une nouveauté à chaque fois : le hamac, les abeilles, la pluie, la neige, les lucioles… Tes niveaux réussis et tes records restent.": "Fruit mode becomes an orchard: fruits grow on their branch and each level helps a friend, from the hedgehog to the squirrel. The season changes every ten levels, with something new each time: the hammock, bees, rain, snow, fireflies… Your finished levels and records stay.",
   "Le verger": "The orchard",

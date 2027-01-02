@@ -164,6 +164,8 @@
         (f.bandes || []).forEach(([v0, v1, c, al]) => { q.globalAlpha = al; q.fillStyle = c; q.beginPath(); for (let i = 0; i <= 40; i++) q.lineTo(px(i / 40), py(v1 * B(i / 40))); for (let i = 40; i >= 0; i--) q.lineTo(px(i / 40), py(v0 * B(i / 40))); q.fill(); q.globalAlpha = 1; });
         /* rayures qui suivent les rayons : [[où 0-1, demi-largeur, couleur, force, jusqu'où 0-1], …] (queue du danio, de la galaxie, du rasbora) */
         (f.bandeU || []).forEach(([u, l, c, al = 0.78, bo = 0.84]) => { q.fillStyle = c || f.encre || "#33418f"; q.globalAlpha = al; q.beginPath(); q.moveTo(px(u - l), py(0.06)); q.lineTo(px(u - l * 0.8), py(bo)); q.quadraticCurveTo(px(u), py(bo + 0.06), px(u + l * 0.8), py(bo)); q.lineTo(px(u + l), py(0.06)); q.fill(); q.globalAlpha = 1; });
+        /* motif de la nageoire (fiche : motif(q, largeur, hauteur, hasard), racine en bas) : points de l'ancistrus, perles du flowerhorn */
+        if (f.motif) { f.motif(q, Au, Lm, R); q.globalAlpha = 1; }
         /* lavis : le pigment gagne vers le bord */
         for (let i = 0; i < 70; i++) { const v = R(), l = v < 0.4 ? e.pres : e.loin; tache(q, R, R() * Au, py(v), Au * (0.05 + R() * 0.1), l[Math.floor(R() * l.length)], (0.05 * n + 0.1 * k) * (0.3 + 1.1 * v)); }
         /* membrane : un pli doux entre deux rayons */
