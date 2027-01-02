@@ -118,7 +118,7 @@ window.AHNET = (function () {
     if (n.ferme) return;
     nettoyer(n);
     try {
-      n.cb.onFermer && n.cb.onFermer(r, diag(n));
+      n.cb.onFermer && n.cb.onFermer(r, diag(n), n);
     } catch (e) {}
   }
   const diag = (n) => ({
@@ -180,18 +180,24 @@ window.AHNET = (function () {
           n.vu && (n.distant ? setTimeout(() => n.ouvert || fin(n, "annule"), 2000) : fin(n, "annule"));
           return;
         }
-        n.vu = 1;
         const m = d.data();
+        // L'hôte a refait une offre (retour d'arrière-plan, essai raté) : celle à laquelle on répondait est morte.
+        if (n.role === "g" && n.distant && !n.ouvert && m && m.v === V && m.k === "offer" && m.s !== n.s) return fin(n, "relance");
         if (n.distant || !m || m.v !== V || typeof m.sdp !== "string") return;
         if (n.role === "g") {
           if (m.k !== "offer" || (n.ami && m.u !== n.ami) || Date.now() - (+m.t || 0) > 12e5) return;
           if (n.cb.sauf && m.s === n.cb.sauf) return; // offre déjà essayée sans succès (billard)
           n.s = String(m.s || "");
         } else if (m.k !== "answer" || m.s !== n.s) return;
+        // Seul le document qui nous concerne compte : l'effacement d'une vieille offre ou réponse n'annule rien (v2295)
+        n.vu = 1;
         n.distant = 1;
         repondre(n, m).catch(() => fin(n, "erreur"));
       },
       () => fin(n, "erreur"),
+      /* Le SDK ne redit rien quand le serveur confirme ce que son cache vient de donner (même offre relue : accepter,
+         revenir, accepter encore) : sans « meta », on attendait pour rien jusqu'à l'expiration. */
+      { meta: 1 },
     );
   }
   async function repondre(n, m) {

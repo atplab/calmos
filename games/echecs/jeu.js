@@ -369,6 +369,7 @@ function chDraw() {
       t.mv.length >= 2 &&
       !t.dr &&
       (v += '<button class="sb" data-a="chDraw">Proposer nulle</button>'),
+    "net" === t.k && !i && (v += reInvB("chess", t.f || CH.fid)),
     "net" === t.k && t.dr === t.me && (v += '<button class="sb" disabled>Nulle proposée…</button>'),
     "loc" === t.k &&
       t.mv.length >= 2 &&
@@ -445,7 +446,11 @@ const CHA = {
     for (let i = 0; i < 45 && !CH.got[e] && !CH.err[e]; i++) await new Promise((r) => setTimeout(r, 200));
     if (!CH.got[e]) return ((CH.nw = !1), chOpenNet(e));
     const a = CH.G[e];
-    if (a && !chRes(a)) return ((CH.nw = !1), chOpenNet(e));
+    if (a && !chRes(a)) {
+      // « Jouer » sur une partie où il n'a encore rien joué : l'invitation repart (v2295)
+      (a.me > 0 ? a.mv.length < 2 : !a.mv.length) && invSiBesoin("chess", e);
+      return ((CH.nw = !1), chOpenNet(e));
+    }
     const s = CH.cfg.col || (Math.random() < 0.5 ? 1 : -1),
       n = chNewGame({ k: "net", f: e, me: s, p: s > 0 ? [SO.uid, e] : [e, SO.uid] });
     if ((socInv(e, "chess"), (CH.scr = "game"), (CH.fid = e), (CH.g = n), !t.ref))

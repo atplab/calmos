@@ -406,9 +406,11 @@ try {
                             throw ((t.code = s(e)), t);
                           }
                         },
-                        onSnapshot: (o, n) =>
+                        /* m.meta : aussi l'instantané « serveur » quand rien n'a changé depuis la dernière lecture (reseau.js) */
+                        onSnapshot: (o, n, m) =>
                           a.onSnapshot(
                             a.doc(i, e + "/" + t),
+                            { includeMetadataChanges: !!(m && m.meta) },
                             (e) =>
                               o({
                                 id: t,

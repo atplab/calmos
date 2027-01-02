@@ -606,6 +606,7 @@
         `<span class="chmv${k === D.sans.length - 1 ? " last" : ""}">${esc(D.sans[k])}</span>`;
     let v = '<button class="sb" data-a="dmfl">⇅ Retourner</button>';
     if (!res) {
+      g.k === "net" && !my && (v += reInvB("draughts", g.f || DM.fid));
       g.k !== "net" &&
         g.mv.length &&
         (v += '<button class="sb" data-a="dmUndo">↶ Reprendre le coup</button>');
@@ -1134,6 +1135,7 @@
       }
       const a = DM.G[f];
       if (a && !dmRes(a)) {
+        (a.me > 0 ? a.mv.length < 2 : !a.mv.length) && invSiBesoin("draughts", f); // comme aux échecs
         DM.nw = 0;
         return dmOpenNet(f);
       }

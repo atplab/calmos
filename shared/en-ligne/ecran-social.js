@@ -177,7 +177,11 @@ setTimeout(
             : "draughts" === g
               ? ((st.set("sg:sel", "draughts"), act.open("jeuxsociete")), setTimeout(() => act.dmOpen(f), 300))
               : "billard" === g
-                ? (act.open(g), setTimeout(() => act.biOn && act.biOn(f), 500))
+                ? (act.open(g), setTimeout(() => act.biOn && act.biOn(f, 1), 500))
+              : "chess" === g
+                ? ((st.set("sg:sel", "chess"), act.open("jeuxsociete")), setTimeout(() => act.chOpen(f), 300))
+              : "hoho" === g
+                ? (act.open(g), hohoRejoint(f))
                 : act.open(g));
       },
     }),

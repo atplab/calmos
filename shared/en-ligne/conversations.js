@@ -467,6 +467,56 @@ function socInv(f, g, c) {
       cvSend(f, Object.assign({ t: Date.now(), k: "inv", g: g }, c && /^[a-z0-9]{4,24}$/.test(c) ? { c } : {}));
   } catch (e) {}
 }
+/* Réinviter (v2295, signalé : « il ne peut pas le réinviter »). INVR = heure du dernier envoi par jeu et par ami : 15 s entre deux.
+   socReInv(jeu, ami, code) : touché par le joueur, avec un petit message. reInvB : bouton « Inviter » d'une partie en cours.
+   invSiBesoin : « Jouer » sur une partie que l'ami n'a pas encore commencée, donc une invitation restée sans réponse. Elle repart,
+   sauf si c'est lui qui vient de m'inviter. */
+const INVR = {};
+function socReInv(g, f, c) {
+  const k = g + ":" + f;
+  if (Date.now() - (INVR[k] || 0) < 15e3) return (gToast("Invitation déjà envoyée : laisse-lui un petit moment."), !1);
+  INVR[k] = Date.now();
+  socInv(f, g, c);
+  gToast(T("Invitation envoyée à {n}", { n: cvNm(f) }));
+  return !0;
+}
+/* HoHo : « Jouer » sur l'invitation entre dans la partie de f (v2295, avant : seulement le menu du jeu) */
+function hohoRejoint(f) {
+  let n = 0;
+  unWatch(unGid([SO.uid, f])); // à deux, la table est connue d'avance ; à 3 ou 4, son profil la donne (publié après quelques secondes)
+  const t = setInterval(() => {
+    if ("hoho" !== cur || "room" === UN.scr || ++n > 90) return clearInterval(t);
+    const g = ((SO.P[f] || {}).un || {}).g;
+    g && unWatch(g);
+    const m = unMine()
+      .filter(([, x]) => x.h === f)
+      .sort((x, y) => (+y[1].at || 0) - (+x[1].at || 0))[0];
+    m && (clearInterval(t), act.unJoin(m[0]));
+  }, 250);
+}
+const reInvB = (g, f) => `<button class="sb" data-a="reInv" data-v="${esc(g + ":" + f)}">${T("Inviter {n}", { n: esc(cvNm(f)) })}</button>`;
+async function invSiBesoin(g, f) {
+  const k = g + ":" + f;
+  if (Date.now() - (INVR[k] || 0) < 15e3) return;
+  cvWatch(f);
+  try {
+    await CV.ok[f]; // discussion lue : on sait qui a invité en dernier
+  } catch (e) {}
+  const L = cvMsgs(f).filter((x) => "inv" === x.k && x.g === g),
+    x = L[L.length - 1];
+  if (x && (x.me ? Date.now() - x.t < 15e3 : Date.now() - x.t < 9e5)) return;
+  INVR[k] = Date.now();
+  socInv(f, g);
+  gToast(T("Invitation envoyée à {n}", { n: cvNm(f) }));
+}
+setTimeout(
+  () =>
+    (act.reInv = (v) => {
+      const [g, f] = String(v).split(":");
+      SOK.test(f || "") && socReInv(g, f);
+    }),
+  0,
+);
 const cvGoV = (x) => ("airhockey" === x.g && /^[a-z0-9]{4,24}$/.test(x.c || "") ? x.g + ":" + x.c : x.g);
 function cvTime(t) {
   const d = new Date(t),

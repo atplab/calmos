@@ -148,7 +148,7 @@
         const f = SO.cv,
           [g, c] = String(v || "").split(":"),
           L = msgs(f).filter((x) => !x.me && "inv" === x.k && x.g === g),
-          x = (c && L.find((y) => y.c === c)) || L[L.length - 1],
+          x = (c && L.filter((y) => y.c === c).pop()) || L[L.length - 1],
           e = x && !CVX[g] ? etat(f, x, 1) : "ok";
         return "ok" === e || "att" === e ? go.apply(this, arguments) : dire(f, e);
       }),

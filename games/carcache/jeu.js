@@ -2668,6 +2668,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
           });
         } catch (e) {}
         b && ((b.textContent = ok ? "Invité ✓" : "Réessayer"), (b.disabled = !!ok));
+        ok && b && setTimeout(() => ((b.textContent = "Réinviter"), (b.disabled = !1)), 15e3);
         gToast(ok ? "Invitation envoyée" : "Invitation non envoyée");
       },
       rmOpt: (v) => {

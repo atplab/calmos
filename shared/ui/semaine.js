@@ -8,6 +8,9 @@
      im = identifiant d'une fiche peinte de la page Jeux (FJI) ou chemin d'une image (nouvelles/*.webp, vraie photo de l'app, 600 px de large).
      a = jeu:<id> | nav:<onglet> | peche:<monde> | fusion:<mode> | quiz:<mode> | zeni | jardin | cartes. Sans vedette, la ligne va avec son jeu, en petit. */
   const NV = [
+    ["2027-01-02", "f", "🏒", "Jouer en ligne : une seule invitation suffit à l’air hockey, même si la connexion rate au premier essai ou si vous vous invitez en même temps.", "Jeux"],
+    ["2027-01-02", "f", "🎱", "Billard en ligne : on voit mieux l’autre viser et tirer, et tu vois se jouer le coup fait pendant ton absence.", "Jeux"],
+    ["2027-01-02", "f", "💌", "Parties entre amis : tu peux réinviter quelqu’un qui n’a pas répondu, au billard, aux échecs, aux dames et à Motuiles.", "Jeux"],
     ["2027-01-01", "c", "🔨", "Aquarium : on entend ce que font les poissons. Le petit marteau du sculpteur, la corde à sauter, la vitre qu’on frotte, le sable qu’on creuse et l’haltère qui tombe.", "Aquariums"],
     ["2027-01-01", "n", "🏋️", "Aquarium : six poissons d’eau douce redessinés, chacun avec son âge, sa façon de vivre et ses gestes : le Platy corail, le Molly noir, le Corydoras, l’Ancistrus, le Poisson archer et le Flowerhorn. Touche-les plusieurs fois !", "Aquariums"],
     ["2027-01-01", "f", "🗂️", "Page Jeux : chaque jeu reste dans sa catégorie, même quand l’appli met du temps à s’ouvrir.", "Jeux"],

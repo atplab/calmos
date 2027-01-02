@@ -586,7 +586,8 @@ function plStart(e) {
               if (SC.fid !== a || "game" !== SC.scr) return;
               if (!SC.got[a]) return void (++n < 45 && !SC.err[a] && s(f, 200));
               const e = SC.G[a];
-              (e && !e.e) || act.scNew();
+              // partie où il n'a encore rien joué : l'invitation repart (v2295)
+              e && !e.e ? +e.n < 2 && invSiBesoin("scrabble", a) : act.scNew();
             };
             s(f, 1e3);
           })())

@@ -1667,6 +1667,18 @@ function biMsgNet(r) {
   if (/^Casse trop faible/.test(m) && T) return "Casse trop faible : à toi de jouer.";
   return m;
 }
+/* dernier coup vu de chaque partie (20 au plus) ; sans v : le lire */
+function biVuCoup(gid, v) {
+  const m = st.get("bi:vu", null) || {};
+  if (!v || m[gid] === v) return m[gid] || "";
+  delete m[gid];
+  m[gid] = v;
+  Object.keys(m)
+    .slice(0, -20)
+    .forEach((k) => delete m[k]);
+  st.set("bi:vu", m);
+  return v;
+}
 function biApply(r) {
   const o = BG.on;
   BG.b = biBalls(r.b);
@@ -1684,6 +1696,7 @@ function biApply(r) {
   o.seq = r.seq;
   o.id = r.id;
   o.bk = r.bk;
+  biVuCoup(o.gid, r.id + ":" + r.seq);
   if (r.rc && r.rc !== o.rc) {
     o.rc = r.rc;
     biRelier(o); // l'attente du lien direct visait l'ancienne table
@@ -1707,23 +1720,30 @@ function biRecv(r) {
   if (!BG || BG.mode !== "online" || !BG.on) return;
   const o = BG.on;
   o.ns && r.id === o.ns.id && r.seq >= o.ns.seq && ((o.ns = null), (o.nt = 0)); // déjà sauvegardé
-  r.by !== o.me && biLien(); // l'adversaire est là : tenter le direct
+  if (r.by !== o.me) {
+    r.l && r.l[1 - o.me] && (o.l = [r.l[0] || (o.l && o.l[0]) || 0, r.l[1] || (o.l && o.l[1]) || 0]); // sa version sait faire le direct
+    biLien(); // l'adversaire est là : tenter le direct
+  }
   if (r.id === o.id && r.seq <= o.seq) return;
   if (BG.st === "moving" || BG.st === "strike") {
     if (r.by !== o.me) {
       const q = BG.rp;
       if (q && q.fin) return void biApply(r); // coup rejoué, on attendait l'état final
       if (!q || q.att) BG.rp = r;
-      else if (r.id !== q.id || r.seq > q.seq) BG.suite = r; // coup suivant déjà là : rejoué après celui-ci
+      else {
+        /* coups suivants déjà là (il continue) : rejoués l'un après l'autre (v2295, avant : seul le dernier restait) */
+        const S = (BG.suite = BG.suite || []),
+          d = S[S.length - 1] || q;
+        (r.id !== d.id || r.seq > d.seq) && S.push(r);
+        S.length > 4 && S.splice(0, S.length - 4);
+      }
     }
     return;
   }
   if (
     r.by !== o.me &&
     r.id === o.id &&
-    r.sh &&
-    o.seq === r.seq - 1 &&
-    r.over < 2
+    r.sh // le coup porte la table d'avant : il se rejoue même si un état plus ancien a manqué (v2295)
   ) {
     BG.rp = r;
     BG.b = biBalls(r.sh.pb);
@@ -1757,6 +1777,7 @@ const biEtat = () => ({
 function biPub(e) {
   const o = BG.on;
   if (!o) return null;
+  o.gid && biVuCoup(o.gid, o.id + ":" + (o.seq + 1));
   const r = {
     v: 1,
     id: o.id,
@@ -1781,6 +1802,7 @@ function biPub(e) {
     // En direct : l'état final part par le lien ; Firestore seulement de temps en temps.
     o.lk.envoyerCtl({ k: "r", r });
     o.ns = r;
+    biVerifie(o, r);
     o.nt = (o.nt || 0) + 1;
     (r.over >= 0 || r.id !== o.sid || o.nt >= BI_SAUVE) && biSauve(o);
     return r;
@@ -1860,8 +1882,10 @@ const biAttendre = (d, gid) =>
       );
   });
 /* sal (v2065) : partie lancée depuis un salon, « h » hôte ou « g » invité. L'hôte seul crée la table ; une ancienne
-   partie finie est remplacée par une nouvelle au lieu de se rouvrir sur son résultat. */
-async function biOnline(opp, sal) {
+   partie finie est remplacée par une nouvelle au lieu de se rouvrir sur son résultat.
+   rep (v2295) : j'ouvre la table depuis son invitation, donc je ne lui en renvoie pas une. Sinon « Jouer » invite : partie
+   nouvelle, partie finie (dont j'ai déjà vu le résultat) remplacée, ou partie que personne n'a commencée. */
+async function biOnline(opp, sal, rep) {
   if (!SOK.test(opp) || !SO.uid || !SO.got)
     return gToast("Connecte-toi d’abord dans l’onglet Social.");
   const d = await scrDb();
@@ -1880,7 +1904,8 @@ async function biOnline(opp, sal) {
     return gToast("Connexion impossible pour l’instant.");
   }
   if (sal && "billard" !== cur) return; // parti ailleurs pendant l'attente
-  "h" === sal && r && r.over >= 0 && ((bk0 = 1 - r.bk), (r = null));
+  const vu = r && biVuCoup(gid) === r.id + ":" + r.seq;
+  r && r.over >= 0 && ("h" === sal || (!sal && vu)) && ((bk0 = 1 - r.bk), (r = null));
   biOff();
   biNew("online");
   const me = p.indexOf(SO.uid);
@@ -1895,15 +1920,21 @@ async function biOnline(opp, sal) {
     sh: null,
     un: null,
   };
-  if (r) biApply(r);
+  // coup joué par l'autre pendant mon absence : je le vois se jouer, au lieu de trouver seulement le résultat
+  const voir = r && !vu && r.sh && r.by !== me;
+  if (voir) {
+    biApply(Object.assign({}, r, { over: -1, st: "aim" }));
+    BG.on.seq = r.seq - 1;
+  } else if (r) biApply(r);
   else {
     BG.on.id = Math.random().toString(36).slice(2, 10);
     BG.turn = BG.on.bk;
     biPub();
   }
   biScreen();
+  voir && biRecv(r);
   biWatch();
-  r || socInv(opp, "billard");
+  r ? !sal && !rep && !r.sh && r.over < 0 && invSiBesoin("billard", opp) : ((INVR["billard:" + opp] = Date.now()), socInv(opp, "billard"));
   biLien(1);
 }
 function biOnAgain() {
@@ -1918,6 +1949,7 @@ function biOnAgain() {
   biPub();
   biScreen();
   biWatch();
+  biDirect() || invSiBesoin("billard", o.opp); // il n'est pas à la table : il reçoit la nouvelle partie
 }
 async function biOnList(n) {
   const e = $("#bonl");
@@ -1989,16 +2021,17 @@ function biRun() {
         biDraw();
       } else if (BG.rp) {
         const r = BG.rp,
-          s = BG.suite,
-          o = BG.on;
-        BG.rp = BG.suite = null;
+          o = BG.on,
+          reste = BG.suite && BG.suite.length ? BG.suite : null,
+          s = reste && reste.shift();
+        BG.rp = null;
         biApply(r);
         r.by === o.me && r.hand && biVib(); // ma faute
         // Coup suivant arrivé pendant que ça roulait ici (après une fin de partie : le temps de voir le résultat)
         s &&
           setTimeout(
             () => BG && BG.on === o && o.id === r.id && o.seq === r.seq && biRecv(s),
-            r.over >= 0 ? 3000 : 250,
+            r.over >= 0 ? 3000 : reste.length ? 120 : 250,
           );
       } else biEval();
     }
@@ -2014,7 +2047,7 @@ function biUI() {
   const row = (p) => {
     const g = G[p],
       bl = g ? BG.b.filter((b) => biType(b.n) === g) : [];
-    return `<div class="bip${P === p && mode !== "free" ? " on" : ""}"><b>${esc(biPN(p))}</b><span>${g ? bl.map((b) => `<i class="${b.in ? "x" : ""}" style="--c:${BI.COL[b.n]}"${b.n > 8 ? ' data-s="1"' : ""}>${b.n}</i>`).join("") : "<em>table ouverte</em>"}</span></div>`;
+    return `<div class="bip${P === p && mode !== "free" ? " on" : ""}"><b>${esc(biPN(p))}${mode === "online" && p !== BG.on.me && !biDirect() ? `<button class="biinv" data-a="reInv" data-v="${esc("billard:" + BG.on.opp)}">${T("Inviter")}</button>` : ""}</b><span>${g ? bl.map((b) => `<i class="${b.in ? "x" : ""}" style="--c:${BI.COL[b.n]}"${b.n > 8 ? ' data-s="1"' : ""}>${b.n}</i>`).join("") : "<em>table ouverte</em>"}</span></div>`;
   };
   s.innerHTML =
     mode === "free"
@@ -2379,7 +2412,7 @@ function biActs() {
       cancelAnimationFrame(biRaf);
       biHub();
     },
-    biOn: (e) => biOnline(String(e)),
+    biOn: (e, rep) => biOnline(String(e), "", 1 === rep),
     biOnT: () => {
       const e = $("#bidd");
       ((BIOO = e.classList.toggle("open")),

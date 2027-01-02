@@ -505,3 +505,20 @@
 .bidl[hidden] {
   display: none;
 }
+/* réinviter l'adversaire absent (v2295) : petit bouton à côté de son nom, zone de toucher plus grande que le dessin */
+.biinv {
+  position: relative;
+  margin-left: 8px;
+  padding: 3px 11px;
+  border: 0;
+  border-radius: 999px;
+  background: #ffd36a;
+  color: #2b2410;
+  font: 800 12px/1.35 "Nunito Sans", sans-serif;
+  vertical-align: 1px;
+}
+.biinv::after {
+  content: "";
+  position: absolute;
+  inset: -11px -8px;
+}

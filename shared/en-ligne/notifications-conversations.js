@@ -60,6 +60,7 @@
     if (!DVU.pret()) return DVU.apres(tous); // lu sur un autre appareil ? (deja-vu.js)
     window.__cvNk[f] = l.t;
     if (l.t <= (st.get("cv:rd", {})[f] || 0)) return;
+    if (l.k === "inv" && l.g === "airhockey" && window.ahAttend && ahAttend(f)) return; // on l'attend déjà : la rencontre se fait toute seule
     if (SO.cv === f && typeof socOn === "function" && socOn()) return;
     banner(f, Object.assign({}, l, { me: 0 }));
   }

@@ -9,7 +9,7 @@
    quand l'appli passe en arrière-plan et quand le lien tombe. Sans lien (réseau strict en 4G, ancienne version,
    adversaire absent) : une écriture par coup (coup + état final du tireur), envoyée dès la frappe, que l'autre rejoue.
    rc = code secret du salon direct, rangé dans la partie (seuls les deux joueurs lisent sc/<gid>) ; l = [0|1, 0|1] :
-   chaque joueur a une version qui sait faire le direct. Hôte WebRTC = p[0] (2 offres au plus tant que l[1] = 0) ; p[1] écoute. */
+   chaque joueur a une version qui sait faire le direct. Hôte WebRTC = p[0] (6 offres au plus tant que l[1] = 0) ; p[1] écoute. */
 const BI_SAUVE = 8;
 function biDirect() {
   const o = BG && BG.mode === "online" && BG.on;
@@ -23,10 +23,13 @@ function biVu() {
 function biLien(force) {
   const o = BG && BG.mode === "online" && BG.on;
   if (!o || o.lk || o.fini || !o.rc || document.hidden || !window.AHNET || !AHNET.dispo()) return;
-  // Adversaire pas encore vu avec une version « direct » (nouvelle partie, ou ancienne version) : 2 offres au plus.
-  if (o.me === 0 && !(o.l && o.l[1]) && (o.essais || 0) >= 2) return;
-  if ((o.essais || 0) >= 8 || (o.echec || 0) >= 2) return; // réseau qui ne passe pas : on reste en secours
+  // Adversaire pas encore vu avec une version « direct » (nouvelle partie, ou ancienne version) : 6 offres au plus.
+  if (o.me === 0 && !(o.l && o.l[1]) && (o.essais || 0) >= 6) return;
+  if ((o.essais || 0) >= 20) return;
   const t = Date.now();
+  /* Un réseau qui ne passe pas n'est plus abandonné pour toute la partie après 2 échecs (v2295, signalé : « on le voit pas
+     positionner son bâton ») : on réessaie, de plus en plus rarement (biLienFin). */
+  if (t < (o.pas || 0)) return;
   if (!force && t - (o.lt || 0) < 2e4) return;
   o.lt = t;
   o.essais = (o.essais || 0) + 1;
@@ -39,8 +42,11 @@ function biLien(force) {
       attente: 6e5,
       sauf: o.sauf || "",
       onOuvert: () => biLienOk(o),
-      onFermer: (r) => biLienFin(o, r),
-      onEtat: (m) => BG && BG.on === o && biVueRecue(o, m),
+      onFermer: (r, d, n) => biLienFin(o, r, n),
+      onEtat: (m) => {
+        o.rt = performance.now();
+        BG && BG.on === o && biVueRecue(o, m);
+      },
       onCtl: (m) => BG && BG.on === o && biCtl(o, m),
     };
   o.lk = p;
@@ -57,6 +63,7 @@ function biLien(force) {
 function biRelier(o) {
   const k = o.lk;
   if (!k || biDirect() || o.fini) return;
+  o.pas = 0;
   o.lk = null;
   k.fermer && k.fermer();
   o.essais = Math.max(0, (o.essais || 0) - 1);
@@ -64,6 +71,11 @@ function biRelier(o) {
 }
 function biLienOk(o) {
   o.ot = Date.now();
+  o.pas = o.echec = 0;
+  o.rt = performance.now();
+  o.lk.envoyerCtl({ k: "salut", n: 2 });
+  clearInterval(o.bt);
+  o.bt = setInterval(() => biBattre(o), 2000);
   o.ve = 0;
   o.vj = "";
   if (BG && BG.on === o) {
@@ -71,20 +83,55 @@ function biLienOk(o) {
     biDraw();
   }
 }
-function biLienFin(o, r) {
+/* Lien mort sans le dire (v2295) : WebRTC met jusqu'à 30 s à s'en rendre compte, et un coup parti dans ce vide ne se voyait pas.
+   Les deux disent « je suis là » toutes les 2 s (rien sur Firebase). Silence de 7 s, ou coup sans accusé de réception après 2,5 s :
+   le coup passe par Firestore et le lien se refait. Seulement avec une version qui répond (o.lv, appris par « salut »). */
+function biBattre(o) {
+  if (!BG || BG.on !== o || o.fini || !biDirect()) return clearInterval(o.bt);
+  const t = performance.now();
+  if (t - (o.bp || t) > 4000) o.rt = t; // c'est cet appareil qui dormait : on laisse à l'autre le temps de répondre
+  o.bp = t;
+  o.lk.envoyerEtat({ k: "p" });
+  o.lv && t - o.rt > 7000 && biCouper(o);
+}
+function biCouper(o) {
+  const k = o.lk;
+  if (!k || !k.fermer) return;
+  k.fermer();
+  biLienFin(o, "perdu");
+}
+function biVerifie(o, r) {
+  clearTimeout(o.vr);
+  o.ok = 0;
+  if (!o.lv) return;
+  o.vr = setTimeout(() => {
+    if (!BG || BG.on !== o || o.fini || (o.ok || 0) >= r.seq || document.hidden) return;
+    o.ns && biSauve(o);
+    biDirect() && biCouper(o);
+  }, 2500);
+}
+function biLienFin(o, r, n) {
   o.lk = null;
   o.vt = 0;
+  o.lv = 0;
+  clearInterval(o.bt);
+  clearTimeout(o.vr);
   if (o.fini) return;
   // Un lien qui a tenu plus d'une minute prouve que le réseau passe : on oublie les essais et les échecs d'avant.
   if (o.ot && Date.now() - o.ot > 6e4) o.essais = o.echec = 0;
   o.ot = 0;
+  let d = o.me ? 1500 : 2500;
+  n = n || o.lkn;
+  o.me === 0 && n && n.distant && o.l && (o.l[1] = 1); // il a répondu : sa version sait faire le direct
+  o.me === 1 && n && n.s && (o.sauf = n.s); // cette offre a servi : on attend la suivante
   if (r === "reseau") {
-    // Connexion directe impossible (souvent 4G ou réseau strict, sans serveur relais) : 2 échecs = secours seul.
+    // Connexion directe impossible : l'invité se remet tout de suite à l'écoute, l'hôte espace ses offres (5 s, 10 s, 20 s… 2 min).
     o.echec = (o.echec || 0) + 1;
-    o.me === 1 && o.lkn && o.lkn.s && (o.sauf = o.lkn.s);
-  }
-  // Tant qu'on reste à la table : l'invité se remet à l'écoute, l'hôte refait une offre (8 essais au plus).
-  o.ltm = setTimeout(() => BG && BG.on === o && cur === "billard" && biLien(1), o.me ? 3000 : 5000);
+    o.me || (d = Math.min(12e4, 5000 * 2 ** (o.echec - 1)));
+  } else if (r === "relance") d = 0;
+  o.pas = Date.now() + d - 50;
+  clearTimeout(o.ltm);
+  o.ltm = setTimeout(() => BG && BG.on === o && cur === "billard" && biLien(1), d);
   if (o.ns) {
     // Le joueur qui doit jouer sauvegarde tout de suite ; l'autre seulement s'il ne voit rien arriver.
     const s = o.ns;
@@ -185,6 +232,9 @@ function biVueRecue(o, m) {
 }
 function biCtl(o, m) {
   if (!m || "object" != typeof m) return;
+  o.rt = performance.now();
+  if (m.k === "salut") return void (o.lv = +m.n || 0);
+  if (m.k === "vu") return void (o.ok = Math.max(o.ok || 0, +m.seq || 0));
   if (m.k === "tir") {
     const sh = biCleanSh(m.sh);
     if (
@@ -215,6 +265,7 @@ function biCtl(o, m) {
   if (m.k === "r") {
     const r = biClean(m.r);
     if (!r) return;
+    o.lk && o.lk.envoyerCtl && o.lk.envoyerCtl({ k: "vu", seq: r.seq });
     biRecv(r);
     o.ns = r; // pas encore sauvegardé : chacun peut l'écrire si le lien tombe
     o.nt = r.id === o.sid ? (o.nt || 0) + 1 : 0;
@@ -236,6 +287,7 @@ document.addEventListener("visibilitychange", () => {
     o.ns && biSauve(o);
     return;
   }
+  o.pas = 0;
   // L'hôte endormi a pu rater la réponse à son offre, et l'invité n'essaie pas deux fois la même : nouvelle offre.
   if (o.me === 0 && o.lk && o.ht && Date.now() - o.ht > 8000) biRelier(o);
   biLien(1);

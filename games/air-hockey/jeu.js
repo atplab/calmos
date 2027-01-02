@@ -1071,6 +1071,8 @@ function ahStop() {
 /* En ligne : WebRTC via AHR (games/air-hockey/reseau.js). Firestore ne sert qu'à se trouver. */
 function ahNetEnd() {
   const e = AH.net;
+  ahFinAttente();
+  AH.ouv = 0;
   if (
     ((AH.net = null),
     clearTimeout(AH.revT),
@@ -1108,7 +1110,7 @@ function ahNetMsg(r, d) {
     "Jeu en ligne indisponible",
     "Vérifie que vous êtes tous les deux connectés, puis réessaie.",
   ];
-  return `<h2>${m[0]}</h2><p class="note">${m[1]}</p>${"reseau" === r ? ahDiag(d) : ""}<div class="chrow"><button class="btn alt" data-a="ahBk">Retour</button></div>`;
+  return `<h2>${m[0]}</h2><p class="note">${m[1]}</p>${"reseau" === r ? ahDiag(d) : ""}<div class="chrow">${ahAmi() && "rtc" !== r ? `<button class="btn" data-a="ahAsk" data-v="${esc(AH.fr)}">${"h" === AH.role ? "Réinviter" : T("Inviter {n}", { n: esc(ahAmi()) })}</button>` : ""}<button class="btn alt" data-a="ahBk">Retour</button></div>`;
 }
 function ahNetFerme(c, r, d) {
   if (AH.code !== c) return;
@@ -1179,113 +1181,217 @@ function ahNetInit(c) {
     (AH.hpT = 0),
     (AH.man = 0),
     (AH.revM = AH.revA = 0),
+    (AH.inv = 0),
     (AH.net = null));
 }
 /* Code d'un ami (v1986) : 5 caractères affichés, document Firestore ahr/ah<code>. */
 const ahCodeVu = (k) =>
   (/^ah[a-z0-9]{5}$/.test(k) ? k.slice(2) : k).toUpperCase();
-async function ahHost(e, c) {
-  const t = c && /^[a-z0-9]{6,24}$/.test(c) ? c : "ah" + AHNET.code5(),
-    sal = e && t === c; // départ depuis un salon (v2065) : l'ami arrive tout seul, pas d'invitation
-  (ahNetEnd(),
-    (AH.role = "h"),
-    ahNetInit(t),
-    (AH.fr = e),
-    ahScreen(""),
-    ahOv(
-      sal
-        ? `<h2>C’est parti !</h2><p class="note">En attente de ${esc(scrNm(e))}…</p><div class="chrow"><button class="btn alt" data-a="ahBk">Annuler</button></div>`
-        : e
-          ? `<h2>Invitation envoyée</h2><p class="note">En attente de ${esc(scrNm(e))}…</p><div class="chrow"><button class="btn alt" data-a="ahBk">Annuler</button></div>`
-          : `<h2>Ton code</h2><p class="ahcode">${esc(ahCodeVu(t))}</p><p class="note">Donne ce code à ton ami. La partie commence dès qu’il l’entre.</p><div class="chrow"><button class="btn" data-a="ahShare">Partager</button><button class="btn alt" data-a="ahBk">Annuler</button></div>`,
-    ));
-  if (!AHNET.dispo())
-    return void ahOv(
-      ahNetMsg("undefined" == typeof RTCPeerConnection ? "rtc" : ""),
-    );
-  let n;
+/* Rendez-vous (v2295, signalé : « ça prend souvent 3 invitations »). Une invitation suffit : tant que la partie n'a pas
+   commencé, un essai raté (réseau, ami revenu en arrière, appli passée en arrière-plan) ne ferme plus la table. L'hôte refait
+   une offre sur le même code, l'invité l'attend. Deux amis qui s'invitent l'un l'autre se retrouvent à la même table.
+   AH.att = on attend encore l'ami ; AH.tk = numéro de l'essai en cours (un essai plus ancien est ignoré et refermé) ;
+   AH.es = essais, AH.rate = connexions ratées ; AH.sauf = offre déjà essayée ; AH.faits = codes déjà joués ou fermés. */
+const AH_ESSAIS = 10,
+  AH_RATES = 4,
+  AH_DUREE = 6e5;
+AH.faits = {};
+const ahAmi = () => (AH.fr && SO.P[AH.fr] ? scrNm(AH.fr) : "");
+// on attend f à notre table : son invitation n'a pas à s'afficher par-dessus (notifications-conversations.js)
+window.ahAttend = (f) => !!AH.att && AH.fr === f;
+/* dernière invitation de f dont la table est encore ouverte : { c, t } (aucune lecture Firebase : profil et discussion déjà suivis) */
+function ahRecue(f) {
+  const L = [],
+    non = st.get("ah:no", []),
+    ok = (c) => /^[a-z0-9]{4,24}$/.test(c || "") && !AH.faits[c] && !non.includes(c);
   try {
-    n = await AHNET.creer({
-      code: t,
-      moi: SO.uid,
-      ami: e,
-      onOuvert: () => {
-        AH.code === t &&
-          ((AH.hpT = performance.now()),
-          "wait" === AH.S.st && ((AH.S.st = "cd"), (AH.S.cd = AHDT)),
-          ahOv(""),
-          e && !sal && ahMark("", e));
-      },
-      onEtat: (m) => {
-        if (AH.code !== t || !m || "g" !== m.r || !Array.isArray(m.m)) return;
-        AH.hpT = performance.now();
-        const x = +m.m[0],
-          y = +m.m[1];
-        isFinite(x) &&
-          isFinite(y) &&
-          ((AH.S.b.tx = Math.max(AHMJ, Math.min(1 - AHMJ, x))),
-          (AH.S.b.ty = Math.max(AHMJ, Math.min(0.85 - AHMJ, y))));
-      },
-      onCtl: (m) => ahCtl(t, m),
-      onFermer: (r, d) => ahNetFerme(t, r, d),
-    });
-  } catch (x) {
-    return void (
-      AH.code === t && ahOv(ahNetMsg(x && "no-rtc" === x.message ? "rtc" : ""))
-    );
-  }
-  if (AH.code !== t || "h" !== AH.role) return void n.fermer();
-  ((AH.net = n), e && !sal && (ahMark(t, e), socInv(e, "airhockey", t)));
+    const p = SO.P[f];
+    p && p.ah && p.ah.w === SO.uid && ok(p.ah.g) && L.push({ c: p.ah.g, t: +p.ah.t || 0 });
+    cvMsgs(f).forEach((x) => !x.me && "inv" === x.k && "airhockey" === x.g && ok(x.c) && "ok" === CVD.etat(f, x) && L.push({ c: x.c, t: x.t }));
+  } catch (e) {}
+  const x = L.sort((a, b) => b.t - a.t)[0];
+  return x && Date.now() - x.t < CVD.TABLE ? x : null;
 }
-async function ahGuestJoin(e, fr) {
-  (ahNetEnd(), (AH.role = "g"), ahNetInit(e));
-  const t = ahInv().find((t) => t.g === e);
-  ((AH.fr = t ? t.id : fr && SOK.test(fr) ? fr : ""),
-    ahScreen(""),
-    ahOv(
-      '<h2>Connexion…</h2><p class="note">On rejoint la table de ton ami.</p><div class="chrow"><button class="btn alt" data-a="ahBk">Annuler</button></div>',
-    ));
-  if (!AHNET.dispo())
-    return void ahOv(
-      ahNetMsg("undefined" == typeof RTCPeerConnection ? "rtc" : ""),
-    );
+function ahMotAttente() {
+  const nm = esc(ahAmi()),
+    an = '<button class="btn alt" data-a="ahBk">Annuler</button>';
+  if ("g" === AH.role)
+    return `<h2>Connexion…</h2><p class="note">${AH.es && nm ? T("On réessaie. Demande à {n} de garder Calmos ouvert.", { n: nm }) : "On rejoint la table de ton ami."}</p><div class="chrow">${an}</div>`;
+  if (!AH.fr)
+    return `<h2>Ton code</h2><p class="ahcode">${esc(ahCodeVu(AH.code))}</p><p class="note">Donne ce code à ton ami. La partie commence dès qu’il l’entre.</p><div class="chrow"><button class="btn" data-a="ahShare">Partager</button>${an}</div>`;
+  return AH.sal
+    ? `<h2>C’est parti !</h2><p class="note">En attente de ${nm}…</p><div class="chrow">${an}</div>`
+    : `<h2>Invitation envoyée</h2><p class="note">En attente de ${nm}…</p><div class="chrow"><button class="btn" data-a="ahRe">Réinviter</button>${an}</div>`;
+}
+// fin de l'attente (partie commencée, annulée ou ratée) : plus rien ne doit relancer un essai
+function ahFinAttente() {
+  AH.att = 0;
+  AH.tk = (AH.tk || 0) + 1;
+  clearInterval(AH.crI);
+  clearTimeout(AH.esT);
+}
+function ahDebut(role, c, f) {
+  (ahNetEnd(),
+    (AH.role = role),
+    ahNetInit(c),
+    Object.assign(AH, { fr: f || "", att: 1, ouv: 0, es: 0, rate: 0, sauf: "", der: "", t0: Date.now(), ht: 0, crT: 0, sal: 0, auto: 0 }));
+}
+/* un essai de connexion ; promesse : vrai si l'offre (ou l'écoute) est en place */
+async function ahLier() {
+  const c = AH.code,
+    h = "h" === AH.role,
+    k = (AH.tk = (AH.tk || 0) + 1),
+    ici = () => AH.code === c && AH.tk === k && "net" === AH.mode;
+  let vif = 1; // l'essai de ce lien ; ouvert, il reste le bon jusqu'à la fin de la partie
+  const la = () => vif && AH.code === c && "net" === AH.mode;
+  AH.net = null;
   let n;
   try {
-    n = await AHNET.rejoindre({
-      code: e,
+    n = await (h ? AHNET.creer : AHNET.rejoindre)({
+      code: c,
       moi: SO.uid,
       ami: AH.fr,
-      onEtat: (m) => {
-        AH.code !== e ||
-          !m ||
-          "h" !== m.r ||
-          m.g !== AH.man ||
-          !Array.isArray(m.p) ||
-          4 !== m.p.length ||
-          !Array.isArray(m.a) ||
-          !Array.isArray(m.s) ||
-          (AH.hp || ahOv(""),
-          (AH.hp = {
-            s: [+m.s[0] || 0, +m.s[1] || 0],
-            st: String(m.st || "play"),
-            cd: +m.cd || 0,
-            pz: +m.pz || 0,
-            a: [+m.a[0], +m.a[1]],
-            p: m.p.map(Number),
-            fl: +m.fl || 0,
-            fs: +m.fs || 0,
-          }),
-          (AH.hpT = performance.now()));
+      sauf: AH.sauf,
+      // première fois : le temps que l'offre arrive ; ensuite, le temps que l'hôte en refasse une
+      attente: AH.auto && !AH.es ? 6e3 : "annule" === AH.der ? 1e4 : AH.es ? 6e4 : /^rm/.test(c) ? 3e4 : 2e4,
+      onOuvert: () => {
+        if (!ici()) return;
+        ahFinAttente();
+        AH.ouv = 1;
+        AH.faits[c] = 1;
+        AH.hpT = performance.now();
+        if (!h) return;
+        "wait" === AH.S.st && ((AH.S.st = "cd"), (AH.S.cd = AHDT));
+        ahOv("");
+        AH.fr && !AH.sal && ahMark("", AH.fr);
       },
-      onCtl: (m) => ahCtl(e, m),
-      onFermer: (r, d) => ahNetFerme(e, r, d),
+      onEtat: (m) => la() && (h ? ahEtatInvite(m) : ahEtatHote(m)),
+      onCtl: (m) => la() && ahCtl(c, m),
+      onFermer: (r, d, x) => {
+        if (AH.ouv ? !la() : !ici()) return;
+        vif = 0;
+        AH.ouv ? ahNetFerme(c, r, d) : ahCoupe(r, d, x);
+      },
     });
   } catch (x) {
-    return void (
-      AH.code === e && ahOv(ahNetMsg(x && "no-rtc" === x.message ? "rtc" : ""))
-    );
+    if (!ici()) return !1;
+    if (x && "no-rtc" === x.message) return (ahOv(ahNetMsg("rtc")), ahNetEnd(), !1);
+    ahCoupe("erreur");
+    return !1;
   }
-  AH.code !== e || "g" !== AH.role ? n.fermer() : (AH.net = n);
+  if (!la() || (!AH.ouv && !ici())) return (n.fermer(), !1);
+  AH.net = n;
+  return !0;
+}
+/* l'essai s'est arrêté avant le début de la partie : on recommence, sauf si personne ne vient ou si rien ne passe */
+function ahCoupe(r, d, n) {
+  const c = AH.code,
+    h = "h" === AH.role;
+  AH.net = null;
+  // « Jouer » m'avait mené à la table de l'ami, mais elle n'existe plus : c'est moi qui l'invite
+  if (!h && AH.auto && ("delai" === r || "annule" === r)) {
+    AH.faits[c] = 1;
+    return void ahHost(AH.fr);
+  }
+  // il m'a réinvité entre-temps : sa nouvelle table m'attend
+  const x = !h && AH.fr && "reseau" !== r && "relance" !== r && ahRecue(AH.fr);
+  if (x && x.c !== c) {
+    AH.faits[c] = 1;
+    return void ahGuestJoin(x.c, AH.fr);
+  }
+  "reseau" === r && AH.rate++;
+  !h && n && n.s && (AH.sauf = n.s);
+  const der = AH.der;
+  AH.der = r;
+  if ("delai" === r || ++AH.es >= AH_ESSAIS || AH.rate >= AH_RATES || Date.now() - AH.t0 > AH_DUREE) {
+    h || (AH.faits[c] = 1);
+    return ahNetFerme(c, "delai" === r && "annule" === der ? "annule" : r, d);
+  }
+  ahOv(ahMotAttente());
+  clearTimeout(AH.esT);
+  const k = AH.tk;
+  AH.esT = setTimeout(() => AH.att && AH.tk === k && ahLier(), "relance" === r ? 0 : "erreur" === r ? 3000 : h ? 300 : 500);
+}
+/* pendant que j'attends f, f m'a invité aussi : un seul des deux rejoint l'autre. Le plus petit identifiant garde sa table ;
+   si f ne vient pas (ancienne version), il y va quand même après 12 s. */
+function ahCroise() {
+  if (!AH.att || "h" !== AH.role || !AH.fr || AH.sal || document.hidden) return;
+  const x = ahRecue(AH.fr);
+  if (!x || x.c === AH.code) return;
+  AH.crT = AH.crT || Date.now();
+  (SO.uid > AH.fr || (Date.now() - AH.crT > 12e3 && !(AH.net && AH.net.distant))) && ahGuestJoin(x.c, AH.fr, 1);
+}
+// appli revenue au premier plan : l'offre (ou la réponse) d'avant ne vaut plus rien
+document.addEventListener("visibilitychange", () => {
+  if (!AH.att) return;
+  if (document.hidden) return void (AH.ht = Date.now());
+  if (!AH.ht || Date.now() - AH.ht < 5e3) return;
+  const n = AH.net;
+  AH.net = null;
+  AH.ht = 0;
+  clearTimeout(AH.esT);
+  "g" === AH.role && n && n.distant && (AH.sauf = n.s);
+  AH.tk++;
+  n && n.fermer();
+  ahLier();
+});
+function ahEtatInvite(m) {
+  if (!m || "g" !== m.r || !Array.isArray(m.m)) return;
+  AH.hpT = performance.now();
+  const x = +m.m[0],
+    y = +m.m[1];
+  isFinite(x) &&
+    isFinite(y) &&
+    ((AH.S.b.tx = Math.max(AHMJ, Math.min(1 - AHMJ, x))), (AH.S.b.ty = Math.max(AHMJ, Math.min(0.85 - AHMJ, y))));
+}
+function ahEtatHote(m) {
+  !m ||
+    "h" !== m.r ||
+    m.g !== AH.man ||
+    !Array.isArray(m.p) ||
+    4 !== m.p.length ||
+    !Array.isArray(m.a) ||
+    !Array.isArray(m.s) ||
+    (AH.hp || ahOv(""),
+    (AH.hp = {
+      s: [+m.s[0] || 0, +m.s[1] || 0],
+      st: String(m.st || "play"),
+      cd: +m.cd || 0,
+      pz: +m.pz || 0,
+      a: [+m.a[0], +m.a[1]],
+      p: m.p.map(Number),
+      fl: +m.fl || 0,
+      fs: +m.fs || 0,
+    }),
+    (AH.hpT = performance.now()));
+}
+/* e = ami invité ("" : code à partager) ; c = code d'un salon (v2065) : l'ami arrive tout seul, pas d'invitation */
+async function ahHost(e, c) {
+  const t = c && /^[a-z0-9]{6,24}$/.test(c) ? c : "ah" + AHNET.code5(),
+    sal = !!e && t === c,
+    x = e && !sal && ahRecue(e);
+  if (x) return ahGuestJoin(x.c, e, 1); // il m'a déjà invité : je le rejoins au lieu d'ouvrir une deuxième table
+  ahDebut("h", t, e);
+  AH.sal = sal;
+  ahScreen("");
+  // ahScreen arrête la partie d'avant (ahStop) : l'attente commence après
+  AH.att = 1;
+  ahOv(ahMotAttente());
+  if (!AHNET.dispo()) return (ahOv(ahNetMsg("undefined" == typeof RTCPeerConnection ? "rtc" : "")), ahFinAttente());
+  if (e && !sal) AH.crI = setInterval(ahCroise, 1000);
+  const ok = await ahLier();
+  ok && AH.code === t && "h" === AH.role && e && !sal && !AH.inv && ((AH.inv = 1), AH.ouv || ahMark(t, e), (INVR["airhockey:" + e] = Date.now()), socInv(e, "airhockey", t));
+}
+/* auto = « Jouer » sur un ami qui m'attendait déjà : si sa table n'existe plus, je l'invite */
+async function ahGuestJoin(e, fr, auto) {
+  const t = ahInv().find((t) => t.g === e);
+  ahDebut("g", e, t ? t.id : fr && SOK.test(fr) ? fr : "");
+  AH.auto = auto ? 1 : 0;
+  ahScreen("");
+  AH.att = 1;
+  ahOv(ahMotAttente());
+  if (!AHNET.dispo()) return (ahOv(ahNetMsg("undefined" == typeof RTCPeerConnection ? "rtc" : "")), ahFinAttente());
+  await ahLier();
 }
 let ahAO = !1;
 function ahActs() {
@@ -1332,6 +1438,14 @@ function ahActs() {
       },
       ahAsk: (e, c) => {
         SO.P[e] && ahHost(e, c);
+      },
+      /* nouvelle table, nouvelle invitation ; s'il est déjà en train d'arriver sur celle-ci, on ne touche à rien */
+      ahRe: () => {
+        const f = AH.fr;
+        if (!AH.att || !f) return;
+        if (AH.net && AH.net.distant) return gToast("Il arrive…");
+        if (Date.now() - (INVR["airhockey:" + f] || 0) < 8e3) return gToast("Invitation déjà envoyée : laisse-lui un petit moment.");
+        ahHost(f);
       },
       ahRev: () => ahRevMoi(),
       ahCode: () => {

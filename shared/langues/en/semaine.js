@@ -1,5 +1,8 @@
 /* Anglais : « Ta semaine » (shared/ui/semaine.js), titres, phrases courtes et lignes de la semaine du 2 janv. 2027. */
 Object.assign(LANGUES.en.mots, {
+  "Jouer en ligne : une seule invitation suffit à l’air hockey, même si la connexion rate au premier essai ou si vous vous invitez en même temps.": "Playing online: a single invitation is enough for air hockey, even if the connection fails at first or you invite each other at the same time.",
+  "Billard en ligne : on voit mieux l’autre viser et tirer, et tu vois se jouer le coup fait pendant ton absence.": "Online billiards: you see the other player aim and shoot more reliably, and a shot played while you were away now plays out for you.",
+  "Parties entre amis : tu peux réinviter quelqu’un qui n’a pas répondu, au billard, aux échecs, aux dames et à Motuiles.": "Games with friends: you can invite someone again if they haven’t answered, in billiards, chess, checkers and Motuiles.",
   "Aquariums": "Aquariums",
   "22 poissons redessinés": "22 redrawn fish",
   "Chacun a son âge, son caractère et ses gestes.": "Each one has its own age, character and gestures.",

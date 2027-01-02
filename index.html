@@ -21909,6 +21909,23 @@ body.xm :is(.whl b, .rw i, .cl, .sc, .sd-c) {
 .bidl[hidden] {
   display: none;
 }
+/* réinviter l'adversaire absent (v2295) : petit bouton à côté de son nom, zone de toucher plus grande que le dessin */
+.biinv {
+  position: relative;
+  margin-left: 8px;
+  padding: 3px 11px;
+  border: 0;
+  border-radius: 999px;
+  background: #ffd36a;
+  color: #2b2410;
+  font: 800 12px/1.35 "Nunito Sans", sans-serif;
+  vertical-align: 1px;
+}
+.biinv::after {
+  content: "";
+  position: absolute;
+  inset: -11px -8px;
+}
 
 .dqSw {
   transform-box: view-box;
@@ -35763,9 +35780,11 @@ try {
                             throw ((t.code = s(e)), t);
                           }
                         },
-                        onSnapshot: (o, n) =>
+                        /* m.meta : aussi l'instantané « serveur » quand rien n'a changé depuis la dernière lecture (reseau.js) */
+                        onSnapshot: (o, n, m) =>
                           a.onSnapshot(
                             a.doc(i, e + "/" + t),
+                            { includeMetadataChanges: !!(m && m.meta) },
                             (e) =>
                               o({
                                 id: t,
@@ -38868,6 +38887,9 @@ Object.assign(LANGUES.en.mots, {
 
 /* Anglais : « Ta semaine » (shared/ui/semaine.js), titres, phrases courtes et lignes de la semaine du 2 janv. 2027. */
 Object.assign(LANGUES.en.mots, {
+  "Jouer en ligne : une seule invitation suffit à l’air hockey, même si la connexion rate au premier essai ou si vous vous invitez en même temps.": "Playing online: a single invitation is enough for air hockey, even if the connection fails at first or you invite each other at the same time.",
+  "Billard en ligne : on voit mieux l’autre viser et tirer, et tu vois se jouer le coup fait pendant ton absence.": "Online billiards: you see the other player aim and shoot more reliably, and a shot played while you were away now plays out for you.",
+  "Parties entre amis : tu peux réinviter quelqu’un qui n’a pas répondu, au billard, aux échecs, aux dames et à Motuiles.": "Games with friends: you can invite someone again if they haven’t answered, in billiards, chess, checkers and Motuiles.",
   "Aquariums": "Aquariums",
   "22 poissons redessinés": "22 redrawn fish",
   "Chacun a son âge, son caractère et ses gestes.": "Each one has its own age, character and gestures.",
@@ -46138,6 +46160,13 @@ Object.assign(LANGUES.en.mots, {
   "{nom} · niveau {n}": "{nom} · level {n}",
   "{nom} garde ses jeux préférés pour lui.": "{nom} keeps their favorite games private.",
   "Inviter {nom} à une partie": "Invite {nom} to a game",
+  "Inviter {n}": "Invite {n}",
+  "Inviter {nom}": "Invite {nom}",
+  "Invitation envoyée à {n}": "Invitation sent to {n}",
+  "On réessaie. Demande à {n} de garder Calmos ouvert.": "Trying again. Ask {n} to keep Calmos open.",
+  "Invitation déjà envoyée : laisse-lui un petit moment.": "Invitation already sent: give them a little moment.",
+  "Réinviter": "Invite again",
+  "Il arrive…": "They’re on their way…",
   "Tu pourras envoyer une carte en double à {nom}.": "You’ll be able to send a duplicate card to {nom}.",
   "a atteint {n} {nom} à {nom2}": "reached {n} {nom} in {nom2}",
   "a atteint le niveau {n} de {nom}": "reached level {n} of {nom}",
@@ -74543,7 +74572,7 @@ function scrDraw() {
         const e = a.rs >= 0 && a.n < 6;
         b = `<div class="scend"><b>${a.rs >= 0 ? (a.rs === o ? "Tu as abandonné." : esc(s) + " a abandonné.") : a.w < 0 ? "Égalité !" : a.w === o ? "Bravo, tu as gagné !" : esc(s) + " a gagné."}</b><span>${a.s[o]} – ${a.s[1 - o]}</span><small>${e ? "Partie abandonnée trop tôt : pas de bulles." : "Tu reçois " + scrReward(a.w, o) + " 🫧" + ("ia" === SC.fid && a.w === o && !a.fr ? " · Niveau " + scrIaGl0() + " débloqué" : "")}</small></div>`;
       } else
-        b = `<p class="m" id="m" role="status" aria-live="polite">${esc(SC.m || (e ? (Appareil.souris() ? "À toi de jouer. Clique sur une case, puis écris ton mot." : "À toi de jouer.") : "ia" === SC.fid ? "L’IA réfléchit…" : "Au tour de " + s + ". Prépare ton prochain mot en attendant."))}</p>`;
+        b = `<p class="m" id="m" role="status" aria-live="polite">${esc(SC.m || (e ? (Appareil.souris() ? "À toi de jouer. Clique sur une case, puis écris ton mot." : "À toi de jouer.") : "ia" === SC.fid ? "L’IA réfléchit…" : "Au tour de " + s + ". Prépare ton prochain mot en attendant."))}${e || ["ia", "loc"].includes(SC.fid) || SC.m ? "" : " " + reInvB("scrabble", SC.fid)}</p>`;
       f = `${a.e ? b : ""}<div class="scs"><div class="scpl${e ? " on" : ""}" style="animation-delay:-${Math.round(performance.now() % 2600)}ms"><small>Toi</small><b>${a.s[o]}</b></div><div class="scmid"><small>Sac</small><b>${a.g.length}</b></div><div class="scpl${e || a.e ? "" : " on"}" style="animation-delay:-${Math.round(performance.now() % 2600)}ms"><small>${esc(s)}</small><b>${a.s[1 - o]}</b></div></div>${a.e ? "" : b}<div class="scbw${SC.zoom ? " z" : ""}" id="scbw"><div class="scb" style="--n:${scN(a.b)};width:${SC.zoom ? (SC.zl || 1.8) * 100 : 100}%" role="grid" aria-label="Plateau">${l}</div></div><div class="scpv" id="scpv" role="status" aria-live="polite"${SC.bpC ? ' style="row-gap:0"' : ""}>${a.e ? "" : scrBar(a, o)}</div>${a.e ? "" : `<div class="scrk" role="group" aria-label="Ton chevalet">${c}</div>`}<div class="sca">${p}</div>${m ? `<details class="sch"><summary>Derniers coups</summary><ul>${m}</ul></details>` : ""}${SC.jk ? `<div class="scjo" role="dialog" aria-label="Lettre du joker"><div class="scjc"><b>Quelle lettre pour le joker ?</b><div class="scjg">${[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map((e) => `<button data-a="scJ" data-v="${e}">${e}</button>`).join("")}</div><button class="btn alt" data-a="scJx">Annuler</button></div></div>` : ""}`;
     }
   else
@@ -89490,6 +89519,18 @@ function biMsgNet(r) {
   if (/^Casse trop faible/.test(m) && T) return "Casse trop faible : à toi de jouer.";
   return m;
 }
+/* dernier coup vu de chaque partie (20 au plus) ; sans v : le lire */
+function biVuCoup(gid, v) {
+  const m = st.get("bi:vu", null) || {};
+  if (!v || m[gid] === v) return m[gid] || "";
+  delete m[gid];
+  m[gid] = v;
+  Object.keys(m)
+    .slice(0, -20)
+    .forEach((k) => delete m[k]);
+  st.set("bi:vu", m);
+  return v;
+}
 function biApply(r) {
   const o = BG.on;
   BG.b = biBalls(r.b);
@@ -89507,6 +89548,7 @@ function biApply(r) {
   o.seq = r.seq;
   o.id = r.id;
   o.bk = r.bk;
+  biVuCoup(o.gid, r.id + ":" + r.seq);
   if (r.rc && r.rc !== o.rc) {
     o.rc = r.rc;
     biRelier(o); // l'attente du lien direct visait l'ancienne table
@@ -89530,23 +89572,30 @@ function biRecv(r) {
   if (!BG || BG.mode !== "online" || !BG.on) return;
   const o = BG.on;
   o.ns && r.id === o.ns.id && r.seq >= o.ns.seq && ((o.ns = null), (o.nt = 0)); // déjà sauvegardé
-  r.by !== o.me && biLien(); // l'adversaire est là : tenter le direct
+  if (r.by !== o.me) {
+    r.l && r.l[1 - o.me] && (o.l = [r.l[0] || (o.l && o.l[0]) || 0, r.l[1] || (o.l && o.l[1]) || 0]); // sa version sait faire le direct
+    biLien(); // l'adversaire est là : tenter le direct
+  }
   if (r.id === o.id && r.seq <= o.seq) return;
   if (BG.st === "moving" || BG.st === "strike") {
     if (r.by !== o.me) {
       const q = BG.rp;
       if (q && q.fin) return void biApply(r); // coup rejoué, on attendait l'état final
       if (!q || q.att) BG.rp = r;
-      else if (r.id !== q.id || r.seq > q.seq) BG.suite = r; // coup suivant déjà là : rejoué après celui-ci
+      else {
+        /* coups suivants déjà là (il continue) : rejoués l'un après l'autre (v2295, avant : seul le dernier restait) */
+        const S = (BG.suite = BG.suite || []),
+          d = S[S.length - 1] || q;
+        (r.id !== d.id || r.seq > d.seq) && S.push(r);
+        S.length > 4 && S.splice(0, S.length - 4);
+      }
     }
     return;
   }
   if (
     r.by !== o.me &&
     r.id === o.id &&
-    r.sh &&
-    o.seq === r.seq - 1 &&
-    r.over < 2
+    r.sh // le coup porte la table d'avant : il se rejoue même si un état plus ancien a manqué (v2295)
   ) {
     BG.rp = r;
     BG.b = biBalls(r.sh.pb);
@@ -89580,6 +89629,7 @@ const biEtat = () => ({
 function biPub(e) {
   const o = BG.on;
   if (!o) return null;
+  o.gid && biVuCoup(o.gid, o.id + ":" + (o.seq + 1));
   const r = {
     v: 1,
     id: o.id,
@@ -89604,6 +89654,7 @@ function biPub(e) {
     // En direct : l'état final part par le lien ; Firestore seulement de temps en temps.
     o.lk.envoyerCtl({ k: "r", r });
     o.ns = r;
+    biVerifie(o, r);
     o.nt = (o.nt || 0) + 1;
     (r.over >= 0 || r.id !== o.sid || o.nt >= BI_SAUVE) && biSauve(o);
     return r;
@@ -89683,8 +89734,10 @@ const biAttendre = (d, gid) =>
       );
   });
 /* sal (v2065) : partie lancée depuis un salon, « h » hôte ou « g » invité. L'hôte seul crée la table ; une ancienne
-   partie finie est remplacée par une nouvelle au lieu de se rouvrir sur son résultat. */
-async function biOnline(opp, sal) {
+   partie finie est remplacée par une nouvelle au lieu de se rouvrir sur son résultat.
+   rep (v2295) : j'ouvre la table depuis son invitation, donc je ne lui en renvoie pas une. Sinon « Jouer » invite : partie
+   nouvelle, partie finie (dont j'ai déjà vu le résultat) remplacée, ou partie que personne n'a commencée. */
+async function biOnline(opp, sal, rep) {
   if (!SOK.test(opp) || !SO.uid || !SO.got)
     return gToast("Connecte-toi d’abord dans l’onglet Social.");
   const d = await scrDb();
@@ -89703,7 +89756,8 @@ async function biOnline(opp, sal) {
     return gToast("Connexion impossible pour l’instant.");
   }
   if (sal && "billard" !== cur) return; // parti ailleurs pendant l'attente
-  "h" === sal && r && r.over >= 0 && ((bk0 = 1 - r.bk), (r = null));
+  const vu = r && biVuCoup(gid) === r.id + ":" + r.seq;
+  r && r.over >= 0 && ("h" === sal || (!sal && vu)) && ((bk0 = 1 - r.bk), (r = null));
   biOff();
   biNew("online");
   const me = p.indexOf(SO.uid);
@@ -89718,15 +89772,21 @@ async function biOnline(opp, sal) {
     sh: null,
     un: null,
   };
-  if (r) biApply(r);
+  // coup joué par l'autre pendant mon absence : je le vois se jouer, au lieu de trouver seulement le résultat
+  const voir = r && !vu && r.sh && r.by !== me;
+  if (voir) {
+    biApply(Object.assign({}, r, { over: -1, st: "aim" }));
+    BG.on.seq = r.seq - 1;
+  } else if (r) biApply(r);
   else {
     BG.on.id = Math.random().toString(36).slice(2, 10);
     BG.turn = BG.on.bk;
     biPub();
   }
   biScreen();
+  voir && biRecv(r);
   biWatch();
-  r || socInv(opp, "billard");
+  r ? !sal && !rep && !r.sh && r.over < 0 && invSiBesoin("billard", opp) : ((INVR["billard:" + opp] = Date.now()), socInv(opp, "billard"));
   biLien(1);
 }
 function biOnAgain() {
@@ -89741,6 +89801,7 @@ function biOnAgain() {
   biPub();
   biScreen();
   biWatch();
+  biDirect() || invSiBesoin("billard", o.opp); // il n'est pas à la table : il reçoit la nouvelle partie
 }
 async function biOnList(n) {
   const e = $("#bonl");
@@ -89812,16 +89873,17 @@ function biRun() {
         biDraw();
       } else if (BG.rp) {
         const r = BG.rp,
-          s = BG.suite,
-          o = BG.on;
-        BG.rp = BG.suite = null;
+          o = BG.on,
+          reste = BG.suite && BG.suite.length ? BG.suite : null,
+          s = reste && reste.shift();
+        BG.rp = null;
         biApply(r);
         r.by === o.me && r.hand && biVib(); // ma faute
         // Coup suivant arrivé pendant que ça roulait ici (après une fin de partie : le temps de voir le résultat)
         s &&
           setTimeout(
             () => BG && BG.on === o && o.id === r.id && o.seq === r.seq && biRecv(s),
-            r.over >= 0 ? 3000 : 250,
+            r.over >= 0 ? 3000 : reste.length ? 120 : 250,
           );
       } else biEval();
     }
@@ -89837,7 +89899,7 @@ function biUI() {
   const row = (p) => {
     const g = G[p],
       bl = g ? BG.b.filter((b) => biType(b.n) === g) : [];
-    return `<div class="bip${P === p && mode !== "free" ? " on" : ""}"><b>${esc(biPN(p))}</b><span>${g ? bl.map((b) => `<i class="${b.in ? "x" : ""}" style="--c:${BI.COL[b.n]}"${b.n > 8 ? ' data-s="1"' : ""}>${b.n}</i>`).join("") : "<em>table ouverte</em>"}</span></div>`;
+    return `<div class="bip${P === p && mode !== "free" ? " on" : ""}"><b>${esc(biPN(p))}${mode === "online" && p !== BG.on.me && !biDirect() ? `<button class="biinv" data-a="reInv" data-v="${esc("billard:" + BG.on.opp)}">${T("Inviter")}</button>` : ""}</b><span>${g ? bl.map((b) => `<i class="${b.in ? "x" : ""}" style="--c:${BI.COL[b.n]}"${b.n > 8 ? ' data-s="1"' : ""}>${b.n}</i>`).join("") : "<em>table ouverte</em>"}</span></div>`;
   };
   s.innerHTML =
     mode === "free"
@@ -90202,7 +90264,7 @@ function biActs() {
       cancelAnimationFrame(biRaf);
       biHub();
     },
-    biOn: (e) => biOnline(String(e)),
+    biOn: (e, rep) => biOnline(String(e), "", 1 === rep),
     biOnT: () => {
       const e = $("#bidd");
       ((BIOO = e.classList.toggle("open")),
@@ -90327,7 +90389,7 @@ function biHub() {
    quand l'appli passe en arrière-plan et quand le lien tombe. Sans lien (réseau strict en 4G, ancienne version,
    adversaire absent) : une écriture par coup (coup + état final du tireur), envoyée dès la frappe, que l'autre rejoue.
    rc = code secret du salon direct, rangé dans la partie (seuls les deux joueurs lisent sc/<gid>) ; l = [0|1, 0|1] :
-   chaque joueur a une version qui sait faire le direct. Hôte WebRTC = p[0] (2 offres au plus tant que l[1] = 0) ; p[1] écoute. */
+   chaque joueur a une version qui sait faire le direct. Hôte WebRTC = p[0] (6 offres au plus tant que l[1] = 0) ; p[1] écoute. */
 const BI_SAUVE = 8;
 function biDirect() {
   const o = BG && BG.mode === "online" && BG.on;
@@ -90341,10 +90403,13 @@ function biVu() {
 function biLien(force) {
   const o = BG && BG.mode === "online" && BG.on;
   if (!o || o.lk || o.fini || !o.rc || document.hidden || !window.AHNET || !AHNET.dispo()) return;
-  // Adversaire pas encore vu avec une version « direct » (nouvelle partie, ou ancienne version) : 2 offres au plus.
-  if (o.me === 0 && !(o.l && o.l[1]) && (o.essais || 0) >= 2) return;
-  if ((o.essais || 0) >= 8 || (o.echec || 0) >= 2) return; // réseau qui ne passe pas : on reste en secours
+  // Adversaire pas encore vu avec une version « direct » (nouvelle partie, ou ancienne version) : 6 offres au plus.
+  if (o.me === 0 && !(o.l && o.l[1]) && (o.essais || 0) >= 6) return;
+  if ((o.essais || 0) >= 20) return;
   const t = Date.now();
+  /* Un réseau qui ne passe pas n'est plus abandonné pour toute la partie après 2 échecs (v2295, signalé : « on le voit pas
+     positionner son bâton ») : on réessaie, de plus en plus rarement (biLienFin). */
+  if (t < (o.pas || 0)) return;
   if (!force && t - (o.lt || 0) < 2e4) return;
   o.lt = t;
   o.essais = (o.essais || 0) + 1;
@@ -90357,8 +90422,11 @@ function biLien(force) {
       attente: 6e5,
       sauf: o.sauf || "",
       onOuvert: () => biLienOk(o),
-      onFermer: (r) => biLienFin(o, r),
-      onEtat: (m) => BG && BG.on === o && biVueRecue(o, m),
+      onFermer: (r, d, n) => biLienFin(o, r, n),
+      onEtat: (m) => {
+        o.rt = performance.now();
+        BG && BG.on === o && biVueRecue(o, m);
+      },
       onCtl: (m) => BG && BG.on === o && biCtl(o, m),
     };
   o.lk = p;
@@ -90375,6 +90443,7 @@ function biLien(force) {
 function biRelier(o) {
   const k = o.lk;
   if (!k || biDirect() || o.fini) return;
+  o.pas = 0;
   o.lk = null;
   k.fermer && k.fermer();
   o.essais = Math.max(0, (o.essais || 0) - 1);
@@ -90382,6 +90451,11 @@ function biRelier(o) {
 }
 function biLienOk(o) {
   o.ot = Date.now();
+  o.pas = o.echec = 0;
+  o.rt = performance.now();
+  o.lk.envoyerCtl({ k: "salut", n: 2 });
+  clearInterval(o.bt);
+  o.bt = setInterval(() => biBattre(o), 2000);
   o.ve = 0;
   o.vj = "";
   if (BG && BG.on === o) {
@@ -90389,20 +90463,55 @@ function biLienOk(o) {
     biDraw();
   }
 }
-function biLienFin(o, r) {
+/* Lien mort sans le dire (v2295) : WebRTC met jusqu'à 30 s à s'en rendre compte, et un coup parti dans ce vide ne se voyait pas.
+   Les deux disent « je suis là » toutes les 2 s (rien sur Firebase). Silence de 7 s, ou coup sans accusé de réception après 2,5 s :
+   le coup passe par Firestore et le lien se refait. Seulement avec une version qui répond (o.lv, appris par « salut »). */
+function biBattre(o) {
+  if (!BG || BG.on !== o || o.fini || !biDirect()) return clearInterval(o.bt);
+  const t = performance.now();
+  if (t - (o.bp || t) > 4000) o.rt = t; // c'est cet appareil qui dormait : on laisse à l'autre le temps de répondre
+  o.bp = t;
+  o.lk.envoyerEtat({ k: "p" });
+  o.lv && t - o.rt > 7000 && biCouper(o);
+}
+function biCouper(o) {
+  const k = o.lk;
+  if (!k || !k.fermer) return;
+  k.fermer();
+  biLienFin(o, "perdu");
+}
+function biVerifie(o, r) {
+  clearTimeout(o.vr);
+  o.ok = 0;
+  if (!o.lv) return;
+  o.vr = setTimeout(() => {
+    if (!BG || BG.on !== o || o.fini || (o.ok || 0) >= r.seq || document.hidden) return;
+    o.ns && biSauve(o);
+    biDirect() && biCouper(o);
+  }, 2500);
+}
+function biLienFin(o, r, n) {
   o.lk = null;
   o.vt = 0;
+  o.lv = 0;
+  clearInterval(o.bt);
+  clearTimeout(o.vr);
   if (o.fini) return;
   // Un lien qui a tenu plus d'une minute prouve que le réseau passe : on oublie les essais et les échecs d'avant.
   if (o.ot && Date.now() - o.ot > 6e4) o.essais = o.echec = 0;
   o.ot = 0;
+  let d = o.me ? 1500 : 2500;
+  n = n || o.lkn;
+  o.me === 0 && n && n.distant && o.l && (o.l[1] = 1); // il a répondu : sa version sait faire le direct
+  o.me === 1 && n && n.s && (o.sauf = n.s); // cette offre a servi : on attend la suivante
   if (r === "reseau") {
-    // Connexion directe impossible (souvent 4G ou réseau strict, sans serveur relais) : 2 échecs = secours seul.
+    // Connexion directe impossible : l'invité se remet tout de suite à l'écoute, l'hôte espace ses offres (5 s, 10 s, 20 s… 2 min).
     o.echec = (o.echec || 0) + 1;
-    o.me === 1 && o.lkn && o.lkn.s && (o.sauf = o.lkn.s);
-  }
-  // Tant qu'on reste à la table : l'invité se remet à l'écoute, l'hôte refait une offre (8 essais au plus).
-  o.ltm = setTimeout(() => BG && BG.on === o && cur === "billard" && biLien(1), o.me ? 3000 : 5000);
+    o.me || (d = Math.min(12e4, 5000 * 2 ** (o.echec - 1)));
+  } else if (r === "relance") d = 0;
+  o.pas = Date.now() + d - 50;
+  clearTimeout(o.ltm);
+  o.ltm = setTimeout(() => BG && BG.on === o && cur === "billard" && biLien(1), d);
   if (o.ns) {
     // Le joueur qui doit jouer sauvegarde tout de suite ; l'autre seulement s'il ne voit rien arriver.
     const s = o.ns;
@@ -90503,6 +90612,9 @@ function biVueRecue(o, m) {
 }
 function biCtl(o, m) {
   if (!m || "object" != typeof m) return;
+  o.rt = performance.now();
+  if (m.k === "salut") return void (o.lv = +m.n || 0);
+  if (m.k === "vu") return void (o.ok = Math.max(o.ok || 0, +m.seq || 0));
   if (m.k === "tir") {
     const sh = biCleanSh(m.sh);
     if (
@@ -90533,6 +90645,7 @@ function biCtl(o, m) {
   if (m.k === "r") {
     const r = biClean(m.r);
     if (!r) return;
+    o.lk && o.lk.envoyerCtl && o.lk.envoyerCtl({ k: "vu", seq: r.seq });
     biRecv(r);
     o.ns = r; // pas encore sauvegardé : chacun peut l'écrire si le lien tombe
     o.nt = r.id === o.sid ? (o.nt || 0) + 1 : 0;
@@ -90554,6 +90667,7 @@ document.addEventListener("visibilitychange", () => {
     o.ns && biSauve(o);
     return;
   }
+  o.pas = 0;
   // L'hôte endormi a pu rater la réponse à son offre, et l'invité n'essaie pas deux fois la même : nouvelle offre.
   if (o.me === 0 && o.lk && o.ht && Date.now() - o.ht > 8000) biRelier(o);
   biLien(1);
@@ -90679,7 +90793,7 @@ window.AHNET = (function () {
     if (n.ferme) return;
     nettoyer(n);
     try {
-      n.cb.onFermer && n.cb.onFermer(r, diag(n));
+      n.cb.onFermer && n.cb.onFermer(r, diag(n), n);
     } catch (e) {}
   }
   const diag = (n) => ({
@@ -90741,18 +90855,24 @@ window.AHNET = (function () {
           n.vu && (n.distant ? setTimeout(() => n.ouvert || fin(n, "annule"), 2000) : fin(n, "annule"));
           return;
         }
-        n.vu = 1;
         const m = d.data();
+        // L'hôte a refait une offre (retour d'arrière-plan, essai raté) : celle à laquelle on répondait est morte.
+        if (n.role === "g" && n.distant && !n.ouvert && m && m.v === V && m.k === "offer" && m.s !== n.s) return fin(n, "relance");
         if (n.distant || !m || m.v !== V || typeof m.sdp !== "string") return;
         if (n.role === "g") {
           if (m.k !== "offer" || (n.ami && m.u !== n.ami) || Date.now() - (+m.t || 0) > 12e5) return;
           if (n.cb.sauf && m.s === n.cb.sauf) return; // offre déjà essayée sans succès (billard)
           n.s = String(m.s || "");
         } else if (m.k !== "answer" || m.s !== n.s) return;
+        // Seul le document qui nous concerne compte : l'effacement d'une vieille offre ou réponse n'annule rien (v2295)
+        n.vu = 1;
         n.distant = 1;
         repondre(n, m).catch(() => fin(n, "erreur"));
       },
       () => fin(n, "erreur"),
+      /* Le SDK ne redit rien quand le serveur confirme ce que son cache vient de donner (même offre relue : accepter,
+         revenir, accepter encore) : sans « meta », on attendait pour rien jusqu'à l'expiration. */
+      { meta: 1 },
     );
   }
   async function repondre(n, m) {
@@ -91930,6 +92050,8 @@ function ahStop() {
 /* En ligne : WebRTC via AHR (games/air-hockey/reseau.js). Firestore ne sert qu'à se trouver. */
 function ahNetEnd() {
   const e = AH.net;
+  ahFinAttente();
+  AH.ouv = 0;
   if (
     ((AH.net = null),
     clearTimeout(AH.revT),
@@ -91967,7 +92089,7 @@ function ahNetMsg(r, d) {
     "Jeu en ligne indisponible",
     "Vérifie que vous êtes tous les deux connectés, puis réessaie.",
   ];
-  return `<h2>${m[0]}</h2><p class="note">${m[1]}</p>${"reseau" === r ? ahDiag(d) : ""}<div class="chrow"><button class="btn alt" data-a="ahBk">Retour</button></div>`;
+  return `<h2>${m[0]}</h2><p class="note">${m[1]}</p>${"reseau" === r ? ahDiag(d) : ""}<div class="chrow">${ahAmi() && "rtc" !== r ? `<button class="btn" data-a="ahAsk" data-v="${esc(AH.fr)}">${"h" === AH.role ? "Réinviter" : T("Inviter {n}", { n: esc(ahAmi()) })}</button>` : ""}<button class="btn alt" data-a="ahBk">Retour</button></div>`;
 }
 function ahNetFerme(c, r, d) {
   if (AH.code !== c) return;
@@ -92038,113 +92160,217 @@ function ahNetInit(c) {
     (AH.hpT = 0),
     (AH.man = 0),
     (AH.revM = AH.revA = 0),
+    (AH.inv = 0),
     (AH.net = null));
 }
 /* Code d'un ami (v1986) : 5 caractères affichés, document Firestore ahr/ah<code>. */
 const ahCodeVu = (k) =>
   (/^ah[a-z0-9]{5}$/.test(k) ? k.slice(2) : k).toUpperCase();
-async function ahHost(e, c) {
-  const t = c && /^[a-z0-9]{6,24}$/.test(c) ? c : "ah" + AHNET.code5(),
-    sal = e && t === c; // départ depuis un salon (v2065) : l'ami arrive tout seul, pas d'invitation
-  (ahNetEnd(),
-    (AH.role = "h"),
-    ahNetInit(t),
-    (AH.fr = e),
-    ahScreen(""),
-    ahOv(
-      sal
-        ? `<h2>C’est parti !</h2><p class="note">En attente de ${esc(scrNm(e))}…</p><div class="chrow"><button class="btn alt" data-a="ahBk">Annuler</button></div>`
-        : e
-          ? `<h2>Invitation envoyée</h2><p class="note">En attente de ${esc(scrNm(e))}…</p><div class="chrow"><button class="btn alt" data-a="ahBk">Annuler</button></div>`
-          : `<h2>Ton code</h2><p class="ahcode">${esc(ahCodeVu(t))}</p><p class="note">Donne ce code à ton ami. La partie commence dès qu’il l’entre.</p><div class="chrow"><button class="btn" data-a="ahShare">Partager</button><button class="btn alt" data-a="ahBk">Annuler</button></div>`,
-    ));
-  if (!AHNET.dispo())
-    return void ahOv(
-      ahNetMsg("undefined" == typeof RTCPeerConnection ? "rtc" : ""),
-    );
-  let n;
+/* Rendez-vous (v2295, signalé : « ça prend souvent 3 invitations »). Une invitation suffit : tant que la partie n'a pas
+   commencé, un essai raté (réseau, ami revenu en arrière, appli passée en arrière-plan) ne ferme plus la table. L'hôte refait
+   une offre sur le même code, l'invité l'attend. Deux amis qui s'invitent l'un l'autre se retrouvent à la même table.
+   AH.att = on attend encore l'ami ; AH.tk = numéro de l'essai en cours (un essai plus ancien est ignoré et refermé) ;
+   AH.es = essais, AH.rate = connexions ratées ; AH.sauf = offre déjà essayée ; AH.faits = codes déjà joués ou fermés. */
+const AH_ESSAIS = 10,
+  AH_RATES = 4,
+  AH_DUREE = 6e5;
+AH.faits = {};
+const ahAmi = () => (AH.fr && SO.P[AH.fr] ? scrNm(AH.fr) : "");
+// on attend f à notre table : son invitation n'a pas à s'afficher par-dessus (notifications-conversations.js)
+window.ahAttend = (f) => !!AH.att && AH.fr === f;
+/* dernière invitation de f dont la table est encore ouverte : { c, t } (aucune lecture Firebase : profil et discussion déjà suivis) */
+function ahRecue(f) {
+  const L = [],
+    non = st.get("ah:no", []),
+    ok = (c) => /^[a-z0-9]{4,24}$/.test(c || "") && !AH.faits[c] && !non.includes(c);
   try {
-    n = await AHNET.creer({
-      code: t,
-      moi: SO.uid,
-      ami: e,
-      onOuvert: () => {
-        AH.code === t &&
-          ((AH.hpT = performance.now()),
-          "wait" === AH.S.st && ((AH.S.st = "cd"), (AH.S.cd = AHDT)),
-          ahOv(""),
-          e && !sal && ahMark("", e));
-      },
-      onEtat: (m) => {
-        if (AH.code !== t || !m || "g" !== m.r || !Array.isArray(m.m)) return;
-        AH.hpT = performance.now();
-        const x = +m.m[0],
-          y = +m.m[1];
-        isFinite(x) &&
-          isFinite(y) &&
-          ((AH.S.b.tx = Math.max(AHMJ, Math.min(1 - AHMJ, x))),
-          (AH.S.b.ty = Math.max(AHMJ, Math.min(0.85 - AHMJ, y))));
-      },
-      onCtl: (m) => ahCtl(t, m),
-      onFermer: (r, d) => ahNetFerme(t, r, d),
-    });
-  } catch (x) {
-    return void (
-      AH.code === t && ahOv(ahNetMsg(x && "no-rtc" === x.message ? "rtc" : ""))
-    );
-  }
-  if (AH.code !== t || "h" !== AH.role) return void n.fermer();
-  ((AH.net = n), e && !sal && (ahMark(t, e), socInv(e, "airhockey", t)));
+    const p = SO.P[f];
+    p && p.ah && p.ah.w === SO.uid && ok(p.ah.g) && L.push({ c: p.ah.g, t: +p.ah.t || 0 });
+    cvMsgs(f).forEach((x) => !x.me && "inv" === x.k && "airhockey" === x.g && ok(x.c) && "ok" === CVD.etat(f, x) && L.push({ c: x.c, t: x.t }));
+  } catch (e) {}
+  const x = L.sort((a, b) => b.t - a.t)[0];
+  return x && Date.now() - x.t < CVD.TABLE ? x : null;
 }
-async function ahGuestJoin(e, fr) {
-  (ahNetEnd(), (AH.role = "g"), ahNetInit(e));
-  const t = ahInv().find((t) => t.g === e);
-  ((AH.fr = t ? t.id : fr && SOK.test(fr) ? fr : ""),
-    ahScreen(""),
-    ahOv(
-      '<h2>Connexion…</h2><p class="note">On rejoint la table de ton ami.</p><div class="chrow"><button class="btn alt" data-a="ahBk">Annuler</button></div>',
-    ));
-  if (!AHNET.dispo())
-    return void ahOv(
-      ahNetMsg("undefined" == typeof RTCPeerConnection ? "rtc" : ""),
-    );
+function ahMotAttente() {
+  const nm = esc(ahAmi()),
+    an = '<button class="btn alt" data-a="ahBk">Annuler</button>';
+  if ("g" === AH.role)
+    return `<h2>Connexion…</h2><p class="note">${AH.es && nm ? T("On réessaie. Demande à {n} de garder Calmos ouvert.", { n: nm }) : "On rejoint la table de ton ami."}</p><div class="chrow">${an}</div>`;
+  if (!AH.fr)
+    return `<h2>Ton code</h2><p class="ahcode">${esc(ahCodeVu(AH.code))}</p><p class="note">Donne ce code à ton ami. La partie commence dès qu’il l’entre.</p><div class="chrow"><button class="btn" data-a="ahShare">Partager</button>${an}</div>`;
+  return AH.sal
+    ? `<h2>C’est parti !</h2><p class="note">En attente de ${nm}…</p><div class="chrow">${an}</div>`
+    : `<h2>Invitation envoyée</h2><p class="note">En attente de ${nm}…</p><div class="chrow"><button class="btn" data-a="ahRe">Réinviter</button>${an}</div>`;
+}
+// fin de l'attente (partie commencée, annulée ou ratée) : plus rien ne doit relancer un essai
+function ahFinAttente() {
+  AH.att = 0;
+  AH.tk = (AH.tk || 0) + 1;
+  clearInterval(AH.crI);
+  clearTimeout(AH.esT);
+}
+function ahDebut(role, c, f) {
+  (ahNetEnd(),
+    (AH.role = role),
+    ahNetInit(c),
+    Object.assign(AH, { fr: f || "", att: 1, ouv: 0, es: 0, rate: 0, sauf: "", der: "", t0: Date.now(), ht: 0, crT: 0, sal: 0, auto: 0 }));
+}
+/* un essai de connexion ; promesse : vrai si l'offre (ou l'écoute) est en place */
+async function ahLier() {
+  const c = AH.code,
+    h = "h" === AH.role,
+    k = (AH.tk = (AH.tk || 0) + 1),
+    ici = () => AH.code === c && AH.tk === k && "net" === AH.mode;
+  let vif = 1; // l'essai de ce lien ; ouvert, il reste le bon jusqu'à la fin de la partie
+  const la = () => vif && AH.code === c && "net" === AH.mode;
+  AH.net = null;
   let n;
   try {
-    n = await AHNET.rejoindre({
-      code: e,
+    n = await (h ? AHNET.creer : AHNET.rejoindre)({
+      code: c,
       moi: SO.uid,
       ami: AH.fr,
-      onEtat: (m) => {
-        AH.code !== e ||
-          !m ||
-          "h" !== m.r ||
-          m.g !== AH.man ||
-          !Array.isArray(m.p) ||
-          4 !== m.p.length ||
-          !Array.isArray(m.a) ||
-          !Array.isArray(m.s) ||
-          (AH.hp || ahOv(""),
-          (AH.hp = {
-            s: [+m.s[0] || 0, +m.s[1] || 0],
-            st: String(m.st || "play"),
-            cd: +m.cd || 0,
-            pz: +m.pz || 0,
-            a: [+m.a[0], +m.a[1]],
-            p: m.p.map(Number),
-            fl: +m.fl || 0,
-            fs: +m.fs || 0,
-          }),
-          (AH.hpT = performance.now()));
+      sauf: AH.sauf,
+      // première fois : le temps que l'offre arrive ; ensuite, le temps que l'hôte en refasse une
+      attente: AH.auto && !AH.es ? 6e3 : "annule" === AH.der ? 1e4 : AH.es ? 6e4 : /^rm/.test(c) ? 3e4 : 2e4,
+      onOuvert: () => {
+        if (!ici()) return;
+        ahFinAttente();
+        AH.ouv = 1;
+        AH.faits[c] = 1;
+        AH.hpT = performance.now();
+        if (!h) return;
+        "wait" === AH.S.st && ((AH.S.st = "cd"), (AH.S.cd = AHDT));
+        ahOv("");
+        AH.fr && !AH.sal && ahMark("", AH.fr);
       },
-      onCtl: (m) => ahCtl(e, m),
-      onFermer: (r, d) => ahNetFerme(e, r, d),
+      onEtat: (m) => la() && (h ? ahEtatInvite(m) : ahEtatHote(m)),
+      onCtl: (m) => la() && ahCtl(c, m),
+      onFermer: (r, d, x) => {
+        if (AH.ouv ? !la() : !ici()) return;
+        vif = 0;
+        AH.ouv ? ahNetFerme(c, r, d) : ahCoupe(r, d, x);
+      },
     });
   } catch (x) {
-    return void (
-      AH.code === e && ahOv(ahNetMsg(x && "no-rtc" === x.message ? "rtc" : ""))
-    );
+    if (!ici()) return !1;
+    if (x && "no-rtc" === x.message) return (ahOv(ahNetMsg("rtc")), ahNetEnd(), !1);
+    ahCoupe("erreur");
+    return !1;
   }
-  AH.code !== e || "g" !== AH.role ? n.fermer() : (AH.net = n);
+  if (!la() || (!AH.ouv && !ici())) return (n.fermer(), !1);
+  AH.net = n;
+  return !0;
+}
+/* l'essai s'est arrêté avant le début de la partie : on recommence, sauf si personne ne vient ou si rien ne passe */
+function ahCoupe(r, d, n) {
+  const c = AH.code,
+    h = "h" === AH.role;
+  AH.net = null;
+  // « Jouer » m'avait mené à la table de l'ami, mais elle n'existe plus : c'est moi qui l'invite
+  if (!h && AH.auto && ("delai" === r || "annule" === r)) {
+    AH.faits[c] = 1;
+    return void ahHost(AH.fr);
+  }
+  // il m'a réinvité entre-temps : sa nouvelle table m'attend
+  const x = !h && AH.fr && "reseau" !== r && "relance" !== r && ahRecue(AH.fr);
+  if (x && x.c !== c) {
+    AH.faits[c] = 1;
+    return void ahGuestJoin(x.c, AH.fr);
+  }
+  "reseau" === r && AH.rate++;
+  !h && n && n.s && (AH.sauf = n.s);
+  const der = AH.der;
+  AH.der = r;
+  if ("delai" === r || ++AH.es >= AH_ESSAIS || AH.rate >= AH_RATES || Date.now() - AH.t0 > AH_DUREE) {
+    h || (AH.faits[c] = 1);
+    return ahNetFerme(c, "delai" === r && "annule" === der ? "annule" : r, d);
+  }
+  ahOv(ahMotAttente());
+  clearTimeout(AH.esT);
+  const k = AH.tk;
+  AH.esT = setTimeout(() => AH.att && AH.tk === k && ahLier(), "relance" === r ? 0 : "erreur" === r ? 3000 : h ? 300 : 500);
+}
+/* pendant que j'attends f, f m'a invité aussi : un seul des deux rejoint l'autre. Le plus petit identifiant garde sa table ;
+   si f ne vient pas (ancienne version), il y va quand même après 12 s. */
+function ahCroise() {
+  if (!AH.att || "h" !== AH.role || !AH.fr || AH.sal || document.hidden) return;
+  const x = ahRecue(AH.fr);
+  if (!x || x.c === AH.code) return;
+  AH.crT = AH.crT || Date.now();
+  (SO.uid > AH.fr || (Date.now() - AH.crT > 12e3 && !(AH.net && AH.net.distant))) && ahGuestJoin(x.c, AH.fr, 1);
+}
+// appli revenue au premier plan : l'offre (ou la réponse) d'avant ne vaut plus rien
+document.addEventListener("visibilitychange", () => {
+  if (!AH.att) return;
+  if (document.hidden) return void (AH.ht = Date.now());
+  if (!AH.ht || Date.now() - AH.ht < 5e3) return;
+  const n = AH.net;
+  AH.net = null;
+  AH.ht = 0;
+  clearTimeout(AH.esT);
+  "g" === AH.role && n && n.distant && (AH.sauf = n.s);
+  AH.tk++;
+  n && n.fermer();
+  ahLier();
+});
+function ahEtatInvite(m) {
+  if (!m || "g" !== m.r || !Array.isArray(m.m)) return;
+  AH.hpT = performance.now();
+  const x = +m.m[0],
+    y = +m.m[1];
+  isFinite(x) &&
+    isFinite(y) &&
+    ((AH.S.b.tx = Math.max(AHMJ, Math.min(1 - AHMJ, x))), (AH.S.b.ty = Math.max(AHMJ, Math.min(0.85 - AHMJ, y))));
+}
+function ahEtatHote(m) {
+  !m ||
+    "h" !== m.r ||
+    m.g !== AH.man ||
+    !Array.isArray(m.p) ||
+    4 !== m.p.length ||
+    !Array.isArray(m.a) ||
+    !Array.isArray(m.s) ||
+    (AH.hp || ahOv(""),
+    (AH.hp = {
+      s: [+m.s[0] || 0, +m.s[1] || 0],
+      st: String(m.st || "play"),
+      cd: +m.cd || 0,
+      pz: +m.pz || 0,
+      a: [+m.a[0], +m.a[1]],
+      p: m.p.map(Number),
+      fl: +m.fl || 0,
+      fs: +m.fs || 0,
+    }),
+    (AH.hpT = performance.now()));
+}
+/* e = ami invité ("" : code à partager) ; c = code d'un salon (v2065) : l'ami arrive tout seul, pas d'invitation */
+async function ahHost(e, c) {
+  const t = c && /^[a-z0-9]{6,24}$/.test(c) ? c : "ah" + AHNET.code5(),
+    sal = !!e && t === c,
+    x = e && !sal && ahRecue(e);
+  if (x) return ahGuestJoin(x.c, e, 1); // il m'a déjà invité : je le rejoins au lieu d'ouvrir une deuxième table
+  ahDebut("h", t, e);
+  AH.sal = sal;
+  ahScreen("");
+  // ahScreen arrête la partie d'avant (ahStop) : l'attente commence après
+  AH.att = 1;
+  ahOv(ahMotAttente());
+  if (!AHNET.dispo()) return (ahOv(ahNetMsg("undefined" == typeof RTCPeerConnection ? "rtc" : "")), ahFinAttente());
+  if (e && !sal) AH.crI = setInterval(ahCroise, 1000);
+  const ok = await ahLier();
+  ok && AH.code === t && "h" === AH.role && e && !sal && !AH.inv && ((AH.inv = 1), AH.ouv || ahMark(t, e), (INVR["airhockey:" + e] = Date.now()), socInv(e, "airhockey", t));
+}
+/* auto = « Jouer » sur un ami qui m'attendait déjà : si sa table n'existe plus, je l'invite */
+async function ahGuestJoin(e, fr, auto) {
+  const t = ahInv().find((t) => t.g === e);
+  ahDebut("g", e, t ? t.id : fr && SOK.test(fr) ? fr : "");
+  AH.auto = auto ? 1 : 0;
+  ahScreen("");
+  AH.att = 1;
+  ahOv(ahMotAttente());
+  if (!AHNET.dispo()) return (ahOv(ahNetMsg("undefined" == typeof RTCPeerConnection ? "rtc" : "")), ahFinAttente());
+  await ahLier();
 }
 let ahAO = !1;
 function ahActs() {
@@ -92191,6 +92417,14 @@ function ahActs() {
       },
       ahAsk: (e, c) => {
         SO.P[e] && ahHost(e, c);
+      },
+      /* nouvelle table, nouvelle invitation ; s'il est déjà en train d'arriver sur celle-ci, on ne touche à rien */
+      ahRe: () => {
+        const f = AH.fr;
+        if (!AH.att || !f) return;
+        if (AH.net && AH.net.distant) return gToast("Il arrive…");
+        if (Date.now() - (INVR["airhockey:" + f] || 0) < 8e3) return gToast("Invitation déjà envoyée : laisse-lui un petit moment.");
+        ahHost(f);
       },
       ahRev: () => ahRevMoi(),
       ahCode: () => {
@@ -95236,6 +95470,7 @@ function chDraw() {
       t.mv.length >= 2 &&
       !t.dr &&
       (v += '<button class="sb" data-a="chDraw">Proposer nulle</button>'),
+    "net" === t.k && !i && (v += reInvB("chess", t.f || CH.fid)),
     "net" === t.k && t.dr === t.me && (v += '<button class="sb" disabled>Nulle proposée…</button>'),
     "loc" === t.k &&
       t.mv.length >= 2 &&
@@ -95312,7 +95547,11 @@ const CHA = {
     for (let i = 0; i < 45 && !CH.got[e] && !CH.err[e]; i++) await new Promise((r) => setTimeout(r, 200));
     if (!CH.got[e]) return ((CH.nw = !1), chOpenNet(e));
     const a = CH.G[e];
-    if (a && !chRes(a)) return ((CH.nw = !1), chOpenNet(e));
+    if (a && !chRes(a)) {
+      // « Jouer » sur une partie où il n'a encore rien joué : l'invitation repart (v2295)
+      (a.me > 0 ? a.mv.length < 2 : !a.mv.length) && invSiBesoin("chess", e);
+      return ((CH.nw = !1), chOpenNet(e));
+    }
     const s = CH.cfg.col || (Math.random() < 0.5 ? 1 : -1),
       n = chNewGame({ k: "net", f: e, me: s, p: s > 0 ? [SO.uid, e] : [e, SO.uid] });
     if ((socInv(e, "chess"), (CH.scr = "game"), (CH.fid = e), (CH.g = n), !t.ref))
@@ -124635,7 +124874,7 @@ function netUI() {
   ));
 
 /* numéro de version affiché dans Réglages (à changer à chaque modif) */
-const APPV = "v2293 · gs1546";
+const APPV = "v2295 · gs1548";
 const ABOUT_MAIL = "nextonset@pm.me";
 function aboutScreen() {
   ((cur = null),
@@ -125416,7 +125655,8 @@ function plStart(e) {
               if (SC.fid !== a || "game" !== SC.scr) return;
               if (!SC.got[a]) return void (++n < 45 && !SC.err[a] && s(f, 200));
               const e = SC.G[a];
-              (e && !e.e) || act.scNew();
+              // partie où il n'a encore rien joué : l'invitation repart (v2295)
+              e && !e.e ? +e.n < 2 && invSiBesoin("scrabble", a) : act.scNew();
             };
             s(f, 1e3);
           })())
@@ -133719,6 +133959,56 @@ function socInv(f, g, c) {
       cvSend(f, Object.assign({ t: Date.now(), k: "inv", g: g }, c && /^[a-z0-9]{4,24}$/.test(c) ? { c } : {}));
   } catch (e) {}
 }
+/* Réinviter (v2295, signalé : « il ne peut pas le réinviter »). INVR = heure du dernier envoi par jeu et par ami : 15 s entre deux.
+   socReInv(jeu, ami, code) : touché par le joueur, avec un petit message. reInvB : bouton « Inviter » d'une partie en cours.
+   invSiBesoin : « Jouer » sur une partie que l'ami n'a pas encore commencée, donc une invitation restée sans réponse. Elle repart,
+   sauf si c'est lui qui vient de m'inviter. */
+const INVR = {};
+function socReInv(g, f, c) {
+  const k = g + ":" + f;
+  if (Date.now() - (INVR[k] || 0) < 15e3) return (gToast("Invitation déjà envoyée : laisse-lui un petit moment."), !1);
+  INVR[k] = Date.now();
+  socInv(f, g, c);
+  gToast(T("Invitation envoyée à {n}", { n: cvNm(f) }));
+  return !0;
+}
+/* HoHo : « Jouer » sur l'invitation entre dans la partie de f (v2295, avant : seulement le menu du jeu) */
+function hohoRejoint(f) {
+  let n = 0;
+  unWatch(unGid([SO.uid, f])); // à deux, la table est connue d'avance ; à 3 ou 4, son profil la donne (publié après quelques secondes)
+  const t = setInterval(() => {
+    if ("hoho" !== cur || "room" === UN.scr || ++n > 90) return clearInterval(t);
+    const g = ((SO.P[f] || {}).un || {}).g;
+    g && unWatch(g);
+    const m = unMine()
+      .filter(([, x]) => x.h === f)
+      .sort((x, y) => (+y[1].at || 0) - (+x[1].at || 0))[0];
+    m && (clearInterval(t), act.unJoin(m[0]));
+  }, 250);
+}
+const reInvB = (g, f) => `<button class="sb" data-a="reInv" data-v="${esc(g + ":" + f)}">${T("Inviter {n}", { n: esc(cvNm(f)) })}</button>`;
+async function invSiBesoin(g, f) {
+  const k = g + ":" + f;
+  if (Date.now() - (INVR[k] || 0) < 15e3) return;
+  cvWatch(f);
+  try {
+    await CV.ok[f]; // discussion lue : on sait qui a invité en dernier
+  } catch (e) {}
+  const L = cvMsgs(f).filter((x) => "inv" === x.k && x.g === g),
+    x = L[L.length - 1];
+  if (x && (x.me ? Date.now() - x.t < 15e3 : Date.now() - x.t < 9e5)) return;
+  INVR[k] = Date.now();
+  socInv(f, g);
+  gToast(T("Invitation envoyée à {n}", { n: cvNm(f) }));
+}
+setTimeout(
+  () =>
+    (act.reInv = (v) => {
+      const [g, f] = String(v).split(":");
+      SOK.test(f || "") && socReInv(g, f);
+    }),
+  0,
+);
 const cvGoV = (x) => ("airhockey" === x.g && /^[a-z0-9]{4,24}$/.test(x.c || "") ? x.g + ":" + x.c : x.g);
 function cvTime(t) {
   const d = new Date(t),
@@ -134069,7 +134359,11 @@ setTimeout(
             : "draughts" === g
               ? ((st.set("sg:sel", "draughts"), act.open("jeuxsociete")), setTimeout(() => act.dmOpen(f), 300))
               : "billard" === g
-                ? (act.open(g), setTimeout(() => act.biOn && act.biOn(f), 500))
+                ? (act.open(g), setTimeout(() => act.biOn && act.biOn(f, 1), 500))
+              : "chess" === g
+                ? ((st.set("sg:sel", "chess"), act.open("jeuxsociete")), setTimeout(() => act.chOpen(f), 300))
+              : "hoho" === g
+                ? (act.open(g), hohoRejoint(f))
                 : act.open(g));
       },
     }),
@@ -138001,6 +138295,7 @@ ${cc ? '<div class="rmsb" aria-hidden="true">🎲🃏🎴♟️🎲🃏🎴</div
           });
         } catch (e) {}
         b && ((b.textContent = ok ? "Invité ✓" : "Réessayer"), (b.disabled = !!ok));
+        ok && b && setTimeout(() => ((b.textContent = "Réinviter"), (b.disabled = !1)), 15e3);
         gToast(ok ? "Invitation envoyée" : "Invitation non envoyée");
       },
       rmOpt: (v) => {
@@ -151797,6 +152092,7 @@ body.arhall .arw::after {
         `<span class="chmv${k === D.sans.length - 1 ? " last" : ""}">${esc(D.sans[k])}</span>`;
     let v = '<button class="sb" data-a="dmfl">⇅ Retourner</button>';
     if (!res) {
+      g.k === "net" && !my && (v += reInvB("draughts", g.f || DM.fid));
       g.k !== "net" &&
         g.mv.length &&
         (v += '<button class="sb" data-a="dmUndo">↶ Reprendre le coup</button>');
@@ -152325,6 +152621,7 @@ body.arhall .arw::after {
       }
       const a = DM.G[f];
       if (a && !dmRes(a)) {
+        (a.me > 0 ? a.mv.length < 2 : !a.mv.length) && invSiBesoin("draughts", f); // comme aux échecs
         DM.nw = 0;
         return dmOpenNet(f);
       }
@@ -206588,6 +206885,9 @@ body.calm #snow {
      im = identifiant d'une fiche peinte de la page Jeux (FJI) ou chemin d'une image (nouvelles/*.webp, vraie photo de l'app, 600 px de large).
      a = jeu:<id> | nav:<onglet> | peche:<monde> | fusion:<mode> | quiz:<mode> | zeni | jardin | cartes. Sans vedette, la ligne va avec son jeu, en petit. */
   const NV = [
+    ["2027-01-02", "f", "🏒", "Jouer en ligne : une seule invitation suffit à l’air hockey, même si la connexion rate au premier essai ou si vous vous invitez en même temps.", "Jeux"],
+    ["2027-01-02", "f", "🎱", "Billard en ligne : on voit mieux l’autre viser et tirer, et tu vois se jouer le coup fait pendant ton absence.", "Jeux"],
+    ["2027-01-02", "f", "💌", "Parties entre amis : tu peux réinviter quelqu’un qui n’a pas répondu, au billard, aux échecs, aux dames et à Motuiles.", "Jeux"],
     ["2027-01-01", "c", "🔨", "Aquarium : on entend ce que font les poissons. Le petit marteau du sculpteur, la corde à sauter, la vitre qu’on frotte, le sable qu’on creuse et l’haltère qui tombe.", "Aquariums"],
     ["2027-01-01", "n", "🏋️", "Aquarium : six poissons d’eau douce redessinés, chacun avec son âge, sa façon de vivre et ses gestes : le Platy corail, le Molly noir, le Corydoras, l’Ancistrus, le Poisson archer et le Flowerhorn. Touche-les plusieurs fois !", "Aquariums"],
     ["2027-01-01", "f", "🗂️", "Page Jeux : chaque jeu reste dans sa catégorie, même quand l’appli met du temps à s’ouvrir.", "Jeux"],
@@ -242248,6 +242548,7 @@ html body:not(.xm):not(#mh) .wlf > .wlst > * { animation: none !important; }
     if (!DVU.pret()) return DVU.apres(tous); // lu sur un autre appareil ? (deja-vu.js)
     window.__cvNk[f] = l.t;
     if (l.t <= (st.get("cv:rd", {})[f] || 0)) return;
+    if (l.k === "inv" && l.g === "airhockey" && window.ahAttend && ahAttend(f)) return; // on l'attend déjà : la rencontre se fait toute seule
     if (SO.cv === f && typeof socOn === "function" && socOn()) return;
     banner(f, Object.assign({}, l, { me: 0 }));
   }
@@ -292017,7 +292318,7 @@ body:has(#soc .pf2) #app {
         const f = SO.cv,
           [g, c] = String(v || "").split(":"),
           L = msgs(f).filter((x) => !x.me && "inv" === x.k && x.g === g),
-          x = (c && L.find((y) => y.c === c)) || L[L.length - 1],
+          x = (c && L.filter((y) => y.c === c).pop()) || L[L.length - 1],
           e = x && !CVX[g] ? etat(f, x, 1) : "ok";
         return "ok" === e || "att" === e ? go.apply(this, arguments) : dire(f, e);
       }),
